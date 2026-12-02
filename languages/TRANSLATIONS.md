@@ -82,6 +82,17 @@ them against the new source.
 
 ## Backfill log
 
+- **3.1.0 cycle (2026-12-02, Claude Opus 5.5):** the ASOP account link.
+  New `ui.json` keys `overlay.asop_group`, `asop_signed_out`, `asop_signed_in`,
+  `asop_signing_in`, `asop_sign_in`, `asop_sign_out`, `asop_blueprint_sync`(`_hint`),
+  `asop_alerts`(`_hint`) and the `asop.*` section (sign-in dialog, status bar
+  texts), English in `ht`, AI-written `at` in all 11 other languages. HELP's
+  Overlay section gained an ASOP Terminal paragraph and LEGAL's privacy section
+  two network bullets, a "The ASOP account link" subsection before "What Smart
+  Citizen does not do", an exception bullet at the end of that list, and the
+  network intro no longer counts three cases. AI-written in all 11 translated
+  `HELP.md` and `LEGAL.md` files, with each `ui.json`'s own switch names. Not
+  back-translated.
 - **3.0.1 cycle (2026-11-17, Claude Opus 5.5):** pre-release, the Legal
   tab's privacy section gained a "The Smart Citizen Overlay" subsection
   (`docs/LEGAL.md`, before "What Smart Citizen does not do"): what the overlay

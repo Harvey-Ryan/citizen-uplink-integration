@@ -170,11 +170,16 @@ class OverlayTab(QWidget):
 
     overlay_toggled = pyqtSignal(bool)
     options_changed = pyqtSignal()
+    # The ASOP box's button: MainWindow runs the sign-in or the sign-out.
+    asop_sign_in_requested = pyqtSignal()
+    asop_sign_out_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._checks: dict[str, QCheckBox] = {}
         self._hints: dict[str, QLabel] = {}
+        self._asop_name: str | None = None
+        self._asop_busy = False
         self.setup_ui()
 
     def setup_ui(self):
@@ -239,6 +244,20 @@ class OverlayTab(QWidget):
         self._add_switch(self._group(layout, "blueprint_watch_group"),
                          AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
 
+        # The ASOP account (D2): who is signed in, the button, and what the
+        # link does, each off until turned on and greyed while signed out.
+        asop = self._group(layout, "asop_group")
+        self._asop_status = QLabel()
+        self._asop_status.setWordWrap(True)
+        self._asop_btn = QPushButton()
+        self._asop_btn.clicked.connect(self._on_asop_btn)
+        row = QHBoxLayout()
+        row.addWidget(self._asop_status, 1)
+        row.addWidget(self._asop_btn)
+        asop.addLayout(row)
+        self._add_switch(asop, AppSettings.SCO_ASOP_BLUEPRINT_SYNC)
+        self._add_switch(asop, AppSettings.SCO_ASOP_ALERTS)
+
         layout.addStretch()
 
         for name in (AppSettings.SCO_SCAN_DECODER, AppSettings.SCO_DRAWER, SOUND_ALERT):
@@ -279,6 +298,31 @@ class OverlayTab(QWidget):
         self._hotkey_clear.setText(tr("overlay.drawer_hotkey_clear"))
         self._hotkey_hint.setText(tr("overlay.drawer_hotkey_hint"))
         self._show_hotkey_problem()
+        self._show_asop_account()
+
+    def set_asop_account(self, name: str | None, busy: bool = False) -> None:
+        """Show who is signed in to ASOP (None: nobody), or that a sign-in
+        is running (*busy*: the button waits)."""
+        self._asop_name, self._asop_busy = name, busy
+        self._show_asop_account()
+        self._sync_enabled()
+
+    def _show_asop_account(self) -> None:
+        if self._asop_busy:
+            self._asop_status.setText(tr("overlay.asop_signing_in"))
+        elif self._asop_name is not None:
+            self._asop_status.setText(tr("overlay.asop_signed_in", name=self._asop_name or "?"))
+        else:
+            self._asop_status.setText(tr("overlay.asop_signed_out"))
+        self._asop_btn.setText(tr("overlay.asop_sign_out" if self._asop_name is not None
+                                  else "overlay.asop_sign_in"))
+        self._asop_btn.setEnabled(not self._asop_busy)
+
+    def _on_asop_btn(self) -> None:
+        if self._asop_name is not None:
+            self.asop_sign_out_requested.emit()
+        else:
+            self.asop_sign_in_requested.emit()
 
     def refresh_styles(self) -> None:
         """Re-apply the theme's button colours (MainWindow calls this after a
@@ -448,3 +492,7 @@ class OverlayTab(QWidget):
                        self._hotkey_edit, self._hotkey_hint):
             widget.setEnabled(drawer_on)
         self._hotkey_clear.setEnabled(drawer_on and bool(self._hotkey_edit.sequence()))
+        signed_in = self._asop_name is not None
+        for name in (AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS):
+            self._checks[name].setEnabled(signed_in)
+            self._hints[name].setEnabled(signed_in)

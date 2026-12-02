@@ -183,6 +183,12 @@ La **Superposition Smart Citizen** affiche deux petites fenêtres par-dessus Sta
 
 Si le décodeur de scan rencontre une erreur, il s'arrête et la barre d'état l'indique. Arrêtez puis redémarrez la superposition pour réessayer ; l'onglet Journal donne les détails. La visite guidée (bouton **Tutoriel**) comporte une étape consacrée à cet onglet.
 
+**ASOP Terminal** (désactivé tant que vous n'êtes pas connecté) relie Smart Citizen à votre compte ASOP. **Se connecter** affiche un code et ouvre le site d'ASOP, où vous le validez ; rien n'est partagé tant que vous n'activez pas un interrupteur en dessous. **Se déconnecter** oublie la connexion sur cet ordinateur et sur ASOP.
+
+- **Partager mes plans possédés avec ASOP** envoie votre liste Possédés à ASOP quelques secondes après chaque changement, pour que les membres de vos serveurs voient qui possède un plan. Masquez-la pour n'importe quel serveur sur la page Applications de bureau d'ASOP.
+- **Afficher les alertes ASOP sur l'overlay** affiche une bannière en haut de l'écran pendant que l'overlay tourne, quand un événement auquel vous êtes inscrit va commencer, qu'on vous propose un échange ou qu'une session de butin s'ouvre. Chaque alerte s'affiche une fois, 8 secondes.
+- **Utiliser la liste de signatures en direct d'ASOP** (sous le décodeur de scan) ne demande pas de connexion : le décodeur utilise les signatures de gisements publiées par ASOP, avec les corrections de ses membres, et sa liste intégrée quand ASOP est injoignable.
+
 ## Onglet Paramètres
 
 - **Apparence** : choisissez le thème de l'application (voir plus bas) et la **Taille du texte** (Petite, Moyenne ou Grande). La taille du texte agrandit ou réduit ensemble le texte et les contrôles qui l'entourent, de sorte que rien n'est coupé. Smart Citizen propose de redémarrer, car la nouvelle taille ne s'applique qu'au démarrage de l'application.

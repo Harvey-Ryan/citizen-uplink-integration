@@ -1,0 +1,321 @@
+"""Smart Citizen's link to an ASOP Terminal account (Qt-free).
+
+ASOP (asop.f919.org) lets a desktop app sign in with a device code: the app
+asks for a code (``POST /api/desktop/device/start``), the player approves it
+on ASOP's website, and the app's poll (``POST /api/desktop/device/token``)
+then gets one bearer token (``asopd_...``) that works only under
+``/api/desktop``. With it the app uploads the player's owned blueprints
+(``PUT /blueprints``, see ``asop_blueprint_sync``) and reads overlay alerts
+(``GET /alerts``, ``POST /alerts/ack``).
+
+The token is a password for those routes, so:
+
+- it is kept only in :class:`TokenStore`'s file, encrypted with Windows'
+  DPAPI for the signed-in Windows user, never in the settings (so Export
+  Settings can't carry it) and never in the portable build's config.json;
+- it is never logged: :func:`install_log_redaction` masks anything shaped
+  like one in every log record, whatever handler writes it;
+- the website address the player is sent to is built here, never taken
+  from the server's answer.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Callable
+
+from src.utils.asop_signatures import ASOP_BASE_URL
+from src.utils.atomic_io import atomic_writer
+
+logger = logging.getLogger(__name__)
+
+DESKTOP_API_URL = ASOP_BASE_URL + "/api/desktop"
+LINK_PAGE_URL = ASOP_BASE_URL + "/dashboard/link"
+USER_AGENT = "SmartCitizen"
+REQUEST_TIMEOUT_S = 15
+TOKEN_FILE = "asop_token.bin"
+# Ties the DPAPI blob to this use, so another program's blob can't be passed off as ours.
+DPAPI_ENTROPY = b"Smart Citizen / ASOP desktop token"
+# The device-code poll: never faster than ASOP asks, never slower than this.
+MAX_POLL_INTERVAL_S = 30
+
+# Anything shaped like an ASOP desktop token (asopd_) or device code (asopdc_).
+_SECRET_RE = re.compile(r"asopd(?:c)?_[A-Za-z0-9_-]+")
+
+
+def redact(text: str) -> str:
+    """*text* with every ASOP token or device code masked."""
+    return _SECRET_RE.sub(lambda m: m.group(0).split("_", 1)[0] + "_[hidden]", text)
+
+
+_redaction_installed = False
+
+
+def install_log_redaction() -> None:
+    """Mask ASOP secrets in every log record from now on, whichever handler
+    (console, Log tab, error box, crash dump, log export) writes it. Done
+    once, through the record factory, so a handler added later is covered."""
+    global _redaction_installed
+    if _redaction_installed:
+        return
+    previous = logging.getLogRecordFactory()
+
+    def factory(*args, **kwargs):
+        record = previous(*args, **kwargs)
+        try:
+            message = record.getMessage()
+        except Exception:  # noqa: BLE001 - a bad format is the handler's to report
+            return record
+        if "asopd" in message:
+            record.msg, record.args = redact(message), ()
+        return record
+
+    logging.setLogRecordFactory(factory)
+    _redaction_installed = True
+
+
+class AsopError(Exception):
+    """ASOP answered with an error (``status``) or could not be reached (0)."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(redact(message))
+        self.status = status
+
+
+class AsopSignedOut(AsopError):
+    """The token no longer works (401): signed out on the website, idle for
+    90 days or replaced. The app forgets it and asks the player to sign in."""
+
+
+Request = Callable[..., object]
+
+
+def request_json(
+    method: str,
+    path: str,
+    token: str | None = None,
+    body=None,
+    timeout: float = REQUEST_TIMEOUT_S,
+    opener=urllib.request.urlopen,
+):
+    """One call to ``/api/desktop<path>``; returns the answer's ``data``.
+
+    Raises :class:`AsopSignedOut` on 401 and :class:`AsopError` on any other
+    failure, with ASOP's own message when it sent one."""
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(DESKTOP_API_URL + path, data=data, headers=headers, method=method)
+    try:
+        with opener(req, timeout=timeout) as r:  # noqa: S310 - fixed https address
+            payload = json.loads(r.read().decode("utf-8") or "{}")
+    except urllib.error.HTTPError as exc:
+        message = f"HTTP {exc.code}"
+        try:
+            message = json.loads(exc.read().decode("utf-8")).get("error") or message
+        except Exception:  # noqa: BLE001 - keep the status line
+            pass
+        raise (AsopSignedOut if exc.code == 401 else AsopError)(exc.code, str(message)) from None
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise AsopError(0, f"ASOP could not be reached ({exc})") from None
+    if not isinstance(payload, dict) or payload.get("success") is False:
+        raise AsopError(
+            200, str((payload or {}).get("error") or "ASOP sent an answer the app can't read")
+        )
+    return payload.get("data")
+
+
+# ── Sign-in (device code) ────────────────────────────────────────────────────
+
+
+def link_page_url(user_code: str) -> str:
+    """The ASOP page that approves *user_code*, built here, never taken from
+    the server's answer, so the app only ever opens ASOP's own address."""
+    return f"{LINK_PAGE_URL}?code={urllib.parse.quote(user_code)}"
+
+
+def start_link(label: str, app_version: str, request: Request = request_json) -> dict:
+    """Ask for a sign-in code. Returns ``deviceCode`` (kept, never shown),
+    ``userCode`` (shown), ``interval`` and ``expiresIn`` (seconds)."""
+    data = request("POST", "/device/start", body={"label": label, "appVersion": app_version})
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("deviceCode"), str)
+        or not isinstance(data.get("userCode"), str)
+    ):
+        raise AsopError(200, "ASOP sent no sign-in code")
+    try:
+        interval = int(data.get("interval") or 5)
+        expires = int(data.get("expiresIn") or 600)
+    except (TypeError, ValueError):
+        interval, expires = 5, 600
+    return {
+        "deviceCode": data["deviceCode"],
+        "userCode": data["userCode"],
+        "interval": min(max(interval, 1), MAX_POLL_INTERVAL_S),
+        "expiresIn": max(expires, 1),
+    }
+
+
+# poll_link's outcomes
+LINK_PENDING, LINK_DENIED, LINK_EXPIRED, LINK_OK = "pending", "denied", "expired", "ok"
+
+
+def poll_link(device_code: str, request: Request = request_json) -> tuple[str, dict | str]:
+    """Whether the code was approved yet: ``(LINK_OK, account)`` with the
+    token, ``(LINK_PENDING, "")``, or ``(LINK_DENIED | LINK_EXPIRED,
+    ASOP's message)``. Raises :class:`AsopError` for anything else (offline)."""
+    try:
+        data = request("POST", "/device/token", body={"deviceCode": device_code})
+    except AsopError as exc:
+        if exc.status == 428:
+            return LINK_PENDING, ""
+        if exc.status == 403:
+            return LINK_DENIED, str(exc)
+        if exc.status == 410:
+            return LINK_EXPIRED, str(exc)
+        raise
+    token = data.get("token") if isinstance(data, dict) else None
+    if not isinstance(token, str) or not token.startswith("asopd_"):
+        raise AsopError(200, "ASOP sent no token")
+    return LINK_OK, {
+        "token": token,
+        "deviceId": str(data.get("deviceId") or ""),
+        "discordId": str(data.get("discordId") or ""),
+        "username": str(data.get("username") or ""),
+    }
+
+
+def sign_out(token: str, request: Request = request_json) -> None:
+    """Revoke the token on ASOP. A token that already stopped working is
+    signed out already, so 401 is fine."""
+    try:
+        request("POST", "/sign-out", token=token, body={})
+    except AsopSignedOut:
+        pass
+
+
+# ── Token store ──────────────────────────────────────────────────────────────
+
+
+def _dpapi():
+    """``(protect, unprotect)`` with Windows' DPAPI for the current user, or
+    ``(None, None)`` off Windows."""
+    if sys.platform != "win32":
+        return None, None
+    import ctypes
+    from ctypes import wintypes
+
+    class DataBlob(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+    crypt32 = ctypes.WinDLL("crypt32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ui_forbidden = 0x1
+
+    def blob(data: bytes) -> DataBlob:
+        buf = ctypes.create_string_buffer(data, len(data))
+        b = DataBlob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
+        b._buf = buf  # keep the buffer alive with the struct
+        return b
+
+    def run(fn, data: bytes) -> bytes:
+        out = DataBlob()
+        entropy = blob(DPAPI_ENTROPY)
+        if not fn(
+            ctypes.byref(blob(data)),
+            None,
+            ctypes.byref(entropy),
+            None,
+            None,
+            ui_forbidden,
+            ctypes.byref(out),
+        ):
+            raise OSError(ctypes.get_last_error(), "DPAPI refused")
+        try:
+            return ctypes.string_at(out.pbData, out.cbData)
+        finally:
+            kernel32.LocalFree(out.pbData)
+
+    def protect(data: bytes) -> bytes:
+        return run(lambda i, d, e, r, p, f, o: crypt32.CryptProtectData(i, d, e, r, p, f, o), data)
+
+    def unprotect(data: bytes) -> bytes:
+        return run(
+            lambda i, d, e, r, p, f, o: crypt32.CryptUnprotectData(i, None, e, r, p, f, o), data
+        )
+
+    return protect, unprotect
+
+
+class TokenStore:
+    """The signed-in account (token, Discord id, name), encrypted on disk.
+
+    *protect*/*unprotect* default to DPAPI. With neither (not Windows) the
+    account is kept in memory only, for the session. A blob another Windows
+    user or machine made can't be read and reads as signed out, so a
+    portable copy carried to another PC asks to sign in again."""
+
+    def __init__(self, path: Path, protect=None, unprotect=None):
+        if protect is None and unprotect is None:
+            protect, unprotect = _dpapi()
+        self.path = Path(path)
+        self._protect, self._unprotect = protect, unprotect
+        self._memory: dict | None = None
+
+    def load(self) -> dict | None:
+        if self._memory is not None:
+            return dict(self._memory)
+        if self._unprotect is None:
+            return None
+        try:
+            account = json.loads(self._unprotect(self.path.read_bytes()).decode("utf-8"))
+        except FileNotFoundError:
+            return None
+        except Exception as exc:  # noqa: BLE001 - unreadable = signed out
+            logger.warning(
+                "ASOP: the saved sign-in could not be read (%s); sign in again", type(exc).__name__
+            )
+            return None
+        if not isinstance(account, dict) or not str(account.get("token", "")).startswith("asopd_"):
+            return None
+        self._memory = account
+        return dict(account)
+
+    def save(self, account: dict) -> bool:
+        """Keep *account*. Returns whether it was written to disk (False =
+        kept for this session only)."""
+        self._memory = dict(account)
+        if self._protect is None:
+            return False
+        try:
+            blob = self._protect(json.dumps(account).encode("utf-8"))
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with atomic_writer(self.path, "wb") as f:
+                f.write(blob)
+            return True
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "ASOP: the sign-in could not be saved (%s); it lasts this session",
+                type(exc).__name__,
+            )
+            return False
+
+    def clear(self) -> None:
+        self._memory = None
+        try:
+            self.path.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            logger.warning("ASOP: the saved sign-in could not be deleted: %s", exc)

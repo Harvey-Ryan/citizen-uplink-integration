@@ -181,6 +181,12 @@ The **Smart Citizen Overlay** draws two small windows over Star Citizen: a minin
 
 If the scan decoder hits an error it stops, and the status bar says so. Stop and start the overlay to try again; the Log tab has the details. The guided tour (**Tutorial** button) has a step for this tab.
 
+**ASOP Terminal** (off until you sign in) links Smart Citizen to your ASOP account. **Sign in** shows a code and opens ASOP's website, where you approve it; nothing is shared until you turn on a switch below it. **Sign out** forgets the sign-in on this computer and on ASOP.
+
+- **Share my owned blueprints with ASOP** sends your Owned list to ASOP a few seconds after it changes, so members of your servers can see who owns a blueprint. Hide it from any server on ASOP's Desktop apps page.
+- **Show ASOP alerts on the overlay** shows a banner at the top of the screen while the overlay runs, when an event you signed up for is about to start, someone asks you to trade, or a loot session opens. Each alert shows once, for 8 seconds.
+- **Use ASOP's live signature list** (under the scan decoder) needs no sign-in: the decoder uses the deposit signatures ASOP publishes, with its members' corrections, and its built-in list when ASOP can't be reached.
+
 ## Config Tab
 
 - **Appearance** — pick the app theme (see below) and the **Font size** (Small, Medium or Large). Font size scales the text and the controls around it together, so nothing gets cut off; Smart Citizen offers to restart, because the new size takes effect when the app starts.

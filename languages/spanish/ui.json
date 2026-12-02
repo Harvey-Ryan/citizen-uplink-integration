@@ -3859,6 +3859,46 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "Esto no puede ser un atajo. Mantén pulsada Ctrl, Alt o Win con una letra, un número, un símbolo, Espacio, Tab o una tecla de navegación (flechas, Inicio, Fin, Re Pág/Av Pág, Insert, Supr), y también Mayús si quieres. Una tecla F o Pausa también sirve sola."
+    },
+    "asop_group": {
+      "ht": "",
+      "at": "ASOP Terminal"
+    },
+    "asop_signed_out": {
+      "ht": "",
+      "at": "Sin iniciar sesión. Inicia sesión con tu cuenta de ASOP para compartir tus planos y ver las alertas de ASOP en el overlay."
+    },
+    "asop_signed_in": {
+      "ht": "",
+      "at": "Sesión iniciada en ASOP como {name}."
+    },
+    "asop_signing_in": {
+      "ht": "",
+      "at": "Esperando a que apruebes el inicio de sesión en la web de ASOP..."
+    },
+    "asop_sign_in": {
+      "ht": "",
+      "at": "Iniciar sesión"
+    },
+    "asop_sign_out": {
+      "ht": "",
+      "at": "Cerrar sesión"
+    },
+    "asop_blueprint_sync": {
+      "ht": "",
+      "at": "Compartir mis planos con ASOP"
+    },
+    "asop_blueprint_sync_hint": {
+      "ht": "",
+      "at": "Sube tu lista de Poseídos a tu cuenta de ASOP, para que los miembros de tus servidores vean quién tiene un plano. Puedes ocultarla en cualquier servidor desde la página Aplicaciones de escritorio de ASOP."
+    },
+    "asop_alerts": {
+      "ht": "",
+      "at": "Mostrar alertas de ASOP en el overlay"
+    },
+    "asop_alerts_hint": {
+      "ht": "",
+      "at": "Mientras el overlay está activo, un aviso te indica cuándo va a empezar un evento al que te apuntaste, alguien te pide un intercambio o se abre una sesión de botín. Se comprueba una vez por minuto."
     }
   },
   "shader_cache": {
@@ -3913,6 +3953,56 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen se está ejecutando. Cierra el juego primero: mantiene abierta la caché de shaders, así que borrarla ahora la dejaría a medias."
+    }
+  },
+  "asop": {
+    "sign_in_title": {
+      "ht": "",
+      "at": "Iniciar sesión en ASOP"
+    },
+    "sign_in_body": {
+      "ht": "",
+      "at": "Tu navegador está abriendo ASOP. Inicia sesión allí, comprueba que muestra este código y apruébalo:"
+    },
+    "sign_in_hint": {
+      "ht": "",
+      "at": "Esta ventana se cierra sola cuando lo apruebes. El código vale 10 minutos."
+    },
+    "sign_in_open": {
+      "ht": "",
+      "at": "Abrir ASOP de nuevo"
+    },
+    "signed_in": {
+      "ht": "",
+      "at": "Sesión iniciada en ASOP como {name}."
+    },
+    "signed_in_session_only": {
+      "ht": "",
+      "at": "Sesión iniciada en ASOP solo para esta sesión: no se pudo guardar el inicio de sesión."
+    },
+    "sign_in_refused": {
+      "ht": "",
+      "at": "El inicio de sesión se rechazó en la web de ASOP."
+    },
+    "sign_in_expired": {
+      "ht": "",
+      "at": "El código de inicio de sesión caducó. Pulsa Iniciar sesión en la pestaña Overlay para obtener otro."
+    },
+    "sign_in_failed": {
+      "ht": "",
+      "at": "No se pudo conectar con ASOP. Comprueba tu conexión e inténtalo de nuevo."
+    },
+    "signed_out": {
+      "ht": "",
+      "at": "Sesión de ASOP cerrada."
+    },
+    "signed_out_remote": {
+      "ht": "",
+      "at": "Este equipo ya no tiene sesión iniciada en ASOP. Vuelve a iniciar sesión en la pestaña Overlay."
+    },
+    "blueprints_sent": {
+      "ht": "",
+      "at": "{count} cambio(s) de planos enviados a ASOP."
     }
   }
 }

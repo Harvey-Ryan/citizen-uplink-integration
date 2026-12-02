@@ -43,11 +43,13 @@ Her şey. Yerelleştirme düzenlemeleriniz, yedekleriniz, uygulama ayarlarınız
 
 ### Ağ üzerinden gidenler
 
-Smart Citizen yalnızca üç durumda giden ağ isteği yapar:
+Smart Citizen yalnızca şu durumlarda giden ağ isteği yapar:
 
 - **Güncelleme denetimi** — Kurulu sürümü en son GitHub sürümüyle karşılaştırmak için yaklaşık 6 saatte bir `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` adresine yapılan küçük, kimlik doğrulamasız bir istek. Yalnızca sürüm meta verilerini (etiket adı, sürüm URL'si) döndürür; hiçbir Smart Citizen durumu gönderilmez.
 - **Dil indirmeleri** — İngilizce dışında bir dile geçtiğinizde Smart Citizen, o dilin topluluk tarafından çevrilmiş `global.ini` dosyasını yapılandırılmış URL'den (varsayılan olarak [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub deposundan) indirir. İndirme yerel olarak önbelleğe alınır; bilgisayarınızdan hiçbir şey gönderilmez.
 - **Kullanıcı tarafından yapılandırılan uzak kaynaklar** — Yapılandırma sekmesinde bir `http(s)://` URL'sine işaret eden bir veri kaynağı yapılandırdıysanız Smart Citizen, kaynak dosyalarını yenilerken bu URL'yi alır. Kurulum sonrası varsayılan durumda bu yalnızca `global` kaynağının GitHub-raw URL biçimi için geçerlidir; v1.0'dan bu yana standart yapılandırma `base.ini` dosyasını bunun yerine yerel Data.p4k çıkarımınızdan okur.
+- **ASOP tarama imzaları** — Yalnızca *ASOP'un canlı imza listesini kullan* açıkken (Overlay sekmesi): overlay başladığında, en fazla saatte bir, Smart Citizen madencilik imza listesini ve düzeltmelerini ASOP'tan (`asop.f919.org`) indirir. Bilgisayarından hiçbir şey gönderilmez.
+- **ASOP hesabı** — Yalnızca Overlay sekmesindeki *ASOP Terminal* kutusunda oturum açtıktan sonra; aşağıdaki *ASOP bağlantısı* bölümüne bak.
 
 ### Smart Citizen Katmanı
 
@@ -60,6 +62,16 @@ Katman siz başlatana kadar kapalıdır. Çalışırken okuduğu her şey bilgis
 
 Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyuna asla girdi göndermez.
 
+### ASOP bağlantısı
+
+ASOP (`asop.f919.org`) Star Citizen organizasyonları için ayrı bir hizmettir. Smart Citizen onunla yalnızca Overlay sekmesinde oturum açtıktan sonra ve yalnızca orada açtığın anahtarlar için konuşur:
+
+- **Oturum açma** — ASOP web sitesinde bir kodu onaylarsın. Smart Citizen ardından, Windows kullanıcın için şifrelenmiş (Windows DPAPI) bir oturum belirtecini veri klasöründeki `asop` klasöründe saklar. Ayarlarına, bir ayar dışa aktarımına ya da günlüğe asla yazılmaz. **Oturumu kapat** onu burada ve ASOP'ta siler; cihazın oturumunu ASOP'un Masaüstü uygulamaları sayfasından da kapatabilirsin.
+- **Sahip olduğum planları ASOP ile paylaş** — sahip olduğun planların adlarını ve her birinin ne zaman değiştiğini ASOP hesabına gönderir. Etkinliklerini görebilen sunucu üyelerin bunları görebilir; ASOP'ta herhangi bir sunucu için gizleyebilirsin.
+- **Overlay'de ASOP uyarılarını göster** — overlay çalışırken ASOP'a dakikada bir uyarılarını sorar ve hangilerinin gösterildiğini bildirir.
+
+ASOP'a başka hiçbir şey gitmez: düzenlemelerin, ayarların, oyun dosyaların ya da günlüklerin gitmez.
+
 ### Smart Citizen'ın **yapmadığı** şeyler
 
 - Hiçbir türde telemetri, analiz veya kullanım raporlaması yoktur.
@@ -67,6 +79,7 @@ Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyun
 - Arka planda veri yükleme yoktur.
 - Uzak bir sunucuya otomatik çökme raporlaması yoktur — çökme dökümleri **yalnızca yerel olarak** `Documents\Smart Citizen\logs\` altına yazılır. Bir hata bildirimi için bunlardan birini paylaşmak isterseniz dosyayı kendiniz kopyalayıp yapıştırırsınız.
 - Hesap yok, oturum açma yok, uzak kimlik yok.
+- Yukarıdakilerin tek istisnası isteğe bağlı ASOP bağlantısıdır: bir ASOP oturumu ve yalnızca orada açtıkların (bkz. *ASOP bağlantısı*).
 
 Yukarıdakilerle çelişen bir davranış tespit ederseniz lütfen [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues) adresinden bir hata bildirimi açın.
 

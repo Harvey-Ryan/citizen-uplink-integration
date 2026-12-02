@@ -41,11 +41,13 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 
 ### 네트워크로 전송되는 것
 
-Smart Citizen은 다음 세 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
+Smart Citizen은 다음 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
 
 - **업데이트 확인** — 설치된 버전을 최신 GitHub 릴리스와 비교하기 위해 약 6시간마다 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`로 작은 인증 없는 요청을 보냅니다. 릴리스 메타데이터(태그 이름, 릴리스 URL)만 반환되며, Smart Citizen 상태는 전송되지 않습니다.
 - **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
 - **사용자 구성 원격 소스** — 설정 탭에서 `http(s)://` URL을 가리키는 데이터 소스를 구성한 경우, Smart Citizen은 소스 파일을 새로 고칠 때 해당 URL을 가져옵니다. 기본 설정에서는 이는 `global` 소스의 GitHub-raw URL 형태에만 적용되며, v1.0부터 표준 구성은 대신 로컬 Data.p4k 추출에서 `base.ini`를 읽습니다.
+- **ASOP 스캔 시그니처** — *ASOP의 실시간 시그니처 목록 사용*가 켜져 있을 때만(오버레이 탭): 오버레이가 시작될 때, 최대 한 시간에 한 번, Smart Citizen은 채굴 시그니처 목록과 그 수정 사항을 ASOP(`asop.f919.org`)에서 내려받습니다. 컴퓨터에서 아무것도 보내지 않습니다.
+- **ASOP 계정** — 오버레이 탭의 *ASOP Terminal* 상자에서 로그인한 후에만. 아래의 *ASOP 연결*을 참고하세요.
 
 ### Smart Citizen 오버레이
 
@@ -58,6 +60,16 @@ Smart Citizen은 다음 세 가지 상황에서만 외부로 나가는 네트워
 
 게임 메모리를 읽거나, 게임에 후킹 또는 인젝션하거나, 게임에 입력을 보내는 일은 절대 없습니다.
 
+### ASOP 연결
+
+ASOP(`asop.f919.org`)는 Star Citizen 조직을 위한 별도 서비스입니다. Smart Citizen은 오버레이 탭에서 로그인한 뒤에만, 그리고 그곳에서 켠 스위치에 대해서만 ASOP와 통신합니다:
+
+- **로그인** — ASOP 웹사이트에서 코드를 승인합니다. 그러면 Smart Citizen은 Windows 사용자용으로 암호화된(Windows DPAPI) 로그인 토큰을 데이터 폴더의 `asop` 폴더에 보관합니다. 설정, 설정 내보내기, 로그에는 절대 기록되지 않습니다. **로그아웃**은 여기와 ASOP에서 이를 삭제합니다. ASOP의 데스크톱 앱 페이지에서 기기를 로그아웃할 수도 있습니다.
+- **보유한 청사진을 ASOP와 공유** — 보유한 청사진의 이름과 각각이 바뀐 시각을 ASOP 계정으로 보냅니다. 내 이벤트를 볼 수 있는 서버 멤버가 볼 수 있으며, ASOP에서 서버별로 숨길 수 있습니다.
+- **오버레이에 ASOP 알림 표시** — 오버레이가 실행되는 동안 1분마다 ASOP에 알림을 묻고, 어떤 알림이 표시되었는지 알려 줍니다.
+
+그 밖에는 아무것도 ASOP로 가지 않습니다. 편집 내용, 설정, 게임 파일, 로그도 보내지 않습니다.
+
 ### Smart Citizen이 **하지 않는** 것
 
 - 어떤 종류의 텔레메트리, 분석, 사용 보고도 하지 않습니다.
@@ -65,6 +77,7 @@ Smart Citizen은 다음 세 가지 상황에서만 외부로 나가는 네트워
 - 백그라운드 데이터 업로드를 하지 않습니다.
 - 원격 서버로의 자동 충돌 보고를 하지 않습니다. 충돌 덤프는 `Documents\Smart Citizen\logs\` 아래에 **로컬로만** 작성됩니다. 버그 보고서를 위해 공유하고 싶다면 파일을 직접 복사해 붙여 넣으면 됩니다.
 - 계정, 로그인, 원격 신원이 없습니다.
+- 위 내용의 유일한 예외는 선택 사항인 ASOP 연결입니다. ASOP 로그인과, 그곳에서 켠 것만 해당합니다(*ASOP 연결* 참고).
 
 위와 상충되는 동작을 발견하면 [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues)에 버그 보고서를 제출해 주세요.
 

@@ -3859,6 +3859,46 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "Isto não pode ser um atalho. Segure Ctrl, Alt ou Win com uma letra, um número, um símbolo, Espaço, Tab ou uma tecla de navegação (setas, Home, End, Page Up/Down, Insert, Delete), e também Shift se quiser. Uma tecla F ou Pause também funciona sozinha."
+    },
+    "asop_group": {
+      "ht": "",
+      "at": "ASOP Terminal"
+    },
+    "asop_signed_out": {
+      "ht": "",
+      "at": "Não conectado. Entre com sua conta da ASOP para compartilhar seus projetos e ver os alertas da ASOP no overlay."
+    },
+    "asop_signed_in": {
+      "ht": "",
+      "at": "Conectado à ASOP como {name}."
+    },
+    "asop_signing_in": {
+      "ht": "",
+      "at": "Aguardando você aprovar o login no site da ASOP..."
+    },
+    "asop_sign_in": {
+      "ht": "",
+      "at": "Entrar"
+    },
+    "asop_sign_out": {
+      "ht": "",
+      "at": "Sair"
+    },
+    "asop_blueprint_sync": {
+      "ht": "",
+      "at": "Compartilhar meus projetos com a ASOP"
+    },
+    "asop_blueprint_sync_hint": {
+      "ht": "",
+      "at": "Envia sua lista de Possuídos para sua conta da ASOP, para que os membros dos seus servidores vejam quem tem um projeto. Você pode ocultá-la de qualquer servidor na página Apps para desktop da ASOP."
+    },
+    "asop_alerts": {
+      "ht": "",
+      "at": "Mostrar alertas da ASOP no overlay"
+    },
+    "asop_alerts_hint": {
+      "ht": "",
+      "at": "Enquanto o overlay está ativo, um aviso mostra quando um evento em que você se inscreveu vai começar, alguém propõe uma troca ou uma sessão de saque é aberta. Verificado uma vez por minuto."
     }
   },
   "shader_cache": {
@@ -3913,6 +3953,56 @@
     "game_running_body": {
       "ht": "",
       "at": "O Star Citizen está em execução. Feche o jogo primeiro: ele mantém o cache de shaders aberto, então excluir agora o deixaria pela metade."
+    }
+  },
+  "asop": {
+    "sign_in_title": {
+      "ht": "",
+      "at": "Entrar na ASOP"
+    },
+    "sign_in_body": {
+      "ht": "",
+      "at": "Seu navegador está abrindo a ASOP. Entre lá, confira se aparece este código e aprove-o:"
+    },
+    "sign_in_hint": {
+      "ht": "",
+      "at": "Esta janela fecha sozinha quando você aprovar. O código vale por 10 minutos."
+    },
+    "sign_in_open": {
+      "ht": "",
+      "at": "Abrir a ASOP de novo"
+    },
+    "signed_in": {
+      "ht": "",
+      "at": "Conectado à ASOP como {name}."
+    },
+    "signed_in_session_only": {
+      "ht": "",
+      "at": "Conectado à ASOP só nesta sessão: não foi possível salvar o login."
+    },
+    "sign_in_refused": {
+      "ht": "",
+      "at": "O login foi recusado no site da ASOP."
+    },
+    "sign_in_expired": {
+      "ht": "",
+      "at": "O código de login expirou. Clique em Entrar na aba Overlay para receber outro."
+    },
+    "sign_in_failed": {
+      "ht": "",
+      "at": "Não foi possível acessar a ASOP. Verifique sua conexão e tente de novo."
+    },
+    "signed_out": {
+      "ht": "",
+      "at": "Desconectado da ASOP."
+    },
+    "signed_out_remote": {
+      "ht": "",
+      "at": "Este computador não está mais conectado à ASOP. Entre de novo na aba Overlay."
+    },
+    "blueprints_sent": {
+      "ht": "",
+      "at": "{count} alteração(ões) de projetos enviada(s) à ASOP."
     }
   }
 }

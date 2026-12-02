@@ -181,6 +181,12 @@ L'**Overlay di Smart Citizen** disegna due piccole finestre sopra Star Citizen: 
 
 Se il decodificatore delle scansioni incontra un errore si ferma, e la barra di stato lo segnala. Ferma e riavvia l'overlay per riprovare; la scheda Log riporta i dettagli. Il tour guidato (pulsante **Tutorial**) include un passaggio dedicato a questa scheda.
 
+**ASOP Terminal** (disattivato finché non accedi) collega Smart Citizen al tuo account ASOP. **Accedi** mostra un codice e apre il sito di ASOP, dove lo approvi; non viene condiviso nulla finché non attivi un interruttore qui sotto. **Esci** dimentica l'accesso su questo computer e su ASOP.
+
+- **Condividi i miei progetti con ASOP** invia il tuo elenco Posseduti ad ASOP pochi secondi dopo ogni modifica, così i membri dei tuoi server vedono chi possiede un progetto. Nascondilo per qualsiasi server nella pagina App desktop di ASOP.
+- **Mostra gli avvisi ASOP nell'overlay** mostra un banner in cima allo schermo mentre l'overlay è attivo, quando sta per iniziare un evento a cui ti sei iscritto, qualcuno ti propone uno scambio o si apre una sessione di bottino. Ogni avviso compare una volta, per 8 secondi.
+- **Usa l'elenco delle firme in tempo reale di ASOP** (sotto il decodificatore di scansione) non richiede l'accesso: il decodificatore usa le firme dei giacimenti pubblicate da ASOP, con le correzioni dei suoi membri, e il suo elenco integrato quando ASOP non è raggiungibile.
+
 ## Scheda Configurazione
 
 - **Aspetto** — scegli il tema dell'app (vedi sotto) e la **Dimensione testo** (Piccola, Media o Grande). La dimensione del testo ridimensiona insieme il testo e i controlli che lo circondano, così nulla viene tagliato. Smart Citizen propone di riavviare, perché la nuova dimensione ha effetto all'avvio dell'app.

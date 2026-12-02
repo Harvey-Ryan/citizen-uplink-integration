@@ -41,11 +41,13 @@ Everything. Your localization edits, backups, application settings, and DataForg
 
 ### What goes over the network
 
-Smart Citizen makes outbound network requests in only three circumstances:
+Smart Citizen makes outbound network requests only in these circumstances:
 
 - **Update check** — A small unauthenticated request to `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` approximately once every 6 hours to compare the installed version against the latest GitHub release. Returns release metadata only (tag name, release URL); no Smart Citizen state is sent.
 - **Language downloads** — When you switch to a non-English language, Smart Citizen downloads that language's community-translated `global.ini` from the configured URL (by default the [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub repository). The download is cached locally; nothing from your machine is sent.
 - **User-configured remote sources** — If you have configured a data source pointing at an `http(s)://` URL in the Config tab, Smart Citizen fetches that URL when refreshing source files. Out of the box this only applies to the `global` source's GitHub-raw URL form; the standard configuration since v1.0 reads `base.ini` from your local Data.p4k extraction instead.
+- **ASOP scan signatures** — Only with *Use ASOP's live signature list* turned on (Overlay tab): when the overlay starts, at most once an hour, Smart Citizen downloads the mining signature list and its corrections from ASOP (`asop.f919.org`). Nothing from your machine is sent.
+- **ASOP account** — Only after you sign in in the Overlay tab's *ASOP Terminal* box; see *The ASOP account link* below.
 
 ### The Smart Citizen Overlay
 
@@ -58,6 +60,16 @@ The overlay is off until you start it. While it runs, everything it reads stays 
 
 It never reads the game's memory, never hooks or injects into the game, and never sends input to it.
 
+### The ASOP account link
+
+ASOP (`asop.f919.org`) is a separate service for Star Citizen organisations. Smart Citizen talks to it only after you sign in on the Overlay tab, and only for the switches you turn on there:
+
+- **Sign-in** — you approve a code on ASOP's website. Smart Citizen then keeps a sign-in token, encrypted for your Windows user (Windows DPAPI), in the `asop` folder of your data folder. It is never written to your settings, a settings export or the log. **Sign out** deletes it here and on ASOP; you can also sign the device out on ASOP's Desktop apps page.
+- **Share my owned blueprints with ASOP** — sends the names of your Owned blueprints, and when each changed, to your ASOP account. Members of your servers who can see your events can see them; you can hide them from any server on ASOP.
+- **Show ASOP alerts on the overlay** — while the overlay runs, asks ASOP once a minute for your alerts and tells it which ones were shown.
+
+Nothing else goes to ASOP: not your edits, settings, game files or logs.
+
 ### What Smart Citizen does **not** do
 
 - No telemetry, analytics, or usage reporting of any kind.
@@ -65,6 +77,7 @@ It never reads the game's memory, never hooks or injects into the game, and neve
 - No background data uploads.
 - No automatic crash reporting to a remote server — crash dumps are written **locally only** under `Documents\Smart Citizen\logs\`. If you want to share one for a bug report, you copy and paste the file yourself.
 - No accounts, no login, no remote identity.
+- The one exception to the above is the optional ASOP link: an ASOP sign-in, and only what you turn on there (see *The ASOP account link*).
 
 If you discover behavior that conflicts with the above, please file a bug report at [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues).
 

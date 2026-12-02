@@ -43,11 +43,13 @@ Todo. Tus ediciones de localización, copias de seguridad, configuración de la 
 
 ### Lo que sale por la red
 
-Smart Citizen realiza peticiones de red salientes solo en tres circunstancias:
+Smart Citizen realiza peticiones de red salientes solo en estas circunstancias:
 
 - **Comprobación de actualizaciones**: una pequeña petición sin autenticación a `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` aproximadamente cada 6 horas para comparar la versión instalada con la última publicada en GitHub. Devuelve solo metadatos de la versión (nombre de la etiqueta, URL de la versión); no se envía ningún estado de Smart Citizen.
 - **Descargas de idiomas**: al cambiar a un idioma distinto del inglés, Smart Citizen descarga el `global.ini` traducido por la comunidad para ese idioma desde la URL configurada (por defecto el repositorio de GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). La descarga se guarda en caché localmente; no se envía nada desde tu equipo.
 - **Fuentes remotas configuradas por el usuario**: si has configurado una fuente de datos apuntando a una URL `http(s)://` en la pestaña Configuración, Smart Citizen consulta esa URL al refrescar los archivos de origen. De fábrica esto solo aplica a la forma de URL «GitHub raw» de la fuente `global`; la configuración estándar desde la v1.0 lee `base.ini` de tu extracción local de Data.p4k.
+- **Firmas de escaneo de ASOP** — Solo con *Usar la lista de firmas en vivo de ASOP* activado (pestaña Overlay): al iniciar el overlay, como mucho una vez por hora, Smart Citizen descarga de ASOP (`asop.f919.org`) la lista de firmas de minería y sus correcciones. No se envía nada de tu equipo.
+- **Cuenta de ASOP** — Solo después de iniciar sesión en el recuadro *ASOP Terminal* de la pestaña Overlay; consulta *El vínculo con ASOP* más abajo.
 
 ### La superposición de Smart Citizen
 
@@ -60,6 +62,16 @@ La superposición está apagada hasta que la inicias. Mientras funciona, todo lo
 
 Nunca lee la memoria del juego, nunca se engancha ni se inyecta en el juego y nunca le envía entradas.
 
+### El vínculo con ASOP
+
+ASOP (`asop.f919.org`) es un servicio aparte para organizaciones de Star Citizen. Smart Citizen solo se comunica con él después de que inicies sesión en la pestaña Overlay, y solo para los interruptores que actives allí:
+
+- **Inicio de sesión** — apruebas un código en la web de ASOP. Después, Smart Citizen guarda un token de sesión, cifrado para tu usuario de Windows (Windows DPAPI), en la carpeta `asop` de tu carpeta de datos. Nunca se escribe en tus ajustes, en una exportación de ajustes ni en el registro. **Cerrar sesión** lo borra aquí y en ASOP; también puedes cerrar la sesión del dispositivo en la página Aplicaciones de escritorio de ASOP.
+- **Compartir mis planos con ASOP** — envía a tu cuenta de ASOP los nombres de tus planos poseídos y cuándo cambió cada uno. Los miembros de tus servidores que pueden ver tus eventos pueden verlos; puedes ocultarlos en cualquier servidor desde ASOP.
+- **Mostrar alertas de ASOP en el overlay** — mientras el overlay está activo, pide a ASOP tus alertas una vez por minuto y le indica cuáles se mostraron.
+
+Nada más va a ASOP: ni tus cambios, ni ajustes, archivos del juego o registros.
+
 ### Lo que Smart Citizen **no** hace
 
 - Nada de telemetría, analítica ni informes de uso de ningún tipo.
@@ -67,6 +79,7 @@ Nunca lee la memoria del juego, nunca se engancha ni se inyecta en el juego y nu
 - Sin subidas de datos en segundo plano.
 - Sin informes de errores automáticos a un servidor remoto: los volcados de errores se escriben **solo localmente** bajo `Documents\Smart Citizen\logs\`. Si quieres compartir uno en un informe de error, copias y pegas el archivo tú mismo.
 - Sin cuentas, sin inicio de sesión, sin identidad remota.
+- La única excepción a lo anterior es el vínculo opcional con ASOP: un inicio de sesión en ASOP, y solo lo que actives allí (consulta *El vínculo con ASOP*).
 
 Si descubres un comportamiento que contradiga lo anterior, abre un informe de error en [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues).
 

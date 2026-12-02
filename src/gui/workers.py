@@ -440,6 +440,171 @@ class AsopSignatureFetchWorker(QThread):
         self.finished.emit(rows, source if rows else "builtin")
 
 
+# ASOP account link (D2, D3, D5): the outcomes the three workers below end with.
+ASOP_OK, ASOP_SIGNED_OUT, ASOP_OFFLINE, ASOP_FAILED = "ok", "signed_out", "offline", "failed"
+
+
+def _asop_outcome(exc) -> str:
+    from src.utils.asop_link import AsopSignedOut
+    if isinstance(exc, AsopSignedOut):
+        return ASOP_SIGNED_OUT
+    return ASOP_OFFLINE if getattr(exc, "status", None) == 0 else ASOP_FAILED
+
+
+class AsopLinkWorker(QThread):
+    """Sign in to ASOP with a device code (D2).
+
+    Asks for a code and emits ``code_ready(user code, page address)``, then
+    polls every ``interval`` seconds until the player approves or refuses it
+    on ASOP's website, the code expires or ``requestInterruption()`` (the
+    dialog's Cancel, or closing) stops it. A poll that can't reach ASOP is
+    tried again until the code expires. ``finished(outcome, detail)`` fires
+    once: ``asop_link.LINK_OK`` with the account (token included, never
+    logged), ``LINK_DENIED``/``LINK_EXPIRED`` with ASOP's message, or
+    ``"cancelled"``/``ASOP_OFFLINE``/``ASOP_FAILED`` with a message.
+    """
+
+    code_ready = pyqtSignal(str, str)
+    finished = pyqtSignal(str, object)
+
+    def __init__(self, label: str, app_version: str, request=None, sleep_step: float = 0.25):
+        super().__init__()
+        self._label, self._version = label, app_version
+        self._request = request
+        self._step = sleep_step
+
+    def _wait(self, seconds: float) -> bool:
+        """Sleep *seconds*; False when interrupted meanwhile."""
+        import time
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            if self.isInterruptionRequested():
+                return False
+            time.sleep(min(self._step, max(end - time.monotonic(), 0)))
+        return not self.isInterruptionRequested()
+
+    def run(self):
+        import time
+        from src.utils import asop_link
+        kw = {"request": self._request} if self._request else {}
+        try:
+            code = asop_link.start_link(self._label, self._version, **kw)
+        except Exception as exc:  # noqa: BLE001
+            logger.info("ASOP: sign-in could not start: %s", exc)
+            self.finished.emit(_asop_outcome(exc), str(exc))
+            return
+        self.code_ready.emit(code["userCode"], asop_link.link_page_url(code["userCode"]))
+        deadline = time.monotonic() + code["expiresIn"]
+        offline_logged = False
+        while time.monotonic() < deadline:
+            if not self._wait(code["interval"]):
+                self.finished.emit("cancelled", "")
+                return
+            try:
+                outcome, detail = asop_link.poll_link(code["deviceCode"], **kw)
+            except Exception as exc:  # noqa: BLE001 - offline for a moment: keep polling
+                if not offline_logged:
+                    logger.info("ASOP: sign-in poll failed, still trying: %s", exc)
+                    offline_logged = True
+                continue
+            if outcome != asop_link.LINK_PENDING:
+                if outcome == asop_link.LINK_OK:
+                    logger.info("ASOP: signed in as %s", detail.get("username") or "?")
+                self.finished.emit(outcome, detail)
+                return
+        self.finished.emit(asop_link.LINK_EXPIRED, "")
+
+
+class AsopBlueprintSyncWorker(QThread):
+    """Upload the Owned set's changes to ASOP (D3, ``asop_blueprint_sync``).
+
+    *owned* maps each name sent to ASOP to the name shown (None sends only
+    what already waits). ``finished(outcome, totals)`` fires once:
+    ``ASOP_OK`` with ``asop_blueprint_sync.sync``'s totals, ``ASOP_SIGNED_OUT``
+    when the token stopped working, ``ASOP_OFFLINE`` or ``ASOP_FAILED``
+    (what waits is kept for the next sync).
+    """
+
+    finished = pyqtSignal(str, dict)
+
+    def __init__(self, state_path, token: str, account: str, owned, source: str = "MANUAL",
+                 request=None):
+        super().__init__()
+        self._args = (state_path, token, account, owned, source)
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_blueprint_sync
+        kw = {"request": self._request} if self._request else {}
+        try:
+            totals = asop_blueprint_sync.sync(*self._args, **kw)
+        except Exception as exc:  # noqa: BLE001 - kept for the next sync
+            outcome = _asop_outcome(exc)
+            # ASOP's own refusals and offline are normal; anything else is a bug.
+            log = logger.info if hasattr(exc, "status") else logger.warning
+            log("ASOP: blueprint sync not done (%s): %s", outcome, exc)
+            self.finished.emit(outcome, {})
+            return
+        if totals["sent"]:
+            logger.info("ASOP: sent %d blueprint changes (%d applied, %d not matched, %d refused)",
+                        totals["sent"], totals["applied"], totals["unresolved"], totals["rejected"])
+        self.finished.emit(ASOP_OK, totals)
+
+
+class AsopAlertsWorker(QThread):
+    """Acknowledge the alerts shown since the last poll, then read the
+    current ones (D5). ``finished(outcome, alerts)`` fires once, with
+    ``asop_alerts.OverlayAlert`` items on ``ASOP_OK`` and none otherwise; an
+    ack that fails is dropped (the banner shows an alert once a session
+    anyway)."""
+
+    finished = pyqtSignal(str, list)
+
+    def __init__(self, token: str, acks=(), request=None):
+        super().__init__()
+        self._token, self._acks = token, list(acks)
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_alerts, asop_link
+        request = self._request or asop_link.request_json
+        try:
+            for alert_id in self._acks:
+                try:
+                    request("POST", "/alerts/ack", token=self._token, body={"id": alert_id})
+                except asop_link.AsopSignedOut:
+                    raise
+                except asop_link.AsopError as exc:
+                    logger.info("ASOP: alert not acknowledged: %s", exc)
+            alerts = asop_alerts.parse_alerts(request("GET", "/alerts", token=self._token))
+        except Exception as exc:  # noqa: BLE001 - offline is normal
+            outcome = _asop_outcome(exc)
+            logger.info("ASOP: alerts not read (%s): %s", outcome, exc)
+            self.finished.emit(outcome, [])
+            return
+        self.finished.emit(ASOP_OK, alerts)
+
+
+class AsopSignOutWorker(QThread):
+    """Revoke a token on ASOP after the player signed out here. The app has
+    already forgotten it, so a failure (offline) is only logged: the token
+    also stops working after 90 idle days, and the website can sign it out."""
+
+    finished = pyqtSignal()
+
+    def __init__(self, token: str, request=None):
+        super().__init__()
+        self._token, self._request = token, request
+
+    def run(self):
+        from src.utils import asop_link
+        try:
+            asop_link.sign_out(self._token, **({"request": self._request} if self._request else {}))
+        except Exception as exc:  # noqa: BLE001
+            logger.info("ASOP: sign-out not sent (%s); sign the device out on ASOP's website", exc)
+        self.finished.emit()
+
+
 class LanguageBaseDownloadWorker(QThread):
     """Fetch a language's global.ini to its per-language base.ini path.
 

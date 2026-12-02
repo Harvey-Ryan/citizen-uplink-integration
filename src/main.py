@@ -48,6 +48,11 @@ logging.basicConfig(
     ]
 )
 
+# ASOP sign-in secrets never reach a log line, whichever handler writes it.
+from src.utils.asop_link import install_log_redaction  # noqa: E402
+
+install_log_redaction()
+
 logger = logging.getLogger(__name__)
 
 

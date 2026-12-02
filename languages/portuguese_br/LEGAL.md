@@ -43,11 +43,13 @@ Tudo. Suas edições de localização, backups, configurações do app e cache d
 
 ### O que passa pela rede
 
-O Smart Citizen faz requisições de rede de saída em apenas três circunstâncias:
+O Smart Citizen faz requisições de rede de saída apenas nestas circunstâncias:
 
 - **Verificação de atualização**: uma pequena requisição não autenticada para `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`, aproximadamente a cada 6 horas, para comparar a versão instalada com o release mais recente do GitHub. Retorna apenas metadados do release (nome da tag, URL); nenhum estado do Smart Citizen é enviado.
 - **Download de idiomas**: quando você troca para um idioma diferente do inglês, o Smart Citizen baixa o `global.ini` traduzido pela comunidade para aquele idioma a partir da URL configurada (por padrão, o repositório GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). O download fica em cache local; nada da sua máquina é enviado.
 - **Fontes remotas configuradas pelo usuário**: se você configurou uma fonte de dados apontando para uma URL `http(s)://` na aba Config, o Smart Citizen consulta essa URL ao atualizar os arquivos de fontes. De fábrica, isso só se aplica à forma de URL GitHub-raw da fonte `global`; a configuração padrão desde a v1.0 lê o `base.ini` da sua extração local do Data.p4k.
+- **Assinaturas de varredura da ASOP** — Só com *Usar a lista de assinaturas ao vivo da ASOP* ligado (aba Overlay): quando o overlay inicia, no máximo uma vez por hora, o Smart Citizen baixa da ASOP (`asop.f919.org`) a lista de assinaturas de mineração e suas correções. Nada do seu computador é enviado.
+- **Conta da ASOP** — Só depois que você entra no quadro *ASOP Terminal* da aba Overlay; veja *A ligação com a ASOP* abaixo.
 
 ### A sobreposição do Smart Citizen
 
@@ -60,6 +62,16 @@ A sobreposição fica desligada até você iniciá-la. Enquanto ela roda, tudo o
 
 Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca envia entradas para ele.
 
+### A ligação com a ASOP
+
+A ASOP (`asop.f919.org`) é um serviço à parte para organizações de Star Citizen. O Smart Citizen só fala com ela depois que você entra na aba Overlay, e só para os interruptores que você liga ali:
+
+- **Login** — você aprova um código no site da ASOP. Depois o Smart Citizen guarda um token de login, criptografado para o seu usuário do Windows (Windows DPAPI), na pasta `asop` da sua pasta de dados. Ele nunca é gravado nas suas configurações, numa exportação de configurações nem no log. **Sair** o apaga aqui e na ASOP; você também pode desconectar o dispositivo na página Apps para desktop da ASOP.
+- **Compartilhar meus projetos com a ASOP** — envia à sua conta da ASOP os nomes dos seus projetos possuídos e quando cada um mudou. Membros dos seus servidores que veem seus eventos podem vê-los; você pode ocultá-los de qualquer servidor na ASOP.
+- **Mostrar alertas da ASOP no overlay** — enquanto o overlay está ativo, pede à ASOP seus alertas uma vez por minuto e informa quais foram mostrados.
+
+Nada mais vai para a ASOP: nem suas edições, configurações, arquivos do jogo ou logs.
+
 ### O que o Smart Citizen **não** faz
 
 - Nenhuma telemetria, análise ou relatório de uso de qualquer tipo.
@@ -67,6 +79,7 @@ Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca
 - Nenhum envio de dados em segundo plano.
 - Nenhum relatório automático de travamento para servidor remoto: os relatórios de travamento são gravados **somente localmente** em `Documents\Smart Citizen\logs\`. Se quiser compartilhar um em um relatório de bug, é você quem copia e cola o arquivo.
 - Nenhuma conta, nenhum login, nenhuma identidade remota.
+- A única exceção ao que está acima é a ligação opcional com a ASOP: um login na ASOP, e só o que você liga ali (veja *A ligação com a ASOP*).
 
 Se você descobrir um comportamento que contrarie o que está acima, registre um bug em [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues).
 

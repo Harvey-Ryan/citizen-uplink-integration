@@ -3859,6 +3859,46 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "Das kann kein Tastenkürzel sein. Halte Strg, Alt oder Win mit einem Buchstaben, einer Ziffer, einem Symbol, der Leertaste, Tab oder einer Navigationstaste (Pfeile, Pos1, Ende, Bild auf/ab, Einfg, Entf), auf Wunsch auch Umschalt. Eine F-Taste oder Pause geht auch allein."
+    },
+    "asop_group": {
+      "ht": "",
+      "at": "ASOP Terminal"
+    },
+    "asop_signed_out": {
+      "ht": "",
+      "at": "Nicht angemeldet. Melde dich mit deinem ASOP-Konto an, um deine Blaupausen zu teilen und ASOP-Hinweise im Overlay zu sehen."
+    },
+    "asop_signed_in": {
+      "ht": "",
+      "at": "Bei ASOP angemeldet als {name}."
+    },
+    "asop_signing_in": {
+      "ht": "",
+      "at": "Warte darauf, dass du die Anmeldung auf der ASOP-Website bestätigst..."
+    },
+    "asop_sign_in": {
+      "ht": "",
+      "at": "Anmelden"
+    },
+    "asop_sign_out": {
+      "ht": "",
+      "at": "Abmelden"
+    },
+    "asop_blueprint_sync": {
+      "ht": "",
+      "at": "Meine Blaupausen mit ASOP teilen"
+    },
+    "asop_blueprint_sync_hint": {
+      "ht": "",
+      "at": "Lädt deine Besitzliste in dein ASOP-Konto hoch, damit Mitglieder deiner Server sehen, wer eine Blaupause besitzt. Auf ASOPs Seite „Desktop-Apps“ kannst du sie für jeden Server ausblenden."
+    },
+    "asop_alerts": {
+      "ht": "",
+      "at": "ASOP-Hinweise im Overlay anzeigen"
+    },
+    "asop_alerts_hint": {
+      "ht": "",
+      "at": "Während das Overlay läuft, zeigt ein Banner, wenn ein Event, für das du dich angemeldet hast, gleich beginnt, jemand dir einen Handel anbietet oder eine Beuteverteilung startet. Einmal pro Minute geprüft."
     }
   },
   "shader_cache": {
@@ -3913,6 +3953,56 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen läuft. Schließe zuerst das Spiel: Es hält den Shader-Cache geöffnet, ein Löschen jetzt würde ihn nur halb entfernen."
+    }
+  },
+  "asop": {
+    "sign_in_title": {
+      "ht": "",
+      "at": "Bei ASOP anmelden"
+    },
+    "sign_in_body": {
+      "ht": "",
+      "at": "Dein Browser öffnet ASOP. Melde dich dort an, prüfe, dass dieser Code angezeigt wird, und bestätige ihn:"
+    },
+    "sign_in_hint": {
+      "ht": "",
+      "at": "Dieses Fenster schließt sich, sobald du bestätigst. Der Code gilt 10 Minuten."
+    },
+    "sign_in_open": {
+      "ht": "",
+      "at": "ASOP erneut öffnen"
+    },
+    "signed_in": {
+      "ht": "",
+      "at": "Bei ASOP angemeldet als {name}."
+    },
+    "signed_in_session_only": {
+      "ht": "",
+      "at": "Nur für diese Sitzung bei ASOP angemeldet: Die Anmeldung konnte nicht gespeichert werden."
+    },
+    "sign_in_refused": {
+      "ht": "",
+      "at": "Die Anmeldung wurde auf der ASOP-Website abgelehnt."
+    },
+    "sign_in_expired": {
+      "ht": "",
+      "at": "Der Anmeldecode ist abgelaufen. Klicke im Overlay-Tab auf Anmelden, um einen neuen zu erhalten."
+    },
+    "sign_in_failed": {
+      "ht": "",
+      "at": "ASOP ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "signed_out": {
+      "ht": "",
+      "at": "Von ASOP abgemeldet."
+    },
+    "signed_out_remote": {
+      "ht": "",
+      "at": "Dieser Computer ist nicht mehr bei ASOP angemeldet. Melde dich im Overlay-Tab erneut an."
+    },
+    "blueprints_sent": {
+      "ht": "",
+      "at": "{count} Blaupausen-Änderung(en) an ASOP gesendet."
     }
   }
 }
