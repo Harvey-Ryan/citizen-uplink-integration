@@ -63,8 +63,11 @@ def _first_heading(doc: Path, marks: str) -> str:
 
 # HELP.md is told apart by its title. ABOUT.md's title is "Smart Citizen" in
 # both languages, so the About tab is told apart by its first section.
-ENGLISH_HELP = _first_heading(REPO / "docs" / "HELP.md", "#")
-GERMAN_HELP = _first_heading(GERMAN / "HELP.md", "#")
+# ASOP Overlay: the Help panel shows HELP.md with the edition's name
+# (edition.rebrand_text), so its title is read the same way.
+from src.utils.edition import rebrand_text as _rebrand  # noqa: E402
+ENGLISH_HELP = _rebrand(_first_heading(REPO / "docs" / "HELP.md", "#"))
+GERMAN_HELP = _rebrand(_first_heading(GERMAN / "HELP.md", "#"))
 ENGLISH_ABOUT = _first_heading(REPO / "docs" / "ABOUT.md", "##")
 GERMAN_ABOUT = _first_heading(GERMAN / "ABOUT.md", "##")
 

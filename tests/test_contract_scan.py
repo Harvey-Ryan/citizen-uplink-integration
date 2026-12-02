@@ -458,12 +458,12 @@ class TestTheFailureReachesTheUser:
         assert i18n.tr("extract.contract_scan_failed", skipped=2, total=3, first="x: Error") == (
             "Enhancement generation stopped because 2 of 3 contracts could not be read. Your "
             "existing enhancements are unchanged. Please report this, as it is usually a fault "
-            "in Smart Citizen.\n\nThe first contract:\nx: Error"
+            "in ASOP Overlay.\n\nThe first contract:\nx: Error"
         )
         assert i18n.tr("extract.contract_scan_stopped", first="OSError: x") == (
             "Enhancement generation stopped because the contract scan ended with an error. Your "
             "existing enhancements are unchanged. Please report this, as it is usually a fault "
-            "in Smart Citizen.\n\nThe error:\nOSError: x"
+            "in ASOP Overlay.\n\nThe error:\nOSError: x"
         )
 
     @pytest.mark.parametrize("key", sorted(_KEY_FIELDS))

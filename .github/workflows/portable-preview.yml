@@ -101,8 +101,8 @@ jobs:
         id: artifact
         shell: pwsh
         run: |
-          $version = (Get-Content VERSION.TXT).Trim()
-          $zip = "dist/SmartCitizen-Portable-v${version}.zip"
+          $version = (Get-Content ASOP_VERSION.TXT).Trim()
+          $zip = "dist/ASOPOverlay-Portable-v${version}.zip"
           if (-not (Test-Path $zip)) {
             Write-Error "Portable zip not found at $zip"
             Get-ChildItem dist -Recurse -Depth 2 | ForEach-Object { Write-Host $_.FullName }

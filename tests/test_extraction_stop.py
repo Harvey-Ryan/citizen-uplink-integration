@@ -1922,7 +1922,7 @@ class TestUnusableCacheFolderAtStart:
             started = MainWindow._run_dataforge_extraction(me)
         self._reported_once(me, box, caplog, self._unusable(folder, reason), str(error), started)
         assert box.warning.call_args.args[2] == (
-            f"Smart Citizen could not use the DataForge cache folder:\n{folder}\n\n{reason}\n\n"
+            f"ASOP Overlay could not use the DataForge cache folder:\n{folder}\n\n{reason}\n\n"
             "The extraction did not start, so nothing was changed.")
 
     def test_a_real_refusal(self, tmp_profile, caplog, box):

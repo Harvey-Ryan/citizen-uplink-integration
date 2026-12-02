@@ -326,7 +326,7 @@ end;
 # types one), and the parent of that is the wrong folder.
 
 _SC_WRITE_START = re.compile(r"^  FinalPath := SCDirectoryPage\.Values\[0\];$", re.M)
-_SC_WRITE_LOG = "    Log('Saved sc_directory to registry (Smart Citizen + legacy nodes): ' + FinalPath);"
+_SC_WRITE_LOG = "    Log('Saved sc_directory to registry (ASOP Overlay node): ' + FinalPath);"
 
 
 def _sc_write_block(source):

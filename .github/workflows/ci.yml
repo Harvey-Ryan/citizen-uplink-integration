@@ -87,7 +87,7 @@ jobs:
         # versioned) so installed shortcuts survive version updates (#104).
         shell: pwsh
         run: |
-          $exe = "dist/SmartCitizen/SmartCitizen.exe"
+          $exe = "dist/ASOPOverlay/ASOPOverlay.exe"
           if (-not (Test-Path $exe)) {
             Write-Error "Expected build artifact not found: $exe"
             Get-ChildItem dist -Recurse -Depth 2 | ForEach-Object { Write-Host $_.FullName }
@@ -103,7 +103,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: smartcitizen-onedir-${{ github.sha }}
-          path: dist/SmartCitizen/
+          name: asop-overlay-onedir-${{ github.sha }}
+          path: dist/ASOPOverlay/
           retention-days: 7
           if-no-files-found: error

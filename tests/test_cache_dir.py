@@ -116,7 +116,7 @@ class TestRegistryModeDefault:
         fake_local = tmp_path / "LocalAppData"
         monkeypatch.setenv("LOCALAPPDATA", str(fake_local))
         path = AppSettings.get_dataforge_cache_dir()
-        assert path == fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        assert path == fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         assert path.exists(), "get_dataforge_cache_dir should mkdir on the leaf"
 
     def test_base_resolver_strips_channel(self, json_backend, registry_mode, monkeypatch, tmp_path):
@@ -125,7 +125,7 @@ class TestRegistryModeDefault:
         rather than a per-channel leaf."""
         fake_local = tmp_path / "LocalAppData"
         monkeypatch.setenv("LOCALAPPDATA", str(fake_local))
-        assert AppSettings.get_dataforge_cache_base() == fake_local / "Smart Citizen"
+        assert AppSettings.get_dataforge_cache_base() == fake_local / "ASOP Overlay"
 
     def test_the_default_base_is_named_with_an_override_set(
         self, json_backend, registry_mode, monkeypatch, tmp_path
@@ -135,9 +135,9 @@ class TestRegistryModeDefault:
         fake_local = tmp_path / "LocalAppData"
         monkeypatch.setenv("LOCALAPPDATA", str(fake_local))
         AppSettings.set_cache_dir(tmp_path / "ssd-cache")
-        assert AppSettings.get_default_dataforge_cache_base() == fake_local / "Smart Citizen"
+        assert AppSettings.get_default_dataforge_cache_base() == fake_local / "ASOP Overlay"
         AppSettings.set_cache_dir(None)
-        assert AppSettings.get_dataforge_cache_base() == fake_local / "Smart Citizen"
+        assert AppSettings.get_dataforge_cache_base() == fake_local / "ASOP Overlay"
         assert not fake_local.exists()
 
 
@@ -268,7 +268,7 @@ class TestMigrateRespectsConfiguredCacheDir:
 
         assert _has_stamp(cache), "configured cache must stay put"
         assert AppSettings.get_pending_cache_cleanup() == ""
-        stray = tmp_path / "LocalAppData" / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        stray = tmp_path / "LocalAppData" / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         assert not _has_stamp(stray), "must not be dragged back to LOCALAPPDATA"
 
     @pytest.mark.parametrize("destination_state", ["empty", "stamped", "partial"])
@@ -349,7 +349,7 @@ class TestMigrateRespectsConfiguredCacheDir:
 
         AppSettings.migrate_dataforge_cache_to_local()
 
-        dest = fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        dest = fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         assert _has_stamp(dest)
         assert not old.exists()
         assert not (dest / "dataforge").exists(), "must rename, not nest inside dest"
@@ -365,7 +365,7 @@ class TestMigrateRespectsConfiguredCacheDir:
 
         old = _seed_cache(tmp_path / "userdata" / "LIVE" / "cache" / "dataforge", "old")
         dest = _seed_cache(
-            fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge", "new"
+            fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge", "new"
         )
 
         AppSettings.migrate_dataforge_cache_to_local()
@@ -383,7 +383,7 @@ class TestMigrateRespectsConfiguredCacheDir:
         AppSettings.migrate_dataforge_cache_to_local()
         AppSettings.migrate_dataforge_cache_to_local()
 
-        dest = fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        dest = fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         assert _has_stamp(dest)
         assert not (dest / "dataforge").exists()
 
@@ -408,7 +408,7 @@ class TestMigrateDoesNotDestroyCache:
         AppSettings.set_user_data_dir(tmp_path / "userdata")
 
         old = _seed_cache(tmp_path / "userdata" / "LIVE" / "cache" / "dataforge", "good")
-        dest = fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        dest = fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "partial.xml").write_text("<x/>")
 
@@ -432,7 +432,7 @@ class TestMigrateDoesNotDestroyCache:
         AppSettings.set_user_data_dir(tmp_path / "userdata")
 
         old = _seed_cache(tmp_path / "userdata" / "LIVE" / "cache" / "dataforge", "good")
-        dest = fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        dest = fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         staging = dest.with_name("dataforge.migrating")
 
         def exploding_move(src, dst):
@@ -475,7 +475,7 @@ class TestMigrateDoesNotDestroyCache:
 
         AppSettings.migrate_dataforge_cache_to_local()
 
-        dest = fake_local / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        dest = fake_local / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         assert _has_stamp(dest), "retry should complete the migration"
         assert (dest / P4K_MTIME_STAMP).read_text() == "good"
         assert not old.exists()
@@ -525,7 +525,7 @@ class TestCachePathDoesNotCreate:
     def test_registry_default(self, json_backend, registry_mode, monkeypatch, tmp_path):
         monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "LocalAppData"))
         self._named_then_made(
-            tmp_path / "LocalAppData" / "Smart Citizen" / "LIVE" / "cache" / "dataforge")
+            tmp_path / "LocalAppData" / "ASOP Overlay" / "LIVE" / "cache" / "dataforge")
 
     def test_override(self, json_backend, registry_mode, tmp_path):
         AppSettings.set_cache_dir(tmp_path / "fast-ssd")

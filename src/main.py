@@ -33,6 +33,7 @@ from src.gui.theme import apply_theme, load_application_fonts
 from src.utils.version import get_version
 from src.utils.settings import AppSettings
 from src.utils import i18n
+from src.utils import edition, edition_import
 from src.utils.ui_scale import apply_font_size_env
 
 # TODO: LOG_LEVEL only honors the value 'DEBUG'; any other level name
@@ -58,7 +59,10 @@ logger = logging.getLogger(__name__)
 
 def main():
     """Application entry point."""
-    logger.info(f"Starting Smart Citizen v{get_version()}")
+    logger.info(
+        f"Starting {edition.PRODUCT_NAME} v{edition.get_edition_version()} "
+        f"(Smart Citizen {get_version()})"
+    )
 
     # Portable mode: swap the JSON backend in BEFORE any AppSettings
     # accessor runs. No-op in registry mode (the default). Must run
@@ -86,17 +90,14 @@ def main():
     from src.utils import build_mode
     installer_data_move = None
     if not build_mode.IS_PORTABLE:
-        # Move HKCU\Software\Osiris DevWorks\SC Localization Editor → Smart Citizen
-        # on first launch after 0.9.2 (idempotent via marker). Must run FIRST —
-        # every subsequent AppSettings call reads QSettings under the new node,
-        # so if the legacy settings haven't been copied over yet the app sees
-        # an empty registry and loses the user's saved paths / theme / etc.
-        AppSettings.migrate_registry_appname()
-
-        # Rename Documents\SC Localization Editor\ → Documents\Smart Citizen\ on
-        # first run after the 0.9.0 rebrand (idempotent). Must run before any
-        # path-resolving setting is touched.
-        AppSettings.migrate_docs_folder_rename()
+        # ASOP Overlay: upstream's rebrand migrators (migrate_registry_appname,
+        # migrate_docs_folder_rename, migrate_data_to_documents) move Smart
+        # Citizen's and SC Localization Editor's own folders and registry
+        # nodes, which this edition must never touch, so they don't run.
+        # Instead the first start copies an existing Smart Citizen install
+        # (settings and string overrides; Smart Citizen is only read). Before
+        # the migrators below, so they work on the copied settings.
+        edition_import.import_from_smart_citizen()
 
         # Migrate legacy settings to new data source format
         AppSettings.migrate_legacy_settings()
@@ -125,9 +126,6 @@ def main():
         # Move DataForge XML cache from Documents → AppData\Local (idempotent).
         # Runs after channel-layout migration so get_active_channel() is settled.
         AppSettings.migrate_dataforge_cache_to_local()
-
-        # Move user data files from old AppData location to Documents (idempotent)
-        AppSettings.migrate_data_to_documents()
 
         # 2.1: the #166 "route" mission-detail toggle became the Mission Titles
         # Tag Builder tab; carry a user's off-state into the new config (once).
@@ -175,7 +173,7 @@ def main():
     # instead of the Python interpreter icon.
     if sys.platform == 'win32':
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-            'OsirisDevWorks.SmartCitizen'
+            edition.APP_USER_MODEL_ID
         )
 
     # Load UI strings for the selected language before any window is built.

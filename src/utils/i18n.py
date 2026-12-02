@@ -101,6 +101,27 @@ def _deep_merge(base: dict, overlay: dict) -> None:
             base[k] = v
 
 
+def _rebrand(node: dict, prefix: str = "") -> None:
+    """ASOP Overlay: swap Smart Citizen's name for the edition's in every
+    loaded string, in place, except the keys that name upstream itself
+    (``edition.REBRAND_KEEP_KEYS``). The ui.json files stay upstream's, so
+    upstream wording changes merge without edits."""
+    from src.utils import edition
+    for k, v in list(node.items()):
+        path = f"{prefix}.{k}" if prefix else k
+        if path in edition.REBRAND_KEEP_KEYS:
+            continue
+        if isinstance(v, str):
+            node[k] = edition.rebrand_text(v)
+        elif _is_leaf(v):
+            node[k] = {
+                part: edition.rebrand_text(text) if isinstance(text, str) else text
+                for part, text in v.items()
+            }
+        elif isinstance(v, dict):
+            _rebrand(v, path)
+
+
 def set_language(lang: str) -> None:
     """Switch the active UI language.
 
@@ -111,6 +132,7 @@ def set_language(lang: str) -> None:
     new_strings = _load_file(_DEFAULT_LANG)
     if lang != _DEFAULT_LANG:
         _deep_merge(new_strings, _load_file(lang))
+    _rebrand(new_strings)
     _current_lang = lang
     _strings = new_strings
     logger.debug(f"i18n: UI language set to {lang!r}")

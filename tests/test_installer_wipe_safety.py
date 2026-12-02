@@ -321,11 +321,10 @@ def test_no_program_is_started_to_delete_folders():
 # is added here.
 _INSTALL_DELETE = [
     'Type: filesandordirs; Name: "{app}\\*"; Check: InstallDirMayBeEmptied',
-    'Type: files; Name: "{app}\\SmartCitizen.exe"',
+    # ASOP Overlay: only its own program. Smart Citizen's program names are
+    # another app's here, so a folder holding them gets a folder of its own.
+    'Type: files; Name: "{app}\\ASOPOverlay.exe"',
     'Type: filesandordirs; Name: "{app}\\_internal"',
-    'Type: files; Name: "{app}\\SmartCitizen-v?.?.?.exe"',
-    'Type: files; Name: "{app}\\SCLocalizationEditor.exe"',
-    'Type: files; Name: "{app}\\SCLocalizationEditor-v?.?.?.exe"',
 ]
 _INSTALL_DELETE_ENTRY = re.compile(
     r'^Type: (?P<type>files|filesandordirs); Name: "\{app\}\\(?P<name>[^"]+)"'
@@ -590,10 +589,10 @@ class Case:
 
 # What InstallDirMayBeEmptied logs for each answer (#454).
 _INSTALL_LOG = {
-    "whole": "is Smart Citizen's own folder, so it is emptied",
+    "whole": "is ASOP Overlay's own folder, so it is emptied",
     "narrow": (
-        "only Smart Citizen's own files there are deleted, "
-        "because it holds files Smart Citizen did not install"
+        "only ASOP Overlay's own files there are deleted, "
+        "because it holds files ASOP Overlay did not install"
     ),
 }
 # The data file an install-refill case puts in its install folder between the two
@@ -605,7 +604,7 @@ _TEXT_ONLY_KINDS = ("reason", "install-reason")
 # installer.iss's AppFolderName and MaxInstallDirLength, the folder the guard adds
 # and Setup's own length limit, pinned to the installer by
 # test_install_folder_name_matches_setup and test_the_guard_stops_only_where_it_must.
-_OWN = "Smart Citizen"
+_OWN = "ASOP Overlay"
 _MAX_DIR = 240
 
 
@@ -694,7 +693,7 @@ def _cases(t):
         "{r}/Misc/cache/keep.txt",
     ]
     for name, root, override in (
-        ("default data folder", "Docs/Smart Citizen", False),
+        ("default data folder", "Docs/ASOP Overlay", False),
         ("data folder from the registry", "MyData", True),
     ):
         add(
@@ -795,7 +794,7 @@ def _cases(t):
         [e.format(r="App") for e in refused],
         "App",
         override=True,
-        log="it is the folder Smart Citizen is installed in",
+        log="it is the folder ASOP Overlay is installed in",
     )
 
     # CleanPerChannelCaches on its own.
@@ -935,71 +934,60 @@ def _cases(t):
         log = _INSTALL_LOG[expect]
         add(f"install: {name}", "install", entries, target, expect=expect, log=log, **kwargs)
 
-    # Every layout a release has installed is emptied, and so is a folder with
-    # nothing in it yet.
+    # ASOP Overlay's own layout is emptied, and so is a folder with nothing in
+    # it yet. Smart Citizen's layouts are another app's here: the guard gives
+    # ASOP Overlay a folder of its own beside them, and none of their files go.
     install("a missing folder is emptied", [], "whole")
     install("an empty folder is emptied", ["Inst/"], "whole")
     for name, items in (
-        ("2.x", ["SmartCitizen.exe", *internal, *uninstaller]),
-        ("1.x", ["SmartCitizen-v1.4.2.exe", *internal, *uninstaller]),
-        (
-            "0.1.1 to 0.6, flat",
-            ["SCLocalizationEditor-v0.1.0.exe", "SCLocalizationEditor-v0.6.0.exe", *uninstaller],
-        ),
-        (
-            "0.7 to 0.8, with a flat program left",
-            ["SCLocalizationEditor-v0.6.0.exe", "SCLocalizationEditor-v0.8.2.exe", *internal]
-            + uninstaller,
-        ),
-        ("0.1.0", ["SCLocalizationEditor.exe", *internal]),
+        ("ASOP Overlay", ["ASOPOverlay.exe", *internal, *uninstaller]),
         ("leftovers with no program", [*internal, *uninstaller]),
-        ("any case", ["SMARTCITIZEN.EXE", "_INTERNAL/x.pyd", "UNINS000.DAT"]),
+        ("any case", ["ASOPOVERLAY.EXE", "_INTERNAL/x.pyd", "UNINS000.DAT"]),
     ):
         install(f"{name} is emptied", under("Inst", items), "whole", gone=top("Inst", items))
+    for name, items in (
+        ("Smart Citizen 2.x", ["SmartCitizen.exe", *internal, *uninstaller]),
+        ("Smart Citizen 1.x", ["SmartCitizen-v1.4.2.exe", *internal, *uninstaller]),
+        ("SC Localization Editor 0.1.0", ["SCLocalizationEditor.exe", *internal]),
+    ):
+        moved_away(f"{name} is not ASOP Overlay's install", under("Inst", items))
     install(
         "an _internal link is removed, not entered",
-        ["Inst/SmartCitizen.exe", "Elsewhere/keep.txt"],
+        ["Inst/ASOPOverlay.exe", "Elsewhere/keep.txt"],
         "whole",
-        gone=["Inst/SmartCitizen.exe", "Inst/_internal"],
+        gone=["Inst/ASOPOverlay.exe", "Inst/_internal"],
         links=[("Inst/_internal", "Elsewhere")],
     )
 
-    # Anything else in the previous install's folder: only Smart Citizen's own
+    # Anything else in the previous install's folder: only ASOP Overlay's own
     # names go.
-    own = ["SmartCitizen.exe", "_internal"]
+    own = ["ASOPOverlay.exe", "_internal"]
     install(
-        "a shared folder keeps everything that is not Smart Citizen's",
-        under("Inst", ["SmartCitizen.exe", *internal, *uninstaller, "Game/game.exe"])
+        "a shared folder keeps everything that is not ASOP Overlay's",
+        under("Inst", ["ASOPOverlay.exe", *internal, *uninstaller, "Game/game.exe"])
         + under("Inst", ["Game/data.pak", "notes.txt", "Other.exe"])
         + under("Inst", ["unins001.exe", "unins001.dat"]),
         "narrow",
         gone=under("Inst", own),
         previous="Inst",
     )
-    programs = [
+    upstream_programs = [
         "SmartCitizen.exe",
         "SmartCitizen-v1.4.2.exe",
         "SCLocalizationEditor.exe",
         "SCLocalizationEditor-v0.6.0.exe",
     ]
     install(
-        "every version's program goes, in any folder",
-        under("Inst", [*programs, "Game/game.exe"]),
+        "Smart Citizen's programs stay beside ASOP Overlay",
+        under("Inst", ["ASOPOverlay.exe", *upstream_programs, "Game/game.exe"]),
         "narrow",
-        gone=under("Inst", programs),
+        gone=["Inst/ASOPOverlay.exe"],
         previous="Inst",
     )
-    install(
-        "an old install among other programs keeps its uninstaller",
-        under("Inst", ["SmartCitizen-v1.4.2.exe", *internal, *uninstaller, "Game/x.exe"]),
-        "narrow",
-        gone=under("Inst", ["SmartCitizen-v1.4.2.exe", "_internal"]),
-        previous="Inst",
-    )
-    data = "Docs/Smart Citizen"
+    data = "Docs/ASOP Overlay"
     install(
         "the data folder used as the install folder keeps the data",
-        under(data, ["SmartCitizen.exe", *internal, "LIVE/user.ini"])
+        under(data, ["ASOPOverlay.exe", *internal, "LIVE/user.ini"])
         + under(data, ["LIVE/backups/global.ini.bak_1", "logs/crash_1.log"]),
         "narrow",
         target=data,
@@ -1008,41 +996,41 @@ def _cases(t):
     )
     install(
         "the data folder with only loose files keeps them",
-        under(data, ["SmartCitizen.exe", "notes.txt"]),
+        under(data, ["ASOPOverlay.exe", "notes.txt"]),
         "narrow",
         target=data,
-        gone=[f"{data}/SmartCitizen.exe"],
+        gone=[f"{data}/ASOPOverlay.exe"],
         previous=data,
     )
     named = _OWN
     install(
-        "a folder named Smart Citizen keeps loose files Smart Citizen did not install",
-        under(named, ["SmartCitizen.exe", *internal, *uninstaller, "notes.txt", "desktop.ini"]),
+        "a folder named ASOP Overlay keeps loose files ASOP Overlay did not install",
+        under(named, ["ASOPOverlay.exe", *internal, *uninstaller, "notes.txt", "desktop.ini"]),
         "narrow",
         target=named,
         gone=under(named, own),
         previous=named,
     )
-    legacy = "SC Localization Editor"
+    upstream = "Smart Citizen"
     install(
-        "a folder named SC Localization Editor keeps loose files",
-        under(legacy, ["SCLocalizationEditor-v0.8.2.exe", *internal, "old.log"]),
+        "Smart Citizen's install folder as the previous one keeps Smart Citizen",
+        under(upstream, ["SmartCitizen.exe", *internal, "old.log"]),
         "narrow",
-        target=legacy,
-        gone=under(legacy, ["SCLocalizationEditor-v0.8.2.exe", "_internal"]),
-        previous=legacy,
+        target=upstream,
+        gone=[f"{upstream}/_internal"],
+        previous=upstream,
     )
     install(
-        "a folder named Smart Citizen keeps another program's folder",
-        under(named, ["SmartCitizen.exe", *internal, "Mods/m.pak"]),
+        "a folder named ASOP Overlay keeps another program's folder",
+        under(named, ["ASOPOverlay.exe", *internal, "Mods/m.pak"]),
         "narrow",
         target=named,
         gone=under(named, own),
         previous=named,
     )
     install(
-        "a folder named Smart Citizen keeps a link and what it points at",
-        under(named, ["SmartCitizen.exe", *internal]) + ["Saves/save.dat"],
+        "a folder named ASOP Overlay keeps a link and what it points at",
+        under(named, ["ASOPOverlay.exe", *internal]) + ["Saves/save.dat"],
         "narrow",
         target=named,
         gone=under(named, own),
@@ -1063,24 +1051,24 @@ def _cases(t):
     # junction a normal user made, so such a folder cannot be listed and nothing
     # is deleted through it. With an older compiler, or on older Windows, the
     # folder reads like any other. The result depends on both, and neither way
-    # deletes anything Smart Citizen did not install.
+    # deletes anything ASOP Overlay did not install.
     install(
         "a link in the install folder stays, and so does what it points at",
-        ["Inst/SmartCitizen.exe", "Lib/book.txt"],
+        ["Inst/ASOPOverlay.exe", "Lib/book.txt"],
         "narrow",
-        gone=["Inst/SmartCitizen.exe"],
+        gone=["Inst/ASOPOverlay.exe"],
         links=[("Inst/Library", "Lib")],
         previous="Inst",
     )
     install(
         "a portable copy beside the install stays, with its data",
-        under("Inst", ["SmartCitizen.exe", *internal])
-        + under("Inst", ["SmartCitizen-Portable-v2.3.1.exe", "data/config.json"]),
+        under("Inst", ["ASOPOverlay.exe", *internal])
+        + under("Inst", ["ASOPOverlay-Portable-v3.0.1-asop.1.exe", "data/config.json"]),
         "narrow",
         gone=under("Inst", own),
         previous="Inst",
     )
-    # Another program's leftover uninstaller is not Smart Citizen's: the guard
+    # Another program's leftover uninstaller is not ASOP Overlay's: the guard
     # moves away from it, and the folder is not emptied even as the previous
     # install's.
     leftovers = under("Inst", uninstaller)
@@ -1092,8 +1080,8 @@ def _cases(t):
         previous="Inst",
     )
 
-    # The guard: a folder that holds files Smart Citizen did not install gets a
-    # Smart Citizen folder of its own, unless it is the previous install's. A new
+    # The guard: a folder that holds files ASOP Overlay did not install gets an
+    # ASOP Overlay folder of its own, unless it is the previous install's. A new
     # folder is missing, so it is emptied whole, which deletes nothing.
     moved_away(
         "a folder of other files gets its own folder", ["Inst/Game/game.exe", "Inst/readme.txt"]
@@ -1105,11 +1093,11 @@ def _cases(t):
         previous="Inst",
     )
     moved_away(
-        "a loose old program among another app's files does not keep Setup there",
-        under("Inst", ["SCLocalizationEditor-v0.7.0.exe", "OtherApp.exe", "_internal/x.pyd"]),
+        "a loose program among another app's files does not keep Setup there",
+        under("Inst", ["ASOPOverlay.exe", "OtherApp.exe", "_internal/x.pyd"]),
     )
     install(
-        "a Smart Citizen folder of other files gets one too",
+        "an ASOP Overlay folder of other files gets one too",
         ["D2/other.txt", f"D2/{_OWN}/LIVE/user.ini"],
         "whole",
         target="D2",
@@ -1117,11 +1105,11 @@ def _cases(t):
     )
     install(
         "an install in the folder it would add is found, and emptied",
-        ["G/game.exe", f"G/{_OWN}/SmartCitizen.exe"],
+        ["G/game.exe", f"G/{_OWN}/ASOPOverlay.exe"],
         "whole",
         target="G",
         moved=f"G/{_OWN}",
-        gone=[f"G/{_OWN}/SmartCitizen.exe"],
+        gone=[f"G/{_OWN}/ASOPOverlay.exe"],
     )
     nested = ["X"]
     while len(nested) < 4:
@@ -1134,53 +1122,38 @@ def _cases(t):
         moved=nested[-1],
     )
 
-    # Look-alike names: none of them is Smart Citizen's, beside an install (the
-    # narrow entries leave it) or on its own (the guard moves away from it). The
-    # last five have exactly a versioned program name's length (the prefix, five
-    # characters, .exe), so only IsVersionedProgramName's own checks turn them
-    # away: Viewer and vXYZab fail the digit and the dot tests, 1-4-2 and 0-8-2
-    # only the dot test, and OtherProgram-v1.2.3.exe only the prefix.
-    # SmartCitizen-v1.4.2.exe.bak passes all but the length test, and
-    # SCLocalizationEditor-v0.6.0.txt all but the .exe test.
+    # Look-alike names, Smart Citizen's own programs among them: none of them
+    # is ASOP Overlay's, beside an install (the narrow entries leave it) or on
+    # its own (the guard moves away from it).
     for name in (
-        "SmartCitizenVault.exe",
-        "SmartCitizen-Vault.exe",
-        "SmartCitizen.exe.bak",
-        "SmartCitizen-v1.4.2.exe.bak",
+        "ASOPOverlay.exe.bak",
+        "ASOPOverlayVault.exe",
+        "ASOPOverlay-Setup.exe",
+        "ASOPOverlay-3.0.1-asop.1-Setup.exe",
+        "ASOPOverlay-Portable-v3.0.1-asop.1.exe",
+        "SmartCitizen.exe",
+        "SmartCitizen-v1.4.2.exe",
+        "SCLocalizationEditor.exe",
+        "SCLocalizationEditor-v0.6.0.exe",
         "SmartCitizen-Portable-v2.3.1.exe",
         "SmartCitizen-0.9.4-Setup.exe",
-        "SCLocalizationEditor-0.8.2-Setup.exe",
-        "SCLocalizationEditor-v0.1.1-Setup.exe",
-        "SCLocalizationEditor-0.1.0-installer.exe",
-        "SCLocalizationEditor-v0.6.0.txt",
         "unins001.exe",
         "unins000.txt",
         "uninstall notes.txt",
         "internal/x",
         "_internal.old/x",
-        "SmartCitizen-v1.4.2.exe/x",
-        "SmartCitizen-Viewer.exe",
-        "SCLocalizationEditor-vXYZab.exe",
-        "SmartCitizen-v1-4-2.exe",
-        "SCLocalizationEditor-v0-8-2.exe",
         "OtherProgram-v1.2.3.exe",
     ):
         install(
             f"{name} stays beside an install",
-            ["Inst/SmartCitizen.exe", f"Inst/{name}"],
+            ["Inst/ASOPOverlay.exe", f"Inst/{name}"],
             "narrow",
-            gone=["Inst/SmartCitizen.exe"],
+            gone=["Inst/ASOPOverlay.exe"],
             previous="Inst",
         )
         moved_away(f"{name} on its own is not an install", [f"Inst/{name}"])
-    # Dots in their places and a letter for a digit: only the digit test turns
-    # these away. The ?.?.? entries delete them beside an install (Windows lets a
-    # ? match any character), so only the guard shows the test: on its own, such
-    # a file must be moved away from.
-    for name in ("SmartCitizen-v1.4.x.exe", "SCLocalizationEditor-v0.8.x.exe"):
-        moved_away(f"{name} on its own is not an install", [f"Inst/{name}"])
     # ScanInstallDir must not count a folder of that name as the program.
-    moved_away("a folder named SmartCitizen.exe is not an install", ["Inst/SmartCitizen.exe/x"])
+    moved_away("a folder named ASOPOverlay.exe is not an install", ["Inst/ASOPOverlay.exe/x"])
 
     # Setup asks the delete Check on the Preparing page and again just before the
     # delete, and in between MigrateUserDocsFolder can rename the old data folder
@@ -1193,7 +1166,7 @@ def _cases(t):
         "install refill: data moved in after the first Check is kept",
         "install-refill",
         [],
-        "Docs/Smart Citizen",
+        "Docs/ASOP Overlay",
         expect="whole",
     )
 
@@ -1290,7 +1263,7 @@ begin
     Result := True;
   end
   else if (Name = 'sc_install_root') and (FakeScRoot <> '') and
-          (Pos('SC Localization Editor', SubKey) = 0) then
+          (Pos('Osiris DevWorks', SubKey) = 0) then
   begin
     Data := FakeScRoot;
     Result := True;

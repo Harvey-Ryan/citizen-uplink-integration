@@ -71,6 +71,7 @@ from src.gui.update_dialog import UpdateDialog
 from src.utils.app_updater import AppUpdateCheckWorker, AppUpdateDownloadWorker
 from src.utils.applied_file_validator import validate_applied_file as _validate_applied_file_impl
 from src.utils.build_mode import IS_PORTABLE
+from src.utils import edition
 from src.utils.entry_filter import filter_entry_indices as _filter_entry_indices_impl
 from src.utils.install_scanner import channel_dirs
 from src.utils.perf import timed
@@ -928,7 +929,7 @@ class MainWindow(QMainWindow):
         # #455: what the data move Setup asked for did, reported once at startup
         # (_report_installer_data_move).
         self._installer_data_move = installer_data_move
-        self.setWindowTitle(tr("window.title", version=get_version()))
+        self.setWindowTitle(tr("window.title", version=edition.get_edition_version()))
         # Position only; the size is set after the UI is built — restored from
         # saved geometry, or sized to the compact content hint on first run
         # (#180 follow-up: open as small as the layout allows). See
@@ -1948,7 +1949,12 @@ class MainWindow(QMainWindow):
     @pyqtSlot(str, str, str, str, int)
     def _on_update_available(self, latest: str, url: str, body: str,
                              asset_url: str, asset_size: int) -> None:
-        current = get_version()
+        current = edition.get_edition_version()
+        # The installer's SHA-256 from the signed manifest, read now: the
+        # dialog below runs its own event loop, during which the worker's
+        # finished slot drops the worker.
+        worker = self._update_check_worker
+        self._update_expected_sha256 = getattr(worker, "expected_sha256", "") if worker else ""
         self._latest_release_url = url
         self._update_check_state = ("available", latest)
         self._app_version_indicator.setStyleSheet(
@@ -1998,7 +2004,10 @@ class MainWindow(QMainWindow):
         )
         self._latest_release_url = url
 
-        worker = AppUpdateDownloadWorker(asset_url, asset_size, self)
+        worker = AppUpdateDownloadWorker(
+            asset_url, asset_size, self,
+            expected_sha256=getattr(self, "_update_expected_sha256", ""),
+        )
         self._update_download_worker = worker
         worker.progress_pct.connect(
             lambda done, total, msg: (
@@ -2584,9 +2593,14 @@ class MainWindow(QMainWindow):
             about_path = AppSettings.get_localized_doc_path("ABOUT.md")
             with open(about_path, 'r', encoding='utf-8') as f:
                 about_content = f.read()
+            # ASOP Overlay: the edition's name and version on top, then the
+            # notice crediting Smart Citizen; upstream's text follows as is.
             about_content = about_content.replace(
                 "# Smart Citizen",
-                f"# Smart Citizen v{get_version()}"
+                f"# {edition.PRODUCT_NAME} v{edition.get_edition_version()}\n\n"
+                f"{edition.edition_notice_markdown()}"
+                f"## Smart Citizen v{get_version()}",
+                1,
             )
             self.about_browser.setHtml(self.markdown_to_html(about_content))
         except Exception as e:
@@ -2742,7 +2756,7 @@ class MainWindow(QMainWindow):
             legal_path = AppSettings.get_localized_doc_path("LEGAL.md")
             with open(legal_path, 'r', encoding='utf-8') as f:
                 legal_content = f.read()
-            html = self.markdown_to_html(legal_content)
+            html = self.markdown_to_html(edition.edition_notice_markdown() + legal_content)
 
             # File-URL the bundled CIG badge so QTextBrowser can load it.
             # Forward slashes only — Qt's URL parser chokes on backslashes
@@ -4592,7 +4606,7 @@ class MainWindow(QMainWindow):
         try:
             help_path = AppSettings.get_localized_doc_path("HELP.md")
             with open(help_path, "r", encoding="utf-8") as f:
-                help_markdown = f.read()
+                help_markdown = edition.rebrand_text(f.read())
             self.help_browser.setHtml(self.markdown_to_html(help_markdown))
         except Exception as e:
             logger.error(f"Error loading HELP.md: {e}", exc_info=True)
@@ -5325,7 +5339,7 @@ class MainWindow(QMainWindow):
         if getattr(self, "_app_version_indicator", None) is not None:
             return
         from PyQt6.QtWidgets import QLabel as _QLabel
-        self._app_version_indicator = _QLabel(f"v{get_version()}")
+        self._app_version_indicator = _QLabel(f"v{edition.get_edition_version()}")
         self._app_version_indicator.setStyleSheet("font-size: 11px; padding: 0 8px;")
         self._app_version_indicator.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
         self._app_version_indicator.mousePressEvent = self._on_version_label_clicked
@@ -5342,7 +5356,7 @@ class MainWindow(QMainWindow):
         label = getattr(self, "_app_version_indicator", None)
         if label is None:
             return
-        current = get_version()
+        current = edition.get_edition_version()
         state, version = getattr(self, "_update_check_state", (None, None))
         if state == "available":
             label.setText(tr("status_bar.update_indicator_available", current=current))
@@ -5495,7 +5509,7 @@ class MainWindow(QMainWindow):
 
     def retranslate_ui(self) -> None:
         """Re-apply tr() to every text-bearing widget after a language switch."""
-        self.setWindowTitle(tr("window.title", version=get_version()))
+        self.setWindowTitle(tr("window.title", version=edition.get_edition_version()))
         self.title_label.setText(tr("branding.title"))
         self.tagline_label.setText(tr("branding.tagline"))
 
@@ -8642,8 +8656,7 @@ class MainWindow(QMainWindow):
         if self._asop_link_worker is not None or self._close_committed:
             return
         from src.gui.workers import AsopLinkWorker
-        from src.utils.version import get_version
-        worker = AsopLinkWorker("Smart Citizen", get_version())
+        worker = AsopLinkWorker(edition.PRODUCT_NAME, edition.get_edition_version())
         worker.code_ready.connect(
             lambda code, url, w=worker: self._on_asop_code_ready(w, code, url))
         worker.finished.connect(
