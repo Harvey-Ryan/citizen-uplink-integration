@@ -64,10 +64,11 @@ SCDirectoryDefaultPath=C:\Program Files\Roberts Space Industries\StarCitizen\LIV
 ; names in step with IsOwnProgramFile.
 ; ASOP Overlay names only its own program: Smart Citizen's program names are
 ; not its own, so a folder holding Smart Citizen gets a folder of its own
-; (NewInstallDir) and Smart Citizen is never deleted.
+; (NewInstallDir) and Smart Citizen is never deleted. _internal goes only
+; beside ASOPOverlay.exe (OwnProgramInInstallDir), so it comes first.
 Type: filesandordirs; Name: "{app}\*"; Check: InstallDirMayBeEmptied
+Type: filesandordirs; Name: "{app}\_internal"; Check: OwnProgramInInstallDir
 Type: files; Name: "{app}\ASOPOverlay.exe"
-Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
 Source: "dist\ASOPOverlay\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -1183,6 +1184,48 @@ begin
     end;
 end;
 
+function SmartCitizenFolderOverlapping(const Root: String): String;
+var
+  Folders: array[0..6] of String;
+  Value: String;
+  i: Integer;
+begin
+  { ASOP Overlay installs beside Smart Citizen and must never delete in its
+    folders: its default data folder (the shell's Documents and the local
+    %USERPROFILE%\Documents), its default DataForge cache folder and the data
+    and cache folders Smart Citizen's settings name, read from its registry
+    node and never written (a value that is not a full path, such as one
+    starting with an environment variable, is left out). Returns the first such folder that Root is, holds
+    or lies inside, or ''. Root must be canonical (CanonDir). }
+  Result := '';
+  Folders[0] := GetDocumentsBase() + '\Smart Citizen';
+  Folders[1] := ExpandConstant('{%USERPROFILE}\Documents\Smart Citizen');
+  Folders[2] := ExpandConstant('{localappdata}\Smart Citizen');
+  Folders[3] := '';
+  Folders[4] := '';
+  Folders[5] := '';
+  Folders[6] := '';
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'user_data_dir', Value) then
+    Folders[3] := Value;
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'UserDataDir', Value) then
+    Folders[4] := Value;
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'CACHE_DIR', Value) then
+    Folders[5] := Value;
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'cache_dir', Value) then
+    Folders[6] := Value;
+  for i := 0 to 6 do
+    if (Result = '') and IsAbsoluteDir(Folders[i]) then
+    begin
+      Value := CanonDir(Folders[i]);
+      if PathUnderRoot(Value, Root) or PathUnderRoot(Root, Value) or SameDir(Value, Root) then
+        Result := Value;
+    end;
+end;
+
 function UnsafeDeleteRootReason(const RawRoot: String): String;
 var
   Root, Hit, T: String;
@@ -1263,6 +1306,12 @@ begin
   if SameDir(Root, ExpandConstant('{app}')) then
   begin
     Result := 'it is the folder ASOP Overlay is installed in';
+    Exit;
+  end;
+  Hit := SmartCitizenFolderOverlapping(Root);
+  if Hit <> '' then
+  begin
+    Result := 'it is or overlaps a Smart Citizen folder (' + Hit + ')';
     Exit;
   end;
   if IsLinkDir(Root) then
@@ -2153,6 +2202,16 @@ begin
     Result := 'it is not a full folder path or Setup could not list what is in it'
   else
     Result := 'it holds files ASOP Overlay did not install';
+end;
+
+function OwnProgramInInstallDir(): Boolean;
+begin
+  // The Check of the [InstallDelete] entry for _internal: that folder name is
+  // not ASOP Overlay's alone (Smart Citizen's install has one too), so it goes
+  // only from a folder that holds ASOP Overlay's program. Its entry comes
+  // before the program's, which would otherwise be gone already. A folder
+  // holding only leftovers is emptied whole by InstallDirMayBeEmptied.
+  Result := FileExists(ExpandConstant('{app}') + '\ASOPOverlay.exe');
 end;
 
 function InstallDirMayBeEmptied(): Boolean;

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from src.utils import edition, update_feed
+from src.utils import edition, edition_import, update_feed
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -99,7 +99,8 @@ class TestInstallerLeavesSmartCitizenAlone:
     def test_only_its_own_program_is_deleted(self):
         section = self.iss.split("[InstallDelete]", 1)[1].split("[Files]", 1)[0]
         names = re.findall(r'Name: "\{app\}\\([^"]+)"', section)
-        assert names == ["*", "ASOPOverlay.exe", "_internal"]
+        assert names == ["*", "_internal", "ASOPOverlay.exe"]
+        assert "_internal\"; Check: OwnProgramInInstallDir" in section
         own = self.iss.split("function IsOwnProgramFile", 1)[1].split("end;", 1)[0]
         code = re.sub(r"\{[^}]*\}", "", own)  # comments out
         assert "smartcitizen" not in code.lower()
@@ -239,7 +240,8 @@ class TestFeed:
     def test_changed_manifest(self):
         key, keys = _keypair()
         feed = _feed(key, _manifest())
-        feed["manifest"] = base64.b64encode(json.dumps(_manifest(sha256="b" * 64)).encode()).decode()
+        changed = json.dumps(_manifest(sha256="b" * 64)).encode()
+        feed["manifest"] = base64.b64encode(changed).decode()
         with pytest.raises(update_feed.FeedError):
             update_feed.verify_feed(feed, trusted_keys=keys)
 
@@ -263,6 +265,27 @@ class TestFeed:
         key, keys = _keypair()
         with pytest.raises(update_feed.FeedError, match=words):
             update_feed.verify_feed(_feed(key, _manifest(**over)), trusted_keys=keys)
+
+    @pytest.mark.parametrize("url", [
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/../../../../x/y/"
+        "releases/download/v1/a.exe",
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/%2e%2e/a.exe",
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/v1\\..\\a.exe",
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/v1/a.exe?x=.exe",
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/v1/a.exe#x",
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/v1/a b.exe",
+        "https://github.com:8443/Harvey-Ryan/smart-citizen-ASOP/releases/download/v1/a.exe",
+        "http://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/v1/a.exe",
+        "https://github.com/Harvey-Ryan/smart-citizen-ASOP-other/releases/download/v1/a.exe",
+    ])
+    def test_download_urls_that_could_lead_elsewhere(self, url):
+        with pytest.raises(update_feed.FeedError):
+            update_feed.check_download_url(url)
+
+    def test_the_release_url_passes_and_a_hash_with_a_newline_does_not(self):
+        update_feed.check_download_url(URL)
+        assert update_feed.is_sha256("a" * 64)
+        assert not update_feed.is_sha256("a" * 64 + "\n")
 
     def test_not_base64(self):
         with pytest.raises(update_feed.FeedError):
@@ -328,7 +351,8 @@ class TestDownloadIsChecked:
 
     def test_matching_download(self, qapp, monkeypatch, tmp_path):
         data = b"x" * 1000
-        done, errors = self._run(monkeypatch, tmp_path, data, hashlib.sha256(data).hexdigest(), 1000)
+        digest = hashlib.sha256(data).hexdigest()
+        done, errors = self._run(monkeypatch, tmp_path, data, digest, 1000)
         assert errors == [] and Path(done[0]).read_bytes() == data
 
     def test_wrong_hash_is_refused(self, qapp, monkeypatch, tmp_path):
@@ -446,3 +470,11 @@ class TestFirstRunImport:
         monkeypatch.setattr("src.utils.build_mode.IS_PORTABLE", True)
         upstream = self._upstream(tmp_profile, {"theme": "light"})
         assert not edition_import.import_from_smart_citizen(upstream).anything
+
+
+class TestUpstreamKeyIsNeverCreated:
+    def test_no_key_means_no_qsettings(self, monkeypatch):
+        monkeypatch.setattr(edition_import, "_upstream_key_exists", lambda: False)
+        upstream = edition_import._upstream_settings()
+        assert upstream.value("anything") is None
+        assert edition_import._keys(upstream) == []

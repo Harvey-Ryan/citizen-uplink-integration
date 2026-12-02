@@ -5,7 +5,7 @@ Run by the release workflow after the installer is built:
     python scripts/sign_update_manifest.py \
         --installer dist/ASOPOverlay-3.0.1-asop.2-Setup.exe \
         --version 3.0.1-asop.2 --channel stable \
-        --url https://github.com/<repo>/releases/download/v3.0.1-asop.2/ASOPOverlay-3.0.1-asop.2-Setup.exe \
+        --url https://github.com/<repo>/releases/download/<tag>/<installer> \
         --notes-url https://github.com/<repo>/releases/tag/v3.0.1-asop.2 \
         --notes-file notes.md --out asop-overlay-stable.json
 

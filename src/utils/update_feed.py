@@ -52,7 +52,7 @@ ALLOWED_DOWNLOAD_PREFIXES = (
     "https://github.com/Harvey-Ryan/smart-citizen-ASOP/releases/download/",
 )
 
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
 class FeedError(Exception):
@@ -76,15 +76,26 @@ def feed_url(channel: str = DEFAULT_CHANNEL) -> str:
 
 
 def is_sha256(text: str) -> bool:
-    return isinstance(text, str) and bool(_SHA256_RE.match(text))
+    return isinstance(text, str) and bool(_SHA256_RE.fullmatch(text))
 
 
 def check_download_url(url: str) -> None:
-    if not isinstance(url, str) or not url.lower().startswith(
-        tuple(prefix.lower() for prefix in ALLOWED_DOWNLOAD_PREFIXES)
+    """Refuses any URL but an https .exe under one of ALLOWED_DOWNLOAD_PREFIXES.
+    The URL is parsed, not only compared as text: no user, port, query,
+    fragment, backslash, percent-escape or dot segment can carry it elsewhere."""
+    bad = FeedError("installer URL is not one of ASOP Overlay's releases")
+    if not isinstance(url, str) or any(c in url for c in "\\%?#@") or any(
+        ord(c) <= 32 or ord(c) >= 127 for c in url
     ):
-        raise FeedError("installer URL is not one of ASOP Overlay's releases")
-    if not urllib.parse.urlsplit(url).path.lower().endswith(".exe"):
+        raise bad
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.port is not None or parts.username or parts.password:
+        raise bad
+    if any(seg in (".", "..") for seg in parts.path.split("/")):
+        raise bad
+    if not url.lower().startswith(tuple(p.lower() for p in ALLOWED_DOWNLOAD_PREFIXES)):
+        raise bad
+    if not parts.path.lower().endswith(".exe"):
         raise FeedError("installer URL does not name an .exe")
 
 
@@ -107,7 +118,8 @@ def verify_signature(manifest_bytes: bytes, signature: bytes, key_id: str,
     if public is None:
         raise FeedError("update feed is signed with a key this version doesn't trust")
     try:
-        Ed25519PublicKey.from_public_bytes(base64.b64decode(public)).verify(signature, manifest_bytes)
+        key = Ed25519PublicKey.from_public_bytes(base64.b64decode(public))
+        key.verify(signature, manifest_bytes)
     except InvalidSignature:
         raise FeedError("update feed signature is not valid") from None
 

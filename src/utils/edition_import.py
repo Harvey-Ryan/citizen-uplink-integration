@@ -48,7 +48,35 @@ class ImportResult:
         return bool(self.settings_copied or self.files_copied)
 
 
+class _NoSettings:
+    """Smart Citizen's settings when it has none on this PC."""
+
+    def value(self, key, default=None):
+        return default
+
+    def keys(self):
+        return []
+
+
+def _upstream_key_exists() -> bool:
+    try:
+        import winreg
+    except ImportError:  # not Windows: QSettings creates nothing there to worry about
+        return True
+    path = rf"Software\{edition.UPSTREAM_ORG_NAME}\{edition.UPSTREAM_APP_NAME}"
+    try:
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0, winreg.KEY_READ))
+        return True
+    except OSError:
+        return False
+
+
 def _upstream_settings():
+    """Smart Citizen's settings, read only. QSettings on Windows opens its key
+    with create-or-open, so on a PC without Smart Citizen it is never asked:
+    that would leave an empty Osiris DevWorks key behind."""
+    if not _upstream_key_exists():
+        return _NoSettings()
     from PyQt6.QtCore import QSettings
     return QSettings(edition.UPSTREAM_ORG_NAME, edition.UPSTREAM_APP_NAME)
 
@@ -94,7 +122,9 @@ def copy_channel_folders(source: Path, dest: Path) -> int:
         src = source / channel
         if not src.is_dir():
             continue
-        copied += migrate_user_data_dir(src, dest / channel, move=False, exclude=_is_dataforge_cache)
+        copied += migrate_user_data_dir(
+            src, dest / channel, move=False, exclude=_is_dataforge_cache
+        )
     return copied
 
 

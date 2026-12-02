@@ -323,8 +323,10 @@ _INSTALL_DELETE = [
     'Type: filesandordirs; Name: "{app}\\*"; Check: InstallDirMayBeEmptied',
     # ASOP Overlay: only its own program. Smart Citizen's program names are
     # another app's here, so a folder holding them gets a folder of its own.
+    # Smart Citizen's install has an _internal too: it goes only beside
+    # ASOPOverlay.exe, so it comes before the program.
+    'Type: filesandordirs; Name: "{app}\\_internal"; Check: OwnProgramInInstallDir',
     'Type: files; Name: "{app}\\ASOPOverlay.exe"',
-    'Type: filesandordirs; Name: "{app}\\_internal"',
 ]
 _INSTALL_DELETE_ENTRY = re.compile(
     r'^Type: (?P<type>files|filesandordirs); Name: "\{app\}\\(?P<name>[^"]+)"'
@@ -370,12 +372,18 @@ def test_install_folder_deletes_name_only_smart_citizens_files():
         name = m["name"]
         if name == "*":
             continue
-        assert m["check"] is None, f"{name}: Smart Citizen's own files go in any folder"
         if name == "_internal":
+            assert m["check"] == "OwnProgramInInstallDir", (
+                "_internal is not ASOP Overlay's name alone: it goes only beside "
+                "ASOPOverlay.exe (Check: OwnProgramInInstallDir)"
+            )
+            check = _routine_code(source, "OwnProgramInInstallDir", strings=True)
+            assert "FileExists(" in check and "'\\ASOPOverlay.exe'" in check, check
             assert m["type"] == "filesandordirs" and "'_internal'" in scan, (
                 "_internal goes as a folder, and ScanInstallDir counts it as ours"
             )
             continue
+        assert m["check"] is None, f"{name}: ASOP Overlay's own program goes in any folder"
         shape = _PROGRAM_ENTRY.fullmatch(name)
         assert shape and m["type"] == "files", (
             f"{name}: a program entry is a 'files' entry with an exact name or a name "
@@ -908,6 +916,21 @@ def _cases(t):
     ):
         add(f"reason: {name}", "reason", [], "", outside=outside, expect=reason)
     add("reason: an ordinary folder", "reason", ["Data/"], "Data", expect="")
+    # Smart Citizen's default cache folder, and a folder inside it, are never
+    # cleaned: ASOP Overlay installs beside Smart Citizen. Read as text.
+    local = os.environ.get("LOCALAPPDATA", r"C:\Users\Someone\AppData\Local")
+    for name, outside in (
+        ("Smart Citizen's cache folder", local + r"\Smart Citizen"),
+        ("a folder inside it", local + r"\Smart Citizen\LIVE"),
+    ):
+        add(
+            f"reason: {name}",
+            "reason",
+            [],
+            "",
+            outside=outside,
+            expect=f"it is or overlaps a Smart Citizen folder ({local}\\Smart Citizen)",
+        )
 
     # The install folder (#454): the guard (NewInstallDir) on the folder the case
     # names, then the real [InstallDelete] entries, each behind its real Check, in
@@ -1012,12 +1035,14 @@ def _cases(t):
         previous=named,
     )
     upstream = "Smart Citizen"
+    # _internal goes only beside ASOPOverlay.exe: Smart Citizen's own install
+    # has one too, and here keeps it.
     install(
         "Smart Citizen's install folder as the previous one keeps Smart Citizen",
         under(upstream, ["SmartCitizen.exe", *internal, "old.log"]),
         "narrow",
         target=upstream,
-        gone=[f"{upstream}/_internal"],
+        gone=[],
         previous=upstream,
     )
     install(
@@ -1039,10 +1064,10 @@ def _cases(t):
     )
     install(
         "the previous install's folder is not moved, and keeps loose files",
-        under(named, [*internal, "notes.txt"]),
+        under(named, ["ASOPOverlay.exe", *internal, "notes.txt"]),
         "narrow",
         target=named,
-        gone=[f"{named}/_internal"],
+        gone=under(named, own),
         previous=named,
     )
     # No case has an install folder that is itself a link. A Setup built with
@@ -1392,6 +1417,7 @@ _ROOTS = (
     "LooksLikeScCache",
     "UnsafeDeleteRootReason",
     "InstallDirMayBeEmptied",
+    "OwnProgramInInstallDir",
     "NewInstallDir",
 )
 
