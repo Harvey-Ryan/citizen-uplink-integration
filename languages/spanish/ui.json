@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Minerales aquí: {minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "Firmas de escaneo: lista en vivo de ASOP."
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "Firmas de escaneo: lista de ASOP guardada antes."
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "Firmas de escaneo: la lista de ASOP no está disponible, se usa la lista integrada."
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Mientras la superposición está activa, los blueprints que recibes en el juego se leen de Game.log y se marcan como poseídos."
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "Usar la lista de firmas en vivo de ASOP"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "El decodificador lee las firmas de depósitos que ASOP publica a partir de los archivos del juego, con las correcciones de sus miembros, en lugar de la lista integrada en Smart Citizen. Consulta asop.f919.org al iniciar el overlay (como mucho una vez por hora) y guarda una copia para cuando no tengas conexión."
     },
     "drawer": {
       "ht": "",

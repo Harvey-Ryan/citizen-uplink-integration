@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Minerais aqui: {minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "Assinaturas de varredura: lista ao vivo da ASOP."
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "Assinaturas de varredura: lista da ASOP salva antes."
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "Assinaturas de varredura: a lista da ASOP está indisponível, usando a lista embutida."
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Enquanto a sobreposição roda, os blueprints recebidos no jogo são lidos do Game.log e marcados como possuídos."
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "Usar a lista de assinaturas ao vivo da ASOP"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "O decodificador lê as assinaturas de depósitos que a ASOP publica a partir dos arquivos do jogo, com as correções dos seus membros, em vez da lista embutida no Smart Citizen. Ele consulta asop.f919.org quando o overlay inicia (no máximo uma vez por hora) e guarda uma cópia para quando você estiver offline."
     },
     "drawer": {
       "ht": "",

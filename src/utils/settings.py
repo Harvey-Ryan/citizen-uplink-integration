@@ -748,6 +748,9 @@ class AppSettings:
     SCO_DRAWER = "drawer"
     SCO_DRAWER_SECTION_PREFIX = "drawer_"
     SCO_LIVE_BLUEPRINT_WATCH = "live_blueprint_watch"
+    # The decoder reads ASOP's live signature list (asop_signatures.py)
+    # instead of the built-in table. Off by default: it asks a server.
+    SCO_ASOP_SIGNATURES = "asop_signatures"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
     # (the one alert there was) and the flash are on, the rest off.
@@ -763,6 +766,7 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "minerals":   ("sco/drawer_minerals", True),
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
+        SCO_ASOP_SIGNATURES:      ("sco/asop_signatures", False),
     }
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
@@ -3489,6 +3493,15 @@ class AppSettings:
         backups_dir = AppSettings.get_channel_data_dir() / "backups"
         backups_dir.mkdir(parents=True, exist_ok=True)
         return backups_dir
+
+    @staticmethod
+    def get_asop_signature_cache_path() -> Path:
+        r"""Where ASOP's signature list is kept between runs
+        (``{user_data_dir}\asop\asop_mining_signatures.json``). Not
+        per-channel: the list is the game's, not a channel's. Named without
+        making the folder; the fetch worker makes it when it writes."""
+        from src.utils.asop_signatures import CACHE_FILE
+        return AppSettings.get_user_data_dir() / "asop" / CACHE_FILE
 
     @staticmethod
     def get_logs_dir() -> Path:

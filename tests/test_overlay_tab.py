@@ -19,7 +19,8 @@ def json_backend(tmp_path):
 
 def test_options_default_on_but_three_alerts(json_backend):
     # #523's alerts: the glow (the one there was) and the flash start on.
-    off = {"alert_color", "alert_bigger", "alert_sound"}
+    # ASOP's live signature list asks a server, so it starts off (D1).
+    off = {"alert_color", "alert_bigger", "alert_sound", "asop_signatures"}
     for name in AppSettings.SCO_OPTION_SETTING:
         assert AppSettings.get_sco_option(name) is (name not in off), name
 
@@ -479,7 +480,7 @@ def test_options_sit_in_titled_boxes_with_rows_of_switches(qapp, json_backend, t
     boxes = tab.findChildren(QGroupBox)
     assert [b.title() for b in boxes] == [
         "Scan decoder", "Drawer", "Blueprints from Game.log"]
-    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 2}
+    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 2, "asop_signatures": 0}
     for name, check in tab._checks.items():
         index = home.get(name, 0 if name.startswith("alert_") else 1)
         assert boxes[index].isAncestorOf(check), name
@@ -529,7 +530,8 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         is_running=lambda: False)
-    MainWindow._apply_sco_options(SimpleNamespace(_sco_overlay=overlay))
+    MainWindow._apply_sco_options(SimpleNamespace(_sco_overlay=overlay,
+                                                  _sync_asop_signatures=lambda: None))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 

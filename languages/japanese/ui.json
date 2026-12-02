@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "ここの鉱物：{minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "スキャンシグネチャ：ASOPのライブ一覧。"
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "スキャンシグネチャ：以前保存したASOPの一覧。"
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "スキャンシグネチャ：ASOPの一覧を取得できないため、内蔵の一覧を使用しています。"
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "オーバーレイの実行中、ゲーム内で受け取ったブループリントを Game.log から読み取り、所持済みにします。"
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "ASOPのライブシグネチャ一覧を使う"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "デコーダーはSmart Citizen内蔵の一覧の代わりに、ASOPがゲームファイルから公開している鉱床シグネチャを、メンバーによる修正込みで読み取ります。オーバーレイの起動時に asop.f919.org に問い合わせ（最大で1時間に1回）、オフライン時のためにコピーを保存します。"
     },
     "drawer": {
       "ht": "",

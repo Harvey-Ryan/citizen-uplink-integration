@@ -222,6 +222,7 @@ class OverlayTab(QWidget):
         self._sound_preview.clicked.connect(self._preview_sound)
         row.insertWidget(2, self._sound_preview)
         under.addLayout(row)
+        self._add_switch(under, AppSettings.SCO_ASOP_SIGNATURES)
 
         drawer = self._group(layout, "drawer_group")
         self._add_switch(drawer, AppSettings.SCO_DRAWER)
@@ -435,6 +436,8 @@ class OverlayTab(QWidget):
             for prefix, on in ((DRAWER_SECTION_PREFIX, drawer_on), (ALERT_PREFIX, decoder_on)):
                 if name.startswith(prefix):
                     check.setEnabled(on)
+        self._checks[AppSettings.SCO_ASOP_SIGNATURES].setEnabled(decoder_on)
+        self._hints[AppSettings.SCO_ASOP_SIGNATURES].setEnabled(decoder_on)
         for widget in (self._size_label, self._size_combo, self._alerts_title):
             widget.setEnabled(decoder_on)
         # The sound picker hangs under the "Play a sound" switch.

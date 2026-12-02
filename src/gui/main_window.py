@@ -242,6 +242,10 @@ _MENU_PAD = "\u00a0"
 # and _start_next_blueprint_scan refuses anything that is not in it.
 _SCANNED_CHANNELS = (AppSettings.CHANNEL_LIVE, AppSettings.CHANNEL_HOTFIX)
 
+# How long closing waits for a fetch of ASOP's scan signatures: its two
+# requests' timeouts (asop_signatures.FETCH_TIMEOUT_S each) and a little more.
+ASOP_FETCH_CLOSE_WAIT_MS = 22_000
+
 # What MainWindow._stop_workers_for_close logs for a worker still running
 # past its bound, by the attribute that holds it. The extractions' text is the
 # default. Module level, so a MagicMock self in the tests cannot stand in for
@@ -1238,6 +1242,9 @@ class MainWindow(QMainWindow):
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
         self._sco_log_worker = None
+        # Fetches ASOP's live scan signatures (D6) while the overlay starts
+        # with that switch on; see _sync_asop_signatures.
+        self._asop_signature_worker = None
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
         # #268/#308: multi-channel scan state. _bp_scan_queue holds channels
@@ -7711,6 +7718,7 @@ class MainWindow(QMainWindow):
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
+        self._wait_for_asop_signature_fetch()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -8506,6 +8514,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
+        self._sync_asop_signatures()
         if not self._sco_overlay.is_running():
             return
         if AppSettings.get_sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
@@ -8513,6 +8522,58 @@ class MainWindow(QMainWindow):
                 self._start_sco_log_watcher()
         else:
             self._stop_sco_log_watcher()
+
+    def _sync_asop_signatures(self):
+        """Decode with ASOP's live signature list while its switch is on (D6).
+
+        Off, or the decoder off, the built-in table is used at once. On, a
+        running overlay starts one fetch (a fresh cache answers without
+        asking ASOP); the built-in table stays until the list arrives, and
+        stays for good when ASOP and the cache both fail.
+        """
+        from src.utils.mining_signatures import set_signature_rows
+        wanted = (AppSettings.get_sco_option(AppSettings.SCO_ASOP_SIGNATURES)
+                  and AppSettings.get_sco_option(AppSettings.SCO_SCAN_DECODER))
+        if not wanted:
+            set_signature_rows(None)
+            return
+        running = self._sco_overlay is not None and self._sco_overlay.is_running()
+        if not running or self._asop_signature_worker is not None or self._close_committed:
+            return
+        from src.gui.workers import AsopSignatureFetchWorker
+        worker = AsopSignatureFetchWorker(AppSettings.get_asop_signature_cache_path())
+        worker.finished.connect(
+            lambda rows, source, w=worker: self._on_asop_signatures_ready(w, rows, source))
+        self._asop_signature_worker = worker
+        worker.start()
+
+    def _on_asop_signatures_ready(self, worker, rows: list, source: str):
+        """The fetch's answer: decode with its rows if the switch is still on."""
+        from src.utils.mining_signatures import set_signature_rows
+        if worker is not self._asop_signature_worker:
+            return
+        self._reap_worker(worker)
+        self._asop_signature_worker = None
+        if self._close_committed:
+            return
+        if not (AppSettings.get_sco_option(AppSettings.SCO_ASOP_SIGNATURES)
+                and AppSettings.get_sco_option(AppSettings.SCO_SCAN_DECODER)):
+            set_signature_rows(None)
+            return
+        set_signature_rows(rows or None)
+        self.statusBar().showMessage(tr(f"sco.signatures_{source}"), 8000)
+
+    def _wait_for_asop_signature_fetch(self):
+        """At close: let a fetch still asking ASOP end (its own timeouts bound
+        it). One still running after that is kept, so Qt never destroys a
+        live thread."""
+        worker = self._asop_signature_worker
+        if worker is None:
+            return
+        if not worker.wait(ASOP_FETCH_CLOSE_WAIT_MS):
+            logger.warning("SCO: ASOP signature fetch still running at exit")
+            return
+        self._asop_signature_worker = None
 
     def _stop_sco_log_watcher(self):
         if self._sco_log_worker is not None:
