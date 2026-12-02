@@ -245,6 +245,11 @@ _SCANNED_CHANNELS = (AppSettings.CHANNEL_LIVE, AppSettings.CHANNEL_HOTFIX)
 # How long closing waits for a fetch of ASOP's scan signatures: its two
 # requests' timeouts (asop_signatures.FETCH_TIMEOUT_S each) and a little more.
 ASOP_FETCH_CLOSE_WAIT_MS = 22_000
+# The ASOP account link: upload Owned-set changes this long after the last one,
+# try a failed upload again after this long, and read alerts this often.
+ASOP_SYNC_DELAY_MS = 5_000
+ASOP_SYNC_RETRY_MS = 5 * 60_000
+ASOP_ALERTS_POLL_MS = 60_000
 
 # What MainWindow._stop_workers_for_close logs for a worker still running
 # past its bound, by the attribute that holds it. The extractions' text is the
@@ -1237,6 +1242,8 @@ class MainWindow(QMainWindow):
         self.overlay_tab = OverlayTab()
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
+        self.overlay_tab.asop_sign_in_requested.connect(self._on_asop_sign_in)
+        self.overlay_tab.asop_sign_out_requested.connect(self._on_asop_sign_out)
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
@@ -1245,6 +1252,26 @@ class MainWindow(QMainWindow):
         # Fetches ASOP's live scan signatures (D6) while the overlay starts
         # with that switch on; see _sync_asop_signatures.
         self._asop_signature_worker = None
+        # The ASOP account link (D2, D3, D5): the saved sign-in, its workers,
+        # the alert banner and its timers. See _on_asop_sign_in.
+        self._asop_token_store = None
+        self._asop_account = None
+        self._asop_link_worker = None
+        self._asop_sign_in_dialog = None
+        self._asop_sign_out_workers = []
+        self._asop_sync_worker = None
+        self._asop_sync_again = False
+        self._asop_sync_source = "MANUAL"
+        self._asop_sync_timer = QTimer(self)
+        self._asop_sync_timer.setSingleShot(True)
+        self._asop_sync_timer.timeout.connect(self._start_asop_sync)
+        self._asop_alerts_worker = None
+        self._asop_alert_banner = None
+        self._asop_acks = []
+        self._asop_alerts_timer = QTimer(self)
+        self._asop_alerts_timer.setInterval(ASOP_ALERTS_POLL_MS)
+        self._asop_alerts_timer.timeout.connect(self._poll_asop_alerts)
+        self._load_asop_account()
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
         # #268/#308: multi-channel scan state. _bp_scan_queue holds channels
@@ -7719,6 +7746,7 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
         self._wait_for_asop_signature_fetch()
+        self._stop_asop_link_for_close()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -8432,6 +8460,8 @@ class MainWindow(QMainWindow):
         # and language switches, import, restore) and every Owned-set change
         # — in every case Apply to Game's output could now differ.
         self._mark_apply_dirty()
+        if hasattr(self, "_asop_sync_timer"):  # a load can finish before __init__ ends
+            self._schedule_asop_sync()
 
     # -- Smart Citizen Overlay (SCO) ------------------------------------------
 
@@ -8500,12 +8530,17 @@ class MainWindow(QMainWindow):
         self._stop_sco_log_watcher()
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
+        if hasattr(self, "_asop_alerts_timer"):
+            self._sync_asop_alerts()
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(False)
 
     def _apply_sco_options(self):
-        """Push the Overlay tab's switches to a running overlay."""
+        """Push the Overlay tab's switches to a running overlay (and the
+        ASOP link's switches to the link)."""
+        self._schedule_asop_sync()
+        self._sync_asop_alerts()
         if self._sco_overlay is None:
             return
         self._sco_overlay.set_options(
@@ -8575,6 +8610,267 @@ class MainWindow(QMainWindow):
             return
         self._asop_signature_worker = None
 
+    # -- ASOP account link (D2, D3, D5) ----------------------------------------
+
+    def _asop_store(self):
+        """The saved sign-in (``asop_link.TokenStore``), made on first use."""
+        if self._asop_token_store is None:
+            from src.utils.asop_link import TokenStore
+            self._asop_token_store = TokenStore(AppSettings.get_asop_token_path())
+        return self._asop_token_store
+
+    def _load_asop_account(self):
+        try:
+            self._asop_account = self._asop_store().load()
+        except Exception as exc:  # noqa: BLE001 - a data folder that can't be had: signed out
+            logger.warning("ASOP: the saved sign-in was not read: %s", exc)
+            self._asop_account = None
+        self._show_asop_account()
+
+    def _show_asop_account(self, busy: bool = False):
+        account = self._asop_account
+        self.overlay_tab.set_asop_account(
+            None if account is None else str(account.get("username") or ""), busy=busy)
+
+    def _asop_wanted(self, switch: str) -> bool:
+        return (self._asop_account is not None and not self._close_committed
+                and AppSettings.get_sco_option(switch))
+
+    def _on_asop_sign_in(self):
+        """Start the device-code sign-in (D2): the worker asks ASOP for a
+        code, the dialog shows it and opens ASOP's approve page."""
+        if self._asop_link_worker is not None or self._close_committed:
+            return
+        from src.gui.workers import AsopLinkWorker
+        from src.utils.version import get_version
+        worker = AsopLinkWorker("Smart Citizen", get_version())
+        worker.code_ready.connect(
+            lambda code, url, w=worker: self._on_asop_code_ready(w, code, url))
+        worker.finished.connect(
+            lambda outcome, detail, w=worker: self._on_asop_link_finished(w, outcome, detail))
+        self._asop_link_worker = worker
+        self._show_asop_account(busy=True)
+        worker.start()
+
+    def _on_asop_code_ready(self, worker, user_code: str, url: str):
+        if worker is not self._asop_link_worker or self._close_committed:
+            return
+        from src.gui.asop_sign_in_dialog import AsopSignInDialog
+        dialog = AsopSignInDialog(user_code, url, self)
+        dialog.rejected.connect(lambda w=worker: self._cancel_asop_sign_in(w))
+        self._asop_sign_in_dialog = dialog
+        dialog.show()
+        dialog.open_page()
+
+    def _cancel_asop_sign_in(self, worker):
+        if worker is self._asop_link_worker:
+            worker.requestInterruption()
+
+    def _close_asop_sign_in_dialog(self):
+        dialog, self._asop_sign_in_dialog = self._asop_sign_in_dialog, None
+        if dialog is not None:
+            dialog.blockSignals(True)  # closing it is not a Cancel
+            dialog.close()
+            dialog.deleteLater()
+
+    def _on_asop_link_finished(self, worker, outcome: str, detail):
+        from src.utils import asop_link
+        if worker is not self._asop_link_worker:
+            return
+        self._reap_worker(worker)
+        self._asop_link_worker = None
+        self._close_asop_sign_in_dialog()
+        if self._close_committed:
+            return
+        if outcome == asop_link.LINK_OK:
+            self._asop_account = detail
+            if self._asop_store().save(detail):
+                self.statusBar().showMessage(
+                    tr("asop.signed_in", name=detail.get("username") or "?"), 8000)
+            else:
+                self.statusBar().showMessage(tr("asop.signed_in_session_only"), 10000)
+            self._show_asop_account()
+            self._schedule_asop_sync()
+            self._sync_asop_alerts()
+            return
+        self._show_asop_account()
+        if outcome == "cancelled":
+            return
+        key = {asop_link.LINK_DENIED: "asop.sign_in_refused",
+               asop_link.LINK_EXPIRED: "asop.sign_in_expired"}.get(outcome, "asop.sign_in_failed")
+        QMessageBox.information(self, tr("asop.sign_in_title"), tr(key))
+
+    def _on_asop_sign_out(self):
+        """Forget the sign-in here at once, then tell ASOP in the background."""
+        account = self._asop_account
+        if account is None:
+            return
+        self._forget_asop_account()
+        self.statusBar().showMessage(tr("asop.signed_out"), 8000)
+        if self._close_committed:
+            return
+        from src.gui.workers import AsopSignOutWorker
+        worker = AsopSignOutWorker(account["token"])
+        worker.finished.connect(lambda w=worker: self._on_asop_sign_out_sent(w))
+        self._asop_sign_out_workers.append(worker)
+        worker.start()
+
+    def _on_asop_sign_out_sent(self, worker):
+        if worker in self._asop_sign_out_workers:
+            self._asop_sign_out_workers.remove(worker)
+            self._reap_worker(worker)
+
+    def _forget_asop_account(self):
+        self._asop_account = None
+        try:
+            self._asop_store().clear()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("ASOP: the saved sign-in was not deleted: %s", exc)
+        self._asop_sync_timer.stop()
+        self._sync_asop_alerts()
+        self._show_asop_account()
+
+    def _asop_signed_out_remotely(self):
+        """A 401: the token was signed out on ASOP's website, replaced, or
+        unused for 90 days. Said in the status bar, not a box, since the
+        player may be in the game."""
+        if self._asop_account is None:
+            return
+        logger.info("ASOP: this device is no longer signed in")
+        self._forget_asop_account()
+        self.statusBar().showMessage(tr("asop.signed_out_remote"), 15000)
+
+    # Owned blueprints (D3) --------------------------------------------------
+
+    def _schedule_asop_sync(self, source: str = "MANUAL"):
+        """Upload Owned-set changes a moment after the last one (debounced),
+        when signed in with the switch on. A log scan's changes go as LOG."""
+        if source == "LOG":
+            self._asop_sync_source = "LOG"
+        if self._asop_wanted(AppSettings.SCO_ASOP_BLUEPRINT_SYNC):
+            self._asop_sync_timer.start(ASOP_SYNC_DELAY_MS)
+
+    def _start_asop_sync(self):
+        if not self._asop_wanted(AppSettings.SCO_ASOP_BLUEPRINT_SYNC):
+            return
+        if not self._blueprint_meta:
+            return  # nothing loaded: the names can't be mapped yet; the load syncs
+        if self._asop_sync_worker is not None:
+            self._asop_sync_again = True
+            return
+        from src.gui.workers import AsopBlueprintSyncWorker
+        from src.utils.asop_blueprint_sync import english_table_of, names_for_asop
+        try:
+            path = AppSettings.get_asop_blueprint_sync_path()
+        except Exception as exc:  # noqa: BLE001 - the data folder can't be had
+            logger.warning("ASOP: blueprint sync skipped: %s", exc)
+            return
+        owned = names_for_asop(AppSettings.get_owned_items(), self._item_names_by_key,
+                               english_table_of(self._language_name_tables))
+        source, self._asop_sync_source = self._asop_sync_source, "MANUAL"
+        account = self._asop_account
+        worker = AsopBlueprintSyncWorker(
+            path, account["token"], str(account.get("discordId") or ""), owned, source)
+        worker.finished.connect(
+            lambda outcome, totals, w=worker: self._on_asop_sync_finished(w, outcome, totals))
+        self._asop_sync_worker = worker
+        self._asop_sync_again = False
+        worker.start()
+
+    def _on_asop_sync_finished(self, worker, outcome: str, totals: dict):
+        from src.gui.workers import ASOP_OK, ASOP_SIGNED_OUT
+        if worker is not self._asop_sync_worker:
+            return
+        self._reap_worker(worker)
+        self._asop_sync_worker = None
+        if self._close_committed:
+            return
+        if outcome == ASOP_SIGNED_OUT:
+            self._asop_signed_out_remotely()
+            return
+        if outcome != ASOP_OK:
+            # Kept in the journal: try again later (or at the next change).
+            if self._asop_wanted(AppSettings.SCO_ASOP_BLUEPRINT_SYNC):
+                self._asop_sync_timer.start(ASOP_SYNC_RETRY_MS)
+            return
+        if totals.get("sent"):
+            self.statusBar().showMessage(tr("asop.blueprints_sent", count=totals["sent"]), 8000)
+        if self._asop_sync_again:
+            self._start_asop_sync()
+
+    # Overlay alerts (D5) ----------------------------------------------------
+
+    def _sync_asop_alerts(self):
+        """Poll ASOP's alerts every minute while signed in, with the switch
+        on and the overlay running; otherwise stop and hide the banner."""
+        running = self._sco_overlay is not None and self._sco_overlay.is_running()
+        if not (running and self._asop_wanted(AppSettings.SCO_ASOP_ALERTS)):
+            self._asop_alerts_timer.stop()
+            if self._asop_alert_banner is not None:
+                self._asop_alert_banner.stop()
+            return
+        if not self._asop_alerts_timer.isActive():
+            self._asop_alerts_timer.start()
+            self._poll_asop_alerts()
+
+    def _poll_asop_alerts(self):
+        if self._asop_alerts_worker is not None:
+            return
+        if not self._asop_wanted(AppSettings.SCO_ASOP_ALERTS):
+            return
+        from src.gui.workers import AsopAlertsWorker
+        acks, self._asop_acks = self._asop_acks, []
+        worker = AsopAlertsWorker(self._asop_account["token"], acks)
+        worker.finished.connect(
+            lambda outcome, alerts, w=worker: self._on_asop_alerts_ready(w, outcome, alerts))
+        self._asop_alerts_worker = worker
+        worker.start()
+
+    def _on_asop_alerts_ready(self, worker, outcome: str, alerts: list):
+        from src.gui.workers import ASOP_OK, ASOP_SIGNED_OUT
+        if worker is not self._asop_alerts_worker:
+            return
+        self._reap_worker(worker)
+        self._asop_alerts_worker = None
+        if self._close_committed:
+            return
+        if outcome == ASOP_SIGNED_OUT:
+            self._asop_signed_out_remotely()
+            return
+        if outcome != ASOP_OK or not self._asop_alerts_timer.isActive():
+            return
+        self._asop_banner().offer(alerts)
+
+    def _asop_banner(self):
+        if self._asop_alert_banner is None:
+            from src.gui.asop_alert_banner import AlertBanner
+            self._asop_alert_banner = AlertBanner()
+            self._asop_alert_banner.shown.connect(self._asop_acks.append)
+        return self._asop_alert_banner
+
+    def _stop_asop_link_for_close(self):
+        """At close: stop the timers and the sign-in, hide the banner, and let
+        each ASOP call still running end (its own timeouts bound it). One
+        still running after that is kept, so Qt never destroys a live thread."""
+        self._asop_sync_timer.stop()
+        self._asop_alerts_timer.stop()
+        if self._asop_alert_banner is not None:
+            self._asop_alert_banner.stop()
+        self._close_asop_sign_in_dialog()
+        if self._asop_link_worker is not None:
+            self._asop_link_worker.requestInterruption()
+        for name in ("_asop_link_worker", "_asop_sync_worker", "_asop_alerts_worker"):
+            worker = getattr(self, name)
+            if worker is None:
+                continue
+            if worker.wait(ASOP_FETCH_CLOSE_WAIT_MS):
+                setattr(self, name, None)
+            else:
+                logger.warning("ASOP: %s still running at exit", name.strip("_"))
+        for worker in list(self._asop_sign_out_workers):
+            if worker.wait(ASOP_FETCH_CLOSE_WAIT_MS):
+                self._asop_sign_out_workers.remove(worker)
+
     def _stop_sco_log_watcher(self):
         if self._sco_log_worker is not None:
             self._sco_log_worker.requestInterruption()
@@ -8622,6 +8918,7 @@ class MainWindow(QMainWindow):
         if not new_names:
             return
         logger.info(f"SCO: {len(new_names)} new blueprint(s) from Game.log: {new_names}")
+        self._asop_sync_source = "LOG"  # found in Game.log (D3)
         AppSettings.set_owned_items(owned | set(new_names))
         self._recompute_owned()
         if self._sco_overlay is not None:
@@ -8938,6 +9235,7 @@ class MainWindow(QMainWindow):
             return
 
         owned = AppSettings.get_owned_items()
+        self._asop_sync_source = "LOG"  # found in Game.log (D3)
         AppSettings.set_owned_items(owned | set(new_names))
         self._recompute_owned()
         # _recompute_owned() marks Apply dirty, but a new owned blueprint only

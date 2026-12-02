@@ -183,6 +183,12 @@ La **Superposición de Smart Citizen** dibuja dos pequeñas ventanas sobre Star 
 
 Si el decodificador de escaneo encuentra un error, se detiene y la barra de estado lo indica. Detén e inicia la superposición para volver a intentarlo; la pestaña Registro tiene los detalles. La visita guiada (botón **Tutorial**) tiene un paso para esta pestaña.
 
+**ASOP Terminal** (desactivado hasta que inicies sesión) vincula Smart Citizen con tu cuenta de ASOP. **Iniciar sesión** muestra un código y abre la web de ASOP, donde lo apruebas; no se comparte nada hasta que actives un interruptor debajo. **Cerrar sesión** olvida el inicio de sesión en este equipo y en ASOP.
+
+- **Compartir mis planos con ASOP** envía tu lista de Poseídos a ASOP unos segundos después de cada cambio, para que los miembros de tus servidores vean quién tiene un plano. Ocúltala en cualquier servidor desde la página Aplicaciones de escritorio de ASOP.
+- **Mostrar alertas de ASOP en el overlay** muestra un aviso arriba de la pantalla mientras el overlay está activo, cuando va a empezar un evento al que te apuntaste, alguien te pide un intercambio o se abre una sesión de botín. Cada alerta se muestra una vez, 8 segundos.
+- **Usar la lista de firmas en vivo de ASOP** (bajo el decodificador de escaneo) no necesita iniciar sesión: el decodificador usa las firmas de depósitos que publica ASOP, con las correcciones de sus miembros, y su lista integrada cuando no se puede conectar con ASOP.
+
 ## Pestaña Configuración
 
 - **Apariencia**: elige el tema de la aplicación (ver más abajo) y el **Tamaño de letra** (Pequeño, Mediano o Grande). El tamaño de letra escala a la vez el texto y los controles que lo rodean, así que nada queda cortado. Smart Citizen ofrece reiniciar, porque el nuevo tamaño se aplica al iniciar la aplicación.

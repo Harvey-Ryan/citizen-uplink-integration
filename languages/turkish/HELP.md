@@ -181,6 +181,12 @@ Hangi üretim planlarına zaten sahip olduğunuzu takip edin ve bunun oyun için
 
 Tarama çözücüsü bir hatayla karşılaşırsa durur ve durum çubuğu bunu bildirir. Yeniden denemek için katmanı durdurup yeniden başlatın; ayrıntılar Günlük sekmesindedir. Rehberli turda (**Rehberli Tur** düğmesi) bu sekme için bir adım bulunur.
 
+**ASOP Terminal** (oturum açana kadar kapalı) Smart Citizen'ı ASOP hesabına bağlar. **Oturum aç** bir kod gösterir ve onu onaylayacağın ASOP web sitesini açar; altındaki bir anahtarı açana kadar hiçbir şey paylaşılmaz. **Oturumu kapat** bu bilgisayarda ve ASOP'ta oturumu unutur.
+
+- **Sahip olduğum planları ASOP ile paylaş** Sahip olunanlar listeni her değişiklikten birkaç saniye sonra ASOP'a gönderir; böylece sunucularındaki üyeler bir planın kimde olduğunu görür. ASOP'un Masaüstü uygulamaları sayfasından herhangi bir sunucu için gizleyebilirsin.
+- **Overlay'de ASOP uyarılarını göster** overlay çalışırken, kaydolduğun bir etkinlik başlamak üzereyken, biri takas istediğinde ya da bir ganimet oturumu açıldığında ekranın üstünde bir bant gösterir. Her uyarı bir kez, 8 saniye gösterilir.
+- **ASOP'un canlı imza listesini kullan** (tarama çözücüsünün altında) oturum açmayı gerektirmez: çözücü, ASOP'un yayımladığı yatak imzalarını üyelerinin düzeltmeleriyle kullanır; ASOP'a ulaşılamadığında yerleşik listesini kullanır.
+
 ## Yapılandırma Sekmesi
 
 - **Görünüm** — uygulama temasını (aşağıya bakın) ve **Yazı boyutu** ayarını (Küçük, Orta veya Büyük) seçin. Yazı boyutu metni ve çevresindeki denetimleri birlikte ölçekler, böylece hiçbir şey kesilmez. Yeni boyut uygulama başlarken geçerli olduğundan Smart Citizen yeniden başlatmayı önerir.

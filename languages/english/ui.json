@@ -3637,6 +3637,46 @@
     "hotkey_unsupported": {
       "ht": "This cannot be a hotkey. Hold Ctrl, Alt or Win with a letter, number, symbol, Space, Tab or navigation key (arrows, Home, End, Page Up/Down, Insert, Delete), and Shift too if you like. An F key or Pause also works on its own.",
       "at": ""
+    },
+    "asop_group": {
+      "ht": "ASOP Terminal",
+      "at": ""
+    },
+    "asop_signed_out": {
+      "ht": "Not signed in. Sign in with your ASOP account to share your owned blueprints and see ASOP alerts on the overlay.",
+      "at": ""
+    },
+    "asop_signed_in": {
+      "ht": "Signed in to ASOP as {name}.",
+      "at": ""
+    },
+    "asop_signing_in": {
+      "ht": "Waiting for you to approve the sign-in on ASOP's website...",
+      "at": ""
+    },
+    "asop_sign_in": {
+      "ht": "Sign in",
+      "at": ""
+    },
+    "asop_sign_out": {
+      "ht": "Sign out",
+      "at": ""
+    },
+    "asop_blueprint_sync": {
+      "ht": "Share my owned blueprints with ASOP",
+      "at": ""
+    },
+    "asop_blueprint_sync_hint": {
+      "ht": "Uploads your Owned list to your ASOP account, so members of your servers can see who owns a blueprint. You can hide it from any server on ASOP's Desktop apps page.",
+      "at": ""
+    },
+    "asop_alerts": {
+      "ht": "Show ASOP alerts on the overlay",
+      "at": ""
+    },
+    "asop_alerts_hint": {
+      "ht": "While the overlay runs, a banner tells you when an event you signed up for is about to start, someone asks you to trade, or a loot session opens. Checked once a minute.",
+      "at": ""
     }
   },
   "shader_cache": {
@@ -3690,6 +3730,56 @@
     },
     "game_running_body": {
       "ht": "Star Citizen is running. Close the game first: it keeps the shader cache open, so deleting now would leave it half removed.",
+      "at": ""
+    }
+  },
+  "asop": {
+    "sign_in_title": {
+      "ht": "Sign in to ASOP",
+      "at": ""
+    },
+    "sign_in_body": {
+      "ht": "Your browser is opening ASOP. Sign in there, check that it shows this code, and approve it:",
+      "at": ""
+    },
+    "sign_in_hint": {
+      "ht": "This window closes by itself once you approve. The code works for 10 minutes.",
+      "at": ""
+    },
+    "sign_in_open": {
+      "ht": "Open ASOP again",
+      "at": ""
+    },
+    "signed_in": {
+      "ht": "Signed in to ASOP as {name}.",
+      "at": ""
+    },
+    "signed_in_session_only": {
+      "ht": "Signed in to ASOP for this session only: the sign-in could not be saved.",
+      "at": ""
+    },
+    "sign_in_refused": {
+      "ht": "The sign-in was refused on ASOP's website.",
+      "at": ""
+    },
+    "sign_in_expired": {
+      "ht": "The sign-in code expired. Click Sign in on the Overlay tab to get a new one.",
+      "at": ""
+    },
+    "sign_in_failed": {
+      "ht": "ASOP could not be reached. Check your connection and try again.",
+      "at": ""
+    },
+    "signed_out": {
+      "ht": "Signed out of ASOP.",
+      "at": ""
+    },
+    "signed_out_remote": {
+      "ht": "This computer is no longer signed in to ASOP. Sign in again on the Overlay tab.",
+      "at": ""
+    },
+    "blueprints_sent": {
+      "ht": "Sent {count} blueprint change(s) to ASOP.",
       "at": ""
     }
   }

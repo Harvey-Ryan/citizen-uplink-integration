@@ -181,6 +181,12 @@ Das **Smart Citizen Overlay** zeichnet zwei kleine Fenster über Star Citizen: e
 
 Wenn der Scan-Decoder auf einen Fehler stößt, hält er an, und die Statusleiste meldet das. Stoppe das Overlay und starte es erneut, um es noch einmal zu versuchen; Details findest du im Protokoll-Tab. Die geführte Tour (Schaltfläche **Tutorial**) enthält einen Schritt zu diesem Tab.
 
+**ASOP Terminal** (aus, bis du dich anmeldest) verbindet Smart Citizen mit deinem ASOP-Konto. **Anmelden** zeigt einen Code und öffnet die ASOP-Website, auf der du ihn bestätigst; geteilt wird erst, wenn du einen Schalter darunter einschaltest. **Abmelden** vergisst die Anmeldung auf diesem Computer und bei ASOP.
+
+- **Meine Blaupausen mit ASOP teilen** sendet deine Besitzliste wenige Sekunden nach jeder Änderung an ASOP, damit Mitglieder deiner Server sehen, wer eine Blaupause besitzt. Auf ASOPs Seite „Desktop-Apps“ kannst du sie für jeden Server ausblenden.
+- **ASOP-Hinweise im Overlay anzeigen** zeigt oben am Bildschirm ein Banner, während das Overlay läuft, wenn ein Event, für das du dich angemeldet hast, gleich beginnt, jemand dir einen Handel anbietet oder eine Beuteverteilung startet. Jeder Hinweis erscheint einmal für 8 Sekunden.
+- **ASOPs aktuelle Signaturliste verwenden** (unter dem Scan-Decoder) braucht keine Anmeldung: Der Decoder nutzt die von ASOP veröffentlichten Vorkommen-Signaturen mit den Korrekturen seiner Mitglieder und seine eingebaute Liste, wenn ASOP nicht erreichbar ist.
+
 ## Konfiguration-Tab
 
 - **Erscheinungsbild** — das App-Design wählen (siehe unten) und die **Schriftgröße** (Klein, Mittel oder Groß). Die Schriftgröße skaliert den Text und die Bedienelemente um ihn herum gemeinsam, sodass nichts abgeschnitten wird. Smart Citizen bietet einen Neustart an, weil die neue Größe erst beim Start der App wirksam wird.

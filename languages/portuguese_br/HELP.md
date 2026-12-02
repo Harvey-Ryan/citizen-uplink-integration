@@ -183,6 +183,12 @@ A **Sobreposição do Smart Citizen** desenha duas pequenas janelas sobre o Star
 
 Se o decodificador de escaneamento encontrar um erro, ele para, e a barra de status avisa. Pare e inicie a sobreposição para tentar de novo; a aba Log tem os detalhes. O tour guiado (botão **Tutorial**) tem um passo para esta aba.
 
+**ASOP Terminal** (desligado até você entrar) liga o Smart Citizen à sua conta da ASOP. **Entrar** mostra um código e abre o site da ASOP, onde você o aprova; nada é compartilhado até você ligar um interruptor abaixo. **Sair** esquece o login neste computador e na ASOP.
+
+- **Compartilhar meus projetos com a ASOP** envia sua lista de Possuídos à ASOP alguns segundos depois de cada mudança, para que os membros dos seus servidores vejam quem tem um projeto. Oculte-a de qualquer servidor na página Apps para desktop da ASOP.
+- **Mostrar alertas da ASOP no overlay** mostra um aviso no topo da tela enquanto o overlay está ativo, quando um evento em que você se inscreveu vai começar, alguém propõe uma troca ou uma sessão de saque é aberta. Cada alerta aparece uma vez, por 8 segundos.
+- **Usar a lista de assinaturas ao vivo da ASOP** (abaixo do decodificador de varredura) não precisa de login: o decodificador usa as assinaturas de depósitos que a ASOP publica, com as correções dos seus membros, e sua lista embutida quando a ASOP não responde.
+
 ## Aba Config
 
 - **Aparência**: escolha o tema do app (veja abaixo) e o **Tamanho da fonte** (Pequeno, Médio ou Grande). O tamanho da fonte dimensiona o texto e os controles ao redor dele juntos, para que nada seja cortado. O Smart Citizen oferece reiniciar, porque o novo tamanho só vale quando o app inicia.

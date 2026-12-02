@@ -43,11 +43,13 @@ Tout. Vos modifications de localisation, sauvegardes, réglages d'application et
 
 ### Ce qui passe par le réseau
 
-Smart Citizen n'effectue de requêtes réseau sortantes que dans trois cas :
+Smart Citizen n'effectue de requêtes réseau sortantes que dans les cas suivants :
 
 - **Vérification de mise à jour** : une petite requête non authentifiée vers `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` environ toutes les 6 heures pour comparer la version installée à la dernière version GitHub. Ne renvoie que des métadonnées de version (nom du tag, URL) ; aucun état de Smart Citizen n'est envoyé.
 - **Téléchargement des langues** : quand vous passez à une langue autre que l'anglais, Smart Citizen télécharge le `global.ini` traduit par la communauté pour cette langue depuis l'URL configurée (par défaut, le dépôt GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). Le téléchargement est mis en cache localement ; rien de votre machine n'est envoyé.
 - **Sources distantes configurées par l'utilisateur** : si vous avez configuré une source de données pointant vers une URL `http(s)://` dans l'onglet Paramètres, Smart Citizen consulte cette URL lors de l'actualisation des fichiers sources. Par défaut, cela ne concerne que la forme URL GitHub-raw de la source `global` ; la configuration standard depuis la v1.0 lit `base.ini` depuis votre extraction locale de Data.p4k.
+- **Signatures de scan ASOP** — Seulement si *Utiliser la liste de signatures en direct d'ASOP* est activé (onglet Overlay) : au démarrage de l'overlay, au plus une fois par heure, Smart Citizen télécharge la liste des signatures de minage et ses corrections depuis ASOP (`asop.f919.org`). Rien de votre machine n'est envoyé.
+- **Compte ASOP** — Seulement après vous être connecté dans la zone *ASOP Terminal* de l'onglet Overlay ; voir *Le lien avec ASOP* ci-dessous.
 
 ### La superposition Smart Citizen
 
@@ -60,6 +62,16 @@ La superposition reste désactivée tant que vous ne la lancez pas. Pendant qu'e
 
 Elle ne lit jamais la mémoire du jeu, ne s'y accroche ni ne s'y injecte jamais, et ne lui envoie jamais d'entrée.
 
+### Le lien avec ASOP
+
+ASOP (`asop.f919.org`) est un service distinct pour les organisations de Star Citizen. Smart Citizen ne lui parle qu'après votre connexion dans l'onglet Overlay, et seulement pour les interrupteurs que vous y activez :
+
+- **Connexion** — vous validez un code sur le site d'ASOP. Smart Citizen garde ensuite un jeton de connexion, chiffré pour votre utilisateur Windows (Windows DPAPI), dans le dossier `asop` de votre dossier de données. Il n'est jamais écrit dans vos paramètres, un export de paramètres ou le journal. **Se déconnecter** le supprime ici et sur ASOP ; vous pouvez aussi déconnecter l'appareil sur la page Applications de bureau d'ASOP.
+- **Partager mes plans possédés avec ASOP** — envoie à votre compte ASOP les noms de vos plans possédés et la date de chaque changement. Les membres de vos serveurs qui voient vos événements peuvent les voir ; vous pouvez les masquer pour n'importe quel serveur sur ASOP.
+- **Afficher les alertes ASOP sur l'overlay** — pendant que l'overlay tourne, demande vos alertes à ASOP une fois par minute et lui indique celles qui ont été affichées.
+
+Rien d'autre ne va à ASOP : ni vos modifications, ni vos paramètres, fichiers du jeu ou journaux.
+
 ### Ce que Smart Citizen ne fait **pas**
 
 - Aucune télémétrie, analyse d'usage ou rapport d'utilisation d'aucune sorte.
@@ -67,6 +79,7 @@ Elle ne lit jamais la mémoire du jeu, ne s'y accroche ni ne s'y injecte jamais,
 - Aucun envoi de données en arrière-plan.
 - Aucun rapport de plantage automatique vers un serveur distant : les rapports de plantage sont écrits **localement uniquement** sous `Documents\Smart Citizen\logs\`. Si vous souhaitez en partager un pour un rapport de bug, c'est vous qui copiez et collez le fichier.
 - Aucun compte, aucune connexion, aucune identité distante.
+- La seule exception à ce qui précède est le lien facultatif avec ASOP : une connexion à ASOP, et seulement ce que vous y activez (voir *Le lien avec ASOP*).
 
 Si vous constatez un comportement en contradiction avec ce qui précède, merci de signaler un bug à [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues).
 

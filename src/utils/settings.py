@@ -751,6 +751,11 @@ class AppSettings:
     # The decoder reads ASOP's live signature list (asop_signatures.py)
     # instead of the built-in table. Off by default: it asks a server.
     SCO_ASOP_SIGNATURES = "asop_signatures"
+    # The ASOP account link (D2, D3, D5): upload owned blueprints, and show
+    # ASOP's alerts on the overlay. Off until the player turns them on; both
+    # need the player signed in (the token is not a setting: see asop_link).
+    SCO_ASOP_BLUEPRINT_SYNC = "asop_blueprint_sync"
+    SCO_ASOP_ALERTS = "asop_alerts"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
     # (the one alert there was) and the flash are on, the rest off.
@@ -767,6 +772,8 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
         SCO_ASOP_SIGNATURES:      ("sco/asop_signatures", False),
+        SCO_ASOP_BLUEPRINT_SYNC:  ("asop/blueprint_sync", False),
+        SCO_ASOP_ALERTS:          ("asop/overlay_alerts", False),
     }
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
@@ -3501,7 +3508,28 @@ class AppSettings:
         per-channel: the list is the game's, not a channel's. Named without
         making the folder; the fetch worker makes it when it writes."""
         from src.utils.asop_signatures import CACHE_FILE
-        return AppSettings.get_user_data_dir() / "asop" / CACHE_FILE
+        return AppSettings.get_asop_dir() / CACHE_FILE
+
+    @staticmethod
+    def get_asop_dir() -> Path:
+        r"""``{user_data_dir}\asop``: what the ASOP link keeps (the signature
+        cache, the encrypted sign-in, the blueprint sync journal). Not
+        per-channel. Named without making the folder."""
+        from src.utils.user_ini_manager import ASOP_DATA_FOLDER
+        return AppSettings.get_user_data_dir() / ASOP_DATA_FOLDER
+
+    @staticmethod
+    def get_asop_token_path() -> Path:
+        """The DPAPI-encrypted ASOP sign-in (``asop_link.TokenStore``). Never
+        a setting, so Export Settings can't carry it."""
+        from src.utils.asop_link import TOKEN_FILE
+        return AppSettings.get_asop_dir() / TOKEN_FILE
+
+    @staticmethod
+    def get_asop_blueprint_sync_path() -> Path:
+        """The owned-blueprint upload journal (``asop_blueprint_sync``)."""
+        from src.utils.asop_blueprint_sync import STATE_FILE
+        return AppSettings.get_asop_dir() / STATE_FILE
 
     @staticmethod
     def get_logs_dir() -> Path:

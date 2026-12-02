@@ -3859,6 +3859,46 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "这个不能用作热键。请按住 Ctrl、Alt 或 Win，再加一个字母、数字、符号、空格、Tab 或导航键（方向键、Home、End、Page Up/Down、Insert、Delete），也可以再加 Shift。F 键或 Pause 也可以单独使用。"
+    },
+    "asop_group": {
+      "ht": "",
+      "at": "ASOP Terminal"
+    },
+    "asop_signed_out": {
+      "ht": "",
+      "at": "未登录。使用 ASOP 账号登录，即可分享你拥有的蓝图，并在覆盖层上查看 ASOP 提醒。"
+    },
+    "asop_signed_in": {
+      "ht": "",
+      "at": "已以 {name} 身份登录 ASOP。"
+    },
+    "asop_signing_in": {
+      "ht": "",
+      "at": "正在等待你在 ASOP 网站上批准登录..."
+    },
+    "asop_sign_in": {
+      "ht": "",
+      "at": "登录"
+    },
+    "asop_sign_out": {
+      "ht": "",
+      "at": "退出登录"
+    },
+    "asop_blueprint_sync": {
+      "ht": "",
+      "at": "与 ASOP 分享我拥有的蓝图"
+    },
+    "asop_blueprint_sync_hint": {
+      "ht": "",
+      "at": "将你的已拥有列表上传到 ASOP 账号，让你所在服务器的成员看到谁拥有某个蓝图。你可以在 ASOP 的“桌面应用”页面对任意服务器隐藏它。"
+    },
+    "asop_alerts": {
+      "ht": "",
+      "at": "在覆盖层上显示 ASOP 提醒"
+    },
+    "asop_alerts_hint": {
+      "ht": "",
+      "at": "覆盖层运行时，当你报名的活动即将开始、有人向你发起交易或战利品分配开始时，会显示横幅提醒。每分钟检查一次。"
     }
   },
   "shader_cache": {
@@ -3913,6 +3953,56 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen 正在运行。请先关闭游戏：游戏会占用着色器缓存，现在删除只会删掉一部分。"
+    }
+  },
+  "asop": {
+    "sign_in_title": {
+      "ht": "",
+      "at": "登录 ASOP"
+    },
+    "sign_in_body": {
+      "ht": "",
+      "at": "浏览器正在打开 ASOP。请在那里登录，确认显示的是这个代码，然后批准："
+    },
+    "sign_in_hint": {
+      "ht": "",
+      "at": "批准后此窗口会自动关闭。代码在 10 分钟内有效。"
+    },
+    "sign_in_open": {
+      "ht": "",
+      "at": "再次打开 ASOP"
+    },
+    "signed_in": {
+      "ht": "",
+      "at": "已以 {name} 身份登录 ASOP。"
+    },
+    "signed_in_session_only": {
+      "ht": "",
+      "at": "仅在本次会话中登录 ASOP：无法保存登录信息。"
+    },
+    "sign_in_refused": {
+      "ht": "",
+      "at": "登录在 ASOP 网站上被拒绝。"
+    },
+    "sign_in_expired": {
+      "ht": "",
+      "at": "登录代码已过期。请在覆盖层选项卡中点击登录以获取新代码。"
+    },
+    "sign_in_failed": {
+      "ht": "",
+      "at": "无法连接 ASOP。请检查网络连接后重试。"
+    },
+    "signed_out": {
+      "ht": "",
+      "at": "已退出 ASOP。"
+    },
+    "signed_out_remote": {
+      "ht": "",
+      "at": "这台电脑已不再登录 ASOP。请在覆盖层选项卡中重新登录。"
+    },
+    "blueprints_sent": {
+      "ht": "",
+      "at": "已向 ASOP 发送 {count} 项蓝图更改。"
     }
   }
 }
