@@ -1,140 +1,88 @@
 name: Release
 
-# Three trigger paths, all converging on the same build-and-publish job:
+# ASOP Overlay (src/utils/edition.py): builds a release as a DRAFT.
 #
-#   1. Push to main / master — the primary release event. Workflow reads
-#      VERSION.TXT, derives the tag (`v{VERSION}`), checks if a release
-#      with that tag already exists, and skips if it does. So merging
-#      a non-version-bump PR into main is a no-op; merging a PR that
-#      bumps VERSION.TXT triggers a release. Workflow auto-creates and
-#      pushes the tag from the merge commit.
-#   2. Push of a v*.*.* tag — explicit re-release path. Skips the
-#      "does the release already exist" check; always proceeds. Useful
-#      if you want to retag and rebuild deliberately.
-#   3. workflow_dispatch — manual trigger for one-off rebuilds against
-#      an existing tag (e.g. if the first attempt failed mid-publish).
+# Upstream Smart Citizen published a release on every push to main that
+# bumped VERSION.TXT. This edition never publishes on its own: the workflow
+# runs only from the Actions tab (workflow_dispatch), builds the installer
+# from the chosen branch, signs the update manifest, and leaves a draft
+# release holding both. Nothing is public, and no player is offered the
+# update, until a maintainer opens the draft and presses Publish. ASOP's
+# update feed then serves the manifest (GET /api/desktop/app/latest).
 #
-# Builds BOTH the standard installer AND the portable zip, attaches both
-# to the GitHub Release. The existing release-notify.yml workflow fires
-# on `release: published` and posts the Discord notification — no change
-# needed there.
+# Needs the ASOP_OVERLAY_SIGNING_KEY secret (base64 of the raw Ed25519 seed;
+# scripts/sign_update_manifest.py --new-key makes one) and, when the key is
+# not "test-1", ASOP_OVERLAY_SIGNING_KEY_ID. The public half must be in
+# src/utils/update_feed.py's TRUSTED_KEYS: the signing script checks its own
+# output with the app's verifier, so a key the app doesn't trust fails here.
+#
+# Version: ASOP_VERSION.TXT ("<Smart Citizen version>-asop.<build>"); the
+# tag is v<that>. Bump the build number for each release.
 
 on:
-  push:
-    branches: [main, master]
-    tags: ["v*.*.*"]
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Existing tag to (re)build a release for (e.g. v1.3.0)"
+      channel:
+        description: "Update channel the manifest is for"
         required: true
-        type: string
+        default: stable
+        type: choice
+        options: [stable, beta]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  build-and-release:
-    name: Build & Release
+  build-draft:
+    name: Build draft release
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
-      # Required for: softprops/action-gh-release (create release + upload
-      # assets) AND `git push origin <tag>` (auto-tag the merge commit on
-      # branch-push trigger).
-      contents: write
-      # Required for the build provenance attestation.
-      id-token: write
+      contents: write        # create the draft release and upload its assets
+      id-token: write        # build provenance attestation
       attestations: write
-    env:
-      # The VirusTotal step runs only when this secret is set.
-      VT_KEY_SET: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
 
     steps:
-      - name: Checkout (at tag, branch HEAD, or dispatch input)
-        uses: actions/checkout@v4
-        with:
-          # On tag push: github.ref is the tag. On branch push: it's the
-          # branch HEAD. On workflow_dispatch: use the explicit input.
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref }}
-          fetch-depth: 0
-          # Need write-capable auth so we can push the auto-created tag
-          # back to origin on the branch-push path.
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
 
-      - name: Resolve trigger + tag + version
-        # Three trigger paths, three resolution rules. Branch-push reads
-        # VERSION.TXT to derive the tag (`v{VERSION}`); tag-push and
-        # workflow_dispatch use the tag verbatim.
+      - name: Resolve version and tag
         id: resolve
         shell: pwsh
         run: |
-          $eventName = "${{ github.event_name }}"
-          $refType   = "${{ github.ref_type }}"
-          if ($eventName -eq "workflow_dispatch") {
-            $tag = "${{ github.event.inputs.tag }}"
-            $trigger = "dispatch"
-          } elseif ($refType -eq "tag") {
-            $tag = "${{ github.ref_name }}"
-            $trigger = "tag"
-          } else {
-            $version_raw = (Get-Content VERSION.TXT).Trim()
-            $tag = "v$version_raw"
-            $trigger = "branch"
+          $version = (Get-Content ASOP_VERSION.TXT).Trim()
+          $upstream = (Get-Content VERSION.TXT).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+-asop\.\d+$') {
+            Write-Error "ASOP_VERSION.TXT ($version) is not <x.y.z>-asop.<n>"
+            exit 1
           }
-          $version = $tag -replace "^v", ""
-          Write-Host "Trigger: $trigger | Tag: $tag | Version: $version"
-          "tag=$tag"         | Out-File -Append $env:GITHUB_OUTPUT
+          if (-not $version.StartsWith("$upstream-asop.")) {
+            Write-Error "ASOP_VERSION.TXT ($version) does not start with VERSION.TXT ($upstream)"
+            exit 1
+          }
+          $tag = "v$version"
+          gh api "repos/${{ github.repository }}/releases/tags/$tag" 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Error "A release for $tag already exists. Bump the build number in ASOP_VERSION.TXT."
+            exit 1
+          }
+          $global:LASTEXITCODE = 0
           "version=$version" | Out-File -Append $env:GITHUB_OUTPUT
-          "trigger=$trigger" | Out-File -Append $env:GITHUB_OUTPUT
-
-      - name: Skip if release already exists (branch-push only)
-        # Branch-push fires on EVERY merge to main, including doc-only or
-        # bug-fix merges that don't bump VERSION.TXT. Skip the release
-        # in that case so we don't try to overwrite the existing one.
-        # Tag-push and workflow_dispatch always proceed — caller intent
-        # is explicit.
-        id: gate
-        shell: pwsh
-        run: |
-          $trigger = "${{ steps.resolve.outputs.trigger }}"
-          $tag = "${{ steps.resolve.outputs.tag }}"
-          if ($trigger -ne "branch") {
-            Write-Host "Trigger=$trigger — proceed unconditionally"
-            "skip=false" | Out-File -Append $env:GITHUB_OUTPUT
-            exit 0
-          }
-          # gh release view returns non-zero when the release doesn't
-          # exist — that's the expected "go publish" signal. Capture
-          # the exit code, branch on it, then explicitly exit 0 so
-          # PowerShell doesn't carry the non-zero $LASTEXITCODE forward
-          # and fail the whole step (GitHub Actions runs each pwsh
-          # script as a child process and fails the step if it returns
-          # non-zero at end of script).
-          $existing = gh release view $tag --repo "${{ github.repository }}" 2>$null
-          $existsCode = $LASTEXITCODE
-          if ($existsCode -eq 0) {
-            Write-Host "Release $tag already exists — skipping (no version bump in this push)"
-            "skip=true" | Out-File -Append $env:GITHUB_OUTPUT
-          } else {
-            Write-Host "No release for $tag yet — proceeding to build + publish"
-            "skip=false" | Out-File -Append $env:GITHUB_OUTPUT
-          }
-          exit 0
+          "tag=$tag" | Out-File -Append $env:GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify VERSION.TXT matches tag
-        if: steps.gate.outputs.skip == 'false'
+      - name: Check the signing key is set
         shell: pwsh
         run: |
-          $expected = "${{ steps.resolve.outputs.version }}"
-          $actual = (Get-Content VERSION.TXT).Trim()
-          if ($expected -ne $actual) {
-            Write-Error "Tag version ($expected) does not match VERSION.TXT ($actual). Bump VERSION.TXT and re-tag."
+          if (-not $env:KEY_SET -or $env:KEY_SET -eq 'false') {
+            Write-Error "The ASOP_OVERLAY_SIGNING_KEY secret is not set."
             exit 1
           }
-          Write-Host "VERSION.TXT matches tag: $actual"
+        env:
+          KEY_SET: ${{ secrets.ASOP_OVERLAY_SIGNING_KEY != '' }}
 
       - name: Set up Python 3.11
-        if: steps.gate.outputs.skip == 'false'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -144,211 +92,82 @@ jobs:
             requirements-dev.txt
 
       - name: Install dependencies
-        if: steps.gate.outputs.skip == 'false'
         run: pip install -r requirements-dev.txt
 
       - name: Run tests
-        # See ci.yml for the same `python -m pytest` rationale (CWD on
-        # sys.path independent of pytest.ini pythonpath resolution).
-        if: steps.gate.outputs.skip == 'false'
         run: |
           python -m pytest tests/ `
             --deselect tests/test_pak_extraction.py::TestDataForgeCache `
             -q
 
-      - name: Build standard PyInstaller onedir
-        if: steps.gate.outputs.skip == 'false'
+      - name: Build PyInstaller onedir
         run: python scripts/build/build_exe.py
 
       - name: Install Inno Setup
-        if: steps.gate.outputs.skip == 'false'
         shell: pwsh
         run: choco install innosetup --no-progress --yes
 
       - name: Compile installer
-        if: steps.gate.outputs.skip == 'false'
+        id: installer
         shell: pwsh
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            Write-Error "ISCC.exe not found at $iscc — Inno Setup install failed?"
-            exit 1
-          }
           & $iscc installer.iss
-          if ($LASTEXITCODE -ne 0) {
-            Write-Error "Inno Setup compile failed with exit code $LASTEXITCODE"
-            exit $LASTEXITCODE
-          }
-
-      - name: Stash standard installer before portable rebuild
-        # build_exe.py unconditionally rmtrees `dist/` at the start of
-        # every run (including --portable). Without stashing, the
-        # standard installer compiled in the previous step gets wiped
-        # by the portable build and the verify step downstream errors
-        # with "Missing artifacts: dist/SmartCitizen-X.Y.Z-Setup.exe".
-        # Move it out, do the portable build, move it back.
-        if: steps.gate.outputs.skip == 'false'
-        shell: pwsh
-        run: |
-          $version = "${{ steps.resolve.outputs.version }}"
-          $installer = "dist/SmartCitizen-${version}-Setup.exe"
-          New-Item -ItemType Directory -Path .artifacts-stash -Force | Out-Null
-          Move-Item $installer ".artifacts-stash/SmartCitizen-${version}-Setup.exe"
-          Write-Host "Stashed installer to .artifacts-stash/"
-
-      - name: Build portable variant
-        # Cleans dist/ + builds the same source tree with --portable, which
-        # writes src/utils/_build_info.py with IS_PORTABLE=True before
-        # PyInstaller runs and packages the result as a zip. The build
-        # script removes _build_info.py in its finally block.
-        if: steps.gate.outputs.skip == 'false'
-        run: python scripts/build/build_exe.py --portable
-
-      - name: Restore standard installer
-        # Move the stashed installer back into dist/ so both artifacts
-        # sit alongside each other for the verify + publish steps.
-        if: steps.gate.outputs.skip == 'false'
-        shell: pwsh
-        run: |
-          $version = "${{ steps.resolve.outputs.version }}"
-          Move-Item ".artifacts-stash/SmartCitizen-${version}-Setup.exe" "dist/SmartCitizen-${version}-Setup.exe"
-          Write-Host "Restored installer to dist/"
-
-      - name: Verify both artifacts exist
-        if: steps.gate.outputs.skip == 'false'
-        id: artifacts
-        shell: pwsh
-        run: |
-          $version = "${{ steps.resolve.outputs.version }}"
-          $installer = "dist/SmartCitizen-${version}-Setup.exe"
-          $portable  = "dist/SmartCitizen-Portable-v${version}.zip"
-          $missing = @()
-          if (-not (Test-Path $installer)) { $missing += $installer }
-          if (-not (Test-Path $portable))  { $missing += $portable }
-          if ($missing.Count -gt 0) {
-            Write-Error "Missing artifacts: $($missing -join ', ')"
-            Get-ChildItem dist -Recurse -Depth 2 | ForEach-Object { Write-Host $_.FullName }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = "dist/ASOPOverlay-${{ steps.resolve.outputs.version }}-Setup.exe"
+          if (-not (Test-Path $installer)) {
+            Write-Error "Installer not found at $installer"
             exit 1
           }
-          Write-Host "Installer: $installer ($((Get-Item $installer).Length) bytes)"
-          Write-Host "Portable:  $portable ($((Get-Item $portable).Length) bytes)"
-          "installer_path=$installer" | Out-File -Append $env:GITHUB_OUTPUT
-          "portable_path=$portable"   | Out-File -Append $env:GITHUB_OUTPUT
+          "path=$installer" | Out-File -Append $env:GITHUB_OUTPUT
+          "name=$(Split-Path $installer -Leaf)" | Out-File -Append $env:GITHUB_OUTPUT
 
-      - name: Resolve release notes
-        if: steps.gate.outputs.skip == 'false'
+      - name: Release notes
         id: notes
         shell: pwsh
         run: |
-          $version = "${{ steps.resolve.outputs.version }}"
-          # Release notes live in docs/ after the 1.4.1 cleanup; older
-          # releases keep them at the repo root. Check docs/ first so the
-          # next release picks up the new home, then fall back to root so
-          # historical re-runs (workflow_dispatch against a pre-cleanup
-          # tag) still find the right file.
-          $notes_file = "docs/${version}-RELEASE-NOTES.md"
-          if (-not (Test-Path $notes_file)) {
-            $notes_file = "${version}-RELEASE-NOTES.md"
+          $file = "docs/asop/${{ steps.resolve.outputs.version }}-RELEASE-NOTES.md"
+          if (-not (Test-Path $file)) {
+            New-Item -ItemType Directory -Force -Path dist | Out-Null
+            $file = "dist/release-notes.md"
+            "ASOP Overlay ${{ steps.resolve.outputs.version }}" | Out-File -Encoding utf8 $file
           }
-          if (Test-Path $notes_file) {
-            Write-Host "Using release notes from $notes_file"
-            "notes_file=$notes_file" | Out-File -Append $env:GITHUB_OUTPUT
-          } else {
-            Write-Host "No release notes file found; release will use the auto-generated body"
-            "notes_file=" | Out-File -Append $env:GITHUB_OUTPUT
-          }
+          "file=$file" | Out-File -Append $env:GITHUB_OUTPUT
 
-      - name: Create + push tag (branch-push only)
-        # On branch push we need to tag the merge commit so the published
-        # release has a tag to point at. Tag/dispatch triggers already
-        # have one. Pushing tags via GITHUB_TOKEN does NOT recursively
-        # trigger this workflow (that's GitHub's built-in safety against
-        # workflow loops with the default token).
-        #
-        # Idempotent: a manually-pushed tag (e.g. someone ran ``git push
-        # origin v1.3.1`` after merging the release PR) races with this
-        # workflow's branch-push trigger, and ``git push origin $tag``
-        # would fail with ``! [rejected] ... (already exists)`` and red-X
-        # the workflow run even though the parallel tag-push run will
-        # publish the release fine. Pre-check origin and bail out cleanly.
-        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger == 'branch'
+      - name: Sign the update manifest
         shell: pwsh
         run: |
+          $repo = "${{ github.repository }}"
           $tag = "${{ steps.resolve.outputs.tag }}"
-          $exists = git ls-remote --tags origin "refs/tags/$tag"
-          if ($exists) {
-            Write-Host "Tag $tag already exists on origin — skipping auto-tag step"
-            exit 0
-          }
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a $tag -m "Release $tag (auto-tagged by release.yml on merge to ${{ github.ref_name }})"
-          git push origin $tag
+          $channel = "${{ inputs.channel }}"
+          python scripts/sign_update_manifest.py `
+            --installer "${{ steps.installer.outputs.path }}" `
+            --version "${{ steps.resolve.outputs.version }}" `
+            --channel $channel `
+            --url "https://github.com/$repo/releases/download/$tag/${{ steps.installer.outputs.name }}" `
+            --notes-url "https://github.com/$repo/releases/tag/$tag" `
+            --notes-file "${{ steps.notes.outputs.file }}" `
+            --out "dist/asop-overlay-$channel.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        env:
+          ASOP_OVERLAY_SIGNING_KEY: ${{ secrets.ASOP_OVERLAY_SIGNING_KEY }}
+          ASOP_OVERLAY_SIGNING_KEY_ID: ${{ secrets.ASOP_OVERLAY_SIGNING_KEY_ID }}
 
       - name: Attest build provenance
-        # Records that these exact files were built by this workflow from
-        # this commit. Anyone can check a download with
-        # `gh attestation verify <file> --repo Osiris-DevWorks/smart-citizen`.
-        if: steps.gate.outputs.skip == 'false'
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: |
-            ${{ steps.artifacts.outputs.installer_path }}
-            ${{ steps.artifacts.outputs.portable_path }}
+          subject-path: ${{ steps.installer.outputs.path }}
 
-      - name: Publish GitHub Release
-        if: steps.gate.outputs.skip == 'false'
+      - name: Create the draft release
         uses: softprops/action-gh-release@v2
         with:
+          draft: true
+          prerelease: ${{ inputs.channel == 'beta' }}
           tag_name: ${{ steps.resolve.outputs.tag }}
-          name: "Smart Citizen ${{ steps.resolve.outputs.tag }}"
-          body_path: ${{ steps.notes.outputs.notes_file }}
-          generate_release_notes: ${{ steps.notes.outputs.notes_file == '' }}
+          target_commitish: ${{ github.sha }}
+          name: "ASOP Overlay ${{ steps.resolve.outputs.tag }}"
+          body_path: ${{ steps.notes.outputs.file }}
           files: |
-            ${{ steps.artifacts.outputs.installer_path }}
-            ${{ steps.artifacts.outputs.portable_path }}
+            ${{ steps.installer.outputs.path }}
+            dist/asop-overlay-${{ inputs.channel }}.json
           fail_on_unmatched_files: true
-          draft: false
-          prerelease: false
-
-      - name: Scan release files on VirusTotal
-        # Uploads both files to VirusTotal and adds the scan links to the
-        # end of the release notes, so users can check the results
-        # themselves. Runs only when the VIRUSTOTAL_API_KEY secret is set
-        # (a free VirusTotal account's key is enough). A VirusTotal outage
-        # never fails a release that is already published.
-        if: steps.gate.outputs.skip == 'false' && env.VT_KEY_SET == 'true'
-        uses: crazy-max/ghaction-virustotal@d34968c958ae283fe976efed637081b9f9dcf74f # v4.2.0
-        with:
-          vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          update_release_body: true
-          request_rate: 4
-          files: |
-            ${{ steps.artifacts.outputs.installer_path }}
-            ${{ steps.artifacts.outputs.portable_path }}
-        continue-on-error: true
-
-      - name: Post Discord notification
-        # Inlined here because the standalone release-notify.yml workflow
-        # — which subscribes to `release: published` — is blocked from
-        # firing by GitHub's workflow-loop safety: events triggered by
-        # workflows using GITHUB_TOKEN don't trigger downstream
-        # workflows. softprops/action-gh-release uses GITHUB_TOKEN, so
-        # the publish event it generates can't chain into Discord
-        # notification automatically. Calling discord_notify.py
-        # directly from the same workflow side-steps the safety net
-        # entirely. release-notify.yml is now a manual-recovery tool
-        # only (workflow_dispatch).
-        if: steps.gate.outputs.skip == 'false'
-        shell: pwsh
-        run: |
-          python -m pip install python-dotenv --quiet
-          python scripts/discord_notify.py "${{ steps.resolve.outputs.tag }}"
-        env:
-          DISCORD_RELEASE_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
-        # Don't fail the workflow if Discord posting hits a transient
-        # webhook error — the release is already published, that's the
-        # primary success criterion. A failed Discord post can be
-        # retried via release-notify.yml's workflow_dispatch.
-        continue-on-error: true

@@ -10,6 +10,7 @@ from pathlib import Path
 from PyQt6.QtCore import QSettings
 import winreg
 
+from src.utils import edition
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
 from src.utils.install_scanner import (
     GAME_DATA_FILE,
@@ -422,11 +423,12 @@ def cache_folder_failure(error: OSError) -> str:
 class AppSettings:
     """Wrapper around QSettings for application configuration."""
 
-    ORG_NAME = "Osiris DevWorks"
-    # QSettings registry node — 0.9.2+ uses "Smart Citizen" to match the
-    # product rebrand. Legacy installs at "SC Localization Editor" are
-    # migrated on first launch by migrate_registry_appname().
-    APP_NAME = "Smart Citizen"
+    # ASOP Overlay (edition.py): HKCU\Software\ASOP\ASOP Overlay, apart
+    # from Smart Citizen's own Osiris DevWorks\Smart Citizen node, which only
+    # the first-run copy (edition_import.py) reads. Upstream's 0.9.2 node
+    # rename (migrate_registry_appname) does not apply to this edition.
+    ORG_NAME = edition.ORG_NAME
+    APP_NAME = edition.APP_NAME
     # The old node name, preserved so the one-shot migration can find it.
     _LEGACY_APP_NAME = "SC Localization Editor"
 
@@ -1922,7 +1924,8 @@ class AppSettings:
         in Python 3, so catching the latter covers both.
         """
         try:
-            reg_path = r'Software\Osiris DevWorks\SC Localization Editor'
+            # ASOP Overlay's installer writes it to the edition's own node.
+            reg_path = edition.INSTALLER_REG_PATH
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, reg_path) as registry_key:
                 sc_directory, _ = winreg.QueryValueEx(registry_key, 'sc_directory')
             return sc_directory or None
@@ -2898,7 +2901,7 @@ class AppSettings:
                     f"USER_DATA_DIR override {override!r} not usable ({e}); "
                     f"falling back to Documents default"
                 )
-        data_dir = AppSettings._resolve_docs_base() / "Smart Citizen"
+        data_dir = AppSettings._resolve_docs_base() / edition.DATA_FOLDER_NAME
         data_dir.mkdir(parents=True, exist_ok=True)
         return data_dir
 
@@ -3771,7 +3774,7 @@ class AppSettings:
             return AppSettings._portable_data_dir() / "cache"
         return Path(
             os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
-        ) / "Smart Citizen"
+        ) / edition.DATA_FOLDER_NAME
 
     @staticmethod
     def get_dataforge_cache_leaf(channel: "str | None" = None) -> Path:

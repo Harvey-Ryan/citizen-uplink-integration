@@ -115,8 +115,13 @@ print()
 # updates (#104): a copied or pinned shortcut keeps working because the target
 # no longer changes every release. The portable build keeps the versioned name
 # so the downloadable zip and its folder identify the version at a glance.
+# ASOP Overlay (src/utils/edition.py): ASOPOverlay.exe, versioned by
+# ASOP_VERSION.TXT, which is bundled beside VERSION.TXT.
+edition_version_file = os.path.join(root_dir, 'ASOP_VERSION.TXT')
+with open(edition_version_file, 'r') as f:
+    edition_version = f.read().strip()
 exe_name = (
-    f"SmartCitizen-Portable-v{current_version}" if portable_mode else "SmartCitizen"
+    f"ASOPOverlay-Portable-v{edition_version}" if portable_mode else "ASOPOverlay"
 )
 
 # Write PyInstaller's generated .spec into build/ (ephemeral, wiped each run)
@@ -142,6 +147,7 @@ common_args = [
     '--windowed',
     '--icon', icon_path,
     '--add-data', f'{version_file}{os.pathsep}.',
+    '--add-data', f'{edition_version_file}{os.pathsep}.',
     '--add-data', f'{about_file}{os.pathsep}docs',
     '--add-data', f'{help_file}{os.pathsep}docs',
     '--add-data', f'{legal_file}{os.pathsep}docs',
@@ -177,6 +183,8 @@ common_args = [
     # is the robust fix.
     '--hidden-import=src.utils.progress_sink',
     '--hidden-import=src.utils.dataforge_patcher',
+    # The update feed's Ed25519 check (src/utils/update_feed.py).
+    '--hidden-import=cryptography.hazmat.primitives.asymmetric.ed25519',
     '--collect-all=lxml',
     # scripts/generate_enhancements_ini.py is loaded dynamically via
     # importlib at runtime (see EnhancementsGeneratorWorker), so

@@ -145,7 +145,7 @@ class TestChannelScopedPaths:
         monkeypatch.setenv("LOCALAPPDATA", str(fake_local))
         AppSettings.set_active_channel("TECH-PREVIEW")
         df = AppSettings.get_dataforge_cache_dir()
-        assert df == fake_local / "Smart Citizen" / "TECH-PREVIEW" / "cache" / "dataforge"
+        assert df == fake_local / "ASOP Overlay" / "TECH-PREVIEW" / "cache" / "dataforge"
 
     def test_switching_channel_changes_all_paths(
         self, isolated_qsettings, fake_user_data_dir
@@ -202,7 +202,7 @@ class TestUserDataDirOverride:
         AppSettings.set_user_data_dir(tmp_path / "Custom Data")
         AppSettings.set_user_data_dir(None)
 
-        assert AppSettings.get_user_data_dir() == docs_dir / "Smart Citizen"
+        assert AppSettings.get_user_data_dir() == docs_dir / "ASOP Overlay"
 
 
 # ─────────────────────────────────────────────────────────────────────────────

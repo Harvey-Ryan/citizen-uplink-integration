@@ -69,7 +69,7 @@ def test_no_run_entry_starts_the_app_before_ssPostInstall():
     entries = [
         (line, flags)
         for line, flags in _run_entries(_installer_source())
-        if "SmartCitizen.exe" in line
+        if "ASOPOverlay.exe" in line
     ]
     assert entries, "the finish-page launch entry is gone from [Run]"
     early = [line for line, flags in entries if "postinstall" not in flags]
@@ -96,7 +96,7 @@ def test_relaunch_follows_the_registry_writes_and_precedes_the_uninstaller_check
     assert write.start() < relaunch.start() < check.start()
     # Only an auto-update relaunches, and it launches the app.
     first, last = relaunch.start(), check.start()
-    assert "SmartCitizen.exe" in block[first:last]
+    assert "ASOPOverlay.exe" in block[first:last]
     assert "IsAutoUpdate()" in block[write.end() : first]
 
 
@@ -106,9 +106,10 @@ def test_whole_installer_compiles(tmp_path):
     (tmp_path / "assets").mkdir()
     shutil.copyfile(ROOT / "assets" / "logo.ico", tmp_path / "assets" / "logo.ico")
     shutil.copyfile(ROOT / "VERSION.TXT", tmp_path / "VERSION.TXT")
+    shutil.copyfile(ROOT / "ASOP_VERSION.TXT", tmp_path / "ASOP_VERSION.TXT")
     shutil.copyfile(INSTALLER, tmp_path / "installer.iss")
-    (tmp_path / "dist" / "SmartCitizen").mkdir(parents=True)
-    (tmp_path / "dist" / "SmartCitizen" / "stub.txt").write_text("stub", encoding="utf-8")
+    (tmp_path / "dist" / "ASOPOverlay").mkdir(parents=True)
+    (tmp_path / "dist" / "ASOPOverlay" / "stub.txt").write_text("stub", encoding="utf-8")
     out = tmp_path / "out"
     compiled = subprocess.run(
         [iscc, "/Q", f"/O{out}", str(tmp_path / "installer.iss")],

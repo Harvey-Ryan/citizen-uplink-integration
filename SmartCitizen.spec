@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for Smart Citizen
+# PyInstaller spec for ASOP Overlay (ASOP's edition of Smart Citizen,
+# src/utils/edition.py). The program is ASOPOverlay.exe.
 
 a = Analysis(
     ['src/main.py'],
@@ -7,6 +8,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ('VERSION.TXT', '.'),
+        ('ASOP_VERSION.TXT', '.'),
         ('docs/ABOUT.md', 'docs'),
         ('docs/HELP.md', 'docs'),
         ('docs/LEGAL.md', 'docs'),
@@ -29,6 +31,7 @@ a = Analysis(
         'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets',
         'src.utils.progress_sink',
         'src.utils.dataforge_patcher',
+        'cryptography.hazmat.primitives.asymmetric.ed25519',
     ],
     hookspath=[],
     hooksconfig={},
@@ -49,7 +52,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='SmartCitizen',
+    name='ASOPOverlay',
     icon='assets/logo.ico',
     debug=False,
     bootloader_ignore_signals=False,
@@ -72,5 +75,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='SmartCitizen',
+    name='ASOPOverlay',
 )

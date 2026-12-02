@@ -117,7 +117,7 @@ def test_next_click_warning_says_yes_moves_the_data_at_the_next_start():
     code = re.sub(r"\{.*?\}", "", function, flags=re.S)
     message = re.sub(r"'\s*\+\s*'", "", code)
     assert "Switching does not move" not in message
-    assert ("If you switch, Smart Citizen moves your existing data (user.ini, backups and the "
+    assert ("If you switch, ASOP Overlay moves your existing data (user.ini, backups and the "
             "rest of its own folders) out of that OneDrive folder the next time it starts."
             ) in message
     assert "and move your data there" in message
@@ -207,21 +207,21 @@ def _prefill_cases(tree):
         ("gone override, data already there", (onedrive_work, gone, True, False, "default")),
         ("versioned leftover override", (onedrive_work, versioned, False, False, "local")),
         ("empty override", (onedrive_work, "", False, False, "local")),
-        # Setup renames the pre-0.9 folder to Documents\Smart Citizen, so it is data
-        # that is already there. A local suggestion would strand its user.ini.
-        ("work OneDrive, pre-0.9 folder only", (onedrive_work, None, False, True, "default")),
-        ("personal OneDrive, pre-0.9 folder only", ("OneDrive", None, False, True, "default")),
+        # ASOP Overlay: the pre-0.9 folder is Smart Citizen's, not this
+        # edition's (GetLegacyDocumentsDir is empty), so it changes nothing.
+        ("work OneDrive, pre-0.9 folder only", (onedrive_work, None, False, True, "local")),
+        ("personal OneDrive, pre-0.9 folder only", ("OneDrive", None, False, True, "local")),
         (
             "work OneDrive, pre-0.9 and current folders",
             (onedrive_work, None, True, True, "default"),
         ),
         ("plain Documents, pre-0.9 folder only", ("Plain", None, False, True, "default")),
         ("saved override beats the pre-0.9 folder", (onedrive_work, saved, False, True, saved)),
-        ("gone override, pre-0.9 folder only", (onedrive_work, gone, False, True, "default")),
-        ("empty override, pre-0.9 folder only", (onedrive_work, "", False, True, "default")),
+        ("gone override, pre-0.9 folder only", (onedrive_work, gone, False, True, "local")),
+        ("empty override, pre-0.9 folder only", (onedrive_work, "", False, True, "local")),
         (
             "versioned leftover override, pre-0.9 folder only",
-            (onedrive_work, versioned, False, True, "default"),
+            (onedrive_work, versioned, False, True, "local"),
         ),
     ]
 
@@ -231,16 +231,16 @@ def _make_prefill_tree(tree, cases):
     expected)`` with every path spelled out."""
     (tree / "Data" / "Mine").mkdir(parents=True)
     (tree / "Data" / "Smart Citizen 1.4.1").mkdir(parents=True)
-    local = os.environ["USERPROFILE"] + "\\Documents\\Smart Citizen"
+    local = os.environ["USERPROFILE"] + "\\Documents\\ASOP Overlay"
     resolved = []
     for i, (name, (folder, override, existing, legacy, expected)) in enumerate(cases):
         docs = tree / f"case{i}" / "Users" / "Sam" / folder / "Documents"
         docs.mkdir(parents=True)
         if existing:
-            (docs / "Smart Citizen").mkdir()
+            (docs / "ASOP Overlay").mkdir()
         if legacy:
             (docs / "SC Localization Editor").mkdir()
-        want = {"default": f"{docs}\\Smart Citizen", "local": local}.get(expected, expected)
+        want = {"default": f"{docs}\\ASOP Overlay", "local": local}.get(expected, expected)
         resolved.append((name, str(docs), override, want))
     return resolved
 

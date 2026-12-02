@@ -272,7 +272,9 @@ class TestStartupOrder:
         registry = main_source.index("if not build_mode.IS_PORTABLE:")
         portable = main_source.index("else:", registry)
         assert registry < call < portable
-        assert main_source.index("AppSettings.migrate_docs_folder_rename()") < call
+        # ASOP Overlay runs the first-run copy where upstream renamed its
+        # Documents folder (migrate_docs_folder_rename does not run).
+        assert main_source.index("edition_import.import_from_smart_citizen()") < call
         assert call < main_source.index("AppSettings.migrate_game_path_to_channel_layout()")
         assert call < main_source.index("AppSettings.migrate_dataforge_cache_to_local()")
 

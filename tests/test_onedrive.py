@@ -109,7 +109,7 @@ class TestOneDriveRoots:
 class TestSuggestLocalDataDir:
     def test_uses_userprofile_local_documents(self):
         got = suggest_local_data_dir(ENV)
-        assert got == Path(r"C:\Users\aabou") / "Documents" / "Smart Citizen"
+        assert got == Path(r"C:\Users\aabou") / "Documents" / "ASOP Overlay"
 
     def test_suggestion_is_not_onedrive(self):
         # The whole point: the suggested folder must not itself be in OneDrive.

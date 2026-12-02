@@ -15,6 +15,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from src.utils import edition
+
 # OneDrive sets these in the user environment. Consumer and commercial (work /
 # school) installs use different vars; check all.
 _ONEDRIVE_ENV_VARS = ("OneDrive", "OneDriveConsumer", "OneDriveCommercial")
@@ -86,4 +88,4 @@ def suggest_local_data_dir(environ: dict | None = None) -> Path:
     """
     env = os.environ if environ is None else environ
     profile = env.get("USERPROFILE") or str(Path.home())
-    return Path(profile) / "Documents" / "Smart Citizen"
+    return Path(profile) / "Documents" / edition.DATA_FOLDER_NAME

@@ -1,4 +1,12 @@
-"""Check GitHub Releases for a newer Smart Citizen installer.
+"""Check for, download and check a newer ASOP Overlay installer.
+
+ASOP Overlay: the check reads ASOP's signed update feed (``update_feed.py``)
+instead of Smart Citizen's GitHub releases, and the download is checked
+against the manifest's size and SHA-256 before it can be run. The GitHub
+helpers below (``parse_version``, ``pick_installer_asset``, ``is_newer``)
+are upstream's and kept for its tests.
+
+Upstream's notes:
 
 Hits the public ``/releases/latest`` endpoint (no auth), parses ``tag_name`` +
 ``html_url`` + ``body`` from the JSON payload, and compares the tag against
@@ -11,6 +19,7 @@ rest of startup (source sync, extraction prompts) until it resolves.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
@@ -22,7 +31,7 @@ from typing import Optional
 
 from PyQt6.QtCore import QThread, pyqtSignal
 
-from src.utils.version import get_version
+from src.utils import edition, update_feed
 
 logger = logging.getLogger(__name__)
 
@@ -96,33 +105,56 @@ def is_newer(latest: str, current: str) -> bool:
 
 
 class AppUpdateCheckWorker(QThread):
-    """Query GitHub Releases for the latest Smart Citizen version.
+    """Ask ASOP's update feed whether a newer ASOP Overlay is out.
+
+    ASOP Overlay (edition.py) does not read Smart Citizen's GitHub releases:
+    it reads ASOP's feed, a manifest signed with ASOP's Ed25519 key
+    (``update_feed.py``). The manifest names the installer's URL, size and
+    SHA-256; a manifest whose signature, app, channel or fields don't check
+    out is an error, never an offer. The SHA-256 is kept on the worker
+    (``expected_sha256``) for the download to check.
 
     Emits one of ``update_available`` / ``up_to_date`` / ``check_error`` and
-    always emits ``finished`` so the owner can clean up. Mirrors the
-    signal shape of ``StartupSyncWorker`` in ``main_window.py``.
+    always emits ``finished`` so the owner can clean up.
     """
 
     # (latest_version, release_page_url, body, asset_url, asset_size_bytes)
-    # asset_url is "" (and size 0) when the release has no installer asset —
-    # receivers fall back to the release page.
     update_available = pyqtSignal(str, str, str, str, int)
     up_to_date = pyqtSignal(str)                   # (current_version)
     check_error = pyqtSignal(str)                  # (error_message)
     finished = pyqtSignal()
 
+    def __init__(self, parent=None, channel: str = update_feed.DEFAULT_CHANNEL):
+        super().__init__(parent)
+        self._channel = channel
+        self.expected_sha256 = ""
+
     def run(self) -> None:
-        current = get_version()
+        current = edition.get_edition_version()
         try:
             req = urllib.request.Request(
-                GITHUB_API_URL,
+                update_feed.feed_url(self._channel),
                 headers={
-                    "Accept": "application/vnd.github+json",
-                    "User-Agent": f"SmartCitizen/{current}",
+                    "Accept": "application/json",
+                    "User-Agent": f"{edition.USER_AGENT_PRODUCT}/{current}",
                 },
             )
             with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
-                payload = json.load(resp)
+                raw = resp.read(update_feed.MAX_FEED_BYTES + 1)
+            if len(raw) > update_feed.MAX_FEED_BYTES:
+                raise update_feed.FeedError("update feed answer is too large")
+            payload = json.loads(raw)
+            release = update_feed.verify_feed(payload, channel=self._channel)
+            if release is None:  # nothing published on this channel yet
+                logger.info(f"No ASOP Overlay release on the update feed; at {current}")
+                self.up_to_date.emit(current)
+                self.finished.emit()
+                return
+        except update_feed.FeedError as e:
+            logger.warning(f"App update check refused the feed: {e}")
+            self.check_error.emit(str(e))
+            self.finished.emit()
+            return
         except Exception as e:
             msg = f"{type(e).__name__}: {e}"
             logger.warning(f"App update check failed: {msg}")
@@ -130,24 +162,12 @@ class AppUpdateCheckWorker(QThread):
             self.finished.emit()
             return
 
-        tag = (payload.get("tag_name") or "").strip()
-        url = (payload.get("html_url") or "").strip()
-        body = (payload.get("body") or "").strip()
-        latest = tag.lstrip("vV")
-
-        if not tag:
-            self.check_error.emit("Release payload missing tag_name")
-            self.finished.emit()
-            return
-
-        if is_newer(tag, current):
-            asset = pick_installer_asset(payload.get("assets"))
-            asset_url, asset_size = asset if asset else ("", 0)
-            logger.info(
-                f"App update available: {latest} (current {current}, "
-                f"installer asset: {'yes' if asset_url else 'no'})"
+        if edition.is_newer_edition(release.version, current):
+            self.expected_sha256 = release.sha256
+            logger.info(f"App update available: {release.version} (current {current})")
+            self.update_available.emit(
+                release.version, release.notes_url, release.notes, release.url, release.size
             )
-            self.update_available.emit(latest, url, body, asset_url, asset_size)
         else:
             logger.info(f"App is up to date at {current}")
             self.up_to_date.emit(current)
@@ -181,22 +201,28 @@ class AppUpdateDownloadWorker(QThread):
     finished = pyqtSignal()
 
     def __init__(self, url: str, expected_size: int = 0, parent=None,
-                 dest_dir: Optional[Path] = None):
+                 dest_dir: Optional[Path] = None, expected_sha256: str = ""):
         super().__init__(parent)
         self._url = url
         self._expected_size = expected_size
         self._dest_dir = dest_dir
+        # From the signed manifest. ASOP Overlay never runs an installer it
+        # could not check, so a download without one is refused.
+        self._expected_sha256 = (expected_sha256 or "").lower()
 
     def run(self) -> None:
         part = None
         try:
+            if not update_feed.is_sha256(self._expected_sha256):
+                raise update_feed.FeedError("no signed SHA-256 for this download")
+            update_feed.check_download_url(self._url)
             dest_dir = self._dest_dir or (
-                Path(tempfile.gettempdir()) / "SmartCitizen-Update"
+                Path(tempfile.gettempdir()) / f"{edition.EXE_BASENAME}-Update"
             )
             dest_dir.mkdir(parents=True, exist_ok=True)
             name = Path(urllib.parse.urlsplit(self._url).path).name
-            if not name.lower().endswith(".exe"):
-                name = "SmartCitizen-Setup.exe"
+            if not name.lower().endswith(".exe") or not re.fullmatch(r"[A-Za-z0-9._-]+", name):
+                name = f"{edition.EXE_BASENAME}-Setup.exe"
             target = dest_dir / name
             part = target.with_name(target.name + ".part")
 
@@ -204,7 +230,7 @@ class AppUpdateDownloadWorker(QThread):
                 self._url,
                 headers={
                     "Accept": "application/octet-stream",
-                    "User-Agent": f"SmartCitizen/{get_version()}",
+                    "User-Agent": f"{edition.USER_AGENT_PRODUCT}/{edition.get_edition_version()}",
                 },
             )
             with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
@@ -212,6 +238,7 @@ class AppUpdateDownloadWorker(QThread):
                 if total <= 0:
                     total = self._expected_size
                 done = 0
+                digest = hashlib.sha256()
                 with open(part, "wb") as fh:
                     while True:
                         if self.isInterruptionRequested():
@@ -220,10 +247,19 @@ class AppUpdateDownloadWorker(QThread):
                         if not chunk:
                             break
                         fh.write(chunk)
+                        digest.update(chunk)
                         done += len(chunk)
+                        if self._expected_size and done > self._expected_size:
+                            raise update_feed.FeedError("download is larger than the signed size")
                         self.progress_pct.emit(
                             done, total, _download_progress_message(done, total)
                         )
+            if self._expected_size and done != self._expected_size:
+                raise update_feed.FeedError(
+                    f"download is {done} bytes, the signed size is {self._expected_size}"
+                )
+            if digest.hexdigest() != self._expected_sha256:
+                raise update_feed.FeedError("download does not match the signed SHA-256")
             part.replace(target)
             logger.info(f"Update installer downloaded to {target}")
             self.download_finished.emit(str(target))

@@ -1,6 +1,8 @@
-; Single source of truth: VERSION.TXT at the project root. Update that file
-; and re-run the build — every version-stamped field below is derived from it.
-#define VersionFile FileOpen(AddBackslash(SourcePath) + "VERSION.TXT")
+; ASOP Overlay (src/utils/edition.py): the version is ASOP_VERSION.TXT
+; ("<Smart Citizen version>-asop.<build>"), and the installer has its own
+; identity (AppId, name, folders, registry node, program name), so it installs
+; beside Smart Citizen and never changes, upgrades or removes it.
+#define VersionFile FileOpen(AddBackslash(SourcePath) + "ASOP_VERSION.TXT")
 #define AppVer Trim(FileRead(VersionFile))
 #expr FileClose(VersionFile)
 #undef VersionFile
@@ -11,15 +13,16 @@
 #endif
 
 [Setup]
-AppId={{9A8B7C6D-4E3F-5B2A-0D1E-8F7G6H5I4J3K}
-AppName=Smart Citizen
+AppId={{707F7B64-4A49-4B1D-B523-684BA39C9E8F}
+AppName=ASOP Overlay
 AppVersion={#AppVer}
-AppPublisher=Osiris DevWorks, LLC
-AppPublisherURL=https://github.com/Osiris-DevWorks/smart-citizen
-DefaultDirName={localappdata}\Osiris DevWorks\Smart Citizen
-DefaultGroupName=Smart Citizen
+AppPublisher=ASOP
+AppPublisherURL=https://github.com/Harvey-Ryan/smart-citizen-ASOP
+AppCopyright=Based on Smart Citizen by Osiris DevWorks, LLC (Apache License 2.0)
+DefaultDirName={localappdata}\ASOP\ASOP Overlay
+DefaultGroupName=ASOP Overlay
 OutputDir=dist
-OutputBaseFilename=SmartCitizen-{#AppVer}-Setup
+OutputBaseFilename=ASOPOverlay-{#AppVer}-Setup
 Compression=lzma
 SolidCompression=yes
 ArchitecturesAllowed=x64
@@ -59,23 +62,24 @@ SCDirectoryDefaultPath=C:\Program Files\Roberts Space Industries\StarCitizen\LIV
 ; wildcard here needs more than 8 fixed characters in front of it, because
 ; Windows also matches wildcards against 8.3 short names. Keep the program
 ; names in step with IsOwnProgramFile.
+; ASOP Overlay names only its own program: Smart Citizen's program names are
+; not its own, so a folder holding Smart Citizen gets a folder of its own
+; (NewInstallDir) and Smart Citizen is never deleted. _internal goes only
+; beside ASOPOverlay.exe (OwnProgramInInstallDir), so it comes first.
 Type: filesandordirs; Name: "{app}\*"; Check: InstallDirMayBeEmptied
-Type: files; Name: "{app}\SmartCitizen.exe"
-Type: filesandordirs; Name: "{app}\_internal"
-Type: files; Name: "{app}\SmartCitizen-v?.?.?.exe"
-Type: files; Name: "{app}\SCLocalizationEditor.exe"
-Type: files; Name: "{app}\SCLocalizationEditor-v?.?.?.exe"
+Type: filesandordirs; Name: "{app}\_internal"; Check: OwnProgramInInstallDir
+Type: files; Name: "{app}\ASOPOverlay.exe"
 
 [Files]
-Source: "dist\SmartCitizen\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\ASOPOverlay\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Smart Citizen"; Filename: "{app}\SmartCitizen.exe"
-Name: "{group}\{cm:UninstallProgram,Smart Citizen}"; Filename: "{uninstallexe}"
-Name: "{commondesktop}\Smart Citizen"; Filename: "{app}\SmartCitizen.exe"
+Name: "{group}\ASOP Overlay"; Filename: "{app}\ASOPOverlay.exe"
+Name: "{group}\{cm:UninstallProgram,ASOP Overlay}"; Filename: "{uninstallexe}"
+Name: "{commondesktop}\ASOP Overlay"; Filename: "{app}\ASOPOverlay.exe"
 
 [Run]
-Filename: "{app}\SmartCitizen.exe"; Description: "{cm:LaunchProgram,Smart Citizen}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ASOPOverlay.exe"; Description: "{cm:LaunchProgram,ASOP Overlay}"; Flags: nowait postinstall skipifsilent
 ; The #211 in-app auto-update relaunch is not a [Run] entry. Setup runs [Run]
 ; entries that are not postinstall BEFORE it signals ssPostInstall, and
 ; WriteInstallerChoicesToRegistry runs at ssPostInstall, so an entry here
@@ -128,8 +132,11 @@ var
   DeleteAllSettingsChecked: Boolean;
 
 const
-  SCRegNode = 'Software\Osiris DevWorks\Smart Citizen';
-  SCLegacyRegNode = 'Software\Osiris DevWorks\SC Localization Editor';
+  SCRegNode = 'Software\ASOP\ASOP Overlay';
+  { ASOP Overlay: Smart Citizen's own node, READ ONLY (it pre-fills the Star
+    Citizen folder and counts as a recorded install). Nothing here writes or
+    deletes it. }
+  SCLegacyRegNode = 'Software\Osiris DevWorks\Smart Citizen';
   { LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW: see ScChannelName. }
   ScChannelCount = 5;
   { Files and folders that prove a Star Citizen channel: see HasScGameData. }
@@ -137,7 +144,7 @@ const
   { #454: the folder Browse adds to a picked install folder (the last part of
     DefaultDirName). The install folder page adds it too, to a folder that
     already holds other files: see NewInstallDir. }
-  AppFolderName = 'Smart Citizen';
+  AppFolderName = 'ASOP Overlay';
   { #454: the longest install folder Setup accepts on its folder page
     (ValidateCustomDirEdit refuses a longer one). }
   MaxInstallDirLength = 240;
@@ -157,7 +164,7 @@ begin
   { Mirrors AppSettings.get_dataforge_cache_base() default for registry
     mode: %LOCALAPPDATA%\Smart Citizen. Channel/cache/dataforge nesting
     is added by the app at runtime. }
-  Result := ExpandConstant('{%LOCALAPPDATA}\Smart Citizen');
+  Result := ExpandConstant('{%LOCALAPPDATA}\ASOP Overlay');
 end;
 
 function GetCacheDir(): String;
@@ -180,7 +187,7 @@ begin
   { Build a sensible default pointing at the local (non-OneDrive) profile.
     %USERPROFILE% is the real NTFS path; \Documents here is the junction
     that Windows keeps even when the shell's Personal has been redirected. }
-  Result := ExpandConstant('{%USERPROFILE}\Documents\Smart Citizen');
+  Result := ExpandConstant('{%USERPROFILE}\Documents\ASOP Overlay');
 end;
 
 function IsOneDriveSegment(const Seg: String): Boolean;
@@ -301,8 +308,8 @@ var
   P: Integer;
 begin
   { True if any path segment is the app name followed by a version-like
-    token, e.g. 'SmartCitizen-v1.4.1' or 'Smart Citizen 1.4.1'. The data and
-    cache defaults have always been the unversioned 'Smart Citizen', so a
+    token, e.g. 'SmartCitizen-v1.4.1' or 'ASOP Overlay 1.4.1'. The data and
+    cache defaults have always been the unversioned 'ASOP Overlay', so a
     version suffix only ever comes from an old install layout, never a real
     folder choice. Case-insensitive; checks every segment so a versioned
     segment mid-path is caught too. Issue #120. }
@@ -329,7 +336,7 @@ begin
     else
       Continue;
     { Strip a leading separator / 'v' so '-v1.4.1', ' 1.4.1', '_v2.0' match,
-      while 'Smart Citizen' (no suffix) and 'SmartCitizenVault' do not. }
+      while 'ASOP Overlay' (no suffix) and 'SmartCitizenVault' do not. }
     while (Rest <> '') and ((Rest[1] = ' ') or (Rest[1] = '-') or
           (Rest[1] = '_') or (Rest[1] = 'v')) do
       Rest := Copy(Rest, 2, MaxInt);
@@ -532,8 +539,8 @@ begin
     begin
       Log('WARNING: timed out waiting for old uninstaller to finish (180s). The new install may produce a broken uninstaller; user should uninstall + reinstall manually if the Apps & Features entry is missing.');
       SuppressibleMsgBox('The previous version''s uninstaller did not finish within 3 minutes.' + #13#10 + #13#10 +
-             'The install will continue, but the new uninstaller file may be deleted by the old uninstaller''s delayed cleanup. If that happens, Smart Citizen will install successfully but will not appear in Apps & Features.' + #13#10 + #13#10 +
-             'If you later cannot uninstall Smart Citizen, re-run this installer and choose the Uninstall option, or delete the install folder manually.' + #13#10 + #13#10 +
+             'The install will continue, but the new uninstaller file may be deleted by the old uninstaller''s delayed cleanup. If that happens, ASOP Overlay will install successfully but will not appear in Apps & Features.' + #13#10 + #13#10 +
+             'If you later cannot uninstall ASOP Overlay, re-run this installer and choose the Uninstall option, or delete the install folder manually.' + #13#10 + #13#10 +
              'Closing other apps (especially OneDrive sync, antivirus scans, and the Search Indexer) before the install can avoid this.',
              mbError, MB_OK, IDOK);
     end;
@@ -564,13 +571,15 @@ end;
 function GetDefaultDocumentsDir(): String;
 begin
   { The app's default data folder when no user_data_dir override is set. }
-  Result := GetDocumentsBase() + '\Smart Citizen';
+  Result := GetDocumentsBase() + '\ASOP Overlay';
 end;
 
 function GetLegacyDocumentsDir(): String;
 begin
-  { The pre-0.9 data folder, from before the rebrand. }
-  Result := GetDocumentsBase() + '\SC Localization Editor';
+  { Upstream's pre-0.9 data folder. ASOP Overlay has no older folder of its
+    own, and must never rename or delete Smart Citizen's, so there is none:
+    DirExists('') is False, so every caller leaves it alone. }
+  Result := '';
 end;
 
 function GetDocumentsDir(): String;
@@ -606,6 +615,8 @@ begin
     it below instead of stopping on an OK box. }
   DocsBase := GetDocumentsBase();
   OldDir := GetLegacyDocumentsDir();
+  if OldDir = '' then
+    Exit;  { ASOP Overlay: no older folder (GetLegacyDocumentsDir) }
   NewDir := GetDefaultDocumentsDir();
   if DirExists(OldDir) and not DirExists(NewDir) then
   begin
@@ -749,7 +760,7 @@ begin
         DelTree(LegacyCache, True, True, True);
       end
       else
-        Log('Leaving ' + LegacyCache + ' alone: it holds no Smart Citizen cache (no base.ini, dataforge folder or channel cache).');
+        Log('Leaving ' + LegacyCache + ' alone: it holds no ASOP Overlay cache (no base.ini, dataforge folder or channel cache).');
     end;
   end;
 end;
@@ -814,10 +825,8 @@ begin
     else
       SCRoot := ExtractFileDir(RemoveBackslash(FinalPath));
     RegWriteStringValue(HKCU, RegPath, 'sc_install_root', SCRoot);
-    RegWriteStringValue(HKCU,
-      SCLegacyRegNode,
-      'sc_directory', FinalPath);
-    Log('Saved sc_directory to registry (Smart Citizen + legacy nodes): ' + FinalPath);
+    { ASOP Overlay never writes Smart Citizen's node (SCLegacyRegNode). }
+    Log('Saved sc_directory to registry (ASOP Overlay node): ' + FinalPath);
   end;
 
   { Persist the data folder choice. The page is always shown in 1.3.0+,
@@ -996,10 +1005,10 @@ begin
     // failure box there never delays the relaunch.
     if IsAutoUpdate() then
     begin
-      if not ExecAsOriginalUser(ExpandConstant('{app}\SmartCitizen.exe'), '',
+      if not ExecAsOriginalUser(ExpandConstant('{app}\ASOPOverlay.exe'), '',
                                 ExpandConstant('{app}'), SW_SHOWNORMAL,
                                 ewNoWait, ResultCode) then
-        Log('WARNING: could not relaunch Smart Citizen after the auto-update (code ' + IntToStr(ResultCode) + ').');
+        Log('WARNING: could not relaunch ASOP Overlay after the auto-update (code ' + IntToStr(ResultCode) + ').');
     end;
 
     // Catch-all sanity check: by ssPostInstall, Inno has written its
@@ -1031,14 +1040,14 @@ begin
     if not FileExists(UninstallExe) then
     begin
       Log('ERROR: the uninstaller ' + UninstallExe + ' is missing post-install. Install completed but uninstall is broken.');
-      MsgBox('Smart Citizen installed successfully, but the uninstaller file (' + ExtractFileName(UninstallExe) + ') is missing from:' + #13#10 + #13#10 +
+      MsgBox('ASOP Overlay installed successfully, but the uninstaller file (' + ExtractFileName(UninstallExe) + ') is missing from:' + #13#10 + #13#10 +
              '  ' + ExpandConstant('{app}') + #13#10 + #13#10 +
-             'Smart Citizen will not appear in Apps & Features. The app itself works normally — only uninstall is affected.' + #13#10 + #13#10 +
+             'ASOP Overlay will not appear in Apps & Features. The app itself works normally — only uninstall is affected.' + #13#10 + #13#10 +
              'Likely causes:' + #13#10 +
              '  - Windows Smart App Control or Defender quarantined the unsigned uninstaller' + #13#10 +
              '    (check Windows Security -> Protection history)' + #13#10 +
              '  - A previous version''s uninstaller finished cleanup after this install wrote its files' + #13#10 + #13#10 +
-             'To remove Smart Citizen later: re-run this installer and choose the Uninstall option, or delete the install folder manually.',
+             'To remove ASOP Overlay later: re-run this installer and choose the Uninstall option, or delete the install folder manually.',
              mbError, MB_OK);
     end;
   end;
@@ -1175,6 +1184,48 @@ begin
     end;
 end;
 
+function SmartCitizenFolderOverlapping(const Root: String): String;
+var
+  Folders: array[0..6] of String;
+  Value: String;
+  i: Integer;
+begin
+  { ASOP Overlay installs beside Smart Citizen and must never delete in its
+    folders: its default data folder (the shell's Documents and the local
+    %USERPROFILE%\Documents), its default DataForge cache folder and the data
+    and cache folders Smart Citizen's settings name, read from its registry
+    node and never written (a value that is not a full path, such as one
+    starting with an environment variable, is left out). Returns the first such folder that Root is, holds
+    or lies inside, or ''. Root must be canonical (CanonDir). }
+  Result := '';
+  Folders[0] := GetDocumentsBase() + '\Smart Citizen';
+  Folders[1] := ExpandConstant('{%USERPROFILE}\Documents\Smart Citizen');
+  Folders[2] := ExpandConstant('{localappdata}\Smart Citizen');
+  Folders[3] := '';
+  Folders[4] := '';
+  Folders[5] := '';
+  Folders[6] := '';
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'user_data_dir', Value) then
+    Folders[3] := Value;
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'UserDataDir', Value) then
+    Folders[4] := Value;
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'CACHE_DIR', Value) then
+    Folders[5] := Value;
+  Value := '';
+  if RegQueryStringValue(HKCU, SCLegacyRegNode, 'cache_dir', Value) then
+    Folders[6] := Value;
+  for i := 0 to 6 do
+    if (Result = '') and IsAbsoluteDir(Folders[i]) then
+    begin
+      Value := CanonDir(Folders[i]);
+      if PathUnderRoot(Value, Root) or PathUnderRoot(Root, Value) or SameDir(Value, Root) then
+        Result := Value;
+    end;
+end;
+
 function UnsafeDeleteRootReason(const RawRoot: String): String;
 var
   Root, Hit, T: String;
@@ -1254,7 +1305,13 @@ begin
   end;
   if SameDir(Root, ExpandConstant('{app}')) then
   begin
-    Result := 'it is the folder Smart Citizen is installed in';
+    Result := 'it is the folder ASOP Overlay is installed in';
+    Exit;
+  end;
+  Hit := SmartCitizenFolderOverlapping(Root);
+  if Hit <> '' then
+  begin
+    Result := 'it is or overlaps a Smart Citizen folder (' + Hit + ')';
     Exit;
   end;
   if IsLinkDir(Root) then
@@ -1340,7 +1397,7 @@ begin
     Names.Free;
   end;
   if Failed then
-    Result := '  ' + LogsDir + ': could not delete all of Smart Citizen''s log files' + #13#10;
+    Result := '  ' + LogsDir + ': could not delete all of ASOP Overlay''s log files' + #13#10;
   RemoveEmptyIfSafe(LogsDir);
 end;
 
@@ -1387,7 +1444,7 @@ begin
       if LooksLikeScCache(Item) then
         Result := Result + DeleteOwnedItem(Item, True)
       else
-        Log('Leaving ' + Item + ' alone: it holds no Smart Citizen cache (no base.ini, dataforge folder or channel cache).');
+        Log('Leaving ' + Item + ' alone: it holds no ASOP Overlay cache (no base.ini, dataforge folder or channel cache).');
     end;
     for i := 0 to 2 do
     begin
@@ -1452,7 +1509,7 @@ end;
 procedure DeleteAllUserSettings();
 var
   UserDataDir, CacheDir, DefaultDataDir, DefaultCacheDir, QueuedOldCache: String;
-  LegacyDir, Notes, Advice: String;
+  Notes, Advice: String;
 begin
   { The one deliberate exception to the #172 persistence lock, reached only from
     the opt-in checkbox. Everything is resolved BEFORE the registry node goes,
@@ -1471,10 +1528,10 @@ begin
   if not SameDir(DefaultDataDir, UserDataDir) and DirExists(DefaultDataDir) then
     Notes := Notes + DeleteOwnedSubpaths(DefaultDataDir, False);
 
-  { Named for the old app, so it is safe to delete whole. }
-  LegacyDir := CanonDir(GetLegacyDocumentsDir());
-  if DirExists(LegacyDir) then
-    Notes := Notes + DeleteOwnedItem(LegacyDir, True);
+  { ASOP Overlay has no older data folder of its own to delete whole (upstream
+    deleted its pre-0.9 SC Localization Editor folder here), and an empty
+    GetLegacyDocumentsDir must never reach CanonDir, which would expand it to
+    the current folder. }
 
   if not SameDir(CacheDir, UserDataDir) then
     Notes := Notes + DeleteOwnedSubpaths(CacheDir, True);
@@ -1489,19 +1546,19 @@ begin
     Log('Deleted HKCU registry node: ' + SCRegNode)
   else
     Log('HKCU registry node delete returned false (may already be absent).');
-  RegDeleteKeyIncludingSubkeys(HKCU, SCLegacyRegNode);
+  { Smart Citizen's node (SCLegacyRegNode) is not ASOP Overlay's: kept. }
 
   if Notes <> '' then
   begin
     Advice := '';
     if Pos(': not cleaned because ', Notes) > 0 then
-      Advice := Advice + 'Smart Citizen did not clean a folder marked "not cleaned", so ' +
-                'its own files there are still in place. Folders named for Smart Citizen ' +
-                'inside it, such as Documents\Smart Citizen, may still have been cleaned. ';
+      Advice := Advice + 'ASOP Overlay did not clean a folder marked "not cleaned", so ' +
+                'its own files there are still in place. Folders named for ASOP Overlay ' +
+                'inside it, such as Documents\ASOP Overlay, may still have been cleaned. ';
     if Pos(': could not delete', Notes) > 0 then
       Advice := Advice + 'Anything that could not be deleted may be open in another ' +
                 'program. Close it and delete what is left yourself if you want it gone.';
-    MsgBox('Smart Citizen did not remove everything:' + #13#10 + #13#10 + Notes + #13#10 +
+    MsgBox('ASOP Overlay did not remove everything:' + #13#10 + #13#10 + Notes + #13#10 +
            Trim(Advice), mbInformation, MB_OK);
   end;
 end;
@@ -1526,7 +1583,7 @@ begin
         not safe to delete in is left alone (see CleanCachedData).
 
         Persistence lock (#172): do NOT delete the live registry node
-        'Software\Osiris DevWorks\Smart Citizen' or any of its values here —
+        'Software\Osiris DevWorks\ASOP Overlay' or any of its values here —
         user_data_dir (and the other settings) MUST survive uninstall so the
         next install pre-fills the user's chosen data folder. Wiping the node
         is exactly the regression that let the data-folder choice revert.
@@ -1551,8 +1608,8 @@ begin
 
   Response := MsgBox(
     'This will permanently delete:' + #13#10 +
-    '  - Your Smart Citizen settings (registry), including your owned blueprints list' + #13#10 +
-    '  - The Smart Citizen files in your user data folder (custom edits, backups, logs)' + #13#10 +
+    '  - Your ASOP Overlay settings (registry), including your owned blueprints list' + #13#10 +
+    '  - The ASOP Overlay files in your user data folder (custom edits, backups, logs)' + #13#10 +
     '  - The cached DataForge data' + #13#10 + #13#10 +
     'This cannot be undone. Click OK to confirm, or Cancel to keep your settings.',
     mbError, MB_OKCANCEL);
@@ -1580,7 +1637,7 @@ begin
   { The last two arguments are KeepSizeX=False, KeepSizeY=True. }
   ConfirmForm := CreateCustomForm(ScaleX(420), ScaleY(150), False, True);
   try
-    ConfirmForm.Caption := 'Uninstall Smart Citizen';
+    ConfirmForm.Caption := 'Uninstall ASOP Overlay';
 
     MsgLabel := TNewStaticText.Create(ConfirmForm);
     MsgLabel.Parent := ConfirmForm;
@@ -1591,7 +1648,7 @@ begin
     MsgLabel.WordWrap := True;
     MsgLabel.Height := ScaleY(32);
     { A statement, not a question: Inno's own "Are you sure..." follows. }
-    MsgLabel.Caption := 'You are about to uninstall Smart Citizen.';
+    MsgLabel.Caption := 'You are about to uninstall ASOP Overlay.';
 
     { One short line on purpose: a TNewCheckBox clips a long caption. }
     DeleteCheckBox := TNewCheckBox.Create(ConfirmForm);
@@ -1752,7 +1809,7 @@ begin
   LanguageChoicePage := CreateInputOptionPage(
     wpWelcome,
     'Select Language',
-    'Choose the language Smart Citizen starts in.',
+    'Choose the language ASOP Overlay starts in.',
     'This sets both the app''s interface language and, where available, '
     + 'the in-game localization strings it loads.'
     + #13#10 + #13#10 +
@@ -1902,10 +1959,6 @@ begin
     Editor" folder name, override the prefilled app dir (and start-menu
     group) to the new brand. Any other prior location — including one the
     user customized — is preserved. }
-  if Pos('SC Localization Editor', WizardForm.DirEdit.Text) > 0 then
-    WizardForm.DirEdit.Text := ExpandConstant('{localappdata}\Osiris DevWorks\Smart Citizen');
-  if Pos('SC Localization Editor', WizardForm.GroupEdit.Text) > 0 then
-    WizardForm.GroupEdit.Text := 'Smart Citizen';
 
   { Smart Citizen data location: always exposed so users can move the
     cache, custom edits, and backups off the default Documents folder —
@@ -1926,9 +1979,9 @@ begin
     resolution win. }
   DataDirPage := CreateInputDirPage(
     SCDirectoryPage.ID,
-    'Smart Citizen Data Location',
-    'Choose where Smart Citizen stores user.ini, source cache, enhancement INIs, and backups.',
-    'Smart Citizen stores your custom edits (user.ini), the localization source cache, '
+    'ASOP Overlay Data Location',
+    'Choose where ASOP Overlay stores user.ini, source cache, enhancement INIs, and backups.',
+    'ASOP Overlay stores your custom edits (user.ini), the localization source cache, '
     + 'generated enhancement INIs, and rolling backups under this folder. The default is your '
     + 'Documents folder.'
     + #13#10 + #13#10 +
@@ -1945,7 +1998,7 @@ begin
     + #13#10 + #13#10 +
     'You can change this later from the app''s Config tab.',
     False,
-    'Smart Citizen Data'
+    'ASOP Overlay Data'
   );
   DataDirPage.Add('');
 
@@ -1982,7 +2035,7 @@ begin
   CacheDirPage := CreateInputDirPage(
     DataDirPage.ID,
     'DataForge Cache Location',
-    'Choose where Smart Citizen stores the ~1.2 GB DataForge XML cache.',
+    'Choose where ASOP Overlay stores the ~1.2 GB DataForge XML cache.',
     'The DataForge cache contains ~31,000 entity XMLs extracted from Star Citizen''s '
     + 'Data.p4k file. It''s used to generate the in-game item descriptions you see in the '
     + 'Enhancements tab.'
@@ -1994,7 +2047,7 @@ begin
     + #13#10 +
     '  - Move the 1.2 GB tree to a different drive (faster SSD, or to free C: space)'
     + #13#10 +
-    '  - Share the cache between multiple Smart Citizen installs on this PC'
+    '  - Share the cache between multiple ASOP Overlay installs on this PC'
     + #13#10 + #13#10 +
     'You can change this later from the app''s Config tab. Changing the path triggers a '
     + 'one-time re-extraction.',
@@ -2019,8 +2072,8 @@ begin
   ModeChoicePage := CreateInputOptionPage(
     CacheDirPage.ID,
     'Start Mode',
-    'Choose how Smart Citizen opens.',
-    'Simple mode provides a single button that generates Smart Citizen '
+    'Choose how ASOP Overlay opens.',
+    'Simple mode provides a single button that generates ASOP Overlay '
     + 'enhancements with default settings — ideal if you just want enhanced '
     + 'strings fast. Advanced mode shows the full interface with every tab and '
     + 'option.'
@@ -2074,10 +2127,10 @@ begin
     (SCLocalizationEditor-v0.1.1-Setup.exe) or a portable copy
     (SmartCitizen-Portable-v<version>.exe), which keeps its data folder beside
     it. Keep in step with those entries. }
+  { ASOP Overlay: only its own program, ASOPOverlay.exe. Smart Citizen's
+    program files are another app's here. }
   Low := LowerCase(Name);
-  Result := (Low = 'smartcitizen.exe') or (Low = 'sclocalizationeditor.exe') or
-            IsVersionedProgramName(Low, 'smartcitizen-v') or
-            IsVersionedProgramName(Low, 'sclocalizationeditor-v');
+  Result := (Low = 'asopoverlay.exe');
 end;
 
 procedure ScanInstallDir(const Dir: String; var Listed, OnlyOwn: Boolean);
@@ -2148,7 +2201,17 @@ begin
   else if not Listed then
     Result := 'it is not a full folder path or Setup could not list what is in it'
   else
-    Result := 'it holds files Smart Citizen did not install';
+    Result := 'it holds files ASOP Overlay did not install';
+end;
+
+function OwnProgramInInstallDir(): Boolean;
+begin
+  // The Check of the [InstallDelete] entry for _internal: that folder name is
+  // not ASOP Overlay's alone (Smart Citizen's install has one too), so it goes
+  // only from a folder that holds ASOP Overlay's program. Its entry comes
+  // before the program's, which would otherwise be gone already. A folder
+  // holding only leftovers is emptied whole by InstallDirMayBeEmptied.
+  Result := FileExists(ExpandConstant('{app}') + '\ASOPOverlay.exe');
 end;
 
 function InstallDirMayBeEmptied(): Boolean;
@@ -2166,9 +2229,9 @@ begin
   Reason := WholeInstallDirReason(Dir);
   Result := (Reason = '');
   if Result then
-    Log('Install folder ' + Dir + ' is Smart Citizen''s own folder, so it is emptied before the new files go in (#454).')
+    Log('Install folder ' + Dir + ' is ASOP Overlay''s own folder, so it is emptied before the new files go in (#454).')
   else
-    Log('Install folder ' + Dir + ': only Smart Citizen''s own files there are deleted, because ' + Reason + ' (#454).');
+    Log('Install folder ' + Dir + ': only ASOP Overlay''s own files there are deleted, because ' + Reason + ' (#454).');
 end;
 
 function NewInstallDir(const Chosen, PreviousDir: String; var TooLong: Boolean): String;
@@ -2200,7 +2263,7 @@ begin
       Exit;
     if Length(AddBackslash(Result) + AppFolderName) > MaxInstallDirLength then
     begin
-      Log('Install folder ' + Result + ' holds files Smart Citizen did not install, but ' +
+      Log('Install folder ' + Result + ' holds files ASOP Overlay did not install, but ' +
           AppFolderName + ' is not added to it: the path would be longer than ' +
           IntToStr(MaxInstallDirLength) + ' characters (#454).');
       TooLong := True;
@@ -2235,9 +2298,9 @@ begin
   if TooLong then
   begin
     if WizardSilent() then
-      Log('Install folder ' + Own + ' holds files Smart Citizen did not install, and a folder of its own would make the path too long, so Setup stops without installing (#454).')
+      Log('Install folder ' + Own + ' holds files ASOP Overlay did not install, and a folder of its own would make the path too long, so Setup stops without installing (#454).')
     else
-      SuppressibleMsgBox('This folder already holds other files, and its path is too long to add a Smart Citizen folder inside it:' + #13#10 + #13#10 +
+      SuppressibleMsgBox('This folder already holds other files, and its path is too long to add a ASOP Overlay folder inside it:' + #13#10 + #13#10 +
                          '  ' + Own + #13#10 + #13#10 +
                          'Choose a shorter folder, or an empty one.',
                          mbInformation, MB_OK, IDOK);
@@ -2247,12 +2310,12 @@ begin
   if Own = Chosen then
     Exit;
   WizardForm.DirEdit.Text := Own;
-  Log('Install folder ' + Chosen + ' holds files Smart Citizen did not install, so Smart Citizen goes in ' + Own + ' (#454).');
+  Log('Install folder ' + Chosen + ' holds files ASOP Overlay did not install, so ASOP Overlay goes in ' + Own + ' (#454).');
   if WizardSilent() then
     Exit;
   SuppressibleMsgBox('The folder you chose already holds other files:' + #13#10 + #13#10 +
                      '  ' + Chosen + #13#10 + #13#10 +
-                     'Smart Citizen will be installed in a folder of its own inside it, so those files are left alone:' + #13#10 + #13#10 +
+                     'ASOP Overlay will be installed in a folder of its own inside it, so those files are left alone:' + #13#10 + #13#10 +
                      '  ' + Own + #13#10 + #13#10 +
                      'Click Next to continue, or choose another folder.',
                      mbInformation, MB_OK, IDOK);
@@ -2301,12 +2364,12 @@ begin
     Response := MsgBox(
       'The data folder you chose is inside OneDrive:' + #13#10 + #13#10 +
       '  ' + Chosen + #13#10 + #13#10 +
-      'OneDrive syncs and can dehydrate or empty files under its tree. Smart Citizen '
+      'OneDrive syncs and can dehydrate or empty files under its tree. ASOP Overlay '
       + 'has lost user.ini data this way (your favorited ships and custom edits live there). '
       + 'A local folder outside OneDrive is strongly recommended.' + #13#10 + #13#10 +
-      'If you switch, Smart Citizen moves your existing data (user.ini, backups and the '
+      'If you switch, ASOP Overlay moves your existing data (user.ini, backups and the '
       + 'rest of its own folders) out of that OneDrive folder the next time it starts. '
-      + 'A file that is already in the new folder is kept, and Smart Citizen tells you '
+      + 'A file that is already in the new folder is kept, and ASOP Overlay tells you '
       + 'about anything that stays behind.' + #13#10 + #13#10 +
       'Switch to a local folder?' + #13#10 +
       '  - Click YES to use ' + Suggested + ' and move your data there' + #13#10 +

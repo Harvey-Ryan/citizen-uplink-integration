@@ -132,7 +132,7 @@ def _resolved(folder) -> str:
 def _default_base(profile: Path) -> str:
     """The default cache folder (registry mode), as the tab shows and names
     it: %LOCALAPPDATA%\\Smart Citizen, which the settings do not resolve."""
-    return os.path.normpath(str(profile / "LocalAppData" / "Smart Citizen"))
+    return os.path.normpath(str(profile / "LocalAppData" / "ASOP Overlay"))
 
 
 def _stamped_cache(base: Path) -> Path:
@@ -207,9 +207,9 @@ class TestCacheFolderChangeIsAtomic:
         assert tab.cache_dir_input.text() == _resolved(tmp_profile / "old")
         _reported_once(boxes, tab, caplog, _refused_text(folder), folder, "[WinError 5]")
         assert boxes.warning.call_args.args[2] == (
-            f"Windows denied Smart Citizen permission to create its cache in:\n{folder}\n\n"
+            f"Windows denied ASOP Overlay permission to create its cache in:\n{folder}\n\n"
             "The DataForge cache folder was not changed.\n\n"
-            "Check the permissions on that folder, or allow Smart Citizen through "
+            "Check the permissions on that folder, or allow ASOP Overlay through "
             "Controlled folder access in Windows Security, then try again.")
         assert boxes.prompts == [] and changes == []
         assert AppSettings.get_pending_cache_cleanup() == ""
@@ -231,7 +231,7 @@ class TestCacheFolderChangeIsAtomic:
         _reported_once(boxes, tab, caplog, tr("config.cache_folder_unreachable", folder=folder),
                        folder, "[WinError 3]")
         assert boxes.warning.call_args.args[2] == (
-            f"Smart Citizen could not reach:\n{folder}\n\n"
+            f"ASOP Overlay could not reach:\n{folder}\n\n"
             "The DataForge cache folder was not changed.")
         assert changes == []
 
@@ -322,7 +322,7 @@ class TestCacheFolderChangeIsAtomic:
                        tr("config.cache_folder_unusable", folder=folder, reason=reason),
                        folder, f"[WinError {winerror}]")
         assert boxes.warning.call_args.args[2] == (
-            f"Smart Citizen could not use:\n{folder}\n\n{reason}\n\n"
+            f"ASOP Overlay could not use:\n{folder}\n\n{reason}\n\n"
             "The DataForge cache folder was not changed.")
         assert boxes.prompts == [] and changes == []
 
@@ -427,7 +427,7 @@ class TestCacheFolderChangeIsAtomic:
                                 staticmethod(lambda: tmp_profile / "portable" / "data"))
             default = tmp_profile / "portable" / "data" / "cache"
         else:
-            default = tmp_profile / "LocalAppData" / "Smart Citizen"
+            default = tmp_profile / "LocalAppData" / "ASOP Overlay"
         (tmp_profile / "saved").mkdir()
         AppSettings.set_cache_dir(tmp_profile / "saved")
         default.mkdir(parents=True)
@@ -455,7 +455,7 @@ class TestCacheFolderChangeIsAtomic:
         folder with Windows' own reason."""
         (tmp_profile / "saved").mkdir()
         AppSettings.set_cache_dir(tmp_profile / "saved")
-        default = tmp_profile / "LocalAppData" / "Smart Citizen"
+        default = tmp_profile / "LocalAppData" / "ASOP Overlay"
         default.mkdir(parents=True)
         (default / "LIVE").write_text("not a folder", encoding="utf-8")
         reason = _reason_for(default / "LIVE" / "cache" / "dataforge", 183)

@@ -352,7 +352,7 @@ class TestExtractionRefusesALinkedCacheFolder:
         assert str(error) == (
             f"The DataForge cache folder is a link to another folder:\n{leaf}\n\n"
             f"It leads to:\n{target}\n\n"
-            "Smart Citizen does not delete anything through a link, so the extraction did "
+            "ASOP Overlay does not delete anything through a link, so the extraction did "
             "not start and nothing was changed. Choose the folder it leads to as the "
             "DataForge cache folder in the Config tab, then try again.")
         assert isinstance(error, pe.ANTICIPATED_EXTRACTION_ERRORS)

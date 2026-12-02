@@ -273,7 +273,7 @@ class TestALinkToTheCacheIsKept:
         make_junction(link, tmp_path / "real_local")
         monkeypatch.setenv("LOCALAPPDATA", str(link))
         by_link = AppSettings.get_dataforge_cache_leaf()
-        AppSettings.set_cache_dir(str(link / "Smart Citizen"))
+        AppSettings.set_cache_dir(str(link / "ASOP Overlay"))
         by_target = AppSettings.get_dataforge_cache_leaf()
         if through_the_link == "queued":
             queued, in_use = by_link, by_target
@@ -294,7 +294,7 @@ class TestALinkToTheCacheIsKept:
         """The queued text or %LOCALAPPDATA% holds an 8.3 short name
         (LOCALA~1 for Local App Data) where the other has the long one."""
         location = tmp_path / "Local App Data"
-        spelled_long = location / "Smart Citizen" / "LIVE" / "cache" / "dataforge"
+        spelled_long = location / "ASOP Overlay" / "LIVE" / "cache" / "dataforge"
         spelled_long.mkdir(parents=True)
         if short == "queued":
             monkeypatch.setenv("LOCALAPPDATA", str(location))
