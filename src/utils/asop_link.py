@@ -383,8 +383,11 @@ class NoticeStream:
                 pass
 
     def stop(self) -> None:
-        """End ``listen`` from another thread: shuts the socket under the
-        read, which a blocked read returns from at once."""
+        """End ``listen`` from another thread, which a blocked read returns
+        from at once. Shutting the socket wakes the read on Linux; Windows
+        leaves a blocked ``recv`` waiting through a shutdown and ends it only
+        when the socket is closed, and ``socket.close()`` waits for the
+        response's own reference to it, so the socket is closed for real."""
         self._stopped = True
         response = self._response
         try:
@@ -392,8 +395,13 @@ class NoticeStream:
         except AttributeError:
             sock = None
         if sock is not None:
+            import socket
             try:
-                import socket
                 sock.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
+            if sys.platform == "win32":
+                try:
+                    sock._real_close()
+                except OSError:
+                    pass
