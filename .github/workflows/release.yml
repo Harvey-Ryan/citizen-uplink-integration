@@ -12,7 +12,7 @@ name: Release
 #
 # Needs the ASOP_OVERLAY_SIGNING_KEY secret (base64 of the raw Ed25519 seed;
 # scripts/sign_update_manifest.py --new-key makes one) and, when the key is
-# not "test-1", ASOP_OVERLAY_SIGNING_KEY_ID. The public half must be in
+# not "ryan-1", ASOP_OVERLAY_SIGNING_KEY_ID. The public half must be in
 # src/utils/update_feed.py's TRUSTED_KEYS: the signing script checks its own
 # output with the app's verifier, so a key the app doesn't trust fails here.
 #
