@@ -66,6 +66,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
+from src.gui.sco_events_page import EventsPage
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
 from src.utils.mining_catalog import (
@@ -876,11 +877,23 @@ def _crafting_icon() -> QPainterPath:
     return path
 
 
+def _events_icon() -> QPainterPath:
+    """A calendar page with two rings and a tick."""
+    path = QPainterPath()
+    _polyline(path, (4, 6), (20, 6), (20, 20), (4, 20), close=True)
+    _polyline(path, (4, 10), (20, 10))
+    _polyline(path, (8, 3), (8, 7))
+    _polyline(path, (16, 3), (16, 7))
+    _polyline(path, (8.5, 15), (11, 17.5), (15.5, 13))
+    return path
+
+
 # Drawer sections in handle order, each with its icon on a 24-unit grid.
 SECTION_ICONS = {
     "blueprints": _blueprints_icon,
     "minerals": _minerals_icon,
     "crafting": _crafting_icon,
+    "events": _events_icon,
 }
 
 
@@ -1084,6 +1097,8 @@ class BlueprintDrawer(QWidget):
     watched_changed = pyqtSignal(object)
     # The panel opened (True) or closed (False).
     expanded_changed = pyqtSignal(bool)
+    # A section was opened (its name), so its data can be brought up to date.
+    section_opened = pyqtSignal(str)
     # A click is about to give the drawer focus: the window it takes focus
     # from (the game), to be handed it back when the drawer closes. An
     # object, since a window handle can be past a 32-bit int.
@@ -1159,9 +1174,13 @@ class BlueprintDrawer(QWidget):
         self._crafting_search, self._crafting_tree, crafting_page = self._search_page(
             self._render_crafting)
 
+        # Events: the next op, the list and signing up (ASOP, sco_events_page.py).
+        self.events_page = EventsPage()
+
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
-        self._section_pages = dict(zip(SECTION_ICONS, (bp_page, mineral_page, crafting_page)))
+        self._section_pages = dict(zip(
+            SECTION_ICONS, (bp_page, mineral_page, crafting_page, self.events_page)))
         for page in self._section_pages.values():
             self._sections.addWidget(page)
         self._current: Optional[str] = None
@@ -1207,6 +1226,7 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.setText(tr("overlay.scan_decoder"))
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
+        self.events_page.retranslate_ui()
         self._render()
         self._render_minerals()
         self._render_crafting()
@@ -1238,6 +1258,13 @@ class BlueprintDrawer(QWidget):
             }}
             QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton:disabled {{ color: {colors.secondary}; }}
+            QPushButton:checked {{ border-color: {colors.accent}; color: {colors.accent}; }}
+            QFrame#scoEventCard {{
+                border: 1px solid {colors.secondary}; border-radius: 4px;
+                background: {_rgba(colors.background, 120)};
+            }}
+            QFrame#scoEventCard[starting="true"] {{ border: 2px solid {colors.accent}; }}
+            QLabel#scoEventTitle {{ color: {colors.accent}; font-weight: bold; }}
             QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
                 width: 10px; height: 10px; border: 1px solid {colors.text};
                 background: transparent;
@@ -1339,6 +1366,7 @@ class BlueprintDrawer(QWidget):
         self._current = self._last_section = name
         self._sections.setCurrentWidget(self._section_pages[name])
         self._set_expanded(True)
+        self.section_opened.emit(name)
 
     def open_last_section(self) -> None:
         """Open on the section used last, or the first one shown (the hotkey)."""
@@ -1349,6 +1377,10 @@ class BlueprintDrawer(QWidget):
 
     def is_open(self) -> bool:
         return self._expanded
+
+    def open_section_name(self) -> Optional[str]:
+        """The section showing, or None while the drawer is closed."""
+        return self._current if self._expanded else None
 
     def close_drawer(self) -> None:
         self._current = None

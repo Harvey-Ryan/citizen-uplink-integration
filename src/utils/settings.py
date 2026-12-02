@@ -772,6 +772,7 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "blueprints": ("sco/drawer_blueprints", True),
         SCO_DRAWER_SECTION_PREFIX + "minerals":   ("sco/drawer_minerals", True),
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
+        SCO_DRAWER_SECTION_PREFIX + "events":     ("sco/drawer_events", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
         SCO_ASOP_SIGNATURES:      ("sco/asop_signatures", False),
         SCO_ASOP_BLUEPRINT_SYNC:  ("asop/blueprint_sync", False),

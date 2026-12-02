@@ -3498,6 +3498,198 @@
       "ht": "",
       "at": "Üretim"
     },
+    "section_events": {
+      "ht": "",
+      "at": "Etkinlikler"
+    },
+    "events_signed_out": {
+      "ht": "",
+      "at": "Etkinliklerini görmek ve buradan kaydolmak için ASOP'a giriş yap."
+    },
+    "events_sign_in": {
+      "ht": "",
+      "at": "Giriş yap"
+    },
+    "events_needs_permission": {
+      "ht": "",
+      "at": "Bu cihaz, etkinlikler katmana gelmeden önce giriş yaptı. İzin vermek için yeniden giriş yap."
+    },
+    "events_sign_in_again": {
+      "ht": "",
+      "at": "Yeniden giriş yap"
+    },
+    "events_loading": {
+      "ht": "",
+      "at": "Etkinliklerin yükleniyor…"
+    },
+    "events_offline": {
+      "ht": "",
+      "at": "ASOP'a şu anda ulaşılamıyor."
+    },
+    "events_try_again": {
+      "ht": "",
+      "at": "Tekrar dene"
+    },
+    "events_refresh": {
+      "ht": "",
+      "at": "Yenile"
+    },
+    "events_saving": {
+      "ht": "",
+      "at": "Kaydediliyor…"
+    },
+    "events_change_refused": {
+      "ht": "",
+      "at": "ASOP bu değişikliği yapmadı: {reason}"
+    },
+    "events_not_updated": {
+      "ht": "",
+      "at": "{time} saatinden beri güncellenmedi."
+    },
+    "events_clock_off": {
+      "ht": "",
+      "at": "Bu bilgisayarın saati yanlış. Buradaki saatler ASOP'un saatine göre."
+    },
+    "events_servers_unavailable": {
+      "ht": "",
+      "at": "Discord yanıt vermedi, bu yüzden yalnızca kendi kayıtların gösteriliyor."
+    },
+    "events_hidden_servers": {
+      "ht": "",
+      "at": "{count} sunucundaki etkinlikler gizli: onları görecek role sahip değilsin."
+    },
+    "events_no_next_op": {
+      "ht": "",
+      "at": "Kaydolduğun yaklaşan bir operasyon yok."
+    },
+    "events_today": {
+      "ht": "",
+      "at": "Bugün {time}"
+    },
+    "events_tomorrow": {
+      "ht": "",
+      "at": "Yarın {time}"
+    },
+    "events_in_days": {
+      "ht": "",
+      "at": "{days} g {hours} sa sonra"
+    },
+    "events_in_hours": {
+      "ht": "",
+      "at": "{hours} sa {minutes} dk sonra"
+    },
+    "events_in_minutes": {
+      "ht": "",
+      "at": "{minutes} dk sonra"
+    },
+    "events_live_now": {
+      "ht": "",
+      "at": "Şu an sürüyor ({time} başladı)"
+    },
+    "events_live": {
+      "ht": "",
+      "at": "Sürüyor"
+    },
+    "events_ended": {
+      "ht": "",
+      "at": "Bitti"
+    },
+    "events_cancelled": {
+      "ht": "",
+      "at": "İptal edildi"
+    },
+    "events_mine_yes": {
+      "ht": "",
+      "at": "Katılıyorsun: {role}"
+    },
+    "events_mine_maybe": {
+      "ht": "",
+      "at": "Belki dedin"
+    },
+    "events_mine_waiting": {
+      "ht": "",
+      "at": "{role} bekleme listesi: {place}. sıra"
+    },
+    "events_unassigned": {
+      "ht": "",
+      "at": "Atanmamış"
+    },
+    "events_moved": {
+      "ht": "",
+      "at": "Taşındı, önceden {time}"
+    },
+    "events_moved_short": {
+      "ht": "",
+      "at": "taşındı"
+    },
+    "events_muster": {
+      "ht": "",
+      "at": "Toplanma: {place}"
+    },
+    "events_voice": {
+      "ht": "",
+      "at": "Ses: {channels}"
+    },
+    "events_open_thread": {
+      "ht": "",
+      "at": "Konu"
+    },
+    "events_open_briefing": {
+      "ht": "",
+      "at": "Brifing"
+    },
+    "events_open_asop": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "events_sign_up": {
+      "ht": "",
+      "at": "Kaydol"
+    },
+    "events_maybe": {
+      "ht": "",
+      "at": "Belki"
+    },
+    "events_leave": {
+      "ht": "",
+      "at": "Ayrıl"
+    },
+    "events_leave_waitlist": {
+      "ht": "",
+      "at": "Bekleme listesinden çık"
+    },
+    "events_none": {
+      "ht": "",
+      "at": "Önümüzdeki 7 günde etkinlik yok."
+    },
+    "events_more": {
+      "ht": "",
+      "at": "ASOP sitesinde {count} tane daha."
+    },
+    "events_host": {
+      "ht": "",
+      "at": "Düzenleyen: {name}"
+    },
+    "events_counts": {
+      "ht": "",
+      "at": "{yes} katılıyor, {maybe} belki"
+    },
+    "events_change_on_website": {
+      "ht": "",
+      "at": "Buna buradan kaydolamazsın. ASOP sitesini kullan."
+    },
+    "events_role_waiting": {
+      "ht": "",
+      "at": "{count} bekliyor"
+    },
+    "events_join_waitlist_tip": {
+      "ht": "",
+      "at": "Bu rol dolu. Bekleme listesine girmek için tıkla."
+    },
+    "events_role_other_server": {
+      "ht": "",
+      "at": "Bu rol başka bir sunucu için."
+    },
     "minerals_search_placeholder": {
       "ht": "",
       "at": "Mineral veya konum..."
@@ -3803,6 +3995,14 @@
     "drawer_crafting_hint": {
       "ht": "",
       "at": "Bir mineral yazın, onu kullanan eşyaları görün; ya da bir eşya yazıp gereken mineralleri görün. DataForge çıkarımı gerekir."
+    },
+    "drawer_events": {
+      "ht": "",
+      "at": "Etkinlikler"
+    },
+    "drawer_events_hint": {
+      "ht": "",
+      "at": "ASOP etkinliklerin: sıradaki operasyon, kayıtlar ve bekleme listeleri. ASOP girişi gerekir."
     },
     "drawer_position": {
       "ht": "",

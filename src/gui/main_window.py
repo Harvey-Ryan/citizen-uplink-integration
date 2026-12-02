@@ -251,6 +251,9 @@ ASOP_FETCH_CLOSE_WAIT_MS = 22_000
 ASOP_SYNC_DELAY_MS = 5_000
 ASOP_SYNC_RETRY_MS = 5 * 60_000
 ASOP_ALERTS_POLL_MS = 60_000
+# The Events section: a stream notice fetches the list this long after the
+# last one (a roster change often comes as a few writes in a row).
+ASOP_EVENTS_NOTICE_DELAY_MS = 2_000
 
 # What MainWindow._stop_workers_for_close logs for a worker still running
 # past its bound, by the attribute that holds it. The extractions' text is the
@@ -1272,6 +1275,26 @@ class MainWindow(QMainWindow):
         self._asop_alerts_timer = QTimer(self)
         self._asop_alerts_timer.setInterval(ASOP_ALERTS_POLL_MS)
         self._asop_alerts_timer.timeout.connect(self._poll_asop_alerts)
+        # The drawer's Events section (asop_events, sco_events_page): the last
+        # list, when it came (ASOP's clock), the worker and the live stream.
+        from src.utils.asop_events import MovedTracker
+        self._asop_events = None
+        self._asop_events_loaded_at = None
+        self._asop_events_failed = False
+        self._asop_events_missing_scope = False
+        self._asop_events_error = ""
+        self._asop_events_worker = None
+        self._asop_events_pending_change = None
+        self._asop_events_again = False
+        self._asop_events_moved = MovedTracker()
+        self._asop_events_timer = QTimer(self)
+        self._asop_events_timer.setInterval(ASOP_ALERTS_POLL_MS)
+        self._asop_events_timer.timeout.connect(self._poll_asop_events)
+        self._asop_notice_timer = QTimer(self)
+        self._asop_notice_timer.setSingleShot(True)
+        self._asop_notice_timer.timeout.connect(self._on_asop_notice_due)
+        self._asop_stream_worker = None
+        self._asop_stream_workers_ending = []
         self._load_asop_account()
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
@@ -8499,6 +8522,11 @@ class MainWindow(QMainWindow):
             self._sco_overlay.decoder_failed.connect(
                 lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            events_page = self._sco_overlay.drawer.events_page
+            events_page.change_requested.connect(self._on_asop_event_change)
+            events_page.refresh_requested.connect(lambda: self._fetch_asop_events())
+            events_page.sign_in_requested.connect(self._on_asop_sign_in)
+            self._sco_overlay.drawer.section_opened.connect(self._on_sco_section_opened)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -8546,6 +8574,8 @@ class MainWindow(QMainWindow):
             self._sco_overlay.stop()
         if hasattr(self, "_asop_alerts_timer"):
             self._sync_asop_alerts()
+        if hasattr(self, "_asop_events_timer"):
+            self._sync_asop_events()
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(False)
@@ -8555,6 +8585,7 @@ class MainWindow(QMainWindow):
         ASOP link's switches to the link)."""
         self._schedule_asop_sync()
         self._sync_asop_alerts()
+        self._sync_asop_events()
         if self._sco_overlay is None:
             return
         self._sco_overlay.set_options(
@@ -8696,7 +8727,13 @@ class MainWindow(QMainWindow):
         if self._close_committed:
             return
         if outcome == asop_link.LINK_OK:
+            old = self._asop_account
             self._asop_account = detail
+            self._asop_events_missing_scope = False
+            if old is not None and old.get("token") != detail.get("token"):
+                # Signed in again (for the Events tab's permission): the old
+                # token is replaced, so sign it out on ASOP too.
+                self._send_asop_sign_out(old["token"])
             if self._asop_store().save(detail):
                 self.statusBar().showMessage(
                     tr("asop.signed_in", name=detail.get("username") or "?"), 8000)
@@ -8705,6 +8742,7 @@ class MainWindow(QMainWindow):
             self._show_asop_account()
             self._schedule_asop_sync()
             self._sync_asop_alerts()
+            self._sync_asop_events(fetch=True)
             return
         self._show_asop_account()
         if outcome == "cancelled":
@@ -8720,10 +8758,14 @@ class MainWindow(QMainWindow):
             return
         self._forget_asop_account()
         self.statusBar().showMessage(tr("asop.signed_out"), 8000)
+        self._send_asop_sign_out(account["token"])
+
+    def _send_asop_sign_out(self, token: str):
+        """Revoke *token* on ASOP in the background."""
         if self._close_committed:
             return
         from src.gui.workers import AsopSignOutWorker
-        worker = AsopSignOutWorker(account["token"])
+        worker = AsopSignOutWorker(token)
         worker.finished.connect(lambda w=worker: self._on_asop_sign_out_sent(w))
         self._asop_sign_out_workers.append(worker)
         worker.start()
@@ -8741,6 +8783,7 @@ class MainWindow(QMainWindow):
             logger.warning("ASOP: the saved sign-in was not deleted: %s", exc)
         self._asop_sync_timer.stop()
         self._sync_asop_alerts()
+        self._forget_asop_events()
         self._show_asop_account()
 
     def _asop_signed_out_remotely(self):
@@ -8861,18 +8904,214 @@ class MainWindow(QMainWindow):
             self._asop_alert_banner.shown.connect(self._asop_acks.append)
         return self._asop_alert_banner
 
+    # The drawer's Events section --------------------------------------------
+
+    def _asop_events_wanted(self) -> bool:
+        """Signed in, the overlay running with its drawer and the Events
+        section switched on."""
+        running = self._sco_overlay is not None and self._sco_overlay.is_running()
+        return (running and self._asop_account is not None and not self._close_committed
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER)
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "events"))
+
+    def _sync_asop_events(self, fetch: bool = False):
+        """Keep the Events section's list (every minute while it shows, every
+        five otherwise) and ASOP's live stream while it is wanted; stop both
+        when not. *fetch*: read the list now (a new sign-in)."""
+        self._sync_asop_stream()
+        if not self._asop_events_wanted():
+            self._asop_events_timer.stop()
+            self._push_asop_events_view()
+            return
+        if fetch or not self._asop_events_timer.isActive():
+            self._asop_events_timer.start()
+            self._fetch_asop_events()
+        else:
+            self._push_asop_events_view()
+
+    def _poll_asop_events(self):
+        """The minute timer: read the list when the section shows, or when the
+        last list is older than POLL_CLOSED_S, or after a failure."""
+        from src.utils import asop_events
+        if not self._asop_events_wanted():
+            return
+        shown = self._sco_overlay.drawer.open_section_name() == "events"
+        loaded_at = self._asop_events_loaded_at
+        age = None if loaded_at is None else (asop_events.CLOCK.now() - loaded_at).total_seconds()
+        if shown or age is None or age >= asop_events.POLL_CLOSED_S - 5 or self._asop_events_failed:
+            self._fetch_asop_events()
+        else:
+            self._push_asop_events_view()  # countdowns and "not updated" move on
+
+    def _on_sco_section_opened(self, name: str):
+        """Opening the Events section reads the list unless it is fresh."""
+        from src.utils import asop_events
+        if name != "events" or not self._asop_events_wanted():
+            return
+        loaded_at = self._asop_events_loaded_at
+        if loaded_at is None or (asop_events.CLOCK.now() - loaded_at).total_seconds() >= 30:
+            self._fetch_asop_events()
+
+    def _on_asop_event_change(self, request):
+        """A sign-up, maybe, leave or waitlist click in the drawer:
+        (guild id, event id, change, role key)."""
+        if self._asop_account is None or self._close_committed:
+            return
+        self._fetch_asop_events(change=tuple(request))
+
+    def _fetch_asop_events(self, change=None):
+        """Read the list (after *change*, when given). One call at a time: a
+        change asked meanwhile runs next, a plain read once more."""
+        if self._asop_account is None or self._close_committed:
+            return
+        if self._asop_events_worker is not None:
+            if change is not None:
+                self._asop_events_pending_change = change
+                self._push_asop_events_view()
+            else:
+                self._asop_events_again = True
+            return
+        from src.gui.workers import AsopEventsWorker
+        worker = AsopEventsWorker(self._asop_account["token"], change)
+        worker.had_change = change is not None
+        worker.finished.connect(
+            lambda outcome, loaded, error, w=worker: self._on_asop_events_ready(
+                w, outcome, loaded, error))
+        self._asop_events_worker = worker
+        if change is not None:
+            self._asop_events_error = ""
+        self._push_asop_events_view()
+        worker.start()
+
+    def _on_asop_events_ready(self, worker, outcome: str, loaded, change_error: str):
+        from src.gui.workers import ASOP_NEEDS_PERMISSION, ASOP_OK, ASOP_SIGNED_OUT
+        from src.utils import asop_events
+        if worker is not self._asop_events_worker:
+            return
+        self._reap_worker(worker)
+        self._asop_events_worker = None
+        if self._close_committed:
+            return
+        if outcome == ASOP_SIGNED_OUT:
+            self._asop_signed_out_remotely()
+            return
+        if getattr(worker, "had_change", False):
+            self._asop_events_error = change_error
+        if outcome == ASOP_NEEDS_PERMISSION:
+            self._asop_events_missing_scope = True
+        elif outcome == ASOP_OK:
+            now = asop_events.CLOCK.now()
+            self._asop_events = loaded
+            self._asop_events_loaded_at = now
+            self._asop_events_failed = False
+            self._asop_events_missing_scope = False
+            self._asop_events_moved.update(loaded.events, now)
+        else:
+            self._asop_events_failed = True
+        change, self._asop_events_pending_change = self._asop_events_pending_change, None
+        again, self._asop_events_again = self._asop_events_again, False
+        if change is not None or again:
+            self._fetch_asop_events(change)
+        else:
+            self._push_asop_events_view()
+
+    def _push_asop_events_view(self):
+        """Hand the Events section what is known now."""
+        if self._sco_overlay is None:
+            return
+        from src.gui.sco_events_page import EventsView
+        from src.utils import asop_events
+        now = asop_events.CLOCK.now()
+        state = asop_events.view_state(
+            self._asop_account, self._asop_events_missing_scope, self._asop_events,
+            self._asop_events_loaded_at, now, self._asop_events_failed)
+        busy = (self._asop_events_pending_change is not None
+                or (self._asop_events_worker is not None
+                    and getattr(self._asop_events_worker, "had_change", False)))
+        self._sco_overlay.drawer.events_page.set_view(EventsView(
+            state=state, events=self._asop_events, loaded_at=self._asop_events_loaded_at,
+            busy=busy, error=self._asop_events_error, moved=self._asop_events_moved,
+            clock_off=asop_events.CLOCK.is_off()))
+
+    def _forget_asop_events(self):
+        """Signed out: nothing of the old account's list stays."""
+        from src.utils import asop_events
+        self._asop_events = self._asop_events_loaded_at = None
+        self._asop_events_failed = self._asop_events_missing_scope = False
+        self._asop_events_error = ""
+        self._asop_events_pending_change = None
+        self._asop_events_moved = asop_events.MovedTracker()
+        asop_events.CLOCK.reset()
+        self._sync_asop_events()
+
+    # ASOP's live stream: "fetch again" ------------------------------------
+
+    def _sync_asop_stream(self):
+        """Keep ASOP's notice stream open while the Events section or the
+        alerts are wanted, so a change shows within seconds rather than at
+        the next minute's fetch."""
+        wanted = self._asop_events_wanted() or (
+            self._sco_overlay is not None and self._sco_overlay.is_running()
+            and self._asop_wanted(AppSettings.SCO_ASOP_ALERTS))
+        worker = self._asop_stream_worker
+        token = None if self._asop_account is None else self._asop_account.get("token")
+        if worker is not None and (not wanted or worker.token != token):
+            self._end_asop_stream()
+            worker = None
+        if wanted and worker is None and token:
+            from src.gui.workers import AsopNoticeStreamWorker
+            worker = AsopNoticeStreamWorker(token)
+            worker.token = token
+            worker.notice.connect(lambda w=worker: self._on_asop_notice(w))
+            worker.signed_out.connect(lambda w=worker: self._on_asop_stream_signed_out(w))
+            worker.finished.connect(lambda w=worker: self._on_asop_stream_ended(w))
+            self._asop_stream_worker = worker
+            worker.start()
+
+    def _end_asop_stream(self):
+        worker, self._asop_stream_worker = self._asop_stream_worker, None
+        self._asop_notice_timer.stop()
+        if worker is not None:
+            worker.stop()
+            self._asop_stream_workers_ending.append(worker)
+
+    def _on_asop_stream_ended(self, worker):
+        if worker in self._asop_stream_workers_ending:
+            self._asop_stream_workers_ending.remove(worker)
+            self._reap_worker(worker)
+        elif worker is self._asop_stream_worker:
+            self._asop_stream_worker = None
+            self._reap_worker(worker)
+
+    def _on_asop_notice(self, worker):
+        if worker is self._asop_stream_worker and not self._close_committed:
+            self._asop_notice_timer.start(ASOP_EVENTS_NOTICE_DELAY_MS)
+
+    def _on_asop_notice_due(self):
+        if self._asop_events_wanted():
+            self._fetch_asop_events()
+        if self._asop_alerts_timer.isActive():
+            self._poll_asop_alerts()
+
+    def _on_asop_stream_signed_out(self, worker):
+        if worker is self._asop_stream_worker and not self._close_committed:
+            self._asop_signed_out_remotely()
+
     def _stop_asop_link_for_close(self):
         """At close: stop the timers and the sign-in, hide the banner, and let
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
+        self._asop_events_timer.stop()
+        self._end_asop_stream()
         if self._asop_alert_banner is not None:
             self._asop_alert_banner.stop()
         self._close_asop_sign_in_dialog()
         if self._asop_link_worker is not None:
             self._asop_link_worker.requestInterruption()
-        for name in ("_asop_link_worker", "_asop_sync_worker", "_asop_alerts_worker"):
+        for name in ("_asop_link_worker", "_asop_sync_worker", "_asop_alerts_worker",
+                     "_asop_events_worker"):
             worker = getattr(self, name)
             if worker is None:
                 continue
@@ -8883,6 +9122,11 @@ class MainWindow(QMainWindow):
         for worker in list(self._asop_sign_out_workers):
             if worker.wait(ASOP_FETCH_CLOSE_WAIT_MS):
                 self._asop_sign_out_workers.remove(worker)
+        for worker in list(self._asop_stream_workers_ending):
+            if worker.wait(ASOP_FETCH_CLOSE_WAIT_MS):
+                self._asop_stream_workers_ending.remove(worker)
+            else:
+                logger.warning("ASOP: the live update stream still running at exit")
 
     def _stop_sco_log_watcher(self):
         if self._sco_log_worker is not None:

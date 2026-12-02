@@ -605,6 +605,131 @@ class AsopSignOutWorker(QThread):
         self.finished.emit()
 
 
+# The Events section's extra outcome: a token from before the Events tab.
+ASOP_NEEDS_PERMISSION = "needs_permission"
+
+
+def _asop_events_outcome(exc) -> str:
+    from src.utils import asop_events
+    return ASOP_NEEDS_PERMISSION if asop_events.is_missing_scope(exc) else _asop_outcome(exc)
+
+
+class AsopEventsWorker(QThread):
+    """The Events section's list (``asop_events.fetch_events``), optionally
+    after one change (``asop_events.send_change``: sign up, maybe, leave or
+    a waitlist). ``finished(outcome, events, change_error)`` fires once:
+
+    - ``ASOP_OK`` with the new ``EventList`` (the clock learned from it);
+    - ``ASOP_SIGNED_OUT``, ``ASOP_NEEDS_PERMISSION``, ``ASOP_OFFLINE`` or
+      ``ASOP_FAILED`` with None when the list could not be read.
+
+    ``change_error`` is "" when there was no change or ASOP made it, else
+    ASOP's own reason (a full role, an event that ended). A refused change
+    still reads the list, so the drawer shows what is true now."""
+
+    finished = pyqtSignal(str, object, str)
+
+    def __init__(self, token: str, change=None, request=None):
+        super().__init__()
+        self._token = token
+        # (guild id, event id, change, role key) or None.
+        self._change = change
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_events, asop_link
+        request = self._request or asop_link.request_json
+        change_error = ""
+        try:
+            if self._change is not None:
+                guild, event, change, role = self._change
+                try:
+                    asop_events.send_change(self._token, request, guild, event, change, role)
+                    logger.info("ASOP: event change %s sent", change)
+                except asop_link.AsopSignedOut:
+                    raise
+                except asop_link.AsopError as exc:
+                    if asop_events.is_missing_scope(exc) or exc.status == 0:
+                        raise
+                    logger.info("ASOP: event change %s refused (%s): %s", change, exc.status, exc)
+                    change_error = str(exc) or "?"
+            loaded = asop_events.fetch_events(self._token, request)
+        except Exception as exc:  # noqa: BLE001 - offline is normal
+            outcome = _asop_events_outcome(exc)
+            log = logger.info if hasattr(exc, "status") else logger.warning
+            log("ASOP: events not read (%s): %s", outcome, exc)
+            self.finished.emit(outcome, None, change_error)
+            return
+        self.finished.emit(ASOP_OK, loaded, change_error)
+
+
+class AsopNoticeStreamWorker(QThread):
+    """Keeps ASOP's "fetch again" stream open while the overlay runs
+    (``asop_link.NoticeStream``) and emits ``notice`` for each one. A dropped
+    connection is opened again after ``RETRY_S``, a refused one (ASOP busy,
+    no permission) after ``REFUSED_RETRY_S``. Ends on ``stop()`` or when the
+    token stopped working (``signed_out``). The 60 s fetch carries on either
+    way, so a stream that never connects only makes changes slower."""
+
+    notice = pyqtSignal()
+    signed_out = pyqtSignal()
+
+    RETRY_S = 15
+    REFUSED_RETRY_S = 300
+
+    def __init__(self, token: str, opener=None, step: float = 0.25):
+        super().__init__()
+        self._token, self._opener, self._step = token, opener, step
+        self._stream = None
+        self._lock = threading.Lock()
+
+    def stop(self) -> None:
+        self.requestInterruption()
+        with self._lock:
+            stream = self._stream
+        if stream is not None:
+            stream.stop()
+
+    def _wait(self, seconds: float) -> bool:
+        import time
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            if self.isInterruptionRequested():
+                return False
+            time.sleep(min(self._step, max(end - time.monotonic(), 0)))
+        return not self.isInterruptionRequested()
+
+    def run(self):
+        from src.utils import asop_link
+        logged = False
+        while not self.isInterruptionRequested():
+            kw = {"opener": self._opener} if self._opener else {}
+            stream = asop_link.NoticeStream(self._token, **kw)
+            with self._lock:
+                self._stream = stream
+            if self.isInterruptionRequested():
+                break
+            delay = self.RETRY_S
+            try:
+                stream.listen(self.notice.emit)
+            except asop_link.AsopSignedOut:
+                logger.info("ASOP: live updates stopped, the token no longer works")
+                self.signed_out.emit()
+                return
+            except Exception as exc:  # noqa: BLE001 - try again later
+                if not logged:
+                    logger.info(
+                        "ASOP: live updates not connected, the regular fetch carries on: %s", exc)
+                    logged = True
+                if getattr(exc, "status", 0) not in (0, None):
+                    delay = self.REFUSED_RETRY_S
+            finally:
+                with self._lock:
+                    self._stream = None
+            if not self._wait(delay):
+                break
+
+
 class LanguageBaseDownloadWorker(QThread):
     """Fetch a language's global.ini to its per-language base.ini path.
 

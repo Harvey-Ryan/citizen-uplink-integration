@@ -3498,6 +3498,198 @@
       "ht": "",
       "at": "クラフト"
     },
+    "section_events": {
+      "ht": "",
+      "at": "イベント"
+    },
+    "events_signed_out": {
+      "ht": "",
+      "at": "ASOP にサインインすると、イベントを確認してここから参加登録できます。"
+    },
+    "events_sign_in": {
+      "ht": "",
+      "at": "サインイン"
+    },
+    "events_needs_permission": {
+      "ht": "",
+      "at": "このデバイスはオーバーレイにイベントが追加される前にサインインしました。許可するにはもう一度サインインしてください。"
+    },
+    "events_sign_in_again": {
+      "ht": "",
+      "at": "もう一度サインイン"
+    },
+    "events_loading": {
+      "ht": "",
+      "at": "イベントを読み込み中…"
+    },
+    "events_offline": {
+      "ht": "",
+      "at": "現在 ASOP に接続できません。"
+    },
+    "events_try_again": {
+      "ht": "",
+      "at": "再試行"
+    },
+    "events_refresh": {
+      "ht": "",
+      "at": "更新"
+    },
+    "events_saving": {
+      "ht": "",
+      "at": "保存中…"
+    },
+    "events_change_refused": {
+      "ht": "",
+      "at": "ASOP はその変更を行いませんでした: {reason}"
+    },
+    "events_not_updated": {
+      "ht": "",
+      "at": "{time} 以降更新されていません。"
+    },
+    "events_clock_off": {
+      "ht": "",
+      "at": "この PC の時計がずれています。ここの時刻は ASOP の時計を使っています。"
+    },
+    "events_servers_unavailable": {
+      "ht": "",
+      "at": "Discord が応答しなかったため、自分の参加登録だけを表示しています。"
+    },
+    "events_hidden_servers": {
+      "ht": "",
+      "at": "{count} 件のサーバーのイベントは非表示です: 表示するためのロールがありません。"
+    },
+    "events_no_next_op": {
+      "ht": "",
+      "at": "参加登録している今後のオペはありません。"
+    },
+    "events_today": {
+      "ht": "",
+      "at": "今日 {time}"
+    },
+    "events_tomorrow": {
+      "ht": "",
+      "at": "明日 {time}"
+    },
+    "events_in_days": {
+      "ht": "",
+      "at": "あと {days} 日 {hours} 時間"
+    },
+    "events_in_hours": {
+      "ht": "",
+      "at": "あと {hours} 時間 {minutes} 分"
+    },
+    "events_in_minutes": {
+      "ht": "",
+      "at": "あと {minutes} 分"
+    },
+    "events_live_now": {
+      "ht": "",
+      "at": "開催中 ({time} 開始)"
+    },
+    "events_live": {
+      "ht": "",
+      "at": "開催中"
+    },
+    "events_ended": {
+      "ht": "",
+      "at": "終了"
+    },
+    "events_cancelled": {
+      "ht": "",
+      "at": "中止"
+    },
+    "events_mine_yes": {
+      "ht": "",
+      "at": "参加: {role}"
+    },
+    "events_mine_maybe": {
+      "ht": "",
+      "at": "「未定」と回答済み"
+    },
+    "events_mine_waiting": {
+      "ht": "",
+      "at": "{role} の待機リスト: {place} 番目"
+    },
+    "events_unassigned": {
+      "ht": "",
+      "at": "未割り当て"
+    },
+    "events_moved": {
+      "ht": "",
+      "at": "変更あり (元は {time})"
+    },
+    "events_moved_short": {
+      "ht": "",
+      "at": "変更あり"
+    },
+    "events_muster": {
+      "ht": "",
+      "at": "集合場所: {place}"
+    },
+    "events_voice": {
+      "ht": "",
+      "at": "ボイス: {channels}"
+    },
+    "events_open_thread": {
+      "ht": "",
+      "at": "スレッド"
+    },
+    "events_open_briefing": {
+      "ht": "",
+      "at": "ブリーフィング"
+    },
+    "events_open_asop": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "events_sign_up": {
+      "ht": "",
+      "at": "参加登録"
+    },
+    "events_maybe": {
+      "ht": "",
+      "at": "未定"
+    },
+    "events_leave": {
+      "ht": "",
+      "at": "参加取消"
+    },
+    "events_leave_waitlist": {
+      "ht": "",
+      "at": "待機リストを抜ける"
+    },
+    "events_none": {
+      "ht": "",
+      "at": "今後 7 日間のイベントはありません。"
+    },
+    "events_more": {
+      "ht": "",
+      "at": "ほか {count} 件は ASOP のサイトで。"
+    },
+    "events_host": {
+      "ht": "",
+      "at": "主催: {name}"
+    },
+    "events_counts": {
+      "ht": "",
+      "at": "参加 {yes}、未定 {maybe}"
+    },
+    "events_change_on_website": {
+      "ht": "",
+      "at": "このイベントにはここから参加登録できません。ASOP のサイトを使ってください。"
+    },
+    "events_role_waiting": {
+      "ht": "",
+      "at": "待機 {count}"
+    },
+    "events_join_waitlist_tip": {
+      "ht": "",
+      "at": "このロールは満員です。クリックで待機リストに入ります。"
+    },
+    "events_role_other_server": {
+      "ht": "",
+      "at": "このロールは別のサーバー用です。"
+    },
     "minerals_search_placeholder": {
       "ht": "",
       "at": "鉱物または場所..."
@@ -3803,6 +3995,14 @@
     "drawer_crafting_hint": {
       "ht": "",
       "at": "鉱物名を入力するとそれを使うアイテムを、アイテム名を入力すると必要な鉱物を表示します。DataForge の抽出が必要です。"
+    },
+    "drawer_events": {
+      "ht": "",
+      "at": "イベント"
+    },
+    "drawer_events_hint": {
+      "ht": "",
+      "at": "ASOP のイベント: 次のオペ、参加登録、待機リスト。ASOP へのサインインが必要です。"
     },
     "drawer_position": {
       "ht": "",

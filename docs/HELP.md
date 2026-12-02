@@ -176,6 +176,7 @@ The **Smart Citizen Overlay** draws two small windows over Star Citizen: a minin
   - **Blueprints**: search blueprints, see which missions reward them, and tick the ones you own (same owned list as the Blueprint Tracker tab).
   - **Minerals**: type a mineral to see where it is found, grouped by star system, or a location to see its minerals. Tick a mineral, or **Salvage** at the bottom of the list, to watch for it: the scan label alerts you when a scan finds it. The decoder can be switched on and off here too.
   - **Crafting**: type a mineral to see which items use it, or an item to see the minerals it needs. Filled when you generate enhancements with **Commodities** or **Journal** ticked.
+  - **Events** (needs an ASOP sign-in): your next op with a countdown, then the events in your servers for the next 7 days. Click an event to see its roles, and click a role to sign up for it, or to join its waitlist when it is full. **Maybe**, **Leave** and **Leave waitlist** are under the roles. Changes on ASOP show here within seconds. If it asks you to sign in again, your sign-in is older than this section: sign out and in once.
   - Each section has its own switch; turning the drawer off hides all of them.
 - **Mark new blueprints as owned** watches `Game.log` while the overlay runs and marks blueprints you receive owned. Like Scan Logs, it only reads LIVE and HOTFIX: with PTU, EPTU or TECH-PREVIEW selected on the Config tab, it stays off.
 
