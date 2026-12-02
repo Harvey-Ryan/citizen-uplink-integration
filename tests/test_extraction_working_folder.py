@@ -3864,7 +3864,7 @@ class TestRefusedWorkingFolder:
         assert len(calls) == 1 and calls[0].parent == leaf.parent
         message = str(raised.value)
         assert message == _refusal_text(leaf.parent, "extract.folder_refused_fix_cache")
-        assert message.startswith("Windows denied Smart Citizen permission to create a working "
+        assert message.startswith("Windows denied ASOP Overlay permission to create a working "
                                   f"folder in:\n{leaf.parent}\n\n")
         assert "Controlled folder access" in message
         assert "choose another DataForge cache folder in the Config tab" in message
@@ -4210,7 +4210,7 @@ class TestRefusedWorkingFolder:
         assert len(calls) == 1 and calls[0].parent == leaf.parent
         cause = raised.value.__cause__
         assert isinstance(cause, PermissionError) and cause.winerror == 19
-        assert str(raised.value) == ("Smart Citizen could not use a working folder in:\n"
+        assert str(raised.value) == ("ASOP Overlay could not use a working folder in:\n"
                                      f"{leaf.parent}\n\n{_WRITE_PROTECTED}\n\n"
                                      "The extraction did not start, so nothing was changed.")
         assert raised.value.folder == str(leaf.parent)

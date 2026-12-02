@@ -1282,7 +1282,8 @@ begin
     Data := FakePersonal;
     Result := True;
   end
-  else if (Name = 'user_data_dir') and (FakeOverride <> '') then
+  else if (Name = 'user_data_dir') and (FakeOverride <> '') and
+          (Pos('Osiris DevWorks', SubKey) = 0) then
   begin
     Data := FakeOverride;
     Result := True;
