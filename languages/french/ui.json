@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Minéraux ici : {minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "Signatures de scan : liste en direct d'ASOP."
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "Signatures de scan : liste d'ASOP enregistrée précédemment."
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "Signatures de scan : la liste d'ASOP est indisponible, la liste intégrée est utilisée."
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Pendant que la superposition tourne, les plans reçus en jeu sont lus dans Game.log et marqués comme possédés."
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "Utiliser la liste de signatures en direct d'ASOP"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "Le décodeur lit les signatures de gisements qu'ASOP publie à partir des fichiers du jeu, avec les corrections de ses membres, au lieu de la liste intégrée à Smart Citizen. Il interroge asop.f919.org au démarrage de l'overlay (au plus une fois par heure) et garde une copie pour quand vous êtes hors ligne."
     },
     "drawer": {
       "ht": "",

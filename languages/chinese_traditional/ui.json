@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "此處礦物：{minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "掃描訊號：ASOP 的即時列表。"
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "掃描訊號：先前保存的 ASOP 列表。"
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "掃描訊號：無法取得 ASOP 列表，正在使用內建列表。"
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "疊加層執行時，從 Game.log 讀取你在遊戲中獲得的藍圖並標記為已擁有。"
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "使用 ASOP 的即時訊號列表"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "解碼器將讀取 ASOP 根據遊戲檔案發布的礦床訊號（包含其成員的修正），而不是 Smart Citizen 內建的列表。疊加層啟動時會存取 asop.f919.org（最多每小時一次），並保存一份副本供離線時使用。"
     },
     "drawer": {
       "ht": "",

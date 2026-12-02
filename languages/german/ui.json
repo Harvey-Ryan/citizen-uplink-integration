@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Mineralien hier: {minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "Scan-Signaturen: ASOPs aktuelle Liste."
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "Scan-Signaturen: früher gespeicherte Liste von ASOP."
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "Scan-Signaturen: ASOPs Liste ist nicht erreichbar, die eingebaute Liste wird verwendet."
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Solange das Overlay läuft, werden im Spiel erhaltene Baupläne aus Game.log gelesen und als besessen markiert."
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "ASOPs aktuelle Signaturliste verwenden"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "Der Decoder liest die Vorkommen-Signaturen, die ASOP aus den Spieldateien veröffentlicht, mit den Korrekturen seiner Mitglieder, statt der in Smart Citizen eingebauten Liste. Er fragt asop.f919.org beim Start des Overlays (höchstens einmal pro Stunde) und behält eine Kopie für den Offline-Betrieb."
     },
     "drawer": {
       "ht": "",

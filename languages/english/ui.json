@@ -3343,6 +3343,18 @@
     "tooltip_minerals_here": {
       "ht": "Minerals here: {minerals}",
       "at": ""
+    },
+    "signatures_asop": {
+      "ht": "Scan signatures: ASOP's live list.",
+      "at": ""
+    },
+    "signatures_cache": {
+      "ht": "Scan signatures: ASOP's list saved earlier.",
+      "at": ""
+    },
+    "signatures_builtin": {
+      "ht": "Scan signatures: ASOP's list is unavailable, using the built-in list.",
+      "at": ""
     }
   },
   "overlay": {
@@ -3528,6 +3540,14 @@
     },
     "live_blueprint_watch_hint": {
       "ht": "While the overlay runs, blueprints you receive in game are read from Game.log and marked owned.",
+      "at": ""
+    },
+    "asop_signatures": {
+      "ht": "Use ASOP's live signature list",
+      "at": ""
+    },
+    "asop_signatures_hint": {
+      "ht": "The decoder reads the deposit signatures ASOP publishes from the game files, with its members' corrections, instead of the list built into Smart Citizen. It asks asop.f919.org when the overlay starts (at most once an hour) and keeps a copy for when you're offline.",
       "at": ""
     },
     "drawer": {

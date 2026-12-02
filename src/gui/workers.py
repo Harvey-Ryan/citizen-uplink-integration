@@ -408,6 +408,38 @@ class StartupSyncWorker(QThread):
         self.finished.emit()
 
 
+class AsopSignatureFetchWorker(QThread):
+    """Get ASOP's live scan signature list for the overlay's decoder (D6).
+
+    ``asop_signatures.resolve_table`` uses a cache under an hour old as it is,
+    else asks ASOP (two plain GETs) and caches the answer, else falls back to
+    an older cache. ``finished`` always fires once, with the decoder rows (an
+    empty list keeps the built-in table) and where they came from: ``"asop"``,
+    ``"cache"`` or ``"builtin"``. Offline is normal, so nothing here logs
+    above INFO except a cache that could not be written.
+    """
+
+    finished = pyqtSignal(list, str)
+
+    def __init__(self, cache_path):
+        super().__init__()
+        self._cache_path = cache_path
+
+    def run(self):
+        from src.utils import asop_signatures
+        rows: list = []
+        source = "builtin"
+        try:
+            table, source = asop_signatures.resolve_table(self._cache_path)
+            if table:
+                rows = asop_signatures.rows_from_signatures(table["signatures"])
+            logger.info("SCO: scan signatures from %s (%d rows)", source, len(rows))
+        except Exception as exc:  # noqa: BLE001 - the built-in table still works
+            logger.warning("SCO: ASOP signature list not used: %s", exc)
+            rows, source = [], "builtin"
+        self.finished.emit(rows, source if rows else "builtin")
+
+
 class LanguageBaseDownloadWorker(QThread):
     """Fetch a language's global.ini to its per-language base.ini path.
 

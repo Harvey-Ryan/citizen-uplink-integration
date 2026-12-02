@@ -3565,6 +3565,18 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "이곳의 광물: {minerals}"
+    },
+    "signatures_asop": {
+      "ht": "",
+      "at": "스캔 시그니처: ASOP의 실시간 목록."
+    },
+    "signatures_cache": {
+      "ht": "",
+      "at": "스캔 시그니처: 이전에 저장한 ASOP 목록."
+    },
+    "signatures_builtin": {
+      "ht": "",
+      "at": "스캔 시그니처: ASOP 목록을 사용할 수 없어 내장 목록을 사용합니다."
     }
   },
   "overlay": {
@@ -3751,6 +3763,14 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "오버레이가 실행되는 동안 게임에서 받은 설계도를 Game.log에서 읽어 보유로 표시합니다."
+    },
+    "asop_signatures": {
+      "ht": "",
+      "at": "ASOP의 실시간 시그니처 목록 사용"
+    },
+    "asop_signatures_hint": {
+      "ht": "",
+      "at": "디코더가 Smart Citizen에 내장된 목록 대신 ASOP가 게임 파일에서 공개하는 광상 시그니처를 회원들의 수정 사항과 함께 읽습니다. 오버레이가 시작될 때 asop.f919.org에 요청하며(최대 1시간에 한 번), 오프라인일 때를 위해 사본을 보관합니다."
     },
     "drawer": {
       "ht": "",

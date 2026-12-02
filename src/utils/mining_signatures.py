@@ -69,7 +69,36 @@ MINEABLE_RS_VALUES: dict[str, int] = {
     ore: base for ore, (base, _max) in ORE_SIGNATURES.items()
 }
 
-_ALL_SIGNATURES: dict[str, tuple[int, int]] = {**ORE_SIGNATURES, **OTHER_SIGNATURES}
+# One row of the table decode_signature reads: deposit kind, base RS and the
+# largest count it comes in. Several rows can share a kind (ASOP's list has
+# one per salvage hull), and several kinds can share a base.
+SignatureRow = tuple[str, int, int]
+
+BUILT_IN_ROWS: tuple[SignatureRow, ...] = tuple(
+    (kind, base, most) for kind, (base, most) in {**ORE_SIGNATURES, **OTHER_SIGNATURES}.items()
+)
+
+# The rows in use: the built-in table unless set_signature_rows() gave
+# another (ASOP's live list, src/utils/asop_signatures.py). Replaced whole,
+# never changed in place.
+_active_rows: tuple[SignatureRow, ...] = BUILT_IN_ROWS
+
+
+def set_signature_rows(rows) -> None:
+    """Decode with *rows* from now on; None or no usable row goes back to
+    the built-in table. The Battaglia tag (MINEABLE_RS_VALUES) never changes."""
+    global _active_rows
+    clean = tuple(
+        (str(kind), int(base), int(most))
+        for kind, base, most in (rows or ())
+        if kind and int(base) > 0 and int(most) > 0
+    )
+    _active_rows = clean or BUILT_IN_ROWS
+
+
+def signature_rows() -> tuple[SignatureRow, ...]:
+    """The rows decode_signature reads now."""
+    return _active_rows
 
 
 @dataclass(frozen=True)
@@ -83,15 +112,17 @@ def decode_signature(value: int) -> list[SignatureMatch]:
     """Return every (kind, count) whose ``count * base == value``.
 
     Empty when nothing matches (a misread, or a deposit type not in the
-    table). Sorted by count, so a single-cluster reading comes first.
+    table). Sorted by count, so a single-cluster reading comes first. Rows
+    of one kind that give the same count (two salvage hulls of one size)
+    are one match.
     """
     if value <= 0:
         return []
-    matches = [
+    matches = {
         SignatureMatch(kind, value // base)
-        for kind, (base, max_count) in _ALL_SIGNATURES.items()
+        for kind, base, max_count in _active_rows
         if value % base == 0 and 1 <= value // base <= max_count
-    ]
+    }
     return sorted(matches, key=lambda m: (m.count, m.kind))
 
 
