@@ -3498,6 +3498,198 @@
       "ht": "",
       "at": "Fabbricazione"
     },
+    "section_events": {
+      "ht": "",
+      "at": "Eventi"
+    },
+    "events_signed_out": {
+      "ht": "",
+      "at": "Accedi ad ASOP per vedere i tuoi eventi e iscriverti da qui."
+    },
+    "events_sign_in": {
+      "ht": "",
+      "at": "Accedi"
+    },
+    "events_needs_permission": {
+      "ht": "",
+      "at": "Questo dispositivo ha effettuato l'accesso prima che gli eventi arrivassero nell'overlay. Accedi di nuovo per consentirli."
+    },
+    "events_sign_in_again": {
+      "ht": "",
+      "at": "Accedi di nuovo"
+    },
+    "events_loading": {
+      "ht": "",
+      "at": "Caricamento dei tuoi eventi…"
+    },
+    "events_offline": {
+      "ht": "",
+      "at": "ASOP non è raggiungibile al momento."
+    },
+    "events_try_again": {
+      "ht": "",
+      "at": "Riprova"
+    },
+    "events_refresh": {
+      "ht": "",
+      "at": "Aggiorna"
+    },
+    "events_saving": {
+      "ht": "",
+      "at": "Salvataggio…"
+    },
+    "events_change_refused": {
+      "ht": "",
+      "at": "ASOP non ha applicato la modifica: {reason}"
+    },
+    "events_not_updated": {
+      "ht": "",
+      "at": "Non aggiornato dalle {time}."
+    },
+    "events_clock_off": {
+      "ht": "",
+      "at": "L'orologio di questo PC non è preciso. Gli orari qui usano l'orologio di ASOP."
+    },
+    "events_servers_unavailable": {
+      "ht": "",
+      "at": "Discord non ha risposto, quindi sono mostrate solo le tue iscrizioni."
+    },
+    "events_hidden_servers": {
+      "ht": "",
+      "at": "Gli eventi di {count} dei tuoi server sono nascosti: non hai il ruolo per vederli."
+    },
+    "events_no_next_op": {
+      "ht": "",
+      "at": "Nessuna operazione in arrivo a cui sei iscritto."
+    },
+    "events_today": {
+      "ht": "",
+      "at": "Oggi {time}"
+    },
+    "events_tomorrow": {
+      "ht": "",
+      "at": "Domani {time}"
+    },
+    "events_in_days": {
+      "ht": "",
+      "at": "tra {days} g {hours} h"
+    },
+    "events_in_hours": {
+      "ht": "",
+      "at": "tra {hours} h {minutes} min"
+    },
+    "events_in_minutes": {
+      "ht": "",
+      "at": "tra {minutes} min"
+    },
+    "events_live_now": {
+      "ht": "",
+      "at": "In corso (iniziato alle {time})"
+    },
+    "events_live": {
+      "ht": "",
+      "at": "In corso"
+    },
+    "events_ended": {
+      "ht": "",
+      "at": "Terminato"
+    },
+    "events_cancelled": {
+      "ht": "",
+      "at": "Annullato"
+    },
+    "events_mine_yes": {
+      "ht": "",
+      "at": "Ci sei: {role}"
+    },
+    "events_mine_maybe": {
+      "ht": "",
+      "at": "Hai detto forse"
+    },
+    "events_mine_waiting": {
+      "ht": "",
+      "at": "Lista d'attesa per {role}: n. {place}"
+    },
+    "events_unassigned": {
+      "ht": "",
+      "at": "Non assegnato"
+    },
+    "events_moved": {
+      "ht": "",
+      "at": "Spostato, era {time}"
+    },
+    "events_moved_short": {
+      "ht": "",
+      "at": "spostato"
+    },
+    "events_muster": {
+      "ht": "",
+      "at": "Raduno: {place}"
+    },
+    "events_voice": {
+      "ht": "",
+      "at": "Vocale: {channels}"
+    },
+    "events_open_thread": {
+      "ht": "",
+      "at": "Thread"
+    },
+    "events_open_briefing": {
+      "ht": "",
+      "at": "Briefing"
+    },
+    "events_open_asop": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "events_sign_up": {
+      "ht": "",
+      "at": "Iscriviti"
+    },
+    "events_maybe": {
+      "ht": "",
+      "at": "Forse"
+    },
+    "events_leave": {
+      "ht": "",
+      "at": "Ritirati"
+    },
+    "events_leave_waitlist": {
+      "ht": "",
+      "at": "Lascia la lista d'attesa"
+    },
+    "events_none": {
+      "ht": "",
+      "at": "Nessun evento nei prossimi 7 giorni."
+    },
+    "events_more": {
+      "ht": "",
+      "at": "Altri {count} sul sito di ASOP."
+    },
+    "events_host": {
+      "ht": "",
+      "at": "Organizzato da {name}"
+    },
+    "events_counts": {
+      "ht": "",
+      "at": "{yes} partecipano, {maybe} forse"
+    },
+    "events_change_on_website": {
+      "ht": "",
+      "at": "Non puoi iscriverti a questo da qui. Usa il sito di ASOP."
+    },
+    "events_role_waiting": {
+      "ht": "",
+      "at": "{count} in attesa"
+    },
+    "events_join_waitlist_tip": {
+      "ht": "",
+      "at": "Questo ruolo è pieno. Fai clic per entrare nella lista d'attesa."
+    },
+    "events_role_other_server": {
+      "ht": "",
+      "at": "Questo ruolo è per un altro server."
+    },
     "minerals_search_placeholder": {
       "ht": "",
       "at": "Minerale o luogo..."
@@ -3803,6 +3995,14 @@
     "drawer_crafting_hint": {
       "ht": "",
       "at": "Scrivi un minerale per vedere quali oggetti lo usano, o un oggetto per vedere i minerali richiesti. Richiede un'estrazione DataForge."
+    },
+    "drawer_events": {
+      "ht": "",
+      "at": "Eventi"
+    },
+    "drawer_events_hint": {
+      "ht": "",
+      "at": "I tuoi eventi ASOP: la prossima operazione, iscrizioni e liste d'attesa. Richiede l'accesso ad ASOP."
     },
     "drawer_position": {
       "ht": "",

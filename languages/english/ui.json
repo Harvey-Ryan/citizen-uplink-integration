@@ -3276,6 +3276,198 @@
       "ht": "Crafting",
       "at": ""
     },
+    "section_events": {
+      "ht": "Events",
+      "at": ""
+    },
+    "events_signed_out": {
+      "ht": "Sign in to ASOP to see your events and sign up from here.",
+      "at": ""
+    },
+    "events_sign_in": {
+      "ht": "Sign in",
+      "at": ""
+    },
+    "events_needs_permission": {
+      "ht": "This device was signed in before events came to the overlay. Sign in again to allow it.",
+      "at": ""
+    },
+    "events_sign_in_again": {
+      "ht": "Sign in again",
+      "at": ""
+    },
+    "events_loading": {
+      "ht": "Loading your events…",
+      "at": ""
+    },
+    "events_offline": {
+      "ht": "ASOP can't be reached right now.",
+      "at": ""
+    },
+    "events_try_again": {
+      "ht": "Try again",
+      "at": ""
+    },
+    "events_refresh": {
+      "ht": "Refresh",
+      "at": ""
+    },
+    "events_saving": {
+      "ht": "Saving…",
+      "at": ""
+    },
+    "events_change_refused": {
+      "ht": "ASOP didn't make that change: {reason}",
+      "at": ""
+    },
+    "events_not_updated": {
+      "ht": "Not updated since {time}.",
+      "at": ""
+    },
+    "events_clock_off": {
+      "ht": "This PC's clock is off. Times here use ASOP's clock.",
+      "at": ""
+    },
+    "events_servers_unavailable": {
+      "ht": "Discord didn't answer, so only your own sign-ups are shown.",
+      "at": ""
+    },
+    "events_hidden_servers": {
+      "ht": "Events from {count} of your servers are hidden: you don't have the role to see them.",
+      "at": ""
+    },
+    "events_no_next_op": {
+      "ht": "No upcoming op you're signed up for.",
+      "at": ""
+    },
+    "events_today": {
+      "ht": "Today {time}",
+      "at": ""
+    },
+    "events_tomorrow": {
+      "ht": "Tomorrow {time}",
+      "at": ""
+    },
+    "events_in_days": {
+      "ht": "in {days} d {hours} h",
+      "at": ""
+    },
+    "events_in_hours": {
+      "ht": "in {hours} h {minutes} min",
+      "at": ""
+    },
+    "events_in_minutes": {
+      "ht": "in {minutes} min",
+      "at": ""
+    },
+    "events_live_now": {
+      "ht": "Live now (started {time})",
+      "at": ""
+    },
+    "events_live": {
+      "ht": "Live",
+      "at": ""
+    },
+    "events_ended": {
+      "ht": "Ended",
+      "at": ""
+    },
+    "events_cancelled": {
+      "ht": "Cancelled",
+      "at": ""
+    },
+    "events_mine_yes": {
+      "ht": "You're in: {role}",
+      "at": ""
+    },
+    "events_mine_maybe": {
+      "ht": "You said maybe",
+      "at": ""
+    },
+    "events_mine_waiting": {
+      "ht": "Waitlist for {role}: #{place}",
+      "at": ""
+    },
+    "events_unassigned": {
+      "ht": "Unassigned",
+      "at": ""
+    },
+    "events_moved": {
+      "ht": "Moved, was {time}",
+      "at": ""
+    },
+    "events_moved_short": {
+      "ht": "moved",
+      "at": ""
+    },
+    "events_muster": {
+      "ht": "Muster: {place}",
+      "at": ""
+    },
+    "events_voice": {
+      "ht": "Voice: {channels}",
+      "at": ""
+    },
+    "events_open_thread": {
+      "ht": "Thread",
+      "at": ""
+    },
+    "events_open_briefing": {
+      "ht": "Briefing",
+      "at": ""
+    },
+    "events_open_asop": {
+      "ht": "ASOP",
+      "at": ""
+    },
+    "events_sign_up": {
+      "ht": "Sign up",
+      "at": ""
+    },
+    "events_maybe": {
+      "ht": "Maybe",
+      "at": ""
+    },
+    "events_leave": {
+      "ht": "Leave",
+      "at": ""
+    },
+    "events_leave_waitlist": {
+      "ht": "Leave waitlist",
+      "at": ""
+    },
+    "events_none": {
+      "ht": "No events in the next 7 days.",
+      "at": ""
+    },
+    "events_more": {
+      "ht": "{count} more on ASOP's website.",
+      "at": ""
+    },
+    "events_host": {
+      "ht": "Hosted by {name}",
+      "at": ""
+    },
+    "events_counts": {
+      "ht": "{yes} going, {maybe} maybe",
+      "at": ""
+    },
+    "events_change_on_website": {
+      "ht": "You can't sign up for this one from here. Use ASOP's website.",
+      "at": ""
+    },
+    "events_role_waiting": {
+      "ht": "{count} waiting",
+      "at": ""
+    },
+    "events_join_waitlist_tip": {
+      "ht": "This role is full. Click to join its waitlist.",
+      "at": ""
+    },
+    "events_role_other_server": {
+      "ht": "This role is for another server.",
+      "at": ""
+    },
     "minerals_search_placeholder": {
       "ht": "Mineral or location...",
       "at": ""
@@ -3580,6 +3772,14 @@
     },
     "drawer_crafting_hint": {
       "ht": "Type a mineral to see which items use it, or an item to see the minerals it needs. Needs a DataForge extraction.",
+      "at": ""
+    },
+    "drawer_events": {
+      "ht": "Events",
+      "at": ""
+    },
+    "drawer_events_hint": {
+      "ht": "Your ASOP events: the next op, sign-ups and waitlists. Needs an ASOP sign-in.",
       "at": ""
     },
     "drawer_position": {

@@ -9,14 +9,14 @@ waiting. It never takes focus or clicks, so it can't take the game's mouse.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from PyQt6.QtCore import QTimer, Qt, pyqtSignal
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from src.gui.sco_overlay import _OVERLAY_FLAGS, ODW_OVERLAY_COLORS
 from src.utils.asop_alerts import SHOW_S, AlertQueue, OverlayAlert
+# ASOP's time, so a wrong PC clock can't expire alerts early.
+from src.utils.asop_events import CLOCK
 
 # Distance from the top of the screen, as a share of its height: under the
 # game's own top-centre notices, above the scanner readout.
@@ -66,7 +66,7 @@ class AlertBanner(QWidget):
 
     def offer(self, alerts) -> None:
         """Queue new alerts and show the first if nothing is showing."""
-        self.queue.offer(alerts, datetime.now(timezone.utc))
+        self.queue.offer(alerts, CLOCK.now())
         if self.current is None:
             self._next()
 
@@ -79,7 +79,7 @@ class AlertBanner(QWidget):
         self.hide()
 
     def _next(self) -> None:
-        self.current = self.queue.take(datetime.now(timezone.utc))
+        self.current = self.queue.take(CLOCK.now())
         if self.current is None:
             self.hide()
             return

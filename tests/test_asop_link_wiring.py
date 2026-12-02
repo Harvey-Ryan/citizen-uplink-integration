@@ -348,6 +348,7 @@ class TestTheWindow:
         monkeypatch.setattr(AsopSignOutWorker, "start", lambda self: started.append(self))
         win = _window()
         win._asop_sign_out_workers = []
+        win._send_asop_sign_out = lambda token: MainWindow._send_asop_sign_out(win, token)
         MainWindow._on_asop_sign_out(win)
         win._forget_asop_account.assert_called_once()
         assert len(started) == 1 and win._asop_sign_out_workers == started

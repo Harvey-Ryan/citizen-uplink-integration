@@ -3276,6 +3276,198 @@
       "ht": "",
       "at": "Крафт"
     },
+    "section_events": {
+      "ht": "",
+      "at": "События"
+    },
+    "events_signed_out": {
+      "ht": "",
+      "at": "Войдите в ASOP, чтобы видеть свои события и записываться отсюда."
+    },
+    "events_sign_in": {
+      "ht": "",
+      "at": "Войти"
+    },
+    "events_needs_permission": {
+      "ht": "",
+      "at": "Это устройство вошло до появления событий в оверлее. Войдите снова, чтобы разрешить их."
+    },
+    "events_sign_in_again": {
+      "ht": "",
+      "at": "Войти снова"
+    },
+    "events_loading": {
+      "ht": "",
+      "at": "Загрузка ваших событий…"
+    },
+    "events_offline": {
+      "ht": "",
+      "at": "Сейчас не удаётся связаться с ASOP."
+    },
+    "events_try_again": {
+      "ht": "",
+      "at": "Повторить"
+    },
+    "events_refresh": {
+      "ht": "",
+      "at": "Обновить"
+    },
+    "events_saving": {
+      "ht": "",
+      "at": "Сохранение…"
+    },
+    "events_change_refused": {
+      "ht": "",
+      "at": "ASOP не внёс это изменение: {reason}"
+    },
+    "events_not_updated": {
+      "ht": "",
+      "at": "Не обновлялось с {time}."
+    },
+    "events_clock_off": {
+      "ht": "",
+      "at": "Часы этого ПК идут неверно. Время здесь показано по часам ASOP."
+    },
+    "events_servers_unavailable": {
+      "ht": "",
+      "at": "Discord не ответил, поэтому показаны только ваши записи."
+    },
+    "events_hidden_servers": {
+      "ht": "",
+      "at": "События из {count} ваших серверов скрыты: у вас нет роли, чтобы их видеть."
+    },
+    "events_no_next_op": {
+      "ht": "",
+      "at": "Нет предстоящих операций, на которые вы записаны."
+    },
+    "events_today": {
+      "ht": "",
+      "at": "Сегодня {time}"
+    },
+    "events_tomorrow": {
+      "ht": "",
+      "at": "Завтра {time}"
+    },
+    "events_in_days": {
+      "ht": "",
+      "at": "через {days} д {hours} ч"
+    },
+    "events_in_hours": {
+      "ht": "",
+      "at": "через {hours} ч {minutes} мин"
+    },
+    "events_in_minutes": {
+      "ht": "",
+      "at": "через {minutes} мин"
+    },
+    "events_live_now": {
+      "ht": "",
+      "at": "Идёт сейчас (с {time})"
+    },
+    "events_live": {
+      "ht": "",
+      "at": "Идёт"
+    },
+    "events_ended": {
+      "ht": "",
+      "at": "Завершено"
+    },
+    "events_cancelled": {
+      "ht": "",
+      "at": "Отменено"
+    },
+    "events_mine_yes": {
+      "ht": "",
+      "at": "Вы участвуете: {role}"
+    },
+    "events_mine_maybe": {
+      "ht": "",
+      "at": "Вы ответили «может быть»"
+    },
+    "events_mine_waiting": {
+      "ht": "",
+      "at": "Очередь на {role}: №{place}"
+    },
+    "events_unassigned": {
+      "ht": "",
+      "at": "Без роли"
+    },
+    "events_moved": {
+      "ht": "",
+      "at": "Перенесено, было {time}"
+    },
+    "events_moved_short": {
+      "ht": "",
+      "at": "перенесено"
+    },
+    "events_muster": {
+      "ht": "",
+      "at": "Сбор: {place}"
+    },
+    "events_voice": {
+      "ht": "",
+      "at": "Голос: {channels}"
+    },
+    "events_open_thread": {
+      "ht": "",
+      "at": "Ветка"
+    },
+    "events_open_briefing": {
+      "ht": "",
+      "at": "Брифинг"
+    },
+    "events_open_asop": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "events_sign_up": {
+      "ht": "",
+      "at": "Записаться"
+    },
+    "events_maybe": {
+      "ht": "",
+      "at": "Может быть"
+    },
+    "events_leave": {
+      "ht": "",
+      "at": "Выйти"
+    },
+    "events_leave_waitlist": {
+      "ht": "",
+      "at": "Покинуть очередь"
+    },
+    "events_none": {
+      "ht": "",
+      "at": "Нет событий в ближайшие 7 дней."
+    },
+    "events_more": {
+      "ht": "",
+      "at": "Ещё {count} на сайте ASOP."
+    },
+    "events_host": {
+      "ht": "",
+      "at": "Организатор: {name}"
+    },
+    "events_counts": {
+      "ht": "",
+      "at": "{yes} идут, {maybe} может быть"
+    },
+    "events_change_on_website": {
+      "ht": "",
+      "at": "На это событие нельзя записаться отсюда. Используйте сайт ASOP."
+    },
+    "events_role_waiting": {
+      "ht": "",
+      "at": "{count} в очереди"
+    },
+    "events_join_waitlist_tip": {
+      "ht": "",
+      "at": "Эта роль заполнена. Нажмите, чтобы встать в очередь."
+    },
+    "events_role_other_server": {
+      "ht": "",
+      "at": "Эта роль для другого сервера."
+    },
     "minerals_search_placeholder": {
       "ht": "",
       "at": "Минерал или место..."
@@ -3581,6 +3773,14 @@
     "drawer_crafting_hint": {
       "ht": "",
       "at": "Введите минерал, чтобы увидеть, какие предметы его используют, или предмет, чтобы увидеть нужные ему минералы. Требуется извлечение DataForge."
+    },
+    "drawer_events": {
+      "ht": "",
+      "at": "События"
+    },
+    "drawer_events_hint": {
+      "ht": "",
+      "at": "Ваши события ASOP: ближайшая операция, записи и очереди. Нужен вход в ASOP."
     },
     "drawer_position": {
       "ht": "",

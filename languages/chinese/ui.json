@@ -3498,6 +3498,198 @@
       "ht": "",
       "at": "制造"
     },
+    "section_events": {
+      "ht": "",
+      "at": "活动"
+    },
+    "events_signed_out": {
+      "ht": "",
+      "at": "登录 ASOP 即可查看你的活动并在此报名。"
+    },
+    "events_sign_in": {
+      "ht": "",
+      "at": "登录"
+    },
+    "events_needs_permission": {
+      "ht": "",
+      "at": "此设备在覆盖层支持活动之前登录。请重新登录以允许。"
+    },
+    "events_sign_in_again": {
+      "ht": "",
+      "at": "重新登录"
+    },
+    "events_loading": {
+      "ht": "",
+      "at": "正在加载你的活动…"
+    },
+    "events_offline": {
+      "ht": "",
+      "at": "目前无法连接 ASOP。"
+    },
+    "events_try_again": {
+      "ht": "",
+      "at": "重试"
+    },
+    "events_refresh": {
+      "ht": "",
+      "at": "刷新"
+    },
+    "events_saving": {
+      "ht": "",
+      "at": "正在保存…"
+    },
+    "events_change_refused": {
+      "ht": "",
+      "at": "ASOP 未执行此更改：{reason}"
+    },
+    "events_not_updated": {
+      "ht": "",
+      "at": "自 {time} 起未更新。"
+    },
+    "events_clock_off": {
+      "ht": "",
+      "at": "此电脑的时钟不准。这里的时间使用 ASOP 的时钟。"
+    },
+    "events_servers_unavailable": {
+      "ht": "",
+      "at": "Discord 未响应，因此只显示你自己的报名。"
+    },
+    "events_hidden_servers": {
+      "ht": "",
+      "at": "你有 {count} 个服务器的活动被隐藏：你没有查看它们的身份组。"
+    },
+    "events_no_next_op": {
+      "ht": "",
+      "at": "没有你已报名的即将开始的行动。"
+    },
+    "events_today": {
+      "ht": "",
+      "at": "今天 {time}"
+    },
+    "events_tomorrow": {
+      "ht": "",
+      "at": "明天 {time}"
+    },
+    "events_in_days": {
+      "ht": "",
+      "at": "{days} 天 {hours} 小时后"
+    },
+    "events_in_hours": {
+      "ht": "",
+      "at": "{hours} 小时 {minutes} 分钟后"
+    },
+    "events_in_minutes": {
+      "ht": "",
+      "at": "{minutes} 分钟后"
+    },
+    "events_live_now": {
+      "ht": "",
+      "at": "进行中（{time} 开始）"
+    },
+    "events_live": {
+      "ht": "",
+      "at": "进行中"
+    },
+    "events_ended": {
+      "ht": "",
+      "at": "已结束"
+    },
+    "events_cancelled": {
+      "ht": "",
+      "at": "已取消"
+    },
+    "events_mine_yes": {
+      "ht": "",
+      "at": "你已参加：{role}"
+    },
+    "events_mine_maybe": {
+      "ht": "",
+      "at": "你回复了可能"
+    },
+    "events_mine_waiting": {
+      "ht": "",
+      "at": "{role} 候补名单：第 {place} 位"
+    },
+    "events_unassigned": {
+      "ht": "",
+      "at": "未分配"
+    },
+    "events_moved": {
+      "ht": "",
+      "at": "已改期，原为 {time}"
+    },
+    "events_moved_short": {
+      "ht": "",
+      "at": "已改期"
+    },
+    "events_muster": {
+      "ht": "",
+      "at": "集合点：{place}"
+    },
+    "events_voice": {
+      "ht": "",
+      "at": "语音：{channels}"
+    },
+    "events_open_thread": {
+      "ht": "",
+      "at": "帖子"
+    },
+    "events_open_briefing": {
+      "ht": "",
+      "at": "简报"
+    },
+    "events_open_asop": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "events_sign_up": {
+      "ht": "",
+      "at": "报名"
+    },
+    "events_maybe": {
+      "ht": "",
+      "at": "可能"
+    },
+    "events_leave": {
+      "ht": "",
+      "at": "退出"
+    },
+    "events_leave_waitlist": {
+      "ht": "",
+      "at": "退出候补名单"
+    },
+    "events_none": {
+      "ht": "",
+      "at": "未来 7 天没有活动。"
+    },
+    "events_more": {
+      "ht": "",
+      "at": "ASOP 网站上还有 {count} 个。"
+    },
+    "events_host": {
+      "ht": "",
+      "at": "主办：{name}"
+    },
+    "events_counts": {
+      "ht": "",
+      "at": "{yes} 人参加，{maybe} 人可能"
+    },
+    "events_change_on_website": {
+      "ht": "",
+      "at": "无法在此报名此活动。请使用 ASOP 网站。"
+    },
+    "events_role_waiting": {
+      "ht": "",
+      "at": "{count} 人候补"
+    },
+    "events_join_waitlist_tip": {
+      "ht": "",
+      "at": "此职位已满。点击加入候补名单。"
+    },
+    "events_role_other_server": {
+      "ht": "",
+      "at": "此职位属于另一个服务器。"
+    },
     "minerals_search_placeholder": {
       "ht": "",
       "at": "矿物或地点..."
@@ -3803,6 +3995,14 @@
     "drawer_crafting_hint": {
       "ht": "",
       "at": "输入矿物可查看使用它的物品，输入物品可查看所需矿物。需要先提取 DataForge。"
+    },
+    "drawer_events": {
+      "ht": "",
+      "at": "活动"
+    },
+    "drawer_events_hint": {
+      "ht": "",
+      "at": "你的 ASOP 活动：下一次行动、报名和候补名单。需要登录 ASOP。"
     },
     "drawer_position": {
       "ht": "",

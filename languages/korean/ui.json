@@ -3498,6 +3498,198 @@
       "ht": "",
       "at": "제작"
     },
+    "section_events": {
+      "ht": "",
+      "at": "이벤트"
+    },
+    "events_signed_out": {
+      "ht": "",
+      "at": "ASOP에 로그인하면 이벤트를 보고 여기서 참가 신청할 수 있습니다."
+    },
+    "events_sign_in": {
+      "ht": "",
+      "at": "로그인"
+    },
+    "events_needs_permission": {
+      "ht": "",
+      "at": "이 기기는 오버레이에 이벤트가 추가되기 전에 로그인했습니다. 허용하려면 다시 로그인하세요."
+    },
+    "events_sign_in_again": {
+      "ht": "",
+      "at": "다시 로그인"
+    },
+    "events_loading": {
+      "ht": "",
+      "at": "이벤트를 불러오는 중…"
+    },
+    "events_offline": {
+      "ht": "",
+      "at": "지금은 ASOP에 연결할 수 없습니다."
+    },
+    "events_try_again": {
+      "ht": "",
+      "at": "다시 시도"
+    },
+    "events_refresh": {
+      "ht": "",
+      "at": "새로 고침"
+    },
+    "events_saving": {
+      "ht": "",
+      "at": "저장 중…"
+    },
+    "events_change_refused": {
+      "ht": "",
+      "at": "ASOP가 이 변경을 적용하지 않았습니다: {reason}"
+    },
+    "events_not_updated": {
+      "ht": "",
+      "at": "{time} 이후 업데이트되지 않았습니다."
+    },
+    "events_clock_off": {
+      "ht": "",
+      "at": "이 PC의 시계가 맞지 않습니다. 여기 시간은 ASOP의 시계를 따릅니다."
+    },
+    "events_servers_unavailable": {
+      "ht": "",
+      "at": "Discord가 응답하지 않아 내 참가 신청만 표시합니다."
+    },
+    "events_hidden_servers": {
+      "ht": "",
+      "at": "서버 {count}곳의 이벤트가 숨겨져 있습니다. 볼 수 있는 역할이 없습니다."
+    },
+    "events_no_next_op": {
+      "ht": "",
+      "at": "참가 신청한 예정 작전이 없습니다."
+    },
+    "events_today": {
+      "ht": "",
+      "at": "오늘 {time}"
+    },
+    "events_tomorrow": {
+      "ht": "",
+      "at": "내일 {time}"
+    },
+    "events_in_days": {
+      "ht": "",
+      "at": "{days}일 {hours}시간 후"
+    },
+    "events_in_hours": {
+      "ht": "",
+      "at": "{hours}시간 {minutes}분 후"
+    },
+    "events_in_minutes": {
+      "ht": "",
+      "at": "{minutes}분 후"
+    },
+    "events_live_now": {
+      "ht": "",
+      "at": "진행 중 ({time} 시작)"
+    },
+    "events_live": {
+      "ht": "",
+      "at": "진행 중"
+    },
+    "events_ended": {
+      "ht": "",
+      "at": "종료"
+    },
+    "events_cancelled": {
+      "ht": "",
+      "at": "취소됨"
+    },
+    "events_mine_yes": {
+      "ht": "",
+      "at": "참가: {role}"
+    },
+    "events_mine_maybe": {
+      "ht": "",
+      "at": "'아마도'로 응답함"
+    },
+    "events_mine_waiting": {
+      "ht": "",
+      "at": "{role} 대기 명단: {place}번째"
+    },
+    "events_unassigned": {
+      "ht": "",
+      "at": "미배정"
+    },
+    "events_moved": {
+      "ht": "",
+      "at": "변경됨, 원래 {time}"
+    },
+    "events_moved_short": {
+      "ht": "",
+      "at": "변경됨"
+    },
+    "events_muster": {
+      "ht": "",
+      "at": "집결지: {place}"
+    },
+    "events_voice": {
+      "ht": "",
+      "at": "음성: {channels}"
+    },
+    "events_open_thread": {
+      "ht": "",
+      "at": "스레드"
+    },
+    "events_open_briefing": {
+      "ht": "",
+      "at": "브리핑"
+    },
+    "events_open_asop": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "events_sign_up": {
+      "ht": "",
+      "at": "참가 신청"
+    },
+    "events_maybe": {
+      "ht": "",
+      "at": "아마도"
+    },
+    "events_leave": {
+      "ht": "",
+      "at": "참가 취소"
+    },
+    "events_leave_waitlist": {
+      "ht": "",
+      "at": "대기 명단에서 나가기"
+    },
+    "events_none": {
+      "ht": "",
+      "at": "앞으로 7일 동안 이벤트가 없습니다."
+    },
+    "events_more": {
+      "ht": "",
+      "at": "ASOP 웹사이트에 {count}개 더 있습니다."
+    },
+    "events_host": {
+      "ht": "",
+      "at": "주최: {name}"
+    },
+    "events_counts": {
+      "ht": "",
+      "at": "참가 {yes}, 아마도 {maybe}"
+    },
+    "events_change_on_website": {
+      "ht": "",
+      "at": "이 이벤트는 여기서 신청할 수 없습니다. ASOP 웹사이트를 이용하세요."
+    },
+    "events_role_waiting": {
+      "ht": "",
+      "at": "대기 {count}"
+    },
+    "events_join_waitlist_tip": {
+      "ht": "",
+      "at": "이 역할은 가득 찼습니다. 클릭하면 대기 명단에 들어갑니다."
+    },
+    "events_role_other_server": {
+      "ht": "",
+      "at": "이 역할은 다른 서버용입니다."
+    },
     "minerals_search_placeholder": {
       "ht": "",
       "at": "광물 또는 장소..."
@@ -3803,6 +3995,14 @@
     "drawer_crafting_hint": {
       "ht": "",
       "at": "광물을 입력하면 그 광물을 쓰는 아이템을, 아이템을 입력하면 필요한 광물을 보여 줍니다. DataForge 추출이 필요합니다."
+    },
+    "drawer_events": {
+      "ht": "",
+      "at": "이벤트"
+    },
+    "drawer_events_hint": {
+      "ht": "",
+      "at": "ASOP 이벤트: 다음 작전, 참가 신청, 대기 명단. ASOP 로그인이 필요합니다."
     },
     "drawer_position": {
       "ht": "",

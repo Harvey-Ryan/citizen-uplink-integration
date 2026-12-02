@@ -84,9 +84,11 @@ def install_log_redaction() -> None:
 class AsopError(Exception):
     """ASOP answered with an error (``status``) or could not be reached (0)."""
 
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str, code: str = ""):
         super().__init__(redact(message))
         self.status = status
+        # ASOP's machine-readable reason, when it sent one (e.g. "missing_scope").
+        self.code = code
 
 
 class AsopSignedOut(AsopError):
@@ -120,12 +122,15 @@ def request_json(
         with opener(req, timeout=timeout) as r:  # noqa: S310 - fixed https address
             payload = json.loads(r.read().decode("utf-8") or "{}")
     except urllib.error.HTTPError as exc:
-        message = f"HTTP {exc.code}"
+        message, code = f"HTTP {exc.code}", ""
         try:
-            message = json.loads(exc.read().decode("utf-8")).get("error") or message
+            answer = json.loads(exc.read().decode("utf-8"))
+            message = answer.get("error") or message
+            code = answer.get("code") if isinstance(answer.get("code"), str) else ""
         except Exception:  # noqa: BLE001 - keep the status line
             pass
-        raise (AsopSignedOut if exc.code == 401 else AsopError)(exc.code, str(message)) from None
+        raise (AsopSignedOut if exc.code == 401 else AsopError)(
+            exc.code, str(message), code[:40]) from None
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise AsopError(0, f"ASOP could not be reached ({exc})") from None
     if not isinstance(payload, dict) or payload.get("success") is False:
@@ -319,3 +324,76 @@ class TokenStore:
             pass
         except OSError as exc:
             logger.warning("ASOP: the saved sign-in could not be deleted: %s", exc)
+
+
+# ── Live notices (GET /alerts/stream) ────────────────────────────────────────
+
+# ASOP pings every 25 s; no line for this long means the connection is dead.
+STREAM_READ_TIMEOUT_S = 60
+STREAM_PATH = "/alerts/stream"
+
+
+class NoticeStream:
+    """ASOP's "fetch again" stream: one server-sent events connection that
+    says when something the overlay shows changed in the player's servers
+    (loot, and events since ASOP 1.68.0). A notice carries no data; the app
+    fetches through the normal, checked routes.
+
+    ``listen(on_notice)`` blocks until the connection ends (ASOP ends it after
+    30 minutes), ``stop()`` from another thread ends it at once. Raises like
+    ``request_json`` when ASOP refuses it."""
+
+    def __init__(self, token: str, opener=urllib.request.urlopen,
+                 timeout: float = STREAM_READ_TIMEOUT_S):
+        self._token, self._opener, self._timeout = token, opener, timeout
+        self._response = None
+        self._stopped = False
+
+    def listen(self, on_notice: Callable[[], None]) -> None:
+        req = urllib.request.Request(
+            DESKTOP_API_URL + STREAM_PATH,
+            headers={"User-Agent": USER_AGENT, "Accept": "text/event-stream",
+                     "Authorization": f"Bearer {self._token}"},
+        )
+        try:
+            response = self._opener(req, timeout=self._timeout)  # noqa: S310 - fixed https address
+        except urllib.error.HTTPError as exc:
+            raise (AsopSignedOut if exc.code == 401 else AsopError)(
+                exc.code, f"HTTP {exc.code}") from None
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            raise AsopError(0, f"ASOP could not be reached ({exc})") from None
+        self._response = response
+        try:
+            if self._stopped:
+                return
+            for raw in response:
+                if self._stopped:
+                    return
+                line = raw.decode("utf-8", "replace").strip()
+                if line.startswith("data:") and "refetch" in line:
+                    on_notice()
+        except (OSError, ValueError, AttributeError):
+            # Dropped, timed out, or shut by stop(): the caller connects again.
+            return
+        finally:
+            self._response = None
+            try:
+                response.close()
+            except Exception:  # noqa: BLE001 - closing a dead connection
+                pass
+
+    def stop(self) -> None:
+        """End ``listen`` from another thread: shuts the socket under the
+        read, which a blocked read returns from at once."""
+        self._stopped = True
+        response = self._response
+        try:
+            sock = response.fp.raw._sock  # http.client: buffered reader over the socket
+        except AttributeError:
+            sock = None
+        if sock is not None:
+            try:
+                import socket
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
