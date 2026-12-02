@@ -11,7 +11,7 @@ Run by the release workflow after the installer is built:
 
 The private key comes from the ASOP_OVERLAY_SIGNING_KEY environment variable
 (base64 of the raw 32-byte Ed25519 seed) and never touches the disk. The key
-id comes from ASOP_OVERLAY_SIGNING_KEY_ID (default "test-1"). The script
+id comes from ASOP_OVERLAY_SIGNING_KEY_ID (default "ryan-1"). The script
 checks its own output with the app's verifier before it writes it, so a key
 the app doesn't trust fails the release instead of the players' updates.
 
@@ -101,7 +101,7 @@ def main(argv=None) -> int:
     feed = build_feed(
         installer=args.installer, version=args.version, channel=args.channel, url=args.url,
         notes=notes, notes_url=args.notes_url, seed_b64=seed,
-        key_id=os.environ.get("ASOP_OVERLAY_SIGNING_KEY_ID", "test-1").strip() or "test-1",
+        key_id=os.environ.get("ASOP_OVERLAY_SIGNING_KEY_ID", "ryan-1").strip() or "ryan-1",
     )
     args.out.write_text(json.dumps(feed, indent=2) + "\n", encoding="utf-8")
     print(f"Signed {args.channel} manifest for {args.version} -> {args.out}")

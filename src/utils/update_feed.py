@@ -39,11 +39,12 @@ MAX_FEED_BYTES = 256 * 1024
 MANIFEST_VERSION = 1
 
 # keyId -> raw 32-byte Ed25519 public key, base64.
-# "test-1" signs the first live test builds only. Its private half is the
-# ASOP_OVERLAY_SIGNING_KEY secret on the fork; replace it (and keep a backup
-# key here, held offline) before any public release.
+# "ryan-1" is the maintainer's release key: its private half is held offline
+# and as the ASOP_OVERLAY_SIGNING_KEY secret on the fork (key id in
+# ASOP_OVERLAY_SIGNING_KEY_ID). To rotate, add the new key here, ship a
+# release signed with the old one, then sign with the new one and drop the old.
 TRUSTED_KEYS = {
-    "test-1": "qxUuigqkAYwaiAHEwLn3u0O6AHI81gzXEirf7BUKtJs=",
+    "ryan-1": "wdee61mfwtspXzZAB90Gy6JNGzO10l0TlGvIOV/yoZU=",
 }
 
 # Installers are only fetched from the fork's GitHub releases. The SHA-256 is

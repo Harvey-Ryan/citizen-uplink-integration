@@ -297,7 +297,9 @@ class TestFeed:
 
     def test_built_in_key_is_valid(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-        assert update_feed.TRUSTED_KEYS
+        # Only the maintainer's key: the test key made while building the
+        # edition never signs a release.
+        assert set(update_feed.TRUSTED_KEYS) == {"ryan-1"}
         for value in update_feed.TRUSTED_KEYS.values():
             Ed25519PublicKey.from_public_bytes(base64.b64decode(value))
 
