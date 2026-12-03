@@ -374,7 +374,8 @@ class EventsPage(TabPage):
         state = self.panel_state(PANEL_NEXT, rows, now)
         if v.events is not None and v.events.more:
             state = replace(state, more=state.more + v.events.more)
-        self.show_panel(PANEL_NEXT, state, rows, empty=tr("sco.events_none"),
+        # state.rows: the rows capped, the rest counted in state.more.
+        self.show_panel(PANEL_NEXT, state, state.rows, empty=tr("sco.events_none"),
                         more_url=DASHBOARD_URL)
         showing = bool(panel.rows)
         self._stepper.setVisible(showing and len(events) > 1)
@@ -449,7 +450,7 @@ class EventsPage(TabPage):
             rows.append(RowSpec(r.name, " · ".join(hint), f"{r.taken}/{r.count}", glyph,
                                 role_badges(e, r), action))
         state = self.panel_state(PANEL_ROLES, rows, now)
-        self.show_panel(PANEL_ROLES, state, rows, more_url=e.web_url or DASHBOARD_URL)
+        self.show_panel(PANEL_ROLES, state, state.rows, more_url=e.web_url or DASHBOARD_URL)
         panel.show()
 
     def _render_actions(self, e: Optional[ev.OverlayEvent], now: datetime) -> None:
