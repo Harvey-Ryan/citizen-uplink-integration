@@ -40,7 +40,7 @@ from src.gui.tab_page import (
 from src.gui.ui import tokens as t
 from src.utils import asop_events, asop_home, asop_tabs
 from src.utils.asop_tabs import (LootDraft, LootItem, LootPickResult, LootTab, TabFetch,
-                                  refusal_words)
+                                 refusal_words)
 from src.utils.i18n import tr
 
 logger = logging.getLogger(__name__)
