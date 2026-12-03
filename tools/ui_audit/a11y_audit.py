@@ -443,10 +443,10 @@ def main(argv) -> int:
     out = pathlib.Path(argv[1]) if len(argv) > 1 else base
     out.mkdir(parents=True, exist_ok=True)
     for prof in sorted(p for p in base.iterdir() if (p / "manifest.json").exists()):
-        result = audit_manifest(json.loads((prof / "manifest.json").read_text()))
-        (out / f"a11y-{label}-{prof.name}.json").write_text(json.dumps(result, indent=1))
+        result = audit_manifest(json.loads((prof / "manifest.json").read_text(encoding="utf-8")))
+        (out / f"a11y-{label}-{prof.name}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
         text = summary_text(result, label)
-        (out / f"a11y-{label}-{prof.name}.txt").write_text(text)
+        (out / f"a11y-{label}-{prof.name}.txt").write_text(text, encoding="utf-8")
         print(text.split("\n\n")[0])
     return 0
 

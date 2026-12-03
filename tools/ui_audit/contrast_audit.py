@@ -102,7 +102,7 @@ def audit_capture(cap: dict, png: pathlib.Path | None, dpr: float, img=None):
 
 
 def audit_dir(prof_dir: pathlib.Path) -> dict:
-    m = json.loads((prof_dir / "manifest.json").read_text())
+    m = json.loads((prof_dir / "manifest.json").read_text(encoding="utf-8"))
     caps = []
     for cap in m["captures"]:
         png = prof_dir / cap["file"]
@@ -174,11 +174,11 @@ def main(argv) -> int:
     out.mkdir(parents=True, exist_ok=True)
     for prof in sorted(p for p in base.iterdir() if (p / "manifest.json").exists()):
         result = audit_dir(prof)
-        (out / f"contrast-{label}-{prof.name}.json").write_text(json.dumps(result, indent=1))
+        (out / f"contrast-{label}-{prof.name}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
         text = summary(result, label)
-        (out / f"contrast-{label}-{prof.name}.txt").write_text(text)
+        (out / f"contrast-{label}-{prof.name}.txt").write_text(text, encoding="utf-8")
         print(text.split("\n\n")[0])
-    (out / "contrast-tokens.txt").write_text(token_table())
+    (out / "contrast-tokens.txt").write_text(token_table(), encoding="utf-8")
     return 0
 
 

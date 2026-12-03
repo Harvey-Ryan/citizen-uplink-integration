@@ -105,6 +105,7 @@ jobs:
     timeout-minutes: 20
     env:
       QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"  # reports hold symbols cp1252 cannot write
     steps:
       - uses: actions/checkout@v4
 

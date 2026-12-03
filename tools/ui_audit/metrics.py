@@ -39,5 +39,5 @@ if __name__ == "__main__":
     profiles = sys.argv[2:] or sorted(p.name for p in base.iterdir() if (p / "manifest.json").exists())
     out = {}
     for p in profiles:
-        out[p] = summarise(json.loads((base / p / "manifest.json").read_text()))
+        out[p] = summarise(json.loads((base / p / "manifest.json").read_text(encoding="utf-8")))
     json.dump(out, sys.stdout, indent=1)
