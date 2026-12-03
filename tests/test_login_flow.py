@@ -159,10 +159,14 @@ def env(qapp, english_ui, tmp_path, monkeypatch):
 
 
 def _window(env, login=True):
-    win = build_main_window(env["tmp"], env["patch"], "advanced")
-    if login:
-        win._build_login_page()  # as the Navigation branch's shell does
-    return win
+    """A real window. The shell always builds the Login page; *login* False
+    stubs ``_build_login_page`` to return None, which is the older path
+    (sign-in dialog and message box) the code still keeps for a window
+    without a Login page."""
+    if not login:
+        from src.gui.main_window import MainWindow
+        env["patch"].setattr(MainWindow, "_build_login_page", lambda self: None)
+    return build_main_window(env["tmp"], env["patch"], "advanced")
 
 
 @pytest.fixture
@@ -174,7 +178,7 @@ def win(env):
 
 class TestStartPage:
     def test_no_saved_token_shows_login(self, env):
-        w = _window(env, login=False)
+        w = _window(env)
         try:
             assert env["pages"][-1] == "login" and w._asop_account is None
         finally:
@@ -182,7 +186,7 @@ class TestStartPage:
 
     def test_saved_token_shows_home(self, env):
         env["stored"] = dict(ACCOUNT)
-        w = _window(env, login=False)
+        w = _window(env)
         try:
             assert env["pages"][-1] == "home" and w._asop_account == ACCOUNT
         finally:
@@ -290,7 +294,8 @@ class TestSessionEnds:
 
 
 class TestWithoutTheLoginPage:
-    """Before the shell builds the Login page, the sign-in is as it was."""
+    """With no Login page (``_build_login_page`` stubbed to None), the
+    sign-in is as it was: the dialog shows the code, a box says why it failed."""
 
     def test_dialog_and_box_as_before(self, env):
         w = _window(env, login=False)
