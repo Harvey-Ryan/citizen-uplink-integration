@@ -62,7 +62,7 @@ The drawer paints `#0d1826` at alpha 184/255 over the game. Over sunlit snow:
 | Secondary `#6FB5D0` (counts, placeholders, "Not updated since") | 3.26 | **fail** |
 | Accent `#4FD7E8` (titles, buttons) | 4.33 | **fail** for text under 18.66 px bold |
 
-Over space and hangar all pass (see `contrast.py` output in `metrics/`).
+Over space and hangar all pass (see `evidence/before/contrast-overlay.txt`).
 
 ### S2. Dense, small, equal-weight text in the overlay
 - Events ready (`overlay-events-ready.png`): the card, the list and the
