@@ -292,8 +292,11 @@ def _player(p) -> Player | None:
     if not isinstance(p, dict):
         return None
     pid, name = _id(p.get("discordId"), 32), p.get("username")
-    since, seen = _when(p.get("since")), _when(p.get("lastSeen"))
-    if not (pid and isinstance(name, str) and name.strip() and since and seen):
+    seen = _when(p.get("lastSeen"))
+    # ASOP sends since: null when it missed the start (an old row): the
+    # player is still in game, counted from their last heartbeat.
+    since = _when(p.get("since")) or seen
+    if not (pid and isinstance(name, str) and name.strip() and seen):
         return None
     tags = p.get("guildTags")
     return Player(

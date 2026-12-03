@@ -388,3 +388,20 @@ class TestServersUnavailable:
                              players=fetched(PRESENCE))
         assert model.loot.servers_unavailable
         assert not model.events.servers_unavailable and not model.players.servers_unavailable
+
+
+def test_a_player_with_no_since_is_kept():
+    """ASOP's DTO allows since: null; the player still shows, timed from lastSeen."""
+    data = load("presence.json")
+    data["players"][0]["since"] = None
+    del data["players"][1]["since"]
+    lst = h.parse_presence(data)
+    assert [p.username for p in lst.players] == ["Ava", "Bo", "Cy", "Rook"]
+    ava = lst.players[0]
+    assert ava.since == ava.last_seen
+    rows = h.player_rows(lst.players, access("t5"), "100", None, NOW)
+    assert "Ava" in [r.player.username for r in rows]
+    # No lastSeen still drops the row: nothing says they are in game.
+    data["players"][2]["lastSeen"] = None
+    assert "Cy" not in [p.username for p in h.parse_presence(data).players]
+
