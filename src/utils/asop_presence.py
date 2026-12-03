@@ -145,12 +145,13 @@ class HeartbeatLoop:
 
     def run(self) -> None:
         while True:
+            # A wake that came before this step is answered by it.
+            self._wake.clear()
             if not self.tick():
                 return
             if self._stopped.is_set():
                 return
             self._wake.wait(self._interval)
-            self._wake.clear()
             if self._stopped.is_set():
                 self.tick()  # the final inGame:false, if one is owed
                 return
