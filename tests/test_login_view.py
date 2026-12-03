@@ -223,3 +223,49 @@ class TestTexts:
         for key, leaf in d["login"].items():
             assert leaf["ht"] and leaf["at"] == "", key
             assert tr(f"login.{key}") == leaf["ht"]
+
+
+class TestLanguageAndTheme:
+    def test_retranslate_ui_rewords_every_text(self, view, monkeypatch):
+        """A language switch reaches the Login screen (spec §7)."""
+        from src.gui import login_view
+        view.set_state(s.LOGIN_REFUSED)
+        monkeypatch.setattr(login_view, "tr", lambda key, **kw: f"<{key}>")
+        view.retranslate_ui()
+        texts = _shown_texts(view) + [b.text() for b in _shown_buttons(view)]
+        assert "<login.title>" in texts and "<login.refused_title>" in texts
+        assert "<login.sign_in>" in texts and "<login.offline>" in texts
+        words = [x for x in texts if x != view.note.glyph.text()]  # the glyph isn't a word
+        assert all(x.startswith("<") for x in words), words
+        assert view.state == s.LOGIN_REFUSED
+
+    def test_apply_theme_restyles(self, view):
+        from src.gui.ui import tokens as t
+        view.apply_theme("light")
+        assert view.theme == "light" and t.LIGHT.bg in view.styleSheet()
+        view.apply_theme("dark")
+        assert t.DARK.bg in view.styleSheet()
+
+
+class TestNotNow:
+    def test_signed_out_the_quiet_button_opens_the_offline_tools(self, view):
+        asked = []
+        view.offline_requested.connect(lambda: asked.append("tools"))
+        view.home_requested.connect(lambda: asked.append("home"))
+        view.set_signed_in(False)
+        assert view.offline_btn.text() == "Use offline tools"
+        view.offline_btn.click()
+        assert asked == ["tools"]
+
+    @pytest.mark.parametrize("state", [s.LOGIN_NEEDS_SCOPE, s.LOGIN_REFUSED, s.LOGIN_UNREACHABLE])
+    def test_still_signed_in_it_reads_not_now_and_goes_home(self, view, state):
+        asked = []
+        view.offline_requested.connect(lambda: asked.append("tools"))
+        view.home_requested.connect(lambda: asked.append("home"))
+        view.set_signed_in(True)
+        view.set_state(state)
+        assert view.offline_btn.text() == "Not now"
+        assert view.offline_btn.accessibleName() == "Not now"
+        view.offline_btn.click()
+        assert asked == ["home"]
+

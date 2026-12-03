@@ -292,6 +292,18 @@ class TestSessionEnds:
         assert win._asop_account == ACCOUNT
         assert win._login_view.state == s.LOGIN_NEEDS_SCOPE and env["pages"][-1] == "login"
 
+    def test_not_now_goes_back_home_while_signed_in(self, win, env):
+        self._signed_in(win, env)
+        win._on_session_changed(s.REASON_NEEDS_SCOPE)
+        view = win._login_view
+        assert view.offline_btn.text() == "Not now"
+        view.offline_btn.click()
+        assert env["pages"][-1] == "home"
+        win._on_asop_sign_out()
+        assert view.offline_btn.text() == "Use offline tools"
+        view.offline_btn.click()
+        assert env["pages"][-1] == "tools"
+
 
 class TestWithoutTheLoginPage:
     """With no Login page (``_build_login_page`` stubbed to None), the

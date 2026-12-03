@@ -8736,6 +8736,9 @@ class MainWindow(QMainWindow):
         view.cancel_requested.connect(self._on_login_cancel)
         view.open_page_requested.connect(self._on_login_open_page)
         view.offline_requested.connect(lambda: self._show_page("tools"))
+        # "Not now", while a sign-in still works (needs-scope, or a failed
+        # "Sign in again"): back to Home.
+        view.home_requested.connect(lambda: self._show_page("home"))
         self._login_view = view
         return view
 
@@ -8754,10 +8757,11 @@ class MainWindow(QMainWindow):
             self._asop_account, reason or left,
             signing_in=self.__dict__.get("_asop_link_worker") is not None)
         view = self.__dict__.get("_login_view")
-        if view is not None and not (
-                decision.login_state == asop_session.LOGIN_WAITING
-                and view.state == asop_session.LOGIN_WAITING):
-            view.set_state(decision.login_state)  # a code on screen stays
+        if view is not None:
+            view.set_signed_in(self._asop_account is not None)
+            if not (decision.login_state == asop_session.LOGIN_WAITING
+                    and view.state == asop_session.LOGIN_WAITING):
+                view.set_state(decision.login_state)  # a code on screen stays
         self._show_page(decision.page)
 
     def _on_login_cancel(self):

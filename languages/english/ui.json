@@ -4076,6 +4076,10 @@
       "ht": "Use offline tools",
       "at": ""
     },
+    "not_now": {
+      "ht": "Not now",
+      "at": ""
+    },
     "code_caption": {
       "ht": "Your code",
       "at": ""

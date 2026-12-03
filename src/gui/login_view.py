@@ -2,8 +2,12 @@
 
 The first screen when no ASOP sign-in is saved. One primary button in every
 state. MainWindow owns the device-code sign-in (``_on_asop_sign_in``) and
-drives this view through ``set_state`` and ``show_code``; the view only
-asks, through its four signals.
+drives this view through ``set_state``, ``show_code`` and ``set_signed_in``;
+the view only asks, through its five signals.
+
+The quiet button reads "Use offline tools" when nobody is signed in. When
+the player is still signed in (they picked "Sign in again", or that sign-in
+failed) it reads "Not now" and asks to go back Home.
 
 Keyboard: Tab follows reading order, Enter on a focused button presses it,
 Esc cancels while waiting. Focus goes to the primary button when the view
@@ -49,6 +53,7 @@ class LoginView(QWidget):
     cancel_requested = pyqtSignal()
     open_page_requested = pyqtSignal()
     offline_requested = pyqtSignal()
+    home_requested = pyqtSignal()
 
     def __init__(self, theme: str = "dark", parent=None):
         super().__init__(parent)
@@ -57,6 +62,8 @@ class LoginView(QWidget):
         self.state = s.LOGIN_IDLE
         self.code = ""
         self.url = ""
+        self.signed_in = False
+        self.theme = theme
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(t.XL, t.XXXL, t.XL, t.XXXL)
@@ -116,7 +123,7 @@ class LoginView(QWidget):
         lay.addWidget(self.waiting_buttons)
 
         self.offline_btn = Button(tr("login.offline"), "quiet", parent=column)
-        self.offline_btn.clicked.connect(self.offline_requested)
+        self.offline_btn.clicked.connect(self._on_quiet)
         lay.addWidget(self.offline_btn, 0, Qt.AlignmentFlag.AlignLeft)
 
         # Reading order. Hidden buttons are skipped by Qt.
@@ -130,13 +137,47 @@ class LoginView(QWidget):
     # ── Driven by MainWindow ────────────────────────────────────────────────
 
     def apply_theme(self, theme: str) -> None:
+        self.theme = theme
         self.setStyleSheet(qss.stylesheet(t.palette_for_theme(theme)))
+        self._fit_buttons()
+
+    def _fit_buttons(self) -> None:
         # The focus ring's border takes room the size hint does not count,
         # which clipped the focused button's last letter.
         for btn in (self.sign_in_btn, self.open_btn, self.cancel_btn, self.offline_btn):
             btn.setMinimumWidth(0)
             btn.ensurePolished()
             btn.setMinimumWidth(btn.sizeHint().width() + 2 * t.FOCUS_RING)
+
+    def retranslate_ui(self) -> None:
+        """Apply tr() to every text, after a language switch."""
+        self.title.setText(tr("login.title"))
+        self.intro.setText(tr("login.intro"))
+        self.code_caption.setText(tr("login.code_caption"))
+        self.waiting_label.setText(tr("login.waiting"))
+        self.sign_in_btn.setText(tr("login.sign_in"))
+        self.open_btn.setText(tr("login.open_again"))
+        self.cancel_btn.setText(tr("login.cancel"))
+        self._word_quiet()
+        note = _NOTES.get(self.state)
+        if note:
+            kind, title, body = note
+            self.note.show_state(kind, tr(title), tr(body) if body else "")
+        self._show_code()
+        self._fit_buttons()
+
+    def set_signed_in(self, signed_in: bool) -> None:
+        """Whether a sign-in still works while this screen shows (the quiet
+        button then goes back Home instead of to the offline tools)."""
+        self.signed_in = signed_in
+        self._word_quiet()
+        self._fit_buttons()
+
+    def _word_quiet(self) -> None:
+        self.offline_btn.setText(tr("login.not_now") if self.signed_in else tr("login.offline"))
+
+    def _on_quiet(self) -> None:
+        (self.home_requested if self.signed_in else self.offline_requested).emit()
 
     def set_state(self, state: str) -> None:
         """Show *state* (asop_session.LOGIN_STATES). Waiting keeps the code
