@@ -1298,6 +1298,10 @@ class MainWindow(QMainWindow):
         self._asop_notice_timer.timeout.connect(self._on_asop_notice_due)
         self._asop_stream_worker = None
         self._asop_stream_workers_ending = []
+        # One login: "Open on ASOP" buttons land on the website signed in.
+        from src.gui.asop_web_open import AsopWebOpener, install_opener
+        install_opener(AsopWebOpener(
+            lambda: (self._asop_account or {}).get("token"), parent=self))
         self._load_asop_account()
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
@@ -9365,6 +9369,8 @@ class MainWindow(QMainWindow):
         """At close: stop the timers and the sign-in, hide the banner, and let
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
+        from src.gui.asop_web_open import install_opener
+        install_opener(None)
         self._stop_home_for_close()
         feed = self.__dict__.get("_trades_feed")
         if feed is not None:

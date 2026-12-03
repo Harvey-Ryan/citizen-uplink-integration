@@ -35,10 +35,10 @@ from datetime import datetime
 from typing import Callable, Optional
 from urllib.parse import quote
 
-from PyQt6.QtCore import QDateTime, QLocale, Qt, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import QDateTime, QLocale, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
+from src.gui.asop_web_open import open_asop_url
 from src.gui.tab_page import (
     ACT_OPEN_ASOP,
     ACT_OPEN_SERVER,
@@ -209,7 +209,7 @@ class EventsPage(TabPage):
     ):
         super().__init__("events", [(p, "") for p in PANELS], "compact", True, parent)
         self._now = now
-        self._open_url = open_url or (lambda url: QDesktopServices.openUrl(QUrl(url)))
+        self._open_url = open_url or open_asop_url
         self._view = EventsView()
         self._selected: Optional[str] = None
         # The roles panel shows ROWS_PER_PAGE roles from _role_start on, for

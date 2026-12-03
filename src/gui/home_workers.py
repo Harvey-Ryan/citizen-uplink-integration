@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import logging
 
-from PyQt6.QtCore import QEvent, QObject, QThread, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import QEvent, QObject, QThread, QTimer, pyqtSignal
 
+from src.gui.asop_web_open import open_asop_url
 from src.gui.workers import ASOP_OK, ASOP_SIGNED_OUT, _asop_events_outcome
 from src.utils import asop_events, asop_home
 from src.utils.asop_signatures import ASOP_BASE_URL
@@ -380,9 +380,9 @@ class HomeFeed(QObject):
         elif key == "sign_in":
             self._w._on_asop_sign_in()
         elif key in ("open_loot", "open_asop"):
-            QDesktopServices.openUrl(QUrl(DASHBOARD_URL))
+            open_asop_url(DASHBOARD_URL)
         elif key.startswith("open_server:"):
-            QDesktopServices.openUrl(QUrl(server_url(key.split(":", 1)[1])))
+            open_asop_url(server_url(key.split(":", 1)[1]))
         elif key == "share":
             self.set_sharing(True)
         elif key == "account":
@@ -394,7 +394,7 @@ class HomeFeed(QObject):
         hit = next((e for e in (events.events if events else ())
                     if e.id == event_id and e.guild_id == guild_id), None)
         url = (hit.web_url if hit is not None else None) or server_url(guild_id)
-        QDesktopServices.openUrl(QUrl(url))
+        open_asop_url(url)
 
     # ── Close ────────────────────────────────────────────────────────────
 

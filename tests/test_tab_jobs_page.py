@@ -667,7 +667,7 @@ class TestFeed:
     def test_actions(self, feed, monkeypatch):
         f, _p, w = feed
         opened = []
-        monkeypatch.setattr(tj.QDesktopServices, "openUrl", lambda u: opened.append(u.toString()))
+        monkeypatch.setattr("src.gui.asop_web_open.QDesktopServices.openUrl", lambda u: opened.append(u.toString()))
         f.on_action("open", tp.ACT_SIGN_IN)
         f.on_action("open", tp.ACT_OPEN_SERVER + "g919")
         assert w.sign_ins == 1 and opened[-1].endswith("/servers/g919/jobs")

@@ -36,9 +36,9 @@ from dataclasses import replace
 from typing import Optional
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import QEvent, QObject, QTimer, pyqtSignal
 
+from src.gui.asop_web_open import open_asop_url
 from src.gui import tab_page as tp
 from src.gui.ui import tokens as t
 from src.gui.ui.components import ListRow
@@ -529,7 +529,7 @@ class JobsFeed(QObject):
 
     def open_url(self, url: str) -> None:
         if url:
-            QDesktopServices.openUrl(QUrl(url))
+            open_asop_url(url)
 
     # ── Close ────────────────────────────────────────────────────────────
 
