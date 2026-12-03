@@ -1,0 +1,18 @@
+{
+  "_note": "GET /api/desktop/me data (spec \u00a76). Fixture for tests/test_permission_matrix.py.",
+  "serverNow": "2026-12-03T20:00:00.000Z",
+  "discordId": "100",
+  "username": "Rook",
+  "deviceId": "dev1",
+  "scopes": [
+    "blueprints:read",
+    "blueprints:write",
+    "alerts:read",
+    "events:read",
+    "events:write",
+    "loot:read",
+    "presence:read",
+    "presence:write"
+  ],
+  "access": []
+}

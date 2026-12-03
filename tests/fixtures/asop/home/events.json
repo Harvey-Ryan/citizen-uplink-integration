@@ -1,0 +1,90 @@
+{
+  "_note": "GET /api/desktop/events data, a superset: every event of both servers, as if ASOP sent them all.",
+  "serverNow": "2026-12-03T20:00:00.000Z",
+  "more": 0,
+  "hiddenServers": 0,
+  "events": [
+    {
+      "id": "e1",
+      "guildId": "111",
+      "name": "Mining op",
+      "hostName": "x",
+      "hostTag": "F919",
+      "startTime": "2026-12-03T19:50:00.000Z",
+      "endTime": null,
+      "phase": "live",
+      "startVersion": "1",
+      "yes": 3,
+      "maybe": 0,
+      "slots": 4,
+      "roles": [],
+      "mine": {
+        "status": "none"
+      },
+      "canChange": true
+    },
+    {
+      "id": "e2",
+      "guildId": "111",
+      "name": "Cargo run",
+      "hostName": "x",
+      "hostTag": "F919",
+      "startTime": "2026-12-03T21:00:00.000Z",
+      "endTime": null,
+      "phase": "upcoming",
+      "startVersion": "1",
+      "yes": 2,
+      "maybe": 0,
+      "slots": 6,
+      "roles": [],
+      "mine": {
+        "status": "yes"
+      },
+      "canChange": true
+    },
+    {
+      "id": "e3",
+      "guildId": "222",
+      "name": "Owl patrol",
+      "hostName": "x",
+      "hostTag": "NOWL",
+      "startTime": "2026-12-03T22:00:00.000Z",
+      "endTime": null,
+      "phase": "upcoming",
+      "startVersion": "1",
+      "yes": 1,
+      "maybe": 0,
+      "slots": 8,
+      "roles": [],
+      "mine": {
+        "status": "yes"
+      },
+      "canChange": true
+    },
+    {
+      "id": "e4",
+      "guildId": "222",
+      "name": "Owl raid",
+      "hostName": "x",
+      "hostTag": "NOWL",
+      "startTime": "2026-12-03T23:00:00.000Z",
+      "endTime": null,
+      "phase": "upcoming",
+      "startVersion": "1",
+      "yes": 0,
+      "maybe": 0,
+      "slots": null,
+      "roles": [],
+      "mine": {
+        "status": "none"
+      },
+      "canChange": true
+    },
+    {
+      "guildId": "111",
+      "name": "No id",
+      "startTime": "2026-12-03T23:00:00.000Z",
+      "phase": "upcoming"
+    }
+  ]
+}
