@@ -663,32 +663,37 @@ class AsopEventsWorker(QThread):
         self.finished.emit(ASOP_OK, loaded, change_error)
 
 
-class AsopTradesWorker(QThread):
-    """The overlay's Trades tab (``asop_tabs.fetch_tab("trades")``), read
-    only. ``finished(outcome, data)`` fires once: ``asop_tabs.OK`` with the
-    parsed ``TradesTab`` (the clock learned from it), or the outcome
-    ``asop_tabs.outcome_of`` names (signed out, needs permission, not
-    enabled, offline, failed) with None."""
+def _read_asop_tab(tab: str, token: str, request):
+    """One read of an overlay tab (``asop_tabs.fetch_tab``): ``(asop_tabs.OK,
+    the parsed tab)``, or ``(the outcome asop_tabs.outcome_of names, None)``
+    (signed out, needs permission, not enabled, offline, failed)."""
+    from src.utils import asop_tabs
+    try:
+        return asop_tabs.OK, asop_tabs.fetch_tab(tab, token, request)
+    except Exception as exc:  # noqa: BLE001 - offline is normal
+        outcome = asop_tabs.outcome_of(exc)
+        log = logger.info if hasattr(exc, "status") else logger.warning
+        log("ASOP: %s tab not read (%s): %s", tab, outcome, exc)
+        return outcome, None
+
+
+class AsopTabFetchWorker(QThread):
+    """One read of an overlay tab (docs/overlay-tabs/spec.md §2: Trades,
+    Jobs): ``finished(outcome, data)`` fires once, ``asop_tabs.OK`` with the
+    parsed tab (the clock learned from it), else the outcome with None.
+    Loot reads through ``AsopLootWorker``, which can pick first."""
 
     finished = pyqtSignal(str, object)
 
-    def __init__(self, token: str, request=None):
+    def __init__(self, tab: str, token: str, request=None):
         super().__init__()
-        self._token = token
+        self.tab, self._token = tab, token
         self._request = request
 
     def run(self):
-        from src.utils import asop_link, asop_tabs
-        request = self._request or asop_link.request_json
-        try:
-            data = asop_tabs.fetch_tab("trades", self._token, request)
-        except Exception as exc:  # noqa: BLE001 - offline is normal
-            outcome = asop_tabs.outcome_of(exc)
-            log = logger.info if hasattr(exc, "status") else logger.warning
-            log("ASOP: trades not read (%s): %s", outcome, exc)
-            self.finished.emit(outcome, None)
-            return
-        self.finished.emit(asop_tabs.OK, data)
+        from src.utils import asop_link
+        self.finished.emit(*_read_asop_tab(self.tab, self._token,
+                                           self._request or asop_link.request_json))
 
 
 class AsopLootWorker(QThread):
@@ -736,15 +741,8 @@ class AsopLootWorker(QThread):
             if result.status == 401:
                 self.finished.emit(asop_tabs.SIGNED_OUT_OUTCOME, None, result)
                 return
-        try:
-            tab = asop_tabs.fetch_tab("loot", self._token, request)
-        except Exception as exc:  # noqa: BLE001 - offline is normal
-            outcome = asop_tabs.outcome_of(exc)
-            log = logger.info if hasattr(exc, "status") else logger.warning
-            log("ASOP: loot tab not read (%s): %s", outcome, exc)
-            self.finished.emit(outcome, None, result)
-            return
-        self.finished.emit(asop_tabs.OK, tab, result)
+        outcome, tab = _read_asop_tab("loot", self._token, request)
+        self.finished.emit(outcome, tab, result)
 
 
 class AsopNoticeStreamWorker(QThread):
@@ -1826,34 +1824,6 @@ class TestPlanSubmitWorker(QThread):
             # a urllib exception's text, so scrub it before it reaches the log.
             logger.error("Test plan report submission failed: %s", self._redact(str(e)))
             self.finished.emit(False, f"Could not send report: {self._redact(str(e))}")
-
-
-class AsopJobsFetchWorker(QThread):
-    """The overlay's Jobs tab (docs/overlay-tabs/spec.md, ``tabs/jobs``): one
-    ``GET /api/desktop/jobs`` through ``asop_tabs.fetch_tab``.
-    ``finished(outcome, data)`` fires once: ``asop_tabs.OK`` with the parsed
-    ``JobsTab`` (the clock learned from it), else one of
-    ``asop_tabs.OUTCOMES`` (``outcome_of``) with None."""
-
-    finished = pyqtSignal(str, object)
-
-    def __init__(self, token: str, request=None):
-        super().__init__()
-        self._token = token
-        self._request = request
-
-    def run(self):
-        from src.utils import asop_link, asop_tabs
-        request = self._request or asop_link.request_json
-        try:
-            data = asop_tabs.fetch_tab("jobs", self._token, request)
-        except Exception as exc:  # noqa: BLE001 - offline is normal
-            outcome = asop_tabs.outcome_of(exc)
-            log = logger.info if hasattr(exc, "status") else logger.warning
-            log("ASOP: jobs tab not read (%s): %s", outcome, exc)
-            self.finished.emit(outcome, None)
-            return
-        self.finished.emit(asop_tabs.OK, data)
 
 
 class AsopJobWriteWorker(QThread):

@@ -274,8 +274,8 @@ class TradesFeed(QObject):
         if self._worker is not None:
             self._again = True
             return
-        from src.gui.workers import AsopTradesWorker
-        worker = AsopTradesWorker(self._token, self._request)
+        from src.gui.workers import AsopTabFetchWorker
+        worker = AsopTabFetchWorker(TAB, self._token, self._request)
         worker.token = self._token
         worker.finished.connect(lambda outcome, data, w=worker: self._on_read(w, outcome, data))
         self._worker = worker

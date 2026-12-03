@@ -254,14 +254,15 @@ class JobsFeed(QObject):
     ``_sco_overlay.drawer.set_tab_server_off``, and calls
     ``_asop_signed_out_remotely``, ``_on_asop_sign_in``,
     ``_on_session_changed`` and ``_reap_worker``. *fetch_worker* and
-    *write_worker* make the QThreads (``workers.AsopJobsFetchWorker`` and
-    ``AsopJobWriteWorker``; tests pass their own)."""
+    *write_worker* make the QThreads (``workers.AsopTabFetchWorker`` for
+    ``"jobs"`` and ``AsopJobWriteWorker``; tests pass their own)."""
 
     def __init__(self, window, fetch_worker=None, write_worker=None, access=None):
         super().__init__(window)
         from src.gui import workers
         self._w = window
-        self._make_fetch = fetch_worker or workers.AsopJobsFetchWorker
+        self._make_fetch = fetch_worker or (
+            lambda token: workers.AsopTabFetchWorker(TAB, token))
         self._make_write = write_worker or workers.AsopJobWriteWorker
         self._access_of = access or (lambda: window._home_feed().access)
         self.pages: list[JobsPage] = []
