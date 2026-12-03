@@ -216,6 +216,9 @@ class HomeView(QWidget):
             return
         kind, title, body, action, key = self._message(name, state)
         panel.show_state(kind, title, body, action)
+        note = self._note(state)  # with no rows, only "Discord is busy: …"
+        panel.note.setText(note)
+        panel.note.setVisible(bool(note))
         self._state_key[name] = key
 
     def _note(self, state: h.PanelState) -> str:
@@ -226,6 +229,8 @@ class HomeView(QWidget):
             parts.append(_count("note.hidden", state.hidden))
         if state.more:
             parts.append(tr("home.note.more", n=state.more))
+        if state.servers_unavailable and not state.discord_busy:
+            parts.append(tr("home.note.servers_unavailable"))
         return " · ".join(parts)
 
     def _footer(self, name: str, state: h.PanelState, model) -> tuple[str, str]:
@@ -265,6 +270,9 @@ class HomeView(QWidget):
                     else tr("home.state.locked_body"))
             return ("locked", title, body, tr("home.action.open_server"),
                     ACT_OPEN_SERVER + first.guild_id)
+        if k == h.ERROR and state.discord_busy:
+            return ("error", tr("home.state.discord_busy"), tr("home.state.discord_busy_body"),
+                    tr("home.action.retry"), ACT_RETRY)
         if k == h.ERROR:
             return ("error", tr("home.state.error"), tr("home.state.error_body"),
                     tr("home.action.retry"), ACT_RETRY)

@@ -2,6 +2,7 @@
   "_note": "GET /api/desktop/loot/recent data, a superset: rolls of both servers, delivered sent for all.",
   "serverNow": "2026-12-03T20:00:00.000Z",
   "hiddenGuilds": 0,
+  "serversUnavailable": false,
   "rolls": [
     {
       "id": "r1",

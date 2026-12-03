@@ -112,6 +112,9 @@ class HomeFeed(QObject):
         self.loot = asop_home.Fetch()
         self.players = asop_home.Fetch()
         self.access: asop_home.Access | None = None
+        # The last /me that Discord fully answered: kept when a newer one
+        # says serversUnavailable, so a busy Discord never empties Home.
+        self._good_access: asop_home.Access | None = None
         self.expired = False
         self.presence_write_missing = False
         self._token = None
@@ -191,6 +194,7 @@ class HomeFeed(QObject):
         self._token = None if account is None else account.get("token")
         self.me, self.loot, self.players = (asop_home.Fetch() for _ in range(3))
         self.access = None
+        self._good_access = None
         self.presence_write_missing = False
         if account is not None:
             self.expired = False
@@ -297,10 +301,23 @@ class HomeFeed(QObject):
             fetch.data, fetch.loaded_at = data, asop_events.CLOCK.now()
             fetch.failed = fetch.missing_scope = False
             if what == "me":
-                self.access = data
+                self._take_access(data)
         else:
             fetch.failed = True
         self.refresh()
+
+    def _take_access(self, access: asop_home.Access) -> None:
+        """A new /me. One that says serversUnavailable keeps the last full
+        list (flagged, so the panels note it); with none yet it is used as
+        it is (no servers then reads "Discord is busy", never "outsider")."""
+        from dataclasses import replace
+        if access.servers_unavailable and self._good_access is not None:
+            self.access = replace(self._good_access, scopes=access.scopes,
+                                  servers_unavailable=True)
+            return
+        self.access = access
+        if not access.servers_unavailable:
+            self._good_access = access
 
     # ── Presence ─────────────────────────────────────────────────────────
 
@@ -352,6 +369,8 @@ class HomeFeed(QObject):
 
     def on_action(self, panel: str, key: str) -> None:
         if key in ("retry", "refresh"):
+            if self.access is not None and self.access.servers_unavailable:
+                self._start("me")  # Discord was busy: ask for the servers again
             self.fetch_now(panel)
         elif key in ("sign_in", "sign_in_again"):
             self._w._on_asop_sign_in()

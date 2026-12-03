@@ -2,6 +2,7 @@
   "_note": "GET /api/desktop/presence data, a superset: players of both servers.",
   "serverNow": "2026-12-03T20:00:00.000Z",
   "hiddenGuilds": 0,
+  "serversUnavailable": false,
   "me": {
     "sharing": false,
     "inGame": false

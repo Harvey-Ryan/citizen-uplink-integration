@@ -10,6 +10,11 @@ now. Events reuse the list MainWindow already reads for the drawer
 - ``GET /api/desktop/loot/recent?days=7&limit=20`` (scope ``loot:read``).
 - ``GET /api/desktop/presence`` (scope ``presence:read``).
 
+Each answer carries ``serversUnavailable``: Discord would not list the
+player's servers (or say their roles in some), so rows may be missing. With
+no servers at all that is "Discord is busy" (never the outsider message);
+with some, a short note on the panel.
+
 ASOP already filters each answer by the website's rules. The app filters
 again by the tiers ``/me`` gave, so a row the player may not see never
 shows even if a server sends it. Malformed rows are left out, as
@@ -97,6 +102,14 @@ class ServerAccess:
 class Access:
     servers: tuple[ServerAccess, ...]
     scopes: tuple[str, ...] = ()
+    # Discord couldn't list the player's servers, or say their roles in
+    # some: those are not in ``servers``.
+    servers_unavailable: bool = False
+
+    @property
+    def discord_busy(self) -> bool:
+        """No servers known, because Discord would not say (not an outsider)."""
+        return not self.servers and self.servers_unavailable
 
     def server(self, guild_id: str) -> ServerAccess | None:
         return next((s for s in self.servers if s.guild_id == guild_id), None)
@@ -132,7 +145,7 @@ def parse_me(data) -> Access | None:
     servers = tuple(x for x in map(_server, raw) if x is not None) if isinstance(raw, list) else ()
     scopes = tuple(s for s in data.get("scopes") or () if isinstance(s, str)) \
         if isinstance(data.get("scopes"), list) else ()
-    return Access(servers, scopes)
+    return Access(servers, scopes, data.get("serversUnavailable") is True)
 
 
 def best_tier(account, access: Access | None) -> int:
@@ -140,6 +153,7 @@ def best_tier(account, access: Access | None) -> int:
     if account is None:
         return T0_SIGNED_OUT
     if access is None or not access.servers:
+        # Discord busy is not an outsider, but no tier is known either.
         return T1_OUTSIDER
     return max(s.tier for s in access.servers)
 
@@ -200,6 +214,7 @@ class LootList:
     server_now: datetime
     rolls: tuple[LootRoll, ...]
     hidden_guilds: int = 0
+    servers_unavailable: bool = False
 
 
 def _number(value) -> float | None:
@@ -246,7 +261,8 @@ def parse_loot(data) -> LootList | None:
         return None
     raw = data.get("rolls")
     rolls = tuple(x for x in map(_roll, raw) if x is not None) if isinstance(raw, list) else ()
-    return LootList(server_now, rolls, _hidden(data.get("hiddenGuilds")))
+    return LootList(server_now, rolls, _hidden(data.get("hiddenGuilds")),
+                    data.get("serversUnavailable") is True)
 
 
 # ── In game now (presence) ───────────────────────────────────────────────────
@@ -269,6 +285,7 @@ class PresenceList:
     hidden_guilds: int = 0
     sharing: bool = False  # what ASOP holds for this player
     in_game: bool = False
+    servers_unavailable: bool = False
 
 
 def _player(p) -> Player | None:
@@ -301,7 +318,8 @@ def parse_presence(data) -> PresenceList | None:
     players = tuple(x for x in map(_player, raw) if x is not None) if isinstance(raw, list) else ()
     me = data.get("me") if isinstance(data.get("me"), dict) else {}
     return PresenceList(server_now, players, _hidden(data.get("hiddenGuilds")),
-                        me.get("sharing") is True, me.get("inGame") is True)
+                        me.get("sharing") is True, me.get("inGame") is True,
+                        data.get("serversUnavailable") is True)
 
 
 # ── Talking to ASOP ──────────────────────────────────────────────────────────
@@ -488,6 +506,10 @@ class PanelState:
     hidden: int = 0  # servers hidden because the module is off there
     more: int = 0  # rows past what the density shows
     offer_sharing: bool = False  # players: show the opt-in switch
+    # Discord would not list the player's servers: with no servers known the
+    # panel says "Discord is busy" (kind ERROR); with rows, a note.
+    discord_busy: bool = False
+    servers_unavailable: bool = False
 
     @property
     def note_locked(self) -> int:
@@ -511,35 +533,46 @@ def due(panel: str, fetch: Fetch, now: datetime) -> bool:
 
 def panel_state(panel: str, *, account, access: Access | None, fetch: Fetch, rows: list,
                 now: datetime, expired: bool = False, sharing: bool = False,
-                hidden_by_server: int = 0, density: str = "comfortable") -> PanelState:
+                hidden_by_server: int = 0, density: str = "comfortable",
+                unavailable_by_server: bool = False) -> PanelState:
     """The state one panel shows. Order: signed out, expired, needs scope,
-    locked (outsider or every server lacks the role and no own rows), then
-    the fetch: loading, error, empty, stale, ready."""
+    Discord busy (no servers known and no own rows), locked (outsider or
+    every server lacks the role and no own rows), then the fetch: loading,
+    error, empty, stale, ready.
+
+    *unavailable_by_server* is the panel answer's own ``serversUnavailable``."""
     if account is None:
         return PanelState(panel, EXPIRED if expired else SIGNED_OUT)
     if fetch.missing_scope or not has_scope(account, PANEL_SCOPE[panel]):
         return PanelState(panel, NEEDS_SCOPE)
     pa = panel_access(access, panel) if access is not None else None
     hidden = max(hidden_by_server, pa.module_off if pa else 0)
-    if access is not None and not access.servers:
+    unavailable = unavailable_by_server or (access is not None and access.servers_unavailable)
+    if access is not None and access.discord_busy and not rows:
+        # Not an outsider: Discord would not say which servers they are in.
+        return PanelState(panel, ERROR, discord_busy=True, servers_unavailable=True)
+    if access is not None and not access.servers and not access.servers_unavailable:
         return PanelState(panel, LOCKED, outsider=True)
     locked = pa.locked if pa else ()
     if pa is not None and pa.all_locked and not rows:
         if locked:
-            return PanelState(panel, LOCKED, locked=locked, hidden=hidden)
+            return PanelState(panel, LOCKED, locked=locked, hidden=hidden,
+                              servers_unavailable=unavailable)
         # Every server has this module off: nothing to show, nothing to unlock.
         return PanelState(panel, EMPTY, hidden=hidden,
-                          offer_sharing=panel == "players" and not sharing)
+                          offer_sharing=panel == "players" and not sharing,
+                          servers_unavailable=unavailable)
     if fetch.data is None:
         return PanelState(panel, ERROR if fetch.failed else LOADING, locked=locked,
-                          hidden=hidden)
+                          hidden=hidden, servers_unavailable=unavailable)
     age = int((now - fetch.loaded_at).total_seconds()) if fetch.loaded_at else None
     limit = MAX_ROWS.get(density, MAX_ROWS["comfortable"])
     shown = tuple(rows[:limit])
     stale = fetch.failed or (age is not None and age >= STALE_AFTER_S[panel])
     common = dict(rows=shown, loaded_at=fetch.loaded_at, age_s=age, offline=fetch.failed,
                   locked=locked, hidden=hidden, more=max(0, len(rows) - limit),
-                  offer_sharing=panel == "players" and not sharing)
+                  offer_sharing=panel == "players" and not sharing,
+                  servers_unavailable=unavailable)
     if stale:
         return PanelState(panel, STALE, **common)
     return PanelState(panel, READY if shown else EMPTY, **common)
@@ -578,11 +611,17 @@ def build_home(*, account, access: Access | None, events: Fetch, loot: Fetch,
                   density=density)
     return HomeModel(
         events=panel_state("events", fetch=events, rows=ev_rows,
-                           hidden_by_server=ev_list.hidden_servers if ev_list else 0, **common),
+                           hidden_by_server=ev_list.hidden_servers if ev_list else 0,
+                           unavailable_by_server=bool(ev_list and ev_list.servers_unavailable),
+                           **common),
         loot=panel_state("loot", fetch=loot, rows=lt_rows,
-                         hidden_by_server=loot.data.hidden_guilds if loot.data else 0, **common),
+                         hidden_by_server=loot.data.hidden_guilds if loot.data else 0,
+                         unavailable_by_server=bool(loot.data and loot.data.servers_unavailable),
+                         **common),
         players=panel_state("players", fetch=players, rows=pl_rows,
                             hidden_by_server=players.data.hidden_guilds if players.data else 0,
+                            unavailable_by_server=bool(
+                                players.data and players.data.servers_unavailable),
                             **common),
         tier=best_tier(account, access),
         username=str((account or {}).get("username") or ""),

@@ -118,7 +118,10 @@ class AccountView(QWidget):
         servers = self._access.servers if (signed_in and self._access) else ()
         self.servers_title.setVisible(signed_in)
         if signed_in and self._access is not None and not servers:
-            row = _label(tr("home.state.outsider"), "body", self, muted=True)
+            # No servers because Discord would not say is not "outsider".
+            text = tr("home.account.discord_busy" if self._access.servers_unavailable
+                      else "home.state.outsider")
+            row = _label(text, "body", self, muted=True)
             self.servers_box.addWidget(row)
             self.server_rows.append(row)
         for s in servers:
@@ -127,6 +130,10 @@ class AccountView(QWidget):
                 tr("home.account.loot_on" if s.loot else "home.account.loot_off")))
             row = ListRow(s.name, modules, tr(f"home.tier.{TIER_KEY[s.tier]}"),
                           badges=(s.tag,) if s.tag else (), parent=self)
+            self.servers_box.addWidget(row)
+            self.server_rows.append(row)
+        if servers and self._access.servers_unavailable:
+            row = _label(tr("home.note.servers_unavailable"), "caption", self, muted=True)
             self.servers_box.addWidget(row)
             self.server_rows.append(row)
 

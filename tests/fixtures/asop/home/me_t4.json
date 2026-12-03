@@ -35,5 +35,6 @@
         "loot": true
       }
     }
-  ]
+  ],
+  "serversUnavailable": false
 }

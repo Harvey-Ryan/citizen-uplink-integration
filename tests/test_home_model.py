@@ -340,3 +340,51 @@ class TestBuildHome:
                          players=h.Fetch(), now=NOW)
         assert m.tier == h.T0_SIGNED_OUT
         assert {m.events.kind, m.loot.kind, m.players.kind} == {h.SIGNED_OUT}
+
+
+# ── Discord busy (ASOP's serversUnavailable) ────────────────────────────────
+
+
+class TestServersUnavailable:
+    def test_parsed_from_every_answer(self):
+        assert access("busy").servers_unavailable and access("busy").discord_busy
+        assert not access("t5").servers_unavailable and not access("t1").discord_busy
+        assert LOOT.servers_unavailable is False and PRESENCE.servers_unavailable is False
+        loot = h.parse_loot(dict(load("loot.json"), serversUnavailable=True))
+        presence = h.parse_presence(dict(load("presence.json"), serversUnavailable=True))
+        assert loot.servers_unavailable and presence.servers_unavailable
+        # Only a real true counts.
+        assert not h.parse_me(dict(load("me_t1.json"), serversUnavailable="yes")).discord_busy
+
+    def test_busy_is_never_the_outsider(self):
+        model = h.build_home(account=ACCOUNT, access=access("busy"), now=NOW,
+                             events=fetched(asop_events.EventList(NOW, ())),
+                             loot=fetched(LOOT), players=fetched(PRESENCE))
+        for name in h.PANELS:
+            st = model.panel(name)
+            assert (st.kind, st.discord_busy, st.outsider) == (h.ERROR, True, False), name
+        assert h.parse_me(load("me_t1.json")).discord_busy is False  # T1 stays outsider
+
+    def test_busy_with_own_sign_ups_shows_them_with_a_note(self):
+        model = h.build_home(account=ACCOUNT, access=access("busy"), now=NOW,
+                             events=fetched(EVENTS), loot=fetched(LOOT),
+                             players=fetched(PRESENCE))
+        ev = model.events
+        assert ev.rows and all(r.event.mine.signed_up for r in ev.rows)
+        assert ev.kind == h.READY and ev.servers_unavailable and not ev.discord_busy
+
+    def test_servers_listed_but_some_unknown_note_the_panel(self):
+        partial = h.Access(access("t5").servers, SCOPES, servers_unavailable=True)
+        model = h.build_home(account=ACCOUNT, access=partial, now=NOW, events=fetched(EVENTS),
+                             loot=fetched(LOOT), players=fetched(PRESENCE))
+        for name in h.PANELS:
+            st = model.panel(name)
+            assert st.kind == h.READY and st.servers_unavailable and not st.discord_busy, name
+
+    def test_a_panel_answer_alone_notes_its_panel(self):
+        loot = h.parse_loot(dict(load("loot.json"), serversUnavailable=True))
+        model = h.build_home(account=ACCOUNT, access=access("t5"), now=NOW,
+                             events=fetched(EVENTS), loot=fetched(loot),
+                             players=fetched(PRESENCE))
+        assert model.loot.servers_unavailable
+        assert not model.events.servers_unavailable and not model.players.servers_unavailable

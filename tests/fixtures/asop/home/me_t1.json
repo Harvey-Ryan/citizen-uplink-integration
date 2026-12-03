@@ -14,5 +14,6 @@
     "presence:read",
     "presence:write"
   ],
-  "access": []
+  "access": [],
+  "serversUnavailable": false
 }

@@ -4288,6 +4288,14 @@
       "error_body": {
         "ht": "Check your connection.",
         "at": ""
+      },
+      "discord_busy": {
+        "ht": "Discord is busy",
+        "at": ""
+      },
+      "discord_busy_body": {
+        "ht": "ASOP couldn't get your servers from Discord. Try again shortly.",
+        "at": ""
       }
     },
     "note": {
@@ -4309,6 +4317,10 @@
       },
       "more": {
         "ht": "+{n} more",
+        "at": ""
+      },
+      "servers_unavailable": {
+        "ht": "Discord is busy: some servers may be missing",
         "at": ""
       }
     },
@@ -4439,6 +4451,10 @@
       },
       "servers": {
         "ht": "Your ASOP servers",
+        "at": ""
+      },
+      "discord_busy": {
+        "ht": "Discord is busy, so your servers can't show right now. Try again shortly.",
         "at": ""
       },
       "share": {

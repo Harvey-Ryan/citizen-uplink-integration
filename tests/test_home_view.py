@@ -287,3 +287,50 @@ def test_account_view_signed_out_and_old_token(qapp):
     assert view.share_hint.text() == tr("home.account.share_needs_scope")
     view.set_account("Rook", h.parse_me(_load("me_t1.json")), False)
     assert view.server_rows[0].text() == tr("home.state.outsider")
+
+
+# ── Discord busy (ASOP's serversUnavailable) ────────────────────────────────
+
+
+@pytest.mark.parametrize("density", DENSITIES)
+def test_discord_busy_reads_as_busy_not_outsider(qapp, density):
+    view = make_view(qapp, density)
+    view.set_model(h.build_home(
+        account=ACCOUNT, access=h.parse_me(_load("me_busy.json")), now=NOW, density=density,
+        events=f(asop_events.EventList(NOW, ())), loot=f(LOOT), players=f(PRESENCE)))
+    for name in P:
+        st = view.panels[name].state
+        assert st.kind == "error", name
+        assert st.title.text() == "Discord is busy"
+        assert st.body.text() == tr("home.state.discord_busy_body")
+        assert st.action.text() == tr("home.action.retry")
+        assert tr("home.state.outsider") not in (st.title.text(), st.body.text())
+        assert view.panels[name].note.isHidden()
+    acted = []
+    view.action_requested.connect(lambda p, k: acted.append((p, k)))
+    view.panels["loot"].state.action.click()
+    assert acted == [("loot", "retry")]
+
+
+def test_some_servers_unknown_shows_a_note_under_the_rows(qapp):
+    view = make_view(qapp, "comfortable")
+    partial = h.Access(h.parse_me(ME).servers, tuple(ME["scopes"]), servers_unavailable=True)
+    view.set_model(h.build_home(account=ACCOUNT, access=partial, now=NOW,
+                                events=f(EVENTS), loot=f(LOOT), players=f(PRESENCE)))
+    for name in P:
+        panel = view.panels[name]
+        assert panel.rows and not panel.note.isHidden()
+        assert tr("home.note.servers_unavailable") in panel.note.text()
+
+
+def test_account_view_discord_busy(qapp):
+    view = AccountView()
+    view.set_account("Rook", h.parse_me(_load("me_busy.json")), False)
+    texts = [r.text() for r in view.server_rows]
+    assert texts == [tr("home.account.discord_busy")]
+    assert tr("home.state.outsider") not in texts
+    partial = h.Access(h.parse_me(ME).servers, (), servers_unavailable=True)
+    view.set_account("Rook", partial, False)
+    assert view.server_rows[-1].text() == tr("home.note.servers_unavailable")
+    assert [r.primary.text() for r in view.server_rows[:-1]] == ["Fleet 919", "Night Owls"]
+
