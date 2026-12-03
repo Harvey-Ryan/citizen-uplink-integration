@@ -12,8 +12,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import pyqtSignal, QTimer
 
 from src.gui.theme import (
-    AVAILABLE_THEMES, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW, host_in_scroll_area,
-    needs_apply_style,
+    AVAILABLE_THEMES, THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW,
+    host_in_scroll_area, needs_apply_style,
 )
 from src.utils.i18n import tr
 from src.utils.pak_extractor import base_ini_is_fresh, windows_reason
@@ -26,6 +26,16 @@ from src.utils.settings import (
 from src.utils.user_ini_manager import migrate_user_data_dir
 
 logger = logging.getLogger(__name__)
+
+# The theme picker's rows, in order: ASOP (the default) first, then the
+# themes from before it. Its labels are retranslated by index.
+_THEME_CHOICES = (
+    ("config.theme_asop", THEME_ASOP),
+    ("config.theme_scle", THEME_SCLE),
+    ("config.theme_light", THEME_LIGHT),
+    ("config.theme_dark", THEME_DARK),
+    ("config.theme_odw", THEME_ODW),
+)
 
 # Display labels that diverge from the generic folder-name transform
 # (lang.replace("_", " ").title()) used by _populate_language_combo below --
@@ -193,10 +203,8 @@ class ConfigTab(QWidget):
 
         self.theme_combo = QComboBox()
         self.theme_combo.setToolTip(tr("config.theme_tooltip"))
-        self.theme_combo.addItem(tr("config.theme_default"), THEME_SCLE)
-        self.theme_combo.addItem(tr("config.theme_light"), THEME_LIGHT)
-        self.theme_combo.addItem(tr("config.theme_dark"), THEME_DARK)
-        self.theme_combo.addItem(tr("config.theme_odw"), THEME_ODW)
+        for key, theme in _THEME_CHOICES:
+            self.theme_combo.addItem(tr(key), theme)
         current = AppSettings.get_theme()
         idx = self.theme_combo.findData(current)
         if idx >= 0:
@@ -528,10 +536,8 @@ class ConfigTab(QWidget):
         self.theme_combo.setToolTip(tr("config.theme_tooltip"))
         self.theme_combo.blockSignals(True)
         try:
-            self.theme_combo.setItemText(0, tr("config.theme_default"))
-            self.theme_combo.setItemText(1, tr("config.theme_light"))
-            self.theme_combo.setItemText(2, tr("config.theme_dark"))
-            self.theme_combo.setItemText(3, tr("config.theme_odw"))
+            for i, (key, _theme) in enumerate(_THEME_CHOICES):
+                self.theme_combo.setItemText(i, tr(key))
         finally:
             self.theme_combo.blockSignals(False)
         self._font_size_label.setText(tr("config.font_size_label"))

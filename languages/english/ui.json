@@ -786,6 +786,14 @@
       "ht": "ODW",
       "at": ""
     },
+    "theme_asop": {
+      "ht": "ASOP",
+      "at": ""
+    },
+    "theme_scle": {
+      "ht": "SCLE",
+      "at": ""
+    },
     "font_size_label": {
       "ht": "Font size:",
       "at": ""

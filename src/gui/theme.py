@@ -53,8 +53,13 @@ THEME_LIGHT = "light"
 THEME_DARK = "dark"
 THEME_SCLE = "scle"
 THEME_ODW = "odw"
-AVAILABLE_THEMES = (THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW)
-DEFAULT_THEME = THEME_SCLE
+# ASOP: the website's charcoal and gold (asop.f919.org). The default since
+# the punch list's themes item; a stored choice is kept. A new theme adds its
+# name here and one entry to every per-theme table below and in
+# src/gui/ui/tokens.py (tests/test_themes.py fails on one left out).
+THEME_ASOP = "asop"
+AVAILABLE_THEMES = (THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW)
+DEFAULT_THEME = THEME_ASOP
 
 # Secondary/dim text color per theme. A single shade can't stay readable on
 # both #C8C8C8 (light window) and #0D1826 (scle navy) — so we resolve it
@@ -64,6 +69,7 @@ _SECONDARY_TEXT_COLORS = {
     THEME_DARK:  "#D5D5D5",
     THEME_SCLE:  "#D5D5D5",
     THEME_ODW:   "#D4B876",
+    THEME_ASOP:  "#ADA9A0",
 }
 
 
@@ -106,6 +112,14 @@ _BUTTON_COLORS = {
         "clear":       "#7A7D87",   # slate gray (cleanup)
         "open":        "#D4B876",
         "needs_apply": "#C0392B",   # brick red, warm enough to sit with the gold/copper palette
+    },
+    THEME_ASOP: {
+        "load":        "#D4A62A",   # ASOP gold, lifted to read on charcoal
+        "restore":     "#C77A4D",   # copper
+        "apply":       "#8FBF6A",   # green
+        "clear":       "#8C8C8C",   # the website's muted grey
+        "open":        "#D4A62A",
+        "needs_apply": "#E5534B",   # red that reads on #181818
     },
 }
 
@@ -188,6 +202,7 @@ _TITLE_COLORS = {
     THEME_DARK:  "#64B5F6",   # soft sky blue
     THEME_SCLE:  "#4FD7E8",   # cube-glow cyan
     THEME_ODW:   "#C9A961",   # Osiris gold
+    THEME_ASOP:  "#D4A62A",   # ASOP gold
 }
 
 _TAGLINE_COLORS = {
@@ -195,6 +210,7 @@ _TAGLINE_COLORS = {
     THEME_DARK:  "#A0A0A0",
     THEME_SCLE:  "#6FB5D0",   # muted cyan
     THEME_ODW:   "#A08C5A",   # muted gold
+    THEME_ASOP:  "#A89466",   # muted gold
 }
 
 
@@ -217,6 +233,7 @@ _PROGRESS_GROOVE_COLORS = {
     THEME_DARK:  "#3C3C3F",
     THEME_SCLE:  "#152538",
     THEME_ODW:   "#242938",
+    THEME_ASOP:  "#2A2A2A",
 }
 
 _PROGRESS_CHUNK_COLORS = {
@@ -224,6 +241,7 @@ _PROGRESS_CHUNK_COLORS = {
     THEME_DARK:  "#3B82F6",
     THEME_SCLE:  "#4FD7E8",
     THEME_ODW:   "#D4A017",
+    THEME_ASOP:  "#B98A13",
 }
 
 
@@ -350,6 +368,31 @@ def _odw_palette() -> QPalette:
     return p
 
 
+def _asop_palette() -> QPalette:
+    """ASOP palette: the website's charcoal (#181818) and gold (#B98A13)."""
+    p = QPalette()
+    p.setColor(QPalette.ColorRole.Window,          QColor(24, 24, 24))    # #181818 charcoal
+    p.setColor(QPalette.ColorRole.WindowText,      QColor(232, 230, 225)) # #E8E6E1
+    p.setColor(QPalette.ColorRole.Base,            QColor(24, 24, 24))    # match Window
+    p.setColor(QPalette.ColorRole.AlternateBase,   QColor(33, 33, 33))    # #212121 card
+    p.setColor(QPalette.ColorRole.ToolTipBase,     QColor(33, 33, 33))
+    p.setColor(QPalette.ColorRole.ToolTipText,     QColor(232, 230, 225))
+    p.setColor(QPalette.ColorRole.Text,            QColor(232, 230, 225))
+    p.setColor(QPalette.ColorRole.Button,          QColor(42, 42, 42))    # #2A2A2A raised
+    p.setColor(QPalette.ColorRole.ButtonText,      QColor(232, 230, 225))
+    p.setColor(QPalette.ColorRole.BrightText,      QColor(199, 122, 77))  # #C77A4D copper
+    # The website's gold is mid-luminance already, so Fusion's chunk
+    # gradient keeps a visible light/dark spread.
+    p.setColor(QPalette.ColorRole.Highlight,       QColor(185, 138, 19))  # #B98A13
+    p.setColor(QPalette.ColorRole.HighlightedText, QColor(20, 20, 20))    # charcoal on gold
+    p.setColor(QPalette.ColorRole.Link,            QColor(212, 166, 42))  # #D4A62A
+    p.setColor(QPalette.ColorRole.PlaceholderText, QColor(140, 140, 140)) # #8C8C8C
+    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(110, 110, 110))
+    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text,       QColor(110, 110, 110))
+    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(110, 110, 110))
+    return p
+
+
 def _palette_for(theme: str) -> QPalette:
     if theme == THEME_DARK:
         return _dark_palette()
@@ -357,6 +400,8 @@ def _palette_for(theme: str) -> QPalette:
         return _scle_palette()
     if theme == THEME_ODW:
         return _odw_palette()
+    if theme == THEME_ASOP:
+        return _asop_palette()
     return _light_palette()
 
 
