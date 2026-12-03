@@ -45,10 +45,8 @@ OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "evidence" / "af
 os.environ["QT_QPA_PLATFORM"] = qpa_for(PROFILE)
 os.environ.setdefault("HOME", tempfile.mkdtemp())
 
-from PyQt6 import sip  # noqa: E402
-from PyQt6.QtCore import QPoint, Qt  # noqa: E402
 from PyQt6.QtGui import QColor, QPainter, QPixmap  # noqa: E402
-from PyQt6.QtWidgets import QAbstractScrollArea, QApplication, QScrollBar, QWidget  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QWidget  # noqa: E402
 
 app = QApplication(sys.argv)
 
@@ -70,86 +68,13 @@ THEMES = ("dark", "light")
 COLLAPSED_W = 1100
 
 
-def _text(c: QWidget) -> str:
-    for attr in ("text", "title", "placeholderText"):
-        f = getattr(c, attr, None)
-        if callable(f):
-            try:
-                v = f()
-                if isinstance(v, str) and v:
-                    return v
-            except TypeError:
-                pass
-    return ""
-
-
-def tree(top: QWidget, new_roots=(), area: str = "new", chrome: str = "tools"):
-    """Every widget shown in *top*, and the Tab order over them. A widget
-    inside one of *new_roots* is in *area*; any other in *chrome* (the
-    window's pre-existing parts: status bar, Tools, the drawer's tabs)."""
-    rows, index = [], {}
-    buddy_text = a11y.buddies(top)
-    shown = [top, *(c for c in top.findChildren(QWidget) if c.isVisibleTo(top))]
-    for c in shown:
-        if c is not top and not c.isVisibleTo(top):
-            continue
-        g = c.geometry()
-        p = c.mapTo(top, QPoint(0, 0)) if c is not top else QPoint(0, 0)
-        name, source = a11y.qt_name(c, buddy_text)
-        region = a11y.region_of(c, top)
-        index[id(c)] = len(rows)
-        inside = any(r is c or r.isAncestorOf(c) for r in new_roots)
-        scroll = c.parentWidget().parentWidget() if isinstance(c, QScrollBar) else None
-        sbox = None
-        if isinstance(scroll, QAbstractScrollArea):
-            sp = scroll.mapTo(top, QPoint(0, 0))
-            sbox = [sp.x(), sp.y(), scroll.width(), scroll.height()]
-        rows.append({
-            "cls": type(c).__name__,
-            "name": c.objectName(),
-            "accessibleName": c.accessibleName(),
-            "toolTip": c.toolTip()[:120],
-            "text": _text(c)[:120],
-            "focus": c.focusPolicy().name,
-            "enabled": c.isEnabled(),
-            "w": g.width(), "h": g.height(),
-            "font_px": c.fontInfo().pixelSize(),
-            "x": p.x(), "y": p.y(),
-            "a11y_name": name[:160],
-            "a11y_source": source,
-            "a11y_role": a11y.qt_role(c),
-            "region": sip.unwrapinstance(region),
-            "area": area if inside else chrome,
-            "scroll_box": sbox,
-        })
-    # Regions as indexes into rows.
-    by_addr = {sip.unwrapinstance(c): index[id(c)] for c in shown}
-    for r in rows:
-        r["region"] = by_addr.get(r["region"])
-    # Identity by C++ address: a wrapper PyQt makes on the fly can die and
-    # its id() be reused by the next one.
-    addr = by_addr
-    chain, seen = [], set()
-    w = top.nextInFocusChain()
-    for _ in range(20000):
-        if w is None or w is top or sip.unwrapinstance(w) in seen:
-            break
-        seen.add(sip.unwrapinstance(w))
-        i = addr.get(sip.unwrapinstance(w))
-        if (i is not None and w.isEnabled() and w.isVisibleTo(top)
-                and w.focusPolicy() & Qt.FocusPolicy.TabFocus == Qt.FocusPolicy.TabFocus):
-            chain.append(i)
-        w = w.nextInFocusChain()
-    return rows, chain
-
-
 def snap(name: str, w: QWidget, note: str, area: str, image: QPixmap | None = None,
          new_roots=(), chrome: str = "tools") -> None:
     settle()
     img = image if image is not None else w.grab()
     path = OUT / f"{name}.png"
     img.save(str(path))
-    widgets, chain = tree(w, new_roots, "overlay" if area == "overlay" else "new", chrome)
+    widgets, chain = a11y.snapshot(w, new_roots, "overlay" if area == "overlay" else "new", chrome)
     manifest.append({
         "name": name, "file": path.name, "note": note, "area": area,
         "logical": [w.width(), w.height()],
