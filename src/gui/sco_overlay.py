@@ -1194,6 +1194,11 @@ class BlueprintDrawer(QWidget):
         self._front_under_pointer = 0
 
         self._handle = SectionTabBar(self)
+        # Sections the player's settings ask for, and tabs ASOP switched off
+        # (404 not_enabled): a switched-off tab stays hidden whatever the
+        # settings say, until its feed reports it on again.
+        self._wanted_sections: list[str] = list(SECTION_ICONS)
+        self._server_off: set[str] = set()
         self._handle.clicked.connect(self.open_section)
 
         self._minerals: dict[str, MineralInfo] = {}
@@ -1381,12 +1386,31 @@ class BlueprintDrawer(QWidget):
         return search, tree, page
 
     def set_sections(self, shown) -> None:
-        """Show only the sections (``SECTION_ICONS`` names) in *shown*."""
-        shown = [name for name in SECTION_ICONS if name in shown and section_available(name)]
+        """Show only the sections (``SECTION_ICONS`` names) in *shown*, less
+        any tab ASOP switched off (``set_tab_server_off``)."""
+        self._wanted_sections = list(shown)
+        shown = [name for name in SECTION_ICONS if name in shown and section_available(name)
+                 and name not in self._server_off]
         self._handle.set_sections(shown)
         if self._current not in shown:
             self.close_drawer()
         self._dock()
+
+    def set_tab_server_off(self, tab: str, off: bool) -> None:
+        """ASOP answered 404 ``not_enabled`` for *tab* (or, with *off* False,
+        answers it again): hide or show its section. The one place a tab
+        feed hides its tab, so the settings can never show it again behind
+        the feed's back."""
+        if (tab in self._server_off) == off:
+            return
+        if off:
+            self._server_off.add(tab)
+        else:
+            self._server_off.discard(tab)
+        self.set_sections(self._wanted_sections)
+
+    def tab_server_off(self, tab: str) -> bool:
+        return tab in self._server_off
 
     def shown_sections(self) -> list[str]:
         """The sections whose tabs show, in handle order."""

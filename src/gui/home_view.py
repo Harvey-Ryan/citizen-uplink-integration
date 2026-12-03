@@ -62,7 +62,7 @@ def _in(minutes: int) -> str:
     return tr("home.time.in_d", n=minutes // (24 * 60))
 
 
-def _ago(minutes: int) -> str:
+def ago(minutes: int) -> str:
     if minutes < 1:
         return tr("home.time.just_now")
     if minutes < 60:
@@ -70,6 +70,9 @@ def _ago(minutes: int) -> str:
     if minutes < 24 * 60:
         return tr("home.time.h_ago", n=minutes // 60)
     return tr("home.time.d_ago", n=minutes // (24 * 60))
+
+
+_ago = ago  # the older private name
 
 
 def _for(minutes: int) -> str:

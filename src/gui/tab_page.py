@@ -223,7 +223,9 @@ class TabPage(QWidget):
             self._draw_freshness(panel, state)
         limit = self.row_limit()
         shown = list(rows)[:limit]
-        more = state.more + max(0, len(rows) - limit)
+        # tab_panel_state already capped and counted its rows: never add the
+        # two counts (a full list passed with that state would count twice).
+        more = max(state.more, len(rows) - limit, 0)
         self._footer_key[key] = ""
         panel.set_footer("")
         if state.kind == h.LOADING:

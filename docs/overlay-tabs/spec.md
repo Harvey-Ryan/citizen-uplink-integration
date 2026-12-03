@@ -105,8 +105,9 @@ covers both. Writes are not behind
 
 Rules (app): **confirmation step.** A write button becomes a confirm row
 naming the target ("Take *Haul to Area18* for Fleet 919?" / "Pick *P4-AR
-Rifle*?") with Confirm (primary) and Cancel; Enter confirms and Esc cancels
-when the drawer has focus; it lapses after 10 s (holding F first takes time). A confirm row never
+Rifle*?") with Confirm (primary) and Cancel. The drawer never takes keyboard
+focus (#523), so in the overlay a confirm row is click-only: no key confirms
+or cancels it (tested). It lapses after 10 s (holding F first takes time). A confirm row never
 gets initial focus, and no tab opens with focus on Take or Pick. In game, where the drawer
 never takes keyboard focus, the player clicks (hold F, as for every drawer
 control). Result: success shows the server's `auditRef` in the toast
@@ -255,3 +256,27 @@ draft rounds (always 2), hotkey defaults (none; AltGr clash), Loot/Trades
 access rules matched to the website, `/me` modules for jobs and market, error
 code mapping layer, idempotency storage and Your data, alerts stream left
 untouched, dev-only validator dependencies, ASOP_Terminal branch plan.
+
+Tab reviews, 2026-12-03 (one reviewer agent per tab against §7). Agreed
+deviations, now part of this spec:
+- No toast component: a write result is a ListRow at the top of the tab for
+  8 s ("Taken. Ref …"). Glyphs sit inside badge text ("▶ Your turn").
+- The contract has no tab-wide webUrl: "Open on ASOP" and "+N more" use the
+  panel's first row link (Trades: `/dashboard/servers/<g>/marketplace`;
+  Loot: the event or session loot page), else the dashboard.
+- App writes build their path from escaped ids and never follow a path the
+  server sends (`pickPath` is checked equal in tests only).
+- A tab ASOP answers 404 `not_enabled` for is hidden through one drawer call,
+  `set_tab_server_off(tab, off)`; the settings cannot show it again.
+- Events: other events reached with Earlier/Later under Next op ("Op n of N");
+  roles paged three at a time with steppers (own role first, then open), so
+  every role stays pickable in game; the tab reopens on the next op. Host and
+  yes/maybe counts dropped (not in §1). Sign-ups keep one click (existing
+  `events:write`; confirm rows are for W1/W2 only).
+- Trades: unread or Pending beyond the rows shown is a note ("2 more unread
+  on ASOP"), since the summary counts aren't rows.
+- Jobs: "Open jobs you can take" lists only jobs with `canTake` (ASOP sends
+  only those). A write refused as not enabled (`DESKTOP_WRITES` off) drops
+  the Take/Leave actions like a missing write scope.
+- Refusals with no `code` show ASOP's own words (4xx); a timeout says it is
+  checking again, since the write may have landed.
