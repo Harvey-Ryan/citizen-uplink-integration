@@ -68,6 +68,7 @@ from PyQt6.QtWidgets import (
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.home_view import HomeView
 from src.gui.sco_events_page import EventsPage
+from src.gui.tab_jobs import JobsPage
 from src.utils import asop_tabs, tab_usage
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
@@ -1253,11 +1254,14 @@ class BlueprintDrawer(QWidget):
         # Home: next op, loot rolls and who is in game, compact (home_view.py).
         # MainWindow registers it with _register_home_view, which feeds it.
         self.home_page = HomeView(density="compact", in_overlay=True)
+        # Jobs (docs/overlay-tabs, tab_jobs.py): MainWindow's JobsFeed feeds it.
+        self.jobs_page = JobsPage()
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         pages = {"home": self.home_page, "blueprints": bp_page, "minerals": mineral_page,
                  "crafting": crafting_page, "events": self.events_page}
+        pages["jobs"] = self.jobs_page
         # An overlay tab's page (docs/overlay-tabs/spec.md §6) goes in
         # ``pages`` with its TabSpec turned built; until then an empty
         # stand-in, which never shows (section_available).
@@ -1309,6 +1313,7 @@ class BlueprintDrawer(QWidget):
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
         self.events_page.retranslate_ui()
         self.home_page.retranslate_ui()
+        self.jobs_page.retranslate_ui()
         self._render()
         self._render_minerals()
         self._render_crafting()

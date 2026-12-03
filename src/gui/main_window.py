@@ -8552,6 +8552,8 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.section_opened.connect(self._on_sco_section_opened)
             # The drawer's Home section (spec §2), fed like the window's Home.
             self._register_home_view(self._sco_overlay.drawer.home_page)
+            # The drawer's Jobs tab (docs/overlay-tabs/spec.md, tab_jobs.py).
+            self._jobs_feed().register(self._sco_overlay.drawer.jobs_page)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -8624,6 +8626,9 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._sco_overlay.set_tab_hotkeys(AppSettings.get_sco_tab_hotkeys())
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.apply_visibility()  # a Jobs tab ASOP switched off stays hidden
         self._sync_tab_usage()
         self._sync_asop_signatures()
         if not self._sco_overlay.is_running():
@@ -8841,6 +8846,18 @@ class MainWindow(QMainWindow):
         if getattr(self, "_close_committed", False):
             return
         self._home_feed().refresh(fetch)
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.refresh(fetch)
+
+    def _jobs_feed(self):
+        """The overlay Jobs tab's reads and writes (tab_jobs.JobsFeed), made
+        on first use."""
+        feed = self.__dict__.get("_jobs_feed_obj")
+        if feed is None:
+            from src.gui.tab_jobs import JobsFeed
+            feed = self.__dict__["_jobs_feed_obj"] = JobsFeed(self)
+        return feed
 
     def _register_home_view(self, view) -> None:
         """Home branch: keep *view* (a home_view.HomeView, the window's or
@@ -9298,6 +9315,9 @@ class MainWindow(QMainWindow):
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
         self._stop_home_for_close()
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.stop_for_close()
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

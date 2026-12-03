@@ -749,8 +749,10 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    # Spec order (docs/overlay-tabs/spec.md §4): Events follows Home.
-    assert overlay.drawer._handle.sections == ["home", "events", "blueprints", "crafting"]
+    # Spec order (docs/overlay-tabs/spec.md §4): Events follows Home; Jobs
+    # (tabs/jobs) comes before Blueprints.
+    assert overlay.drawer._handle.sections == ["home", "events", "jobs", "blueprints",
+                                               "crafting"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()

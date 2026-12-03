@@ -40,7 +40,8 @@ class TestRegistry:
             "events": 60, "loot": 120, "trades": 60, "jobs": 120}
 
     def test_only_events_is_built_until_the_tab_branches_land(self):
-        assert t.built_tabs() == ("events",)
+        # tabs/jobs built its page; Loot and Trades wait for their branches.
+        assert t.built_tabs() == ("events", "jobs")
         assert t.is_built("home") and t.is_built("blueprints")
         assert not t.is_built("loot")
 

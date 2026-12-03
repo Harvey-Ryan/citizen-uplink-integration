@@ -4710,5 +4710,157 @@
         "at": ""
       }
     }
+  },
+  "tab_jobs": {
+    "panel": {
+      "open": {
+        "ht": "Open jobs you can take",
+        "at": ""
+      },
+      "posted": {
+        "ht": "Your jobs",
+        "at": ""
+      },
+      "crewing": {
+        "ht": "Crewing",
+        "at": ""
+      }
+    },
+    "empty": {
+      "open": {
+        "ht": "No open jobs you can take",
+        "at": ""
+      },
+      "posted": {
+        "ht": "You have no jobs posted",
+        "at": ""
+      },
+      "crewing": {
+        "ht": "You are not crewing any jobs",
+        "at": ""
+      }
+    },
+    "status": {
+      "open": {
+        "ht": "Open",
+        "at": ""
+      },
+      "full": {
+        "ht": "Full",
+        "at": ""
+      },
+      "done": {
+        "ht": "Done",
+        "at": ""
+      },
+      "cancelled": {
+        "ht": "Cancelled",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Expired",
+        "at": ""
+      }
+    },
+    "badge": {
+      "take": {
+        "ht": "Take",
+        "at": ""
+      },
+      "leave": {
+        "ht": "Leave",
+        "at": ""
+      }
+    },
+    "crew": {
+      "ht": "Crew: {names}",
+      "at": ""
+    },
+    "no_crew": {
+      "ht": "No crew yet",
+      "at": ""
+    },
+    "posted_by": {
+      "ht": "by {name}",
+      "at": ""
+    },
+    "confirm": {
+      "take": {
+        "ht": "Take “{title}” for {server}?",
+        "at": ""
+      },
+      "leave": {
+        "ht": "Leave “{title}” in {server}?",
+        "at": ""
+      },
+      "take_button": {
+        "ht": "Take",
+        "at": ""
+      },
+      "leave_button": {
+        "ht": "Leave",
+        "at": ""
+      }
+    },
+    "sending": {
+      "ht": "Sending…",
+      "at": ""
+    },
+    "done": {
+      "take": {
+        "ht": "Taken. Ref {ref}",
+        "at": ""
+      },
+      "leave": {
+        "ht": "Left. Ref {ref}",
+        "at": ""
+      }
+    },
+    "needs_write_scope": {
+      "ht": "Sign in again to take jobs from the overlay",
+      "at": ""
+    },
+    "refused": {
+      "job_full": {
+        "ht": "That job is full.",
+        "at": ""
+      },
+      "already_taken": {
+        "ht": "You are already on that job's crew.",
+        "at": ""
+      },
+      "not_on_crew": {
+        "ht": "You are not on that job's crew.",
+        "at": ""
+      },
+      "gone": {
+        "ht": "That job is closed or gone.",
+        "at": ""
+      },
+      "rate_limited": {
+        "ht": "Too many changes at once. Wait a minute and try again.",
+        "at": ""
+      },
+      "missing_scope": {
+        "ht": "Sign in again to take jobs from the overlay",
+        "at": ""
+      },
+      "not_enabled": {
+        "ht": "Taking jobs from the overlay is off on ASOP for now.",
+        "at": ""
+      },
+      "bad_request": {
+        "ht": "ASOP could not read that request.",
+        "at": ""
+      },
+      "offline": {
+        "ht": "Can't reach ASOP. Nothing was changed.",
+        "at": ""
+      },
+      "failed": {
+        "ht": "That did not go through. Try again on ASOP.",
+        "at": ""
+      }
+    }
   }
 }

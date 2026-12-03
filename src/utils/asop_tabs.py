@@ -342,7 +342,7 @@ TABS: dict[str, TabSpec] = {
     "trades": TabSpec("trades", "/trades", "market:read", 60, 300, "parse_trades_tab",
                       None, False, False),
     "jobs": TabSpec("jobs", "/jobs", "jobs:read", 120, 600, "parse_jobs_tab",
-                    "jobs", True, False),
+                    "jobs", True, True),
 }
 # Write scopes (spec §3), named once for the tab branches' scope checks.
 WRITE_SCOPE = {"loot": "loot:write", "jobs": "jobs:write"}

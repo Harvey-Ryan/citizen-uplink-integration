@@ -1742,3 +1742,64 @@ class TestPlanSubmitWorker(QThread):
             # a urllib exception's text, so scrub it before it reaches the log.
             logger.error("Test plan report submission failed: %s", self._redact(str(e)))
             self.finished.emit(False, f"Could not send report: {self._redact(str(e))}")
+
+
+class AsopJobsFetchWorker(QThread):
+    """The overlay's Jobs tab (docs/overlay-tabs/spec.md, ``tabs/jobs``): one
+    ``GET /api/desktop/jobs`` through ``asop_tabs.fetch_tab``.
+    ``finished(outcome, data)`` fires once: ``asop_tabs.OK`` with the parsed
+    ``JobsTab`` (the clock learned from it), else one of
+    ``asop_tabs.OUTCOMES`` (``outcome_of``) with None."""
+
+    finished = pyqtSignal(str, object)
+
+    def __init__(self, token: str, request=None):
+        super().__init__()
+        self._token = token
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link, asop_tabs
+        request = self._request or asop_link.request_json
+        try:
+            data = asop_tabs.fetch_tab("jobs", self._token, request)
+        except Exception as exc:  # noqa: BLE001 - offline is normal
+            outcome = asop_tabs.outcome_of(exc)
+            log = logger.info if hasattr(exc, "status") else logger.warning
+            log("ASOP: jobs tab not read (%s): %s", outcome, exc)
+            self.finished.emit(outcome, None)
+            return
+        self.finished.emit(asop_tabs.OK, data)
+
+
+class AsopJobWriteWorker(QThread):
+    """W1 (docs/overlay-tabs/spec.md §3): take or leave one job, with the
+    ``Idempotency-Key`` made when the player confirmed. ``finished(ok,
+    detail)`` fires once: (True, ASOP's ``auditRef``) or (False, the refusal
+    word from ``asop_tabs.jobs_refusal``, or "signed_out" for a 401)."""
+
+    finished = pyqtSignal(bool, str)
+
+    def __init__(self, token: str, action: str, guild_id: str, job_id: str, key: str,
+                 request=None):
+        super().__init__()
+        self._token, self.action = token, action
+        self._guild_id, self._job_id, self.key = guild_id, job_id, key
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link, asop_tabs
+        request = self._request or asop_link.request_json
+        try:
+            ref, _job = asop_tabs.jobs_write(self.action, self._guild_id, self._job_id,
+                                             self._token, self.key, request)
+        except asop_link.AsopSignedOut:
+            self.finished.emit(False, ASOP_SIGNED_OUT)
+            return
+        except Exception as exc:  # noqa: BLE001 - a refusal is normal
+            word = asop_tabs.jobs_refusal(exc)
+            logger.info("ASOP: job %s refused (%s): %s", self.action, word, exc)
+            self.finished.emit(False, word)
+            return
+        logger.info("ASOP: job %s done, ref %s", self.action, ref)
+        self.finished.emit(True, ref)
