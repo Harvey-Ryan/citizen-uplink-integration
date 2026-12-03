@@ -185,6 +185,10 @@ def snapshot(top, new_roots=(), area: str = "new", chrome: str = "tools"):
         if isinstance(scroll, QAbstractScrollArea):
             sp = scroll.mapTo(top, QPoint(0, 0))
             sbox = [sp.x(), sp.y(), scroll.width(), scroll.height()]
+        # What is on screen of it: a row scrolled out of a viewport has a
+        # box but no pixels (the contrast audit measures only this part).
+        vr = c.visibleRegion().boundingRect()
+        vis = None if vr.isEmpty() else [p.x() + vr.x(), p.y() + vr.y(), vr.width(), vr.height()]
         rows.append({
             "cls": type(c).__name__,
             "name": c.objectName(),
@@ -202,6 +206,7 @@ def snapshot(top, new_roots=(), area: str = "new", chrome: str = "tools"):
             "region": sip.unwrapinstance(region),
             "area": area if inside else chrome,
             "scroll_box": sbox,
+            "visible": vis,
         })
     # Regions as indexes into rows.
     by_addr = {sip.unwrapinstance(c): index[id(c)] for c in shown}

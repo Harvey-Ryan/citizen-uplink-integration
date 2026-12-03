@@ -159,3 +159,25 @@ def test_drawer_home_has_no_serious_finding(qapp, case):
     d.deleteLater()
     assert [f for f in found if f["impact"] == "serious" and f["area"] == "overlay"] == []
 
+
+
+# ── The contrast measure (tools/ui_audit/contrast_audit.py) ─────────────────
+
+def test_contrast_measure_reads_text_on_its_background():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("PIL")
+    from tools.ui_audit import contrast_audit as ca
+
+    img = np.zeros((20, 60, 3), dtype=np.uint8)
+    img[:] = (0x15, 0x1a, 0x21)            # background, the commonest colour
+    img[8:12, 10:40] = (0x77, 0x77, 0x77)  # a grey "glyph stem"
+    fg, bg, r = ca.measure(img, (0, 0, 60, 20))
+    assert (fg, bg) == ("#777777", "#151a21")
+    assert 3.5 < r < 4.5                   # a failing pair is reported as one
+    widget = {"cls": "QLabel", "text": "x", "font_px": 15, "x": 0, "y": 0, "w": 60, "h": 20,
+              "a11y_role": "text", "area": "new"}
+    rows, hidden = ca.audit_capture({"widgets": [widget]}, None, 1.0, img=img)
+    assert [row["pass"] for row in rows] == [False] and hidden == 0
+    # Scrolled out of its viewport: not measured at all.
+    rows, hidden = ca.audit_capture({"widgets": [dict(widget, visible=None)]}, None, 1.0, img=img)
+    assert rows == [] and hidden == 1
