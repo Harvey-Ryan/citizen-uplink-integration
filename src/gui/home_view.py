@@ -52,22 +52,10 @@ def _status(event) -> str:
     return "waitlist" if event.mine.waitlist_role else ""
 
 
-def _in(minutes: int) -> str:
-    if minutes <= 0:
-        return tr("home.time.now")
-    if minutes < 60:
-        return tr("home.time.in_min", n=minutes)
-    if minutes < 24 * 60:
-        return tr("home.time.in_h", h=minutes // 60, m=f"{minutes % 60:02d}")
-    return tr("home.time.in_d", n=minutes // (24 * 60))
-
-
-def _starts(start: datetime, minutes: int, now: datetime) -> str:
-    """When an op starts: "in 40 min" / "in 3 h 05" within a day, then the
-    day and time in the player's own zone ("Tomorrow 8:00 PM", "Sat 8:00 PM"),
-    as the drawer's Events page words it. "in 2 d" alone hid when."""
-    if minutes < 24 * 60:
-        return _in(minutes)
+def _starts(start: datetime, now: datetime) -> str:
+    """When an op starts, as a date in the player's own zone ("Today 8:00 PM",
+    "Tomorrow 8:00 PM", "Sat 8:00 PM"), worded as the drawer's Events page
+    words it. Ryan: show the date, not "in 2 d"."""
     from src.gui.sco_events_page import format_day_time
     return format_day_time(start, now)
 
@@ -261,8 +249,12 @@ class HomeView(QWidget):
         parts = []
         if state.note_locked:
             parts.append(_count("note.locked", state.note_locked))
-        if state.hidden and state.rows:
-            parts.append(_count("note.hidden", state.hidden))
+        # ASOP's hidden count includes the servers that need a role, which
+        # the note above already names: only the rest are "hidden" (it said
+        # the same server twice: "1 server hidden: needs a role · 1 server hidden").
+        others = state.hidden - state.note_locked
+        if others > 0 and state.rows:
+            parts.append(_count("note.hidden", others))
         if state.more:
             parts.append(tr("home.note.more", n=state.more))
         if state.servers_unavailable and not state.discord_busy:
@@ -338,12 +330,10 @@ class HomeView(QWidget):
             badges = []
             if row.live:
                 badges.append((tr("home.badge.live"), "accent"))
-            if row.fill:
-                # Worded, so "10/39" never reads as a date.
-                badges.append(tr("home.events.fill", fill=row.fill))
-            # The start sits in the trailing column, which a long op name
-            # can't push out of the row the way it can the secondary text.
-            when = tr("home.time.now") if row.live else _starts(e.start, row.minutes, now)
+            # No sign-up count here (Ryan): the row says when. The start sits
+            # in the trailing column, which a long op name can't push out of
+            # the row the way it can the secondary text.
+            when = tr("home.time.now") if row.live else _starts(e.start, now)
             mine = tr(f"home.events.mine_{status}") if status else ""
             secondary = " · ".join(x for x in (mine, e.host_tag) if x)
             return (e.name, secondary, when, _MINE_GLYPH.get(status, ""), tuple(badges),

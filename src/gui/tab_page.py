@@ -371,8 +371,11 @@ class TabPage(QWidget):
         parts = []
         if state.note_locked:
             parts.append(tr("tabs.note.locked", n=state.note_locked))
-        if state.hidden and state.rows:
-            parts.append(tr("tabs.note.hidden", n=state.hidden))
+        # The hidden count includes the servers the note above names as
+        # needing a role; only the rest are counted again (as on Home).
+        others = state.hidden - state.note_locked
+        if others > 0 and state.rows:
+            parts.append(tr("tabs.note.hidden", n=others))
         if state.servers_unavailable and not state.discord_busy:
             parts.append(tr("tabs.note.servers_unavailable"))
         return " · ".join(parts)

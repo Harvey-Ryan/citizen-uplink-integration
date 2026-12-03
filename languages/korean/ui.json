@@ -4616,10 +4616,6 @@
       "mine_waitlist": {
         "ht": "",
         "at": "대기 명단"
-      },
-      "fill": {
-        "ht": "",
-        "at": "{fill} 신청"
       }
     },
     "loot": {

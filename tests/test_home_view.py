@@ -123,6 +123,13 @@ def test_state_messages(qapp, case, density):
         assert panel.state.action.isHidden() == (not action)
 
 
+def _day_time(name):
+    """The date Home shows for the fixture op *name* (zone and format are the
+    test machine's, so worked out the same way)."""
+    from src.gui.sco_events_page import format_day_time
+    return format_day_time(next(e for e in EVENTS.events if e.name == name).start, NOW)
+
+
 @pytest.mark.parametrize("density", DENSITIES)
 def test_ready_rows_freshness_and_footers(qapp, density):
     view = make_view(qapp, density)
@@ -131,11 +138,11 @@ def test_ready_rows_freshness_and_footers(qapp, density):
     ev, loot, pl = (view.panels[p] for p in P)
     assert [r.primary.text() for r in ev.rows] == ["Mining op", "Cargo run", "Owl patrol",
                                                    "Owl raid"][:limit]
-    assert [b.text() for b in ev.rows[0].badges] == ["Live", "3/4 signed up"]
+    assert [b.text() for b in ev.rows[0].badges] == ["Live"]
     # The Home view says which badge is Live; only that one takes the accent.
-    assert [b.property("tone") for b in ev.rows[0].badges] == ["accent", "neutral"]
+    assert [b.property("tone") for b in ev.rows[0].badges] == ["accent"]
     assert {b.property("tone") for r in loot.rows for b in r.badges} <= {"neutral"}
-    assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == "in 1 h 00"
+    assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == _day_time("Cargo run")
     assert ev.rows[1].secondary.text() == "Going · F919"
     assert loot.rows[1].badges[0].text() == "Not delivered"
     assert pl.rows[0].meta.text() == "for 1 h 20"
@@ -336,14 +343,13 @@ def test_account_view_discord_busy(qapp):
 
 
 @pytest.mark.parametrize("density", DENSITIES)
-def test_event_start_and_fill_never_read_as_dates(qapp, density):
+def test_event_rows_show_the_date_not_a_count(qapp, density):
     """Ryan's test build: an op two days out said only "in 2 d", the
-    organiser's "10/39" read like a date, and in the overlay a long op name
-    pushed the start out of the row. The start is the trailing text (the
-    day and time past a day), and the fill badge is worded."""
+    organiser's "10/39" sign-up count read like a date, and in the overlay a
+    long op name pushed the start out of the row. Now the trailing text is
+    the date and time (Ryan: "Show the date"), and there's no count badge."""
     from dataclasses import replace
 
-    from src.gui.home_view import _starts
     from src.gui.sco_events_page import format_day_time
 
     view = make_view(qapp, density)
@@ -351,13 +357,25 @@ def test_event_start_and_fill_never_read_as_dates(qapp, density):
                 start=NOW + timedelta(hours=50))
     row = h.EventRow(e, False, 50 * 60, "10/39")
     primary, secondary, meta, _glyph, badges, _ids = view._row_spec("events", row, NOW)
-    assert meta == format_day_time(e.start, NOW) and "in" not in meta
-    assert badges == ("10/39 signed up",)
-    assert _starts(NOW + timedelta(minutes=90), 90, NOW) == "in 1 h 30"
-    # Drawn in a narrow overlay row, the start keeps its room.
+    assert meta == format_day_time(e.start, NOW)
+    assert badges == ()
+    soon = h.EventRow(replace(e, start=NOW + timedelta(minutes=90)), False, 90, "")
+    assert view._row_spec("events", soon, NOW)[2] == format_day_time(soon.event.start, NOW)
+    # Drawn in a narrow overlay row, the date keeps its room.
     drawn = view._make_row("events", (primary, secondary, meta, "", badges, None), False)
     drawn.resize(360, drawn.sizeHint().height())
     drawn.show()
     qapp.processEvents()
     assert drawn.meta.width() >= drawn.meta.fontMetrics().horizontalAdvance(meta)
     drawn.close()
+
+
+def test_hidden_note_names_each_server_once():
+    """"1 server hidden: needs a role · 1 server hidden" was one server: ASOP's
+    hidden count includes the ones that need a role."""
+    view = HomeView(density="compact", in_overlay=True)
+    one = h.PanelState("events", h.READY, rows=("r",), locked=("s",), hidden=1)
+    assert view._note(one) == tr("home.note.locked_one", n=1)
+    two = h.PanelState("events", h.READY, rows=("r",), locked=("s",), hidden=2)
+    assert view._note(two) == " · ".join(
+        [tr("home.note.locked_one", n=1), tr("home.note.hidden_one", n=1)])
