@@ -219,7 +219,7 @@ class TestTexts:
         from pathlib import Path
         d = json.loads((Path(__file__).parent.parent / "languages" / "english" / "ui.json")
                        .read_text("utf-8"))
-        assert list(d)[-1] == "login"
+        assert "login" in d  # one block; where it sits depends on the merge order
         for key, leaf in d["login"].items():
             assert leaf["ht"] and leaf["at"] == "", key
             assert tr(f"login.{key}") == leaf["ht"]
