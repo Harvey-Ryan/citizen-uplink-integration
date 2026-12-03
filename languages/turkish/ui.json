@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "Sıradaki operasyonun, son ganimet zarları ve oyunda kimlerin olduğu. ASOP girişi gerekir."
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "Bölüm"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "Gösterilen"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "Sekme kısayolu"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "{section} bölümünü çekmecede göster"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "Araçlar"
+      "at": "Oyun metni"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "Overlay çalışıyor"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "Basit"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "Gelişmiş"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "Görünüm modu"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "Sonraki rolleri göster"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "Yardım"
+    },
+    "tour": {
+      "ht": "",
+      "at": "Turu başlat"
+    },
+    "guide": {
+      "ht": "",
+      "at": "Kılavuz"
     }
   }
 }

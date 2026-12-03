@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "你的下一次行動、最近的戰利品擲骰和誰在遊戲中。需要登入 ASOP。"
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "區段"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "顯示"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "分頁快捷鍵"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "在抽屜中顯示{section}"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "工具"
+      "at": "遊戲文字"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "覆蓋層正在執行"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "簡易"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "進階"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "檢視模式"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "顯示後面的職位"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "說明"
+    },
+    "tour": {
+      "ht": "",
+      "at": "開始導覽"
+    },
+    "guide": {
+      "ht": "",
+      "at": "指南"
     }
   }
 }

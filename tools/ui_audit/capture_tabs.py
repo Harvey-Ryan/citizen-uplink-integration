@@ -5,9 +5,9 @@ The real ``BlueprintDrawer`` opened on each tab (Events, Loot, Trades,
 Jobs), its page fed a state from tools/ui_audit/tab_fixtures.py, drawn by
 Qt's offscreen platform at the profile's size and device pixel ratio, and
 laid over each game backdrop in contrast.py (hangar, snow, space) in the
-Dark and Light themes. Then the Overlay tab of the real MainWindow (Tools)
-with its new "Overlay tabs" box (tab hotkeys, usage switch, Export usage
-summary), in both themes, for the focus-order and naming checks. One
+Dark and Light themes. Then the Overlay page of the real MainWindow with
+its drawer table (sections, tab hotkeys) and usage rows (usage switch,
+Export usage summary), in both themes, for the focus-order and naming checks. One
 profile per process:
 
     python tools/ui_audit/run_capture.py <out> capture_tabs.py
@@ -18,7 +18,7 @@ capture_redesign.py's format, so a11y_audit.py and contrast_audit.py read it
 unchanged. Names:
 
   tab-<tab>-<case>-<theme>-<backdrop>   the drawer on that tab
-  settings-overlay-tabs-<theme>         Tools > Overlay, the new box in view
+  settings-overlay-tabs-<theme>         the Overlay page, the drawer table in view
 
 Profiles other than 1080p capture the Light theme over snow only (the
 worst backdrop for it) and Dark over every backdrop, to keep the pack small;
@@ -149,17 +149,14 @@ def capture_tabs() -> None:
 
 
 def capture_settings(tmp: pathlib.Path, mp) -> None:
-    """Tools > Overlay with the "Overlay tabs" box scrolled into view."""
+    """The Overlay page with the drawer table scrolled into view."""
     w = build_main_window(tmp / "tabs", mp, "advanced")
     feed = w._home_feed()
     feed._closed = True
     feed._timer.stop()
     w.setGeometry(0, 0, SPEC["win_w"], SPEC["win_h"])
     w.show()
-    w._show_page("tools")
-    w.tabs.setCurrentWidget(w.tabs.widget(next(
-        i for i in range(w.tabs.count())
-        if w.tabs.widget(i).isAncestorOf(w.overlay_tab) or w.tabs.widget(i) is w.overlay_tab)))
+    w._show_page("overlay")
     settle()
     box = w.overlay_tab._tabs_box
     for th in THEMES:
@@ -173,8 +170,8 @@ def capture_settings(tmp: pathlib.Path, mp) -> None:
             scroll.ensureWidgetVisible(box, 0, 0)
         settle()
         snap(f"settings-overlay-tabs-{th}", w,
-             "Tools > Overlay: the Overlay tabs box (tab hotkeys, usage switch, Export usage "
-             "summary)", "new", grab_at_scale(w), new_roots=[box])
+             "Overlay page: the drawer table (sections, tab hotkeys) and usage rows (usage "
+             "switch, Export usage summary)", "new", grab_at_scale(w), new_roots=[box])
     theme.apply_theme(app, "dark")
     AppSettings.set_theme("dark")
 

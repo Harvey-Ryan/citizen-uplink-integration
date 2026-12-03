@@ -2,7 +2,8 @@
 §2, §7 "Navigation", §9).
 
 The rail, its keys and pages are tested on a bare ``AppShell``; the jumps,
-the landing page and the Simple/Advanced sizing on one real MainWindow; the
+the landing page, the Overlay and Help pages and the Simple/Advanced
+switch on one real MainWindow (docs/ui-redesign/06-app-layout.md); the
 drawer's Home section on a bare ``BlueprintDrawer`` and ``ScoOverlay``.
 """
 from __future__ import annotations
@@ -53,16 +54,16 @@ def _focused_item(shell):
 # -- the rail ------------------------------------------------------------------
 
 def test_rail_order_and_labels(shell):
-    assert shell.rail.keys() == ["home", "tools", "overlay", "account", "help"]
+    assert shell.rail.keys() == ["home", "overlay", "tools", "account", "help"]
     labels = [shell.rail.item(k).label for k in shell.rail.keys()]
-    assert labels == ["Home", "Tools", "Overlay", "Account", "Help"]
+    assert labels == ["Home", "Overlay", "Game text", "Account", "Help"]
     # Account and Help sit at the bottom, under the stretch.
     bottom = [k for k, _g, b in RAIL_ITEMS if b]
     assert bottom == ["account", "help"]
     ys = {k: shell.rail.item(k).mapTo(shell, shell.rail.item(k).rect().topLeft()).y()
           for k in shell.rail.keys()}
-    assert ys["home"] < ys["tools"] < ys["overlay"] < ys["account"] < ys["help"]
-    assert ys["account"] - ys["overlay"] > 2 * t.ROW_H["comfortable"]   # the stretch
+    assert ys["home"] < ys["overlay"] < ys["tools"] < ys["account"] < ys["help"]
+    assert ys["account"] - ys["tools"] > 2 * t.ROW_H["comfortable"]   # the stretch
 
 
 def test_every_rail_item_is_named_and_focusable(shell):
@@ -88,30 +89,40 @@ def test_ctrl_number_jumps_to_its_rail_item(shell, qapp, n, key):
                    Qt.KeyboardModifier.ControlModifier)
     qapp.processEvents()
     assert shell.rail.current() == key
-    assert shell.current_page() == ("tools" if key == "overlay" else key)
+    assert shell.current_page() == key
 
 
-def test_shortcut_order_is_home_tools_overlay_account():
-    assert SHORTCUT_KEYS == ("home", "tools", "overlay", "account")
+def test_shortcut_order_is_home_overlay_tools_account():
+    assert SHORTCUT_KEYS == ("home", "overlay", "tools", "account")
+
+
+def test_every_rail_item_is_its_own_page(shell, qapp):
+    """No rail item jumps into another page's tabs any more: each opens its
+    own page (the duplication Ryan reported)."""
+    seen = set()
+    for key in shell.rail.keys():
+        shell.rail.item(key).click()
+        qapp.processEvents()
+        assert shell.current_page() == key and shell.rail.current() == key
+        seen.add(id(shell.pages[key]))
+    assert len(seen) == len(shell.rail.keys())
 
 
 def test_arrow_keys_move_along_the_rail_and_enter_opens(shell, qapp):
     shell.rail.item("home").setFocus()
     qapp.processEvents()
     QTest.keyClick(shell.rail.item("home"), Qt.Key.Key_Down)
-    assert _focused_item(shell) == "tools"
-    QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Down)
+    assert _focused_item(shell) == "overlay"
     QTest.keyClick(shell.rail.item("overlay"), Qt.Key.Key_Down)
+    QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Down)
     assert _focused_item(shell) == "account"            # across the gap to the bottom group
     QTest.keyClick(shell.rail.item("account"), Qt.Key.Key_Up)
-    assert _focused_item(shell) == "overlay"
+    assert _focused_item(shell) == "tools"
     # Moving focus opens nothing.
     assert shell.current_page() == "home"
-    QTest.keyClick(shell.rail.item("overlay"), Qt.Key.Key_Up)
     QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Return)
     assert shell.current_page() == "tools"
     QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Down)
-    QTest.keyClick(shell.rail.item("overlay"), Qt.Key.Key_Down)
     QTest.keyClick(shell.rail.item("account"), Qt.Key.Key_Space)
     assert shell.current_page() == "account"
 
@@ -314,16 +325,74 @@ def test_the_pages_are_built_before_the_shell_takes_them(window):
     assert window._shell.pages["login"] is window._login_view
 
 
-@pytest.mark.parametrize("key, tab_attr", [("overlay", "_overlay_tab_index"),
-                                           ("help", "_about_tab_index")])
-def test_jumps_open_tools_on_the_right_tab(window, qapp, key, tab_attr):
-    window._show_page("home")
-    window.tabs.setCurrentIndex(0)
-    window._shell.rail.item(key).click()
-    qapp.processEvents()
-    assert window._shell.current_page() == "tools"
-    assert window._shell.rail.current() == key
-    assert window.tabs.currentIndex() == getattr(window, tab_attr)
+@pytest.mark.parametrize("mode", [AppSettings.UI_MODE_ADVANCED, AppSettings.UI_MODE_SIMPLE])
+def test_overlay_and_help_are_pages_of_their_own_in_both_modes(window, qapp, mode):
+    """Overlay and Help used to open Tools on a tab, and in Simple mode all
+    three showed the Simple page (the report). Now each is its own page,
+    whatever the mode, and Game text keeps the Simple/Advanced swap."""
+    window.show()
+    try:
+        window._apply_ui_mode(mode)
+        window._shell.rail.item("overlay").click()
+        qapp.processEvents()
+        assert window._shell.current_page() == "overlay"
+        assert window.overlay_tab.isVisible()
+        assert not window.tabs.isVisible() and not window.simple_page.isVisible()
+        window._shell.rail.item("help").click()
+        qapp.processEvents()
+        assert window._shell.current_page() == "help"
+        assert window.help_page.isVisible()
+        names = [window.help_page.tabs.tabText(i) for i in range(window.help_page.tabs.count())]
+        assert names == ["Guide", "FAQ", "Log", "About", "Legal"]
+        assert window.help_page.tabs.widget(window._log_tab_index) is window.log_tab
+        window._shell.rail.item("tools").click()
+        qapp.processEvents()
+        simple = mode == AppSettings.UI_MODE_SIMPLE
+        assert window.simple_page.isVisible() == simple
+        assert window.tabs.isVisible() == (not simple)
+        # Game text no longer holds the Overlay, Log, About, FAQ or Legal tabs.
+        tabs = [window.tabs.tabText(i) for i in range(window.tabs.count())]
+        for gone in ("Overlay", "Log", "About", "FAQ", "Legal"):
+            assert gone not in tabs
+    finally:
+        window._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        window.hide()
+        qapp.processEvents()
+
+
+def test_the_mode_switch_is_in_the_game_text_header(window, qapp):
+    window.show()
+    try:
+        window._show_page("tools")
+        buttons = window._mode_buttons
+        assert buttons[AppSettings.UI_MODE_SIMPLE].text() == "Simple"
+        assert buttons[AppSettings.UI_MODE_ADVANCED].text() == "Advanced"
+        assert window._mode_switch.accessibleName() == "View mode"
+        assert buttons[AppSettings.UI_MODE_ADVANCED].isChecked()
+        buttons[AppSettings.UI_MODE_SIMPLE].click()
+        qapp.processEvents()
+        assert AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE
+        assert window.simple_page.isVisible() and window._mode_switch.isVisible()
+        assert buttons[AppSettings.UI_MODE_SIMPLE].isChecked()
+        assert not buttons[AppSettings.UI_MODE_ADVANCED].isChecked()
+        # The older ways to switch are gone.
+        assert not window.simple_page.advanced_btn.isVisibleTo(window.simple_page)
+        assert not window._action_switch_to_simple.isVisible()
+        buttons[AppSettings.UI_MODE_ADVANCED].click()
+        qapp.processEvents()
+        assert AppSettings.get_ui_mode() == AppSettings.UI_MODE_ADVANCED
+        assert window.tabs.isVisible()
+    finally:
+        window._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        window.hide()
+        qapp.processEvents()
+
+
+def test_the_toolbar_no_longer_repeats_the_rail(window):
+    for btn in (window.help_btn, window.tutorial_btn, window.sco_btn):
+        assert not btn.isVisibleTo(window.toolbar_container)
+    assert window._shell.pages["help"] is window.help_page
+    assert window._shell.pages["overlay"] is window.overlay_tab
 
 
 def test_show_page_is_idempotent(window):
@@ -396,8 +465,9 @@ def test_the_overlay_tab_has_a_home_switch(qapp, tmp_path):
     try:
         tab = OverlayTab()
         check = tab._checks["drawer_home"]
-        assert check.isChecked() and check.text() == "Home"
-        assert check.toolTip()
+        # The section table: the name in its own column, the switch beside it.
+        assert check.isChecked() and tab._section_names["drawer_home"].text() == "Home"
+        assert check.accessibleName() and check.toolTip()
     finally:
         AppSettings._backend = saved
 

@@ -31,7 +31,10 @@ def test_a_checkbox_saves_its_option(qapp, json_backend, tmp_path):
     tab = OverlayTab()
     changed = []
     tab.options_changed.connect(lambda: changed.append(True))
-    assert set(tab._checks) == set(AppSettings.SCO_OPTION_SETTING)
+    # The ASOP account switches moved to the Account page
+    # (docs/ui-redesign/06-app-layout.md).
+    moved = {AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS}
+    assert set(tab._checks) == set(AppSettings.SCO_OPTION_SETTING) - moved
     tab._checks["scan_decoder"].setChecked(False)
     assert AppSettings.get_sco_option("scan_decoder") is False
     assert AppSettings.get_sco_option("drawer") is True
@@ -474,32 +477,39 @@ def test_hotkey_box_without_a_virtual_key_uses_qt_key(qapp, json_backend, tmp_pa
 
 
 def test_options_sit_in_titled_boxes_with_rows_of_switches(qapp, json_backend, tmp_path):
-    """#523: one box per part, and the alerts and drawer sections side by
-    side with their help as tooltips."""
+    """#523: one box per part, the alerts side by side with their help as
+    tooltips; the drawer's sections one table row each (app layout), the
+    names in one column and the switches in the next."""
     from PyQt6.QtWidgets import QGroupBox
 
     tab = OverlayTab()
     boxes = tab.findChildren(QGroupBox)
-    assert [b.title() for b in boxes] == [
-        "Scan decoder", "Drawer", "Overlay tabs", "Blueprints from Game.log", "ASOP Terminal"]
-    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 3, "asop_signatures": 0,
-            "asop_blueprint_sync": 4, "asop_alerts": 4}
+    assert [b.title() for b in boxes] == ["Scan decoder", "Drawer", "Blueprints from Game.log"]
+    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 2, "asop_signatures": 0}
     for name, check in tab._checks.items():
         index = home.get(name, 0 if name.startswith("alert_") else 1)
         assert boxes[index].isAncestorOf(check), name
     assert tab._size_combo.parent() is not None and boxes[0].isAncestorOf(tab._size_combo)
-    for widget in (tab._position_combo, tab._hotkey_edit):
+    for widget in (tab._position_combo, tab._hotkey_edit, tab._tabs_box):
         assert boxes[1].isAncestorOf(widget)
-    for prefix in ("alert_", "drawer_"):
-        # An overlay tab's switch is hidden until its page is built.
-        row = [tab._checks[n] for n in tab._checks
-               if n.startswith(prefix) and not tab._checks[n].isHidden()]
-        tab.resize(1000, 900)
-        tab.show()
-        qapp.processEvents()
-        assert len({c.mapTo(tab, c.rect().topLeft()).y() for c in row}) == 1, prefix
-        assert all(c.toolTip() for c in row) and not any(n in tab._hints for n in tab._checks
-                                                         if n.startswith(prefix))
+    tab.resize(1000, 900)
+    tab.show()
+    qapp.processEvents()
+    alerts = [tab._checks[n] for n in tab._checks if n.startswith("alert_")]
+    assert len({c.mapTo(tab, c.rect().topLeft()).y() for c in alerts}) == 1
+    assert all(c.toolTip() for c in alerts) and not any(n in tab._hints for n in tab._checks
+                                                        if n.startswith("alert_"))
+    # An overlay tab's row is hidden until its page is built.
+    sections = [n for n in tab._checks if n.startswith("drawer_") and not tab._checks[n].isHidden()]
+    ys = [tab._checks[n].mapTo(tab, tab._checks[n].rect().topLeft()).y() for n in sections]
+    assert ys == sorted(ys) and len(set(ys)) == len(ys)
+    assert len({tab._checks[n].mapTo(tab, tab._checks[n].rect().topLeft()).x()
+                for n in sections}) == 1
+    assert len({tab._section_names[n].mapTo(tab, tab._section_names[n].rect().topLeft()).x()
+                for n in sections}) == 1
+    for n in sections:
+        assert tab._checks[n].toolTip() and tab._checks[n].accessibleName()
+        assert tab._section_names[n].buddy() is not None
     tab.hide()
 
 

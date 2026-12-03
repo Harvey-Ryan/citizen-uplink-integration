@@ -228,10 +228,9 @@ def test_ctrl_numbers_open_every_rail_page(window):
     window._asop_account = fx.account()
     window._show_page("tools")
     _settle()
-    want = {Qt.Key.Key_1: ("home", None), Qt.Key.Key_2: ("tools", None),
-            Qt.Key.Key_3: ("tools", window._overlay_tab_index),
-            Qt.Key.Key_4: ("account", None)}
-    for key, (page, tab) in want.items():
+    want = {Qt.Key.Key_1: "home", Qt.Key.Key_2: "overlay", Qt.Key.Key_3: "tools",
+            Qt.Key.Key_4: "account"}
+    for key, page in want.items():
         _key(window, key, Qt.KeyboardModifier.ControlModifier, f"Ctrl+{key - Qt.Key.Key_0}")
         assert window._shell.current_page() == page
         # Focus is somewhere a screen reader can name and Tab can go on from,
@@ -240,8 +239,6 @@ def test_ctrl_numbers_open_every_rail_page(window):
         focused = _focus()
         assert focused is not None and focused.focusPolicy() != Qt.FocusPolicy.NoFocus
         assert a11y.qt_name(focused, {})[0], f"focus on unnamed {_name(focused)}"
-        if tab is not None:
-            assert window.tabs.currentIndex() == tab
 
 
 def test_arrows_move_along_the_rail_and_enter_opens(window):

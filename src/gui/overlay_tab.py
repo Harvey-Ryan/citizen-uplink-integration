@@ -1,10 +1,16 @@
-"""Overlay tab: start/stop and options for the Smart Citizen Overlay (SCO).
+"""Overlay page: start/stop and options for the Smart Citizen Overlay (SCO).
+
+The rail's Overlay item shows it as a page of its own in both Simple and
+Advanced (docs/ui-redesign/06-app-layout.md). The drawer box holds one table
+of the drawer's sections: each one's name, whether it shows, and for an
+overlay tab its hotkey. The ASOP switches (blueprint upload, alerts) live on
+the Account page.
 
 The switches persist through ``AppSettings.get_/set_sco_option``, and the
 drawer position, the scan text size and the drawer hotkey through their own
 getters and setters; this tab only edits them and says so. ``MainWindow``
-owns the overlay itself and keeps the toolbar's Overlay button and this
-tab's start button in step.
+owns the overlay itself and keeps this page's start button and the rail's
+live dot in step.
 """
 from __future__ import annotations
 
@@ -14,12 +20,13 @@ from PyQt6.QtCore import QEvent, QKeyCombination, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
     QCheckBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-    QVBoxLayout, QWidget,
+    QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.theme import get_button_color, get_button_text_color, host_in_scroll_area
+from src.gui.ui.tokens import MIN_TARGET
 from src.utils import asop_tabs
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
@@ -35,6 +42,9 @@ SOUND_ALERT = ALERT_PREFIX + "sound"
 DRAWER_SECTION_INDENT = 22
 # The hotkey box's width: room for a long combination such as Ctrl+Alt+Shift+F12.
 HOTKEY_EDIT_WIDTH = 170
+# The drawer table's first two columns: a section's name, then its switch.
+SECTION_NAME_WIDTH = 150
+SECTION_SHOWN_WIDTH = 70
 # A tab hotkey refused in the setting: this, then the drawer or the tab it
 # clashes with (asop_tabs.hotkey_clash).
 CLASH_PREFIX = "clash:"
@@ -183,16 +193,12 @@ class OverlayTab(QWidget):
 
     overlay_toggled = pyqtSignal(bool)
     options_changed = pyqtSignal()
-    # The ASOP box's button: MainWindow runs the sign-in or the sign-out.
-    asop_sign_in_requested = pyqtSignal()
-    asop_sign_out_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._checks: dict[str, QCheckBox] = {}
         self._hints: dict[str, QLabel] = {}
-        self._asop_name: str | None = None
-        self._asop_busy = False
+        self._section_names: dict[str, QLabel] = {}
         self.setup_ui()
 
     def setup_ui(self):
@@ -245,7 +251,7 @@ class OverlayTab(QWidget):
         drawer = self._group(layout, "drawer_group")
         self._add_switch(drawer, AppSettings.SCO_DRAWER)
         under = self._indented(drawer)
-        under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX))
+        self._section_table(under)
         self._position_label, self._position_combo, row = self._picker_row(
             AppSettings.SCO_DRAWER_POSITIONS, AppSettings.get_sco_drawer_position(),
             AppSettings.set_sco_drawer_position)
@@ -253,24 +259,10 @@ class OverlayTab(QWidget):
         under.addLayout(self._hotkey_row())
         under.addWidget(self._hotkey_hint)
         under.addWidget(self._hotkey_problem)
-        self._overlay_tabs_group(layout)
+        self._usage_rows(under)
 
         self._add_switch(self._group(layout, "blueprint_watch_group"),
                          AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
-
-        # The ASOP account (D2): who is signed in, the button, and what the
-        # link does, each off until turned on and greyed while signed out.
-        asop = self._group(layout, "asop_group")
-        self._asop_status = QLabel()
-        self._asop_status.setWordWrap(True)
-        self._asop_btn = QPushButton()
-        self._asop_btn.clicked.connect(self._on_asop_btn)
-        row = QHBoxLayout()
-        row.addWidget(self._asop_status, 1)
-        row.addWidget(self._asop_btn)
-        asop.addLayout(row)
-        self._add_switch(asop, AppSettings.SCO_ASOP_BLUEPRINT_SYNC)
-        self._add_switch(asop, AppSettings.SCO_ASOP_ALERTS)
 
         layout.addStretch()
 
@@ -290,8 +282,16 @@ class OverlayTab(QWidget):
         for name, box in self._groups.items():
             box.setTitle(tr(f"overlay.{name}"))
         for name, check in self._checks.items():
-            check.setText(_switch_text(name))
             hint = _switch_text(name, "_hint")
+            if name in self._section_names:
+                # A drawer table row: the name is its own label, the box is
+                # named for a screen reader.
+                section = _switch_text(name)
+                self._section_names[name].setText(section)
+                check.setAccessibleName(tr("overlay.section_shown_name", section=section))
+                check.setToolTip(hint)
+                continue
+            check.setText(_switch_text(name))
             if name in self._hints:
                 self._hints[name].setText(hint)
             else:
@@ -313,31 +313,6 @@ class OverlayTab(QWidget):
         self._hotkey_hint.setText(tr("overlay.drawer_hotkey_hint"))
         self._show_hotkey_problem()
         self._retranslate_overlay_tabs()
-        self._show_asop_account()
-
-    def set_asop_account(self, name: str | None, busy: bool = False) -> None:
-        """Show who is signed in to ASOP (None: nobody), or that a sign-in
-        is running (*busy*: the button waits)."""
-        self._asop_name, self._asop_busy = name, busy
-        self._show_asop_account()
-        self._sync_enabled()
-
-    def _show_asop_account(self) -> None:
-        if self._asop_busy:
-            self._asop_status.setText(tr("overlay.asop_signing_in"))
-        elif self._asop_name is not None:
-            self._asop_status.setText(tr("overlay.asop_signed_in", name=self._asop_name or "?"))
-        else:
-            self._asop_status.setText(tr("overlay.asop_signed_out"))
-        self._asop_btn.setText(tr("overlay.asop_sign_out" if self._asop_name is not None
-                                  else "overlay.asop_sign_in"))
-        self._asop_btn.setEnabled(not self._asop_busy)
-
-    def _on_asop_btn(self) -> None:
-        if self._asop_name is not None:
-            self.asop_sign_out_requested.emit()
-        else:
-            self.asop_sign_in_requested.emit()
 
     def refresh_styles(self) -> None:
         """Re-apply the theme's button colours (MainWindow calls this after a
@@ -411,11 +386,7 @@ class OverlayTab(QWidget):
         row = QHBoxLayout()
         for name in AppSettings.SCO_OPTION_SETTING:
             if name.startswith(prefix):
-                check = self._new_switch(name)
-                # An overlay tab's switch shows once its page is built.
-                check.setVisible(asop_tabs.is_built(name[len(prefix):])
-                                 if prefix == DRAWER_SECTION_PREFIX else True)
-                row.addWidget(check)
+                row.addWidget(self._new_switch(name))
                 row.addSpacing(8)
         row.addStretch()
         return row
@@ -515,64 +486,109 @@ class OverlayTab(QWidget):
             for widget in (label, edit, set_btn):
                 widget.setEnabled(drawer_on)
             clear_btn.setEnabled(drawer_on and bool(edit.sequence()))
-        signed_in = self._asop_name is not None
-        for name in (AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS):
-            self._checks[name].setEnabled(signed_in)
-            self._hints[name].setEnabled(signed_in)
+        for name in self._section_names:
+            self._section_names[name].setEnabled(drawer_on)
 
     # ── Overlay tabs: hotkeys and usage counts (docs/overlay-tabs/spec.md) ──
 
-    def _overlay_tabs_group(self, layout: QVBoxLayout) -> None:
-        """"Tab hotkeys": one row per overlay tab (its name, the box, Set and
-        Clear), shown once the tab's page is built; and the opt-in usage
-        switch with its Export button (spec §4, §5)."""
-        self._tabs_box = QGroupBox()
+    def _section_table(self, layout: QVBoxLayout) -> None:
+        """The drawer's sections as one table (spec §4, app layout): a row per
+        section with its name, whether it shows, and for an overlay tab its
+        hotkey box, Set and Clear. An overlay tab's row shows once its page
+        is built. It replaced a row of switches and a separate "Overlay tabs"
+        box that listed the same tabs again."""
+        self._tabs_box = QWidget()
         layout.addWidget(self._tabs_box)
         box = QVBoxLayout(self._tabs_box)
-        self._tab_hotkeys_title = QLabel()
-        box.addWidget(self._tab_hotkeys_title)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(2)
+        header = QHBoxLayout()
+        self._tab_hotkeys_title = QLabel()   # the "Hotkey" column's head
+        self._section_head, self._shown_head = QLabel(), QLabel()
+        for head, width in ((self._section_head, SECTION_NAME_WIDTH),
+                            (self._shown_head, SECTION_SHOWN_WIDTH)):
+            head.setFixedWidth(width)
+        for head in (self._section_head, self._shown_head, self._tab_hotkeys_title):
+            head.setProperty("role", "secondary")
+            header.addWidget(head)
+        header.addStretch()
+        box.addLayout(header)
         self._tab_rows: dict[str, tuple[QLabel, HotkeyEdit, QPushButton, QPushButton]] = {}
         self._tab_row_widgets: dict[str, QWidget] = {}
-        for tab in asop_tabs.TAB_ORDER:
+        for name in AppSettings.SCO_OPTION_SETTING:
+            if not name.startswith(DRAWER_SECTION_PREFIX):
+                continue
+            section = name[len(DRAWER_SECTION_PREFIX):]
             row_widget = QWidget()
             row = QHBoxLayout(row_widget)
             row.setContentsMargins(0, 0, 0, 0)
-            label, edit = QLabel(), HotkeyEdit()
-            edit.setFixedWidth(HOTKEY_EDIT_WIDTH)
-            edit.set_sequence(AppSettings.get_sco_tab_hotkey(tab))
-            label.setBuddy(edit)
-            edit.recorded.connect(lambda seq, t=tab: self._on_tab_hotkey_recorded(t, seq))
-            edit.refused.connect(lambda t=tab: self.set_tab_hotkey_problem(t, HOTKEY_UNSUPPORTED))
-            set_btn, clear_btn = QPushButton(), QPushButton()
-            # "Set" puts the keyboard in the box: the next combination is the hotkey.
-            set_btn.clicked.connect(
-                lambda _=False, e=edit: e.setFocus(Qt.FocusReason.TabFocusReason))
-            clear_btn.clicked.connect(edit.clear_hotkey)
-            for widget in (label, edit, set_btn, clear_btn):
-                row.addWidget(widget)
+            label = QLabel()
+            label.setFixedWidth(SECTION_NAME_WIDTH)
+            self._section_names[name] = label
+            check = self._new_switch(name)
+            check.setFixedWidth(SECTION_SHOWN_WIDTH)
+            check.setMinimumHeight(MIN_TARGET)
+            row.addWidget(label)
+            row.addWidget(check)
+            if section in asop_tabs.TAB_ORDER:
+                row.addWidget(self._tab_hotkey_cells(section, label, row))
+                self._tab_row_widgets[section] = row_widget
+            else:
+                label.setBuddy(check)
             row.addStretch()
-            row_widget.setVisible(asop_tabs.is_built(tab))
+            row_widget.setVisible(asop_tabs.is_built(section)
+                                  if section in asop_tabs.TABS else True)
             box.addWidget(row_widget)
-            self._tab_rows[tab] = (label, edit, set_btn, clear_btn)
-            self._tab_row_widgets[tab] = row_widget
         self._tab_hotkey_hint = QLabel()
         self._tab_hotkey_hint.setProperty("role", "secondary")
         self._tab_hotkey_hint.setWordWrap(True)
         box.addWidget(self._tab_hotkey_hint)
         self._tab_hotkey_problem = QLabel()
-        self._tab_hotkey_problem.setStyleSheet(self._hotkey_problem.styleSheet())
+        self._tab_hotkey_problem.setStyleSheet(self._hotkey_problem.styleSheet()
+                                               if hasattr(self, "_hotkey_problem")
+                                               else "color: #ff9800; font-size: 11px;")
         self._tab_hotkey_problem.setWordWrap(True)
         self._tab_hotkey_problem.hide()
         box.addWidget(self._tab_hotkey_problem)
         self._tab_problems: dict[str, str] = {}
+
+    def _tab_hotkey_cells(self, tab: str, label: QLabel, row: QHBoxLayout) -> QWidget:
+        """An overlay tab's hotkey box with its Set and Clear buttons, full
+        target size (the small targets were an open spec §10 finding)."""
+        edit = HotkeyEdit()
+        edit.setFixedWidth(HOTKEY_EDIT_WIDTH)
+        edit.setMinimumHeight(MIN_TARGET)
+        edit.set_sequence(AppSettings.get_sco_tab_hotkey(tab))
+        label.setBuddy(edit)
+        edit.recorded.connect(lambda seq, t=tab: self._on_tab_hotkey_recorded(t, seq))
+        edit.refused.connect(lambda t=tab: self.set_tab_hotkey_problem(t, HOTKEY_UNSUPPORTED))
+        set_btn, clear_btn = QPushButton(), QPushButton()
+        # "Set" puts the keyboard in the box: the next combination is the hotkey.
+        set_btn.clicked.connect(
+            lambda _=False, e=edit: e.setFocus(Qt.FocusReason.TabFocusReason))
+        clear_btn.clicked.connect(edit.clear_hotkey)
+        cells = QWidget()
+        inner = QHBoxLayout(cells)
+        inner.setContentsMargins(0, 0, 0, 0)
+        for widget in (edit, set_btn, clear_btn):
+            if widget is not edit:
+                widget.setMinimumHeight(MIN_TARGET)
+                # Sized to their text, so the row does not stretch them.
+                widget.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+            inner.addWidget(widget)
+        self._tab_rows[tab] = (label, edit, set_btn, clear_btn)
+        return cells
+
+    def _usage_rows(self, layout: QVBoxLayout) -> None:
+        """The opt-in tab usage switch with its Export button (spec §4, §5)."""
         self._usage_check = QCheckBox()
         self._usage_check.setChecked(AppSettings.get_tab_usage_enabled())
         self._usage_check.toggled.connect(self._on_usage_toggled)
-        box.addWidget(self._usage_check)
+        layout.addWidget(self._usage_check)
         self._usage_hint = QLabel()
         self._usage_hint.setProperty("role", "secondary")
         self._usage_hint.setWordWrap(True)
-        box.addWidget(self._usage_hint)
+        layout.addWidget(self._usage_hint)
         self._usage_export = QPushButton()
         self._usage_export.clicked.connect(self._export_usage)
         self._usage_status = QLabel()
@@ -581,14 +597,14 @@ class OverlayTab(QWidget):
         row = QHBoxLayout()
         row.addWidget(self._usage_export)
         row.addWidget(self._usage_status, 1)
-        box.addLayout(row)
+        layout.addLayout(row)
 
     def _retranslate_overlay_tabs(self) -> None:
-        self._tabs_box.setTitle(tr("tabs.hotkeys.group"))
-        self._tab_hotkeys_title.setText(tr("tabs.hotkeys.title"))
+        self._section_head.setText(tr("overlay.sections_section"))
+        self._shown_head.setText(tr("overlay.sections_shown"))
+        self._tab_hotkeys_title.setText(tr("overlay.sections_hotkey"))
         for tab, (label, edit, set_btn, clear_btn) in self._tab_rows.items():
             name = tr(f"tabs.section.{tab}")
-            label.setText(name)
             edit.setAccessibleName(tr("tabs.hotkeys.box_name", tab=name))
             set_btn.setText(tr("tabs.hotkeys.set"))
             set_btn.setAccessibleName(tr("tabs.hotkeys.set_name", tab=name))
