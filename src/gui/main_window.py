@@ -8552,6 +8552,10 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.section_opened.connect(self._on_sco_section_opened)
             # The drawer's Home section (spec §2), fed like the window's Home.
             self._register_home_view(self._sco_overlay.drawer.home_page)
+            # The Trades tab (docs/overlay-tabs/spec.md §6 tabs/trades): read only.
+            from src.gui.tab_trades import TradesFeed
+            self._trades_feed = TradesFeed(self, self._sco_overlay.drawer.trades_page)
+            self._trades_feed.shown_changed.connect(lambda _shown: self._apply_tab_sections())
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -8602,6 +8606,7 @@ class MainWindow(QMainWindow):
             self._sync_asop_alerts()
         if hasattr(self, "_asop_events_timer"):
             self._sync_asop_events()
+        self._sync_asop_trades()
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(False)
@@ -8619,6 +8624,8 @@ class MainWindow(QMainWindow):
             return
         self._sco_overlay.set_options(
             {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
+        self._apply_tab_sections()
+        self._sync_asop_trades()
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
@@ -8722,6 +8729,7 @@ class MainWindow(QMainWindow):
             None if account is None else str(account.get("username") or ""), busy=busy)
         self._on_session_changed("busy" if busy else "")
         self._refresh_home(fetch=not busy)
+        self._sync_asop_trades()
 
     # ── Redesign seams (docs/ui-redesign/03-spec.md §8). One owner each. ──
 
@@ -9249,6 +9257,38 @@ class MainWindow(QMainWindow):
         asop_events.CLOCK.reset()
         self._sync_asop_events()
 
+    # The drawer's Trades tab (tab_trades.py) -------------------------------
+
+    def _asop_trades_wanted(self) -> bool:
+        """Signed in, the overlay running with its drawer and the Trades
+        section switched on."""
+        running = self._sco_overlay is not None and self._sco_overlay.is_running()
+        return (running and self.__dict__.get("_asop_account") is not None
+                and not self.__dict__.get("_close_committed", False)
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER)
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "trades"))
+
+    def _sync_asop_trades(self):
+        """Start or stop the Trades tab's reads (TradesFeed polls only while
+        the tab shows) and pass on a new or forgotten sign-in."""
+        feed = self.__dict__.get("_trades_feed")
+        if feed is not None:
+            feed.sync(self._asop_trades_wanted())
+
+    def _apply_tab_sections(self):
+        """The drawer's sections as the Overlay tab switches them, less an
+        overlay tab ASOP switched off on its side (404 not_enabled)."""
+        if self._sco_overlay is None:
+            return
+        from src.gui.sco_overlay import SECTION_ICONS
+        off = set()
+        feed = self.__dict__.get("_trades_feed")
+        if feed is not None and not feed.shown:
+            off.add("trades")
+        self._sco_overlay.drawer.set_sections(
+            [name for name in SECTION_ICONS if name not in off and AppSettings.get_sco_option(
+                AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
+
     # ASOP's live stream: "fetch again" ------------------------------------
 
     def _sync_asop_stream(self):
@@ -9307,6 +9347,10 @@ class MainWindow(QMainWindow):
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
         self._stop_home_for_close()
+        feed = self.__dict__.get("_trades_feed")
+        if feed is not None:
+            # A read still running is kept here, like the other ASOP workers.
+            self._asop_trades_worker = feed.stop_for_close(ASOP_FETCH_CLOSE_WAIT_MS)
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

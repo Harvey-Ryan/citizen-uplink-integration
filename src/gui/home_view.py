@@ -63,6 +63,7 @@ def _in(minutes: int) -> str:
 
 
 def ago(minutes: int) -> str:
+    """*minutes* ago in words ("just now", "20 min ago", "3 h ago", "2 d ago")."""
     if minutes < 1:
         return tr("home.time.just_now")
     if minutes < 60:
@@ -72,7 +73,7 @@ def ago(minutes: int) -> str:
     return tr("home.time.d_ago", n=minutes // (24 * 60))
 
 
-_ago = ago  # the older private name
+_ago = ago  # the name this module's own code uses
 
 
 def _for(minutes: int) -> str:

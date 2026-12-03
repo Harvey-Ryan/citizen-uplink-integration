@@ -663,6 +663,34 @@ class AsopEventsWorker(QThread):
         self.finished.emit(ASOP_OK, loaded, change_error)
 
 
+class AsopTradesWorker(QThread):
+    """The overlay's Trades tab (``asop_tabs.fetch_tab("trades")``), read
+    only. ``finished(outcome, data)`` fires once: ``asop_tabs.OK`` with the
+    parsed ``TradesTab`` (the clock learned from it), or the outcome
+    ``asop_tabs.outcome_of`` names (signed out, needs permission, not
+    enabled, offline, failed) with None."""
+
+    finished = pyqtSignal(str, object)
+
+    def __init__(self, token: str, request=None):
+        super().__init__()
+        self._token = token
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link, asop_tabs
+        request = self._request or asop_link.request_json
+        try:
+            data = asop_tabs.fetch_tab("trades", self._token, request)
+        except Exception as exc:  # noqa: BLE001 - offline is normal
+            outcome = asop_tabs.outcome_of(exc)
+            log = logger.info if hasattr(exc, "status") else logger.warning
+            log("ASOP: trades not read (%s): %s", outcome, exc)
+            self.finished.emit(outcome, None)
+            return
+        self.finished.emit(asop_tabs.OK, data)
+
+
 class AsopNoticeStreamWorker(QThread):
     """Keeps ASOP's "fetch again" stream open while the overlay runs
     (``asop_link.NoticeStream``) and emits ``notice`` for each one. A dropped

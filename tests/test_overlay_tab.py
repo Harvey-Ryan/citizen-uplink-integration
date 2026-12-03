@@ -541,7 +541,9 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
                                                   _sync_asop_signatures=lambda: None,
                                                   _schedule_asop_sync=lambda: None,
                                                   _sync_asop_alerts=lambda: None,
-                                                  _sync_asop_events=lambda: None))
+                                                  _sync_asop_events=lambda: None,
+                                                  _apply_tab_sections=lambda: None,
+                                                  _sync_asop_trades=lambda: None))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["tab_hotkeys"] == {"events": "", "loot": "", "trades": "", "jobs": ""}
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
