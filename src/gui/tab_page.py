@@ -269,8 +269,13 @@ class TabPage(QWidget):
         if self._result_slot is None:
             raise RuntimeError(f"{type(self).__name__} has no result slot (WRITES = False)")
         self.clear_result()
+        # A success names its audit ref ("Picked. Ref LP-20261203-7KQ2…"): cut
+        # in the middle when the drawer is too narrow, so the ref's distinct
+        # end stays in view; the whole line is the tooltip and accessible name.
+        elide = Qt.TextElideMode.ElideMiddle if kind == "ok" else Qt.TextElideMode.ElideRight
         row = ListRow(text, glyph=RESULT_GLYPH[kind], actionable=bool(action),
                       density=self.density, in_overlay=self.in_overlay)
+        row.primary.elide = elide
         row.setAccessibleName(f"{tr(self.RESULT_NAME_KEY)}: {text}")
         row.setProperty("result", kind)
         if action:

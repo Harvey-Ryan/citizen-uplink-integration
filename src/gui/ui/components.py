@@ -27,6 +27,9 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QSizePolicy,
+    QStyle,
+    QStyleOptionButton,
+    QStylePainter,
     QVBoxLayout,
     QWidget,
 )
@@ -56,14 +59,39 @@ def _repolish(widget: QWidget) -> None:
     widget.update()
 
 
-class _ElidedLabel(QLabel):
-    """One line of text that ends in "…" when it does not fit.
+class _CutText:
+    """For a widget whose ``_shown()`` cuts its ``text()`` to fit: the whole
+    text is its tooltip while it is shown cut. Only while visible: a hidden
+    widget has no laid-out width yet, so it never keeps a tip (one left from
+    before a language switch would show the old language)."""
 
-    ``text()`` keeps the whole text; the tooltip shows it when cut.
+    def _update_tip(self) -> None:
+        cut = self.isVisible() and self._shown() != self.text()
+        self.setToolTip(self.text() if cut else "")
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        self._update_tip()
+
+    def showEvent(self, event):  # noqa: N802
+        super().showEvent(event)
+        self._update_tip()
+
+
+class _ElidedLabel(_CutText, QLabel):
+    """One line of text that ends in "…" when it does not fit (``elide``:
+    Qt.TextElideMode, ElideRight by default).
+
+    ``text()`` keeps the whole text; the tooltip shows it when cut. It never
+    asks for more than a few characters' width, so it never sets how wide
+    its row, panel or the overlay drawer must be: a wider font (Segoe UI on
+    Windows) or a longer translation cuts the text instead.
     """
 
-    def __init__(self, text: str, role: str, parent=None):
+    def __init__(self, text: str, role: str, parent=None,
+                 elide: Qt.TextElideMode = Qt.TextElideMode.ElideRight):
         super().__init__(text, parent)
+        self.elide = elide
         self.setProperty("type", role)
         self.setWordWrap(False)
         self.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
@@ -71,15 +99,16 @@ class _ElidedLabel(QLabel):
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
         hint = super().minimumSizeHint()
-        return QSize(min(hint.width(), self.fontMetrics().horizontalAdvance("M…") * 2), hint.height())
+        least = self.fontMetrics().horizontalAdvance("M…")
+        return QSize(min(hint.width(), least), hint.height())
 
     def _shown(self) -> str:
         width = self.contentsRect().width()
-        return self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, width)
+        return self.fontMetrics().elidedText(self.text(), self.elide, width)
 
-    def resizeEvent(self, event):  # noqa: N802
-        super().resizeEvent(event)
-        self.setToolTip(self.text() if self._shown() != self.text() else "")
+    def setText(self, text: str) -> None:  # noqa: N802 (Qt's name)
+        super().setText(text)
+        self._update_tip()
 
     def paintEvent(self, event):  # noqa: N802
         rect = self.contentsRect()
@@ -87,7 +116,8 @@ class _ElidedLabel(QLabel):
         painter = QPainter(self)
         painter.setFont(self.font())
         painter.setPen(self.palette().color(self.foregroundRole()))
-        painter.drawText(rect, int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft), shown)
+        horizontal = self.alignment() & Qt.AlignmentFlag.AlignHorizontal_Mask
+        painter.drawText(rect, int(Qt.AlignmentFlag.AlignVCenter | horizontal), shown)
 
 
 # ── Focus ring ──────────────────────────────────────────────────────────────
@@ -140,7 +170,7 @@ def _paint_ring(widget: QWidget, ring: QColor, gap: Optional[QColor] = None) -> 
 
 
 # 1 ─────────────────────────────────────────────────────────────────────────
-class Button(QPushButton):
+class Button(_CutText, QPushButton):
     """variant: "primary" | "secondary" | "quiet". One primary per view."""
 
     ringColor = _colour_property("_ring")
@@ -155,18 +185,47 @@ class Button(QPushButton):
         self.setAccessibleName(text)
         self.setAutoDefault(False)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        # Its full width when there is room; less (the text cut with "…",
+        # whole in the tooltip and the accessible name) when there is not,
+        # so a long label never sets how wide the overlay drawer must be.
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         _focus(self, in_overlay)
 
     def setText(self, text: str) -> None:  # noqa: N802 (Qt's name)
         super().setText(text)
         self.setAccessibleName(text)
+        self._update_tip()
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        hint = self.sizeHint()
+        chrome = hint.width() - self.fontMetrics().horizontalAdvance(self.text())
+        least = chrome + self.fontMetrics().horizontalAdvance("M…")
+        return QSize(min(hint.width(), max(least, 0)), super().minimumSizeHint().height())
+
+    def _shown(self) -> str:
+        """The text as it fits the button's width now: whole whenever the
+        button has its natural width, cut only when the layout gave it less."""
+        hint = self.sizeHint().width()
+        if self.width() >= hint:
+            return self.text()
+        chrome = hint - self.fontMetrics().horizontalAdvance(self.text())
+        return self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight,
+                                             max(self.width() - chrome, 0))
 
     def focusInEvent(self, event):  # noqa: N802
         _note_focus_in(self, event)
         super().focusInEvent(event)
 
     def paintEvent(self, event):  # noqa: N802
-        super().paintEvent(event)
+        shown = self._shown()
+        if shown == self.text():
+            super().paintEvent(event)
+        else:
+            # QPushButton's own painting, with the cut text.
+            option = QStyleOptionButton()
+            self.initStyleOption(option)
+            option.text = shown
+            QStylePainter(self).drawControl(QStyle.ControlElement.CE_PushButton, option)
         _paint_ring(self, self.ringColor, self.ringGap)
 
 
@@ -292,6 +351,9 @@ class FreshnessLine(QLabel):
         self.setProperty("type", "caption")
         self.setProperty("stale", False)
         self.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
+        # Wraps rather than widening its panel ("Offline: showing 19:59" in
+        # a long translation, Segoe UI on Windows).
+        self.setWordWrap(True)
 
     def set_text(self, text: str, stale: bool = False) -> None:
         self.setText(f"{t.GLYPH['stale']} {text}" if stale else text)
@@ -413,7 +475,7 @@ class StateMessage(QFrame):
 
 
 # 5 ─────────────────────────────────────────────────────────────────────────
-class Badge(QLabel):
+class Badge(_CutText, QLabel):
     """Small status word. ``tone``: "neutral" | "accent" (accent only for Live;
     ListRow takes it as a ``(text, "accent")`` badge)."""
 
@@ -424,11 +486,42 @@ class Badge(QLabel):
         self.setProperty("type", "caption")
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setAccessibleName(text)
-        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        # Its whole word when there is room. In a row too narrow for every
+        # badge (a wider font, a longer translation) it is cut with "…",
+        # whole in the tooltip and the accessible name, rather than making
+        # the row, and so the overlay drawer, wider.
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+
+    def setText(self, text: str) -> None:  # noqa: N802 (Qt's name)
+        super().setText(text)
+        self._update_tip()
 
     def sizeHint(self) -> QSize:  # noqa: N802
         hint = super().sizeHint()
         return QSize(hint.width(), max(hint.height(), t.CAPTION.px + t.SM + 2))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        hint = self.sizeHint()
+        chrome = hint.width() - self.fontMetrics().horizontalAdvance(self.text())
+        least = chrome + self.fontMetrics().horizontalAdvance("M…")
+        return QSize(min(hint.width(), least), hint.height())
+
+    def _shown(self) -> str:
+        if self.width() >= self.sizeHint().width():
+            return self.text()
+        return self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight,
+                                             self.contentsRect().width())
+
+    def paintEvent(self, event):  # noqa: N802
+        shown = self._shown()
+        if shown == self.text():
+            super().paintEvent(event)
+            return
+        QFrame.paintEvent(self, event)  # the stylesheet's box and border
+        painter = QPainter(self)
+        painter.setFont(self.font())
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        painter.drawText(self.contentsRect(), int(Qt.AlignmentFlag.AlignCenter), shown)
 
 
 # 4 ─────────────────────────────────────────────────────────────────────────
@@ -489,14 +582,21 @@ class ListRow(QFrame):
         self.badges = [Badge(text, tone, self) for text, tone in pairs]
         for b in self.badges:
             lay.addWidget(b, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.meta = _label(meta, "caption", self)
-        self.meta.setWordWrap(False)
+        # Cut like the texts beside it, so it never widens the row.
+        self.meta = _ElidedLabel(meta, "caption", self)
         self.meta.setProperty("muted", True)
         self.meta.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.meta.setVisible(bool(meta))
         lay.addWidget(self.meta)
         self.setAccessibleName(", ".join(
             x for x in (primary, secondary, *(text for text, _ in pairs), meta) if x))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        # Never what sets the width of the list it is in: when even the cut
+        # texts and badges do not fit (a very wide font), the row's layout
+        # shares out less than their minimum and they are cut further,
+        # rather than the panel, and the overlay drawer, scrolling sideways.
+        return QSize(0, super().minimumSizeHint().height())
 
     def focusInEvent(self, event):  # noqa: N802
         _note_focus_in(self, event)

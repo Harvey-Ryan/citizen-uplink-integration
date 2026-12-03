@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QObject, Qt
 from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication
 
 from src.gui import tab_loot
 from src.gui import tab_page as tp
@@ -294,10 +295,22 @@ class TestResult:
     def test_a_real_ref_fits_a_compact_row(self, page):
         from src.gui.sco_overlay import DRAWER_PANEL_WIDTH
         page.show_pick_result(LootPickResult(True, audit_ref=REF))
-        label = page.result_row.primary
+        row = page.result_row
+        label = row.primary
         assert REF in label.text() and len(REF) == 25
-        width = label.fontMetrics().horizontalAdvance(label.text())
-        assert width < DRAWER_PANEL_WIDTH - 60   # room for the glyph and margins
+        # The row never asks for more than the drawer has, whatever the font
+        # (Windows' Segoe UI is wider than the Linux test font): a ref that
+        # does not fit is cut in the middle, so its unique end stays shown.
+        assert row.minimumSizeHint().width() < DRAWER_PANEL_WIDTH - 60
+        assert label.elide == Qt.TextElideMode.ElideMiddle
+        page.show()
+        QApplication.processEvents()
+        label.resize(120, label.height())
+        shown = label._shown()
+        assert shown != label.text() and "\u2026" in shown
+        assert shown.endswith(REF[-4:])
+        # The whole ref is still readable: tooltip and screen readers.
+        assert REF in label.toolTip() and REF in row.accessibleName()
 
     def test_success_shows_the_audit_ref(self, page):
         page.show_pick_result(LootPickResult(True, audit_ref=REF))

@@ -103,6 +103,58 @@ def test_tab_state_fits_the_drawer(drawer, tab, case):
         fx.reset(page)
 
 
+# Windows draws the overlay in Segoe UI, wider than the Linux test font, so
+# a minimum width that fits here can still push past the drawer there (the
+# Windows CI run that found it: loot 447 px in 306). This stand-in makes every
+# text about 35% wider; rows, badges and buttons must then cut their text
+# (whole in the tooltip and accessible name) rather than widen the drawer.
+WIDE_FONT_SCALE = 1.35
+
+
+@pytest.fixture(scope="module")
+def wide_drawer(qapp):
+    from src.gui.sco_overlay import SECTION_ICONS, BlueprintDrawer
+    from src.gui.ui import tokens as t
+
+    with pytest.MonkeyPatch.context() as patch:
+        for name, style in list(t.TYPE_SCALE.items()):
+            wider = t.TypeStyle(round(style.px * WIDE_FONT_SCALE), style.weight)
+            patch.setitem(t.TYPE_SCALE, name, wider)
+            patch.setattr(t, name.upper(), wider)
+        d = BlueprintDrawer()
+        d.set_sections(list(SECTION_ICONS))
+        d.show_docked()
+        yield d
+        d.close_drawer()
+        d.hide()
+        d.deleteLater()
+        _settle()
+
+
+def test_every_tab_state_fits_the_drawer_in_a_wider_font(wide_drawer):
+    from src.gui.ui.components import Badge, Button
+
+    too_wide, cut = [], 0
+    for tab, case in CASES:
+        page = _show(wide_drawer, tab, case)
+        try:
+            for area in page.findChildren(QScrollArea):
+                if area.widget() is not None and area.isVisibleTo(wide_drawer):
+                    if area.widget().width() > area.viewport().width():
+                        too_wide.append(f"{tab}/{case}: {area.widget().width()} px "
+                                        f"in {area.viewport().width()}")
+            for w in page.findChildren((Badge, Button)):
+                if w.isVisibleTo(wide_drawer) and w._shown() != w.text():
+                    cut += 1
+                    assert w.toolTip() == w.text() and w.text() in (w.accessibleName() or w.text())
+        finally:
+            fx.reset(page)
+    assert too_wide == []
+    # Control: the font really was too wide for some of the text, so the
+    # rule above ran on states that would have overflowed.
+    assert cut > 0
+
+
 def test_ready_states_show_badges_with_words(drawer):
     """Control: the rule above had something to check in every tab."""
     from src.gui.ui.components import Badge
