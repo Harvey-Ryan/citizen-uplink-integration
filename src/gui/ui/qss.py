@@ -76,8 +76,10 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 #uiButton[variant="quiet"] {{ background: transparent; color: {p.accent}; padding: 0 {t.MD}px; }}
 #uiButton[variant="secondary"]:hover, #uiButton[variant="quiet"]:hover,
 #uiButton[variant="secondary"]:pressed, #uiButton[variant="quiet"]:pressed {{ background: {p.surface_raised}; }}
-#uiButton[variant="primary"]:pressed {{ border-color: {p.on_accent}; }}
-#uiButton:disabled {{ background: transparent; color: {p.text_muted}; border-color: {p.border}; }}
+#uiButton[variant="primary"]:hover, #uiButton[variant="primary"]:pressed {{ border-color: {p.on_accent}; }}
+/* Disabled wins over every variant, hover and press (at least as specific, and last). */
+#uiButton:disabled, #uiButton[variant]:disabled, #uiButton[variant]:disabled:hover,
+#uiButton[variant]:disabled:pressed {{ background: transparent; color: {p.text_muted}; border-color: {p.border}; }}
 
 /* 2 NavRail: current item = 3 px accent bar on the left */
 #uiNavRail {{ background: {p.surface}; border: none; border-right: 1px solid {p.border}; }}

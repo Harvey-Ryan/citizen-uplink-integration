@@ -83,7 +83,7 @@ DRAWER_W = 340  # sco_overlay.DRAWER_PANEL_WIDTH; not imported, to keep this too
 # Fixture text, per spec §5 (the Home branch owns the real wording).
 STATE_TEXT = {
     "loading": ("Loading", "", ""),
-    "empty": ("No ops in the next 7 days", "", "Open calendar"),
+    "empty": ("No ops in the next 7 days", "", "Open ASOP"),
     "error": ("Can't reach ASOP", "Check your connection.", "Try again"),
     "stale": ("Showing older data", "Last update failed.", "Refresh"),
     "expired": ("Your session ended", "Sign in to carry on.", "Sign in"),
@@ -99,7 +99,7 @@ def _rows(density: str, in_overlay: bool) -> list[ListRow]:
         ListRow("Ironclad escort", "Fleet 919", "now", glyph=t.GLYPH["live"], badges=(("Live", "accent"),),
                 actionable=True, density=density, in_overlay=in_overlay),
         ListRow("Pyro salvage run with a long name that must cut", "Fleet 919 · Lorville gate 3",
-                "in 20 min", badges=("3/4",), actionable=True, density=density, in_overlay=in_overlay),
+                "in 20 min", glyph="", badges=("3/4",), actionable=True, density=density, in_overlay=in_overlay),
         ListRow("Quantanium haul", "won by RyanH", "98 · 2 h", badges=("You",),
                 density=density, in_overlay=in_overlay),
         ListRow("FS-9 LMG", "won by Kestrel", "71 · 1 d", badges=("Not delivered",),
@@ -113,7 +113,7 @@ def _panels(density: str, in_overlay: bool) -> list[Panel]:
     p = Panel("Events", density, in_overlay)
     p.freshness.set_age(120)
     p.show_rows(_rows(density, in_overlay))
-    p.set_footer("Open calendar")
+    p.set_footer("Open ASOP")
     out.append(p)
 
     p = Panel("Loot rolls", density, in_overlay)

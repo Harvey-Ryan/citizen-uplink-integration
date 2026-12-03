@@ -119,7 +119,7 @@ def _everything(in_overlay=False):
     rail.add_item("home", "⌂", "Home")
     rail.add_item("help", "?", "Help", bottom=True)
     panel = Panel("Events", in_overlay=in_overlay)
-    panel.set_footer("Open calendar")
+    panel.set_footer("Open ASOP")
     panel.show_rows(_rows(in_overlay=in_overlay))
     state = StateMessage(in_overlay)
     state.show_state("error", "Can't reach ASOP", "", "Try again")
@@ -243,8 +243,10 @@ def test_keyboard_focus_shows_an_accent_ring(theme, make):
 def test_primary_focus_ring_stands_off_the_fill():
     """On a filled button the ring needs its gap, or accent sits on accent."""
     b = Button("Go", "primary")
-    win = _host(b)
+    other = Button("elsewhere")
+    win = _host(b, other)
     win.activateWindow()
+    other.setFocus(Qt.FocusReason.TabFocusReason)  # so Tab really moves focus to b
     b.setFocus(Qt.FocusReason.TabFocusReason)
     QApplication.processEvents()
     img = b.grab().toImage()
@@ -525,3 +527,89 @@ def test_badge_tone_comes_from_the_caller():
     row = ListRow("Op", badges=("Live", ("En direct", "accent"), ("3/4", "neutral")))
     assert [(b.text(), b.property("tone")) for b in row.badges] == [
         ("Live", "neutral"), ("En direct", "accent"), ("3/4", "neutral")]
+
+
+# ── Integration fixes ───────────────────────────────────────────────────────
+def test_five_show_rows_in_a_row_leak_no_layout_items():
+    """show_rows after show_rows (no state between) must not pile up
+    stretches or rows in the body."""
+    panel = Panel("Loot rolls")
+    _host(panel)
+    for n in (3, 5, 1, 4, 2):
+        panel.show_rows(_rows(n))
+    _drain_deletes()
+    assert panel.body.count() == len(panel.rows) + 1  # the rows and one stretch
+    assert sum(1 for i in range(panel.body.count()) if panel.body.itemAt(i).spacerItem()) == 1
+    assert len(panel.findChildren(ListRow)) == len(panel.rows)
+
+
+@pytest.mark.parametrize("variant", ["primary", "secondary", "quiet"])
+def test_the_disabled_style_wins(variant):
+    """A disabled button is muted whatever its variant, hovered or not."""
+    pal = t.DARK
+    b = Button("Sign in", variant)
+    other = Button("x")
+    _host(b, other)
+    b.setEnabled(False)
+    for hover in (False, True):
+        b.setAttribute(Qt.WidgetAttribute.WA_UnderMouse, hover)
+        b.style().unpolish(b)
+        b.style().polish(b)
+        QApplication.processEvents()
+        img = b.grab().toImage()
+        fill = img.pixelColor(img.width() - 6, 4).name()      # inside the border
+        edge = img.pixelColor(img.width() - 1, img.height() // 2).name()
+        assert fill != pal.accent.lower() and ratio(fill, pal.accent) > 1.5, (variant, hover)
+        assert ratio(edge, pal.border) < ratio(edge, pal.accent), (variant, hover)
+        assert b.palette().color(b.foregroundRole()).name() == pal.text_muted.lower()
+
+
+def test_primary_hover_outlines_in_on_accent():
+    sheet = qss.stylesheet(t.DARK)
+    assert re.search(r'#uiButton\[variant="primary"\]:hover[^{]*\{[^}]*border-color: '
+                     + re.escape(t.DARK.on_accent), sheet)
+
+
+@pytest.mark.parametrize("reason, ring", [
+    (Qt.FocusReason.TabFocusReason, True),
+    (Qt.FocusReason.BacktabFocusReason, True),
+    (Qt.FocusReason.ShortcutFocusReason, True),
+    (Qt.FocusReason.OtherFocusReason, False),
+    (Qt.FocusReason.MouseFocusReason, False),
+])
+def test_the_ring_shows_only_for_keyboard_focus(reason, ring):
+    pal = t.DARK
+    b = Button("Secondary")
+    other = Button("elsewhere")
+    win = _host(b, other)
+    win.activateWindow()
+    other.setFocus(Qt.FocusReason.TabFocusReason)
+    QApplication.processEvents()
+    b.setFocus(reason)
+    QApplication.processEvents()
+    assert b.hasFocus()
+    assert (_accent_pixels_at_edge(b, pal.accent) >= 2) == ring
+
+
+def test_focus_coming_back_keeps_how_it_came():
+    b = Button("Secondary")
+    other = Button("x")
+    win = _host(b, other)
+    win.activateWindow()
+    other.setFocus(Qt.FocusReason.TabFocusReason)
+    b.setFocus(Qt.FocusReason.TabFocusReason)
+    QApplication.processEvents()
+    b.clearFocus()
+    b.setFocus(Qt.FocusReason.ActiveWindowFocusReason)
+    QApplication.processEvents()
+    assert _accent_pixels_at_edge(b, t.DARK.accent) >= 2
+
+
+def test_an_empty_glyph_keeps_the_column_so_rows_line_up():
+    with_glyph = ListRow("Mining op", glyph="✓")
+    empty = ListRow("Cargo run", glyph="")
+    none = ListRow("Quantanium")
+    _host(with_glyph, empty, none)
+    assert empty.glyph.isVisibleTo(empty) and not none.glyph.isVisibleTo(none)
+    assert empty.primary.x() == with_glyph.primary.x()
+    assert none.primary.x() < with_glyph.primary.x()

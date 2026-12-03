@@ -11,7 +11,8 @@ Styling comes only from ``src.gui.ui.qss``, keyed on object names and the
 ``variant``/``kind``/``density`` dynamic properties set here.
 
 The focus ring (2 px accent with a 2 px gap) is painted here, because a
-stylesheet has no outline. Its colours come from the stylesheet through
+stylesheet has no outline. It shows only for keyboard focus (Tab, Backtab
+or a shortcut), never for a click or focus set by code. Its colours come from the stylesheet through
 the ``ringColor`` and ``ringGap`` properties, so no colour is set in code.
 """
 from __future__ import annotations
@@ -101,13 +102,24 @@ def _colour_property(attr: str):
     return pyqtProperty(QColor, get, put)
 
 
+# Focus reasons that show the ring: the keyboard moved it there.
+_RING_REASONS = (Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason,
+                 Qt.FocusReason.ShortcutFocusReason)
+# Focus coming back (the window or a popup closing) keeps how it first came.
+_RETURN_REASONS = (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
+
+
 def _focus_visible(widget: QWidget) -> bool:
-    """Focus that came from the keyboard or from code, not a mouse click."""
-    return widget.hasFocus() and not getattr(widget, "_mouse_focus", False)
+    """Focus the keyboard moved here (Tab, Backtab, a shortcut), not a click
+    or code."""
+    return widget.hasFocus() and getattr(widget, "_keyboard_focus", False)
 
 
 def _note_focus_in(widget: QWidget, event) -> None:
-    widget._mouse_focus = event.reason() == Qt.FocusReason.MouseFocusReason
+    reason = event.reason()
+    if reason in _RETURN_REASONS:
+        return
+    widget._keyboard_focus = reason in _RING_REASONS
 
 
 def _paint_ring(widget: QWidget, ring: QColor, gap: Optional[QColor] = None) -> None:
@@ -422,7 +434,8 @@ class Badge(QLabel):
 # 4 ─────────────────────────────────────────────────────────────────────────
 class ListRow(QFrame):
     """primary / secondary / trailing meta / leading glyph / badges.
-    Each badge is a str (neutral) or a ``(text, tone)`` tuple.
+    Each badge is a str (neutral) or a ``(text, tone)`` tuple. ``glyph``
+    None (the default) has no glyph column; "" keeps an empty one.
     ``activated`` when clicked (or Enter while focused) if ``actionable``.
 
     Comfortable rows put the secondary text under the primary; compact rows
@@ -431,8 +444,8 @@ class ListRow(QFrame):
     activated = pyqtSignal()
     ringColor = _colour_property("_ring")
 
-    def __init__(self, primary: str, secondary: str = "", meta: str = "", glyph: str = "",
-                 badges: tuple = (), actionable: bool = False,
+    def __init__(self, primary: str, secondary: str = "", meta: str = "",
+                 glyph: Optional[str] = None, badges: tuple = (), actionable: bool = False,
                  density: str = "comfortable", in_overlay: bool = False, parent=None):
         super().__init__(parent)
         self.setObjectName("uiRow")
@@ -449,11 +462,13 @@ class ListRow(QFrame):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(t.MD, t.XS if compact else t.XS + 1, t.MD, t.XS if compact else t.XS + 1)
         lay.setSpacing(t.SM if compact else t.MD)
-        self.glyph = _label(glyph, "label", self)
+        # glyph None: no glyph column. glyph "" keeps the (empty) column, so
+        # rows with and without a glyph in one list line up.
+        self.glyph = _label(glyph or "", "label", self)
         self.glyph.setWordWrap(False)
         self.glyph.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.glyph.setFixedWidth(t.LG + t.XS)
-        self.glyph.setVisible(bool(glyph))
+        self.glyph.setVisible(glyph is not None)
         lay.addWidget(self.glyph)
         col = QHBoxLayout() if compact else QVBoxLayout()
         col.setSpacing(t.SM if compact else 0)
