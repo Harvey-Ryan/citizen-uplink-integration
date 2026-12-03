@@ -3982,5 +3982,39 @@
       "ht": "Sent {count} blueprint change(s) to ASOP.",
       "at": ""
     }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "Loading",
+      "at": ""
+    },
+    "updated_now": {
+      "ht": "Updated just now",
+      "at": ""
+    },
+    "updated_min": {
+      "ht": "Updated {n} min ago",
+      "at": ""
+    },
+    "updated_hour": {
+      "ht": "Updated {n} h ago",
+      "at": ""
+    },
+    "stale_now": {
+      "ht": "Stale: updated just now",
+      "at": ""
+    },
+    "stale_min": {
+      "ht": "Stale: updated {n} min ago",
+      "at": ""
+    },
+    "stale_hour": {
+      "ht": "Stale: updated {n} h ago",
+      "at": ""
+    },
+    "offline_showing": {
+      "ht": "Offline: showing {time}",
+      "at": ""
+    }
   }
 }
