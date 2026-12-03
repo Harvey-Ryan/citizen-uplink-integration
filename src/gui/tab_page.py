@@ -239,6 +239,7 @@ class TabPage(QWidget):
             self.panels[key] = panel
         self.open_asop = Button(tr("tabs.action.open_asop"), "quiet", in_overlay, body)
         self.open_asop.clicked.connect(lambda: self.web_url and self.open_url.emit(self.web_url))
+        self.open_asop.setProperty("onSurface", True)
         self.open_asop.hide()
         self._box.addWidget(self.open_asop, 0, Qt.AlignmentFlag.AlignLeft)
         self._box.addStretch(1)

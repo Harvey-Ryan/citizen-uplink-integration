@@ -222,3 +222,61 @@ def test_no_new_control_is_unnamed_anywhere_in_the_box(window):
                a11y.INTERACTIVE_ROLES and w["enabled"] and not w["a11y_name"]]
     assert unnamed == []
     assert isinstance(box, QWidget)
+
+
+# ── Contrast over the game (tools/ui_audit/contrast_audit.py) ───────────────
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_every_tab_state_keeps_its_contrast_over_the_game(qapp, theme):
+    """Every text, badge and glyph of every tab state, drawn over each game
+    backdrop in both themes, measures at least 4.5:1 (3:1 for large text)
+    in the rendered pixels. The drawer behind the pages is see-through, so
+    a line outside the panels (the result line, "Open on ASOP") needs the
+    panel surface under it to keep its contrast."""
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("PIL")
+    from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
+
+    from src.gui.sco_overlay import SECTION_ICONS, BlueprintDrawer
+    from tools.ui_audit import contrast_audit as ca
+    from tools.ui_audit.contrast import GAME_BACKDROPS
+
+    def pixels(d, backdrop):
+        pix = QPixmap(d.size())
+        pix.fill(QColor(GAME_BACKDROPS[backdrop]))
+        painter = QPainter(pix)
+        d.render(painter)
+        painter.end()
+        img = pix.toImage().convertToFormat(QImage.Format.Format_RGB888)
+        ptr = img.constBits()
+        ptr.setsize(img.sizeInBytes())
+        rows = np.frombuffer(ptr, np.uint8).reshape(img.height(), img.bytesPerLine())
+        return rows[:, :img.width() * 3].reshape(img.height(), img.width(), 3).copy()
+
+    failures, measured = [], 0
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(AppSettings, "get_theme", staticmethod(lambda: theme))
+        d = BlueprintDrawer()
+        d.set_sections(list(SECTION_ICONS))
+        d.show_docked()
+        try:
+            for tab, case in CASES:
+                page = _show(d, tab, case)
+                try:
+                    widgets, _ = a11y.snapshot(d, [page], "overlay", "overlay-chrome")
+                    widgets = [w for w in widgets if w["area"] == "overlay"]
+                    for backdrop in GAME_BACKDROPS:
+                        rows, _ = ca.audit_capture({"widgets": widgets}, None, 1.0,
+                                                   img=pixels(d, backdrop))
+                        measured += len(rows)
+                        failures += [f"{tab}/{case}/{backdrop}: {r['widget']} {r['fg']} on "
+                                     f"{r['bg']} = {r['ratio']}" for r in rows if not r["pass"]]
+                finally:
+                    fx.reset(page)
+        finally:
+            d.close_drawer()
+            d.hide()
+            d.deleteLater()
+    assert measured > 500
+    assert failures == []
