@@ -101,9 +101,8 @@ class TabSpec:
     stale_after_s: int        # spec §4 stale thresholds
     parser: str               # name of this module's parser for the answer
     # Server switch on /me ``access[].modules`` that hides a server from the
-    # tab (None: no switch, as Trades). Only events and loot are read by
-    # asop_home.parse_me today, so for "jobs" the server's own hiddenGuilds
-    # counts the servers it left out.
+    # tab (None: no switch, as Trades). ``asop_home.ServerAccess`` reads
+    # events, loot, jobs and market (a missing one reads as on).
     module: Optional[str]
     # Whether the tab has a locked state (T1/T2). Trades has none: buyer or
     # seller only, signed in, no role or module check.
@@ -273,7 +272,7 @@ def _locked_servers(spec: TabSpec, access) -> tuple[tuple, int]:
     """(servers with the module on whose tier is below viewer, servers
     hidden by the module switch) for a lockable tab."""
     servers = access.servers
-    if spec.module in ("events", "loot"):
+    if spec.module in ("events", "loot", "jobs"):
         on = [s for s in servers if s.module_on(spec.module)]
     else:
         on = list(servers)

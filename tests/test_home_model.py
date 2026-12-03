@@ -57,6 +57,14 @@ class TestParsing:
         assert a.servers[0].events and not a.servers[0].loot
         assert a.servers[0].name == "2"  # no name: the id stands in
 
+    def test_me_reads_jobs_and_market_switches(self):
+        data = {"access": [{"guildId": "1", "tier": "viewer",
+                            "modules": {"jobs": False, "market": False}},
+                           {"guildId": "2", "tier": "viewer"}]}
+        a, b = h.parse_me(data).servers
+        assert not a.jobs and not a.market and a.events and a.loot
+        assert b.jobs and b.market  # an older ASOP sends neither: on
+
     def test_me_not_an_answer(self):
         assert h.parse_me(None) is None and h.parse_me([]) is None
         assert h.parse_me({}).servers == ()

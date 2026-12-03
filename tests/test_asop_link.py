@@ -89,6 +89,20 @@ class TestRequest:
         assert req.get_header("Authorization") == f"Bearer {TOKEN}"
         assert json.loads(req.data) == {"a": 1}
 
+    def test_extra_headers_are_sent_but_never_replace_the_apps_own(self):
+        seen = []
+        request_json(
+            "POST",
+            "/guilds/1/jobs/2/take",
+            token=TOKEN,
+            body={},
+            headers={"Idempotency-Key": "abcd-1234-efgh", "Authorization": "Bearer other"},
+            opener=_opener(seen=seen),
+        )
+        req = seen[0]
+        assert req.get_header("Idempotency-key") == "abcd-1234-efgh"
+        assert req.get_header("Authorization") == f"Bearer {TOKEN}"
+
     def test_401_is_signed_out_with_asops_message(self):
         with pytest.raises(AsopSignedOut) as e:
             request_json(

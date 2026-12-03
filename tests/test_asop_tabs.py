@@ -220,6 +220,14 @@ class TestPanelState:
                               rows=[1], now=NOW)
         assert s.kind == h.STALE and s.offline
 
+    def test_jobs_off_everywhere_hides_the_servers(self):
+        data = json.loads((HOME / "me_t5.json").read_text())
+        for server in data["access"]:
+            server.setdefault("modules", {})["jobs"] = False
+        s = t.tab_panel_state("jobs", account=ACCOUNT, access=h.parse_me(data),
+                              fetch=t.TabFetch(data="d", loaded_at=NOW), rows=[], now=NOW)
+        assert s.kind == h.EMPTY and s.hidden == len(data["access"])
+
     def test_trades_is_never_locked(self):
         s = t.tab_panel_state("trades", account=ACCOUNT, access=access("t1"),
                               fetch=t.TabFetch(data="d", loaded_at=NOW), rows=[], now=NOW)
