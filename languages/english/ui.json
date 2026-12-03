@@ -105,6 +105,230 @@
     "overlay": {
       "ht": "Overlay",
       "at": ""
+    },
+    "section": {
+      "events": {
+        "ht": "Events",
+        "at": ""
+      },
+      "loot": {
+        "ht": "Loot",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Trades",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Jobs",
+        "at": ""
+      }
+    },
+    "drawer": {
+      "loot": {
+        "ht": "Loot",
+        "at": ""
+      },
+      "loot_hint": {
+        "ht": "Your turn to pick, your wins and the last op's loot, from ASOP.",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Trades",
+        "at": ""
+      },
+      "trades_hint": {
+        "ht": "Requests on your listings and the trades you asked for, from ASOP.",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Jobs",
+        "at": ""
+      },
+      "jobs_hint": {
+        "ht": "Open jobs you can take, your jobs and the jobs you crew, from ASOP.",
+        "at": ""
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "Sign in to ASOP to see this",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Your session ended",
+        "at": ""
+      },
+      "expired_body": {
+        "ht": "Sign in again to carry on.",
+        "at": ""
+      },
+      "outsider": {
+        "ht": "None of your Discord servers use ASOP yet.",
+        "at": ""
+      },
+      "locked": {
+        "ht": "{server} shows this to its {role} role",
+        "at": ""
+      },
+      "discord_busy": {
+        "ht": "Discord is busy: your servers could not be listed",
+        "at": ""
+      },
+      "error": {
+        "ht": "Can't reach ASOP",
+        "at": ""
+      },
+      "empty": {
+        "ht": "Nothing here right now",
+        "at": ""
+      }
+    },
+    "needs_scope": {
+      "events": {
+        "ht": "Sign in again to show events",
+        "at": ""
+      },
+      "loot": {
+        "ht": "Sign in again to show loot",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Sign in again to show trades",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Sign in again to show jobs",
+        "at": ""
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "viewer",
+        "at": ""
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "Sign in",
+        "at": ""
+      },
+      "sign_in_again": {
+        "ht": "Sign in again",
+        "at": ""
+      },
+      "retry": {
+        "ht": "Try again",
+        "at": ""
+      },
+      "refresh": {
+        "ht": "Refresh",
+        "at": ""
+      },
+      "open_asop": {
+        "ht": "Open on ASOP",
+        "at": ""
+      },
+      "open_server": {
+        "ht": "Open server on ASOP",
+        "at": ""
+      }
+    },
+    "more": {
+      "ht": "+{n} more",
+      "at": ""
+    },
+    "note": {
+      "locked": {
+        "ht": "Servers hidden, they need a role: {n}",
+        "at": ""
+      },
+      "hidden": {
+        "ht": "Servers hidden: {n}",
+        "at": ""
+      },
+      "servers_unavailable": {
+        "ht": "Discord did not list all your servers",
+        "at": ""
+      }
+    },
+    "confirm": {
+      "confirm": {
+        "ht": "Confirm",
+        "at": ""
+      },
+      "cancel": {
+        "ht": "Cancel",
+        "at": ""
+      }
+    },
+    "hotkeys": {
+      "group": {
+        "ht": "Overlay tabs",
+        "at": ""
+      },
+      "title": {
+        "ht": "Tab hotkeys",
+        "at": ""
+      },
+      "hint": {
+        "ht": "Each tab can have its own hotkey: it opens the drawer on that tab, and closes it when that tab is open. Pick a chord without an F key, such as Ctrl+Shift+L. Ctrl+Alt with a digit types @ or # on many keyboards, so avoid it.",
+        "at": ""
+      },
+      "set": {
+        "ht": "Set",
+        "at": ""
+      },
+      "clear": {
+        "ht": "Clear",
+        "at": ""
+      },
+      "box_name": {
+        "ht": "{tab} tab hotkey",
+        "at": ""
+      },
+      "set_name": {
+        "ht": "Set the {tab} tab hotkey",
+        "at": ""
+      },
+      "clear_name": {
+        "ht": "Clear the {tab} tab hotkey",
+        "at": ""
+      },
+      "clash_drawer": {
+        "ht": "The drawer hotkey already uses this. Pick another.",
+        "at": ""
+      },
+      "clash_tab": {
+        "ht": "The {tab} tab already uses this. Pick another.",
+        "at": ""
+      },
+      "clash": {
+        "ht": "Another hotkey uses this, so it is not in use.",
+        "at": ""
+      }
+    },
+    "usage": {
+      "switch": {
+        "ht": "Count how I use the overlay tabs (stays on this PC)",
+        "at": ""
+      },
+      "hint": {
+        "ht": "Writes which tabs you open and how, and when you leave the game, to tab_usage.jsonl in the logs folder. No names or ids, and nothing is sent.",
+        "at": ""
+      },
+      "export": {
+        "ht": "Export usage summary",
+        "at": ""
+      },
+      "exported": {
+        "ht": "Saved {n} days to {path}",
+        "at": ""
+      },
+      "export_failed": {
+        "ht": "Could not save the summary. See the log.",
+        "at": ""
+      }
     }
   },
   "toolbar": {
