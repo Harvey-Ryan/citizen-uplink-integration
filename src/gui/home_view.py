@@ -123,6 +123,7 @@ class HomeView(QWidget):
         self._scroll.setFrameShape(QFrame.Shape.NoFrame)
         self._scroll.setWidgetResizable(True)
         self._scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._scroll.setAccessibleName(tr("shell.home"))
         self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._scroll.viewport().setAutoFillBackground(False)
         outer.addWidget(self._scroll)
@@ -193,6 +194,11 @@ class HomeView(QWidget):
                       if w.focusPolicy() != Qt.FocusPolicy.NoFocus]
         for before, after in zip(chain, chain[1:]):
             QWidget.setTabOrder(before, after)
+        # With nothing to Tab to (every panel loading), the scroll area takes
+        # focus itself, so the arrow keys can still scroll a stacked Home.
+        reachable = any(w.isVisibleTo(self) for w in chain)
+        self._scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus if reachable
+                                    else Qt.FocusPolicy.StrongFocus)
 
     def retranslate_ui(self) -> None:
         for name, panel in self.panels.items():
