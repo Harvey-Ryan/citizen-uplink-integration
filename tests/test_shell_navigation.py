@@ -271,6 +271,7 @@ def test_the_overlay_state_reaches_the_rail(window, monkeypatch):
 
 
 def test_simple_and_advanced_modes_still_swap_inside_tools(window, qapp):
+    window.show()
     window._show_page("tools")
     window._apply_ui_mode(AppSettings.UI_MODE_SIMPLE)
     qapp.processEvents()
