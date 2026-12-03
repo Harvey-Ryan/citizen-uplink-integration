@@ -157,6 +157,21 @@ class AppShell(QWidget):
         for sc in self._shortcuts:
             sc.setEnabled(not on_login)
         self.rail.set_current("" if on_login else (rail_key or key))
+        self._keep_focus_named()
+
+    def _keep_focus_named(self) -> None:
+        """When the page that held focus is swapped out, Qt hands focus to
+        the new page, and to its unnamed frame when nothing inside can take
+        it. Give it to the current rail item instead, so a screen reader
+        says where the user is and Tab goes on from there."""
+        from PyQt6.QtWidgets import QApplication
+        focused = QApplication.focusWidget()
+        if focused is None or focused not in self._frames.values():
+            return
+        current = self.rail.current()
+        item = self.rail.item(current) if current else None
+        if item is not None and item.isVisible():
+            item.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def route(self, key: str) -> None:
         """The default router: a page shows itself, a jump shows Tools."""
