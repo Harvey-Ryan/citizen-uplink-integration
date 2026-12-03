@@ -769,11 +769,17 @@ class AppSettings:
         SCO_ALERT_PREFIX + "bigger": ("sco/alert_bigger", False),
         SCO_ALERT_PREFIX + "sound":  ("sco/alert_sound", False),
         SCO_DRAWER:               ("sco/drawer", True),
+        # In SECTION_ICONS' order (docs/overlay-tabs/spec.md §4). The
+        # overlay tabs' switches (loot, trades, jobs) show only once their
+        # page is built (asop_tabs.TabSpec.built).
         SCO_DRAWER_SECTION_PREFIX + "home":       ("sco/drawer_home", True),
+        SCO_DRAWER_SECTION_PREFIX + "events":     ("sco/drawer_events", True),
+        SCO_DRAWER_SECTION_PREFIX + "loot":       ("sco/drawer_loot", True),
+        SCO_DRAWER_SECTION_PREFIX + "trades":     ("sco/drawer_trades", True),
+        SCO_DRAWER_SECTION_PREFIX + "jobs":       ("sco/drawer_jobs", True),
         SCO_DRAWER_SECTION_PREFIX + "blueprints": ("sco/drawer_blueprints", True),
         SCO_DRAWER_SECTION_PREFIX + "minerals":   ("sco/drawer_minerals", True),
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
-        SCO_DRAWER_SECTION_PREFIX + "events":     ("sco/drawer_events", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
         SCO_ASOP_SIGNATURES:      ("sco/asop_signatures", False),
         SCO_ASOP_BLUEPRINT_SYNC:  ("asop/blueprint_sync", False),
@@ -791,6 +797,13 @@ class AppSettings:
     # The key combination that opens and closes the SCO drawer from the game
     # (#523), as QKeySequence portable text ("Ctrl+Shift+O"); empty for none.
     SCO_DRAWER_HOTKEY = "sco/drawer_hotkey"
+    # Each overlay tab's own hotkey (docs/overlay-tabs/spec.md §4), as
+    # SCO_TAB_HOTKEY_PREFIX + its asop_tabs.TAB_ORDER name; same text as the
+    # drawer hotkey, "" (the default) for none.
+    SCO_TAB_HOTKEY_PREFIX = "sco/tab_hotkey/"
+    # Count how the overlay tabs are used, in logs/tab_usage.jsonl on this PC
+    # only (spec §5, tab_usage.py). Off by default.
+    SCO_TAB_USAGE = "sco/tab_usage"
     # How big the signature label's text is (#523).
     SCO_LABEL_SIZE = "sco/label_size"
     SCO_LABEL_SIZES = ("small", "medium", "large", "extra_large")
@@ -1751,6 +1764,33 @@ class AppSettings:
     @staticmethod
     def set_sco_drawer_hotkey(sequence: str) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_DRAWER_HOTKEY, sequence or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tab_hotkey(tab: str) -> str:
+        """Overlay tab *tab*'s hotkey (QKeySequence portable text), "" for none."""
+        return str(AppSettings.settings().value(
+            AppSettings.SCO_TAB_HOTKEY_PREFIX + tab, "") or "")
+
+    @staticmethod
+    def set_sco_tab_hotkey(tab: str, sequence: str) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TAB_HOTKEY_PREFIX + tab, sequence or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tab_hotkeys() -> dict:
+        """Every overlay tab's hotkey, by tab name (``asop_tabs.TAB_ORDER``)."""
+        from src.utils.asop_tabs import TAB_ORDER
+        return {tab: AppSettings.get_sco_tab_hotkey(tab) for tab in TAB_ORDER}
+
+    @staticmethod
+    def get_tab_usage_enabled() -> bool:
+        """Whether overlay tab use is counted on this PC (spec §5). Off by default."""
+        return bool(AppSettings.settings().value(AppSettings.SCO_TAB_USAGE, False, type=bool))
+
+    @staticmethod
+    def set_tab_usage_enabled(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TAB_USAGE, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -4038,7 +4078,10 @@ class AppSettings:
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",
+            AppSettings.SCO_TAB_USAGE: False,
         }
+        from src.utils.asop_tabs import TAB_ORDER
+        defaults.update({AppSettings.SCO_TAB_HOTKEY_PREFIX + tab: "" for tab in TAB_ORDER})
         # Composed from the same maps the getters read, so these can't drift.
         defaults.update({
             key: AppSettings.MISSION_HEADER_DEFAULTS[name]

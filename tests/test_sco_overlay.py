@@ -21,7 +21,7 @@ from src.gui.sco_overlay import (
     SAVE_SAMPLES_ENV, SCAN_REGION, SECTION_ICONS, WS_EX_TRANSPARENT, BlueprintDrawer,
     OverlayColors, SectionTabBar, drawer_edge, ScoOverlay, device_end, format_matches,
     game_in_front, hud_signature_reader, monitor_at, native_work_area, pointer_hidden,
-    qt_round, scan_region_rect, set_click_through, within_device_pixels,
+    qt_round, scan_region_rect, section_available, set_click_through, within_device_pixels,
 )
 from src.utils.blueprint_meta import BlueprintItem
 from src.utils.mining_catalog import CraftingIndex, MineralInfo
@@ -176,7 +176,8 @@ def test_a_tab_opens_its_own_section(qapp):
 
 
 # The tabs by position: the bar's geometry is about places, not sections.
-TAB = list(SECTION_ICONS)
+# An overlay tab whose page is not built yet has no tab (asop_tabs.TabSpec.built).
+TAB = [name for name in SECTION_ICONS if section_available(name)]
 
 
 def _tab_centre(bar, index):
@@ -190,9 +191,9 @@ def test_tabs_overlap_and_the_open_one_is_in_front(qapp):
     from PyQt6.QtCore import QPointF
 
     bar = SectionTabBar()
-    n = len(SECTION_ICONS)
+    n = len(TAB)
     assert bar.height() == n * DRAWER_HANDLE_HEIGHT - (n - 1) * DRAWER_HANDLE_OVERLAP
-    for i, name in enumerate(SECTION_ICONS):
+    for i, name in enumerate(TAB):
         assert bar.tab_at(_tab_centre(bar, i)) == name
     # Along the edge, where Blueprints' and Minerals' tall sides overlap, the
     # later tab is in front until Blueprints opens.
@@ -221,7 +222,7 @@ def test_a_click_on_a_tab_opens_its_section(qapp):
 def test_tabs_run_along_each_edge(qapp, edge):
     bar = SectionTabBar()
     bar.set_edge(edge)
-    n = len(SECTION_ICONS)
+    n = len(TAB)
     length = n * DRAWER_HANDLE_HEIGHT - (n - 1) * DRAWER_HANDLE_OVERLAP
     sideways = edge in ("left", "right")
     assert (bar.width(), bar.height()) == (
@@ -748,7 +749,8 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    assert overlay.drawer._handle.sections == ["home", "blueprints", "crafting", "events"]
+    # Spec order (docs/overlay-tabs/spec.md §4): Events follows Home.
+    assert overlay.drawer._handle.sections == ["home", "events", "blueprints", "crafting"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()

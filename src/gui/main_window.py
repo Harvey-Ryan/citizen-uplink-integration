@@ -8544,6 +8544,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay.decoder_failed.connect(
                 lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            self._sco_overlay.tab_hotkey_problem.connect(self.overlay_tab.set_tab_hotkey_problem)
             events_page = self._sco_overlay.drawer.events_page
             events_page.change_requested.connect(self._on_asop_event_change)
             events_page.refresh_requested.connect(lambda: self._fetch_asop_events())
@@ -8622,6 +8623,8 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
+        self._sco_overlay.set_tab_hotkeys(AppSettings.get_sco_tab_hotkeys())
+        self._sync_tab_usage()
         self._sync_asop_signatures()
         if not self._sco_overlay.is_running():
             return
@@ -8630,6 +8633,19 @@ class MainWindow(QMainWindow):
                 self._start_sco_log_watcher()
         else:
             self._stop_sco_log_watcher()
+
+    def _sync_tab_usage(self):
+        """Count overlay tab use in logs/tab_usage.jsonl while the Overlay
+        tab's switch is on (docs/overlay-tabs/spec.md §5); nothing is sent."""
+        overlay = self._sco_overlay
+        if not AppSettings.get_tab_usage_enabled():
+            overlay.set_usage(None)
+            return
+        if overlay.usage is None:
+            from src.gui.sco_overlay import game_in_front
+            from src.utils.tab_usage import FILE_NAME, TabUsage
+            overlay.set_usage(TabUsage(AppSettings.get_logs_dir() / FILE_NAME,
+                                       game_foreground=game_in_front))
 
     def _sync_asop_signatures(self):
         """Decode with ASOP's live signature list while its switch is on (D6).
