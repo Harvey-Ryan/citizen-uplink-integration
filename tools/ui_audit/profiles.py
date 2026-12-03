@@ -5,6 +5,7 @@ at (Windows' own recommended scale for that size on a typical monitor). The
 offscreen platform takes the LOGICAL size and the device pixel ratio.
 """
 import json
+import os
 import pathlib
 import tempfile
 
@@ -31,4 +32,17 @@ def qpa_for(name: str) -> str:
     }
     path = pathlib.Path(tempfile.gettempdir()) / f"qpa-{name}.json"
     path.write_text(json.dumps(cfg))
+    # Qt splits the platform string on ':', so a Windows drive letter
+    # ("D:\\...") would cut the path short. Hand Qt a path with no colon:
+    # relative to the working folder when it is on the same drive, else a
+    # copy of the file in the working folder.
+    if os.name == "nt":
+        try:
+            path = pathlib.Path(os.path.relpath(path))
+        except ValueError:  # another drive
+            local = pathlib.Path(".qpa") / path.name
+            local.parent.mkdir(exist_ok=True)
+            local.write_text(json.dumps(cfg))
+            path = local
+        path = path.as_posix()
     return f"offscreen:configfile={path}"

@@ -18,4 +18,8 @@ for name in PROFILES:
                        capture_output=True, text=True, timeout=600)
     print(r.stdout.strip() or r.stderr[-2000:])
     if r.returncode:
-        sys.exit(r.returncode)
+        print(f"{script} {name} failed with exit code {r.returncode}", file=sys.stderr)
+        print(r.stderr[-4000:], file=sys.stderr)
+        sys.exit(r.returncode or 1)
+    if not r.stdout.strip():
+        sys.exit(f"{script} {name} wrote nothing; see its output above")

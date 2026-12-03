@@ -86,3 +86,4 @@ src/utils/_build_info.py
 *-RELEASE_NOTES.md
 
 /scratch/
+.qpa/

@@ -118,6 +118,7 @@ jobs:
         run: pip install -r requirements-dev.txt numpy pillow
 
       - name: Capture the redesign at each profile
+        shell: bash  # stops at the first failing command (pwsh runs on)
         run: |
           python tools/ui_audit/run_capture.py ui-evidence-windows/after capture_redesign.py
           python tools/ui_audit/contrast_audit.py ui-evidence-windows/after ui-evidence-windows/reports --label windows
