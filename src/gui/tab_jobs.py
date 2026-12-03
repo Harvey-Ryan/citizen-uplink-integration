@@ -48,14 +48,9 @@ from src.utils.i18n import tr
 logger = logging.getLogger(__name__)
 
 TAB = "jobs"
-# How long a result line ("Taken. Ref 7KQ2") stays.
-RESULT_MS = 8_000
 # The feed's tick while a JobsPage shows (asop_tabs.tab_due decides reads).
 TICK_MS = 5_000
 CLOSE_WAIT_MS = 22_000
-# The result line's glyph: plain text, never colour alone (redesign §5).
-RESULT_GLYPH = {"ok": t.GLYPH["ok"], "refused": t.GLYPH["error"], "sending": t.GLYPH["loading"],
-                "needs_scope": t.GLYPH["needs_scope"]}
 # Row action keys: "<kind>:<guild id>/<job id>".
 ROW_TAKE, ROW_LEAVE, ROW_OPEN = at.JOB_TAKE + ":", at.JOB_LEAVE + ":", "open:"
 
@@ -75,6 +70,7 @@ class JobsPage(tp.TabPage):
     and only from a confirmed ConfirmRow; ``write_done`` shows the result."""
 
     write_requested = pyqtSignal(str, str, str, str)
+    WRITES = True
 
     def __init__(self, density: str = "compact", in_overlay: bool = True, parent=None):
         super().__init__(TAB, [(k, tr(f"tab_jobs.panel.{k}")) for k in at.JOBS_PANELS],
@@ -87,12 +83,7 @@ class JobsPage(tp.TabPage):
         self.can_write = True
         self.busy = False          # a write is out
         self.last_key = ""         # the last write's Idempotency-Key (tests)
-        self.result_row: Optional[ListRow] = None
-        self.result_kind = ""
         self.scope_row: Optional[ListRow] = None
-        self._result_timer = QTimer(self)
-        self._result_timer.setSingleShot(True)
-        self._result_timer.timeout.connect(self.clear_result)
         self.action_requested.connect(self._on_action)
         self.write_confirmed.connect(self._on_confirmed)
 
@@ -165,7 +156,7 @@ class JobsPage(tp.TabPage):
         row.setProperty("result", "needs_scope")
         row.activated.connect(lambda: self.action_requested.emit(
             self.first_panel(), tp.ACT_SIGN_IN_AGAIN))
-        self._box.insertWidget(1 if self.result_row is not None else 0, row)
+        self._box.insertWidget(self.top_index(), row)
         row.show()
         self.scope_row = row
 
@@ -213,7 +204,7 @@ class JobsPage(tp.TabPage):
         action, job = payload
         self.busy = True
         self.last_key = at.new_idempotency_key()  # fresh for every confirm
-        self.show_result("sending", tr("tab_jobs.sending"), timeout=False)
+        self.show_result("sending", tr("tab_jobs.sending"), timed=False)
         self.write_requested.emit(action, job.guild_id, job.id, self.last_key)
 
     def write_done(self, action: str, ok: bool, detail: str, text: str = "") -> None:
@@ -238,31 +229,6 @@ class JobsPage(tp.TabPage):
             return
         word = detail if detail in at.JOB_REFUSALS.values() or detail == "offline" else "failed"
         self.show_result("refused", tr(f"tab_jobs.refused.{word}"))
-
-    # ── The result line ──────────────────────────────────────────────────
-
-    def show_result(self, kind: str, text: str, action: str = "", timeout: bool = True) -> None:
-        """One line at the top of the page: its glyph and words, and when
-        *action* is set a click sends it (``ACT_SIGN_IN_AGAIN``)."""
-        self.clear_result()
-        row = ListRow(text, glyph=RESULT_GLYPH[kind], actionable=bool(action),
-                      density=self.density, in_overlay=self.in_overlay)
-        row.setProperty("result", kind)
-        if action:
-            row.activated.connect(lambda a=action: self.action_requested.emit(
-                self.first_panel(), a))
-        self._box.insertWidget(0, row)
-        row.show()
-        self.result_row, self.result_kind = row, kind
-        if timeout:
-            self._result_timer.start(RESULT_MS)
-
-    def clear_result(self) -> None:
-        self._result_timer.stop()
-        row, self.result_row, self.result_kind = self.result_row, None, ""
-        if row is not None:
-            row.hide()
-            row.deleteLater()
 
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         # A confirm row never outlives the tab showing it.
@@ -581,4 +547,4 @@ def _dashboard_url() -> str:
     return DASHBOARD_URL
 
 
-__all__ = ["JobsFeed", "JobsPage", "RESULT_MS", "TICK_MS", "kind_glyph"]
+__all__ = ["JobsFeed", "JobsPage", "TICK_MS", "kind_glyph"]

@@ -180,3 +180,67 @@ def test_built_only_from_components_with_no_raw_colours_or_sizes():
     assert not re.search(r"\d+\s*px", src)
     assert "setStyleSheet" not in src and "QColor(" not in src
     assert "from src.gui.ui.components import" in src
+
+
+class _WritingPage(tp.TabPage):
+    WRITES = True
+
+
+@pytest.fixture
+def writing(qapp):
+    p = _WritingPage("jobs", [("open", "Open jobs"), ("posted", "Your jobs")])
+    p.resize(360, 600)
+    p.show()
+    QApplication.processEvents()
+    yield p
+    p.close()
+
+
+class TestResultSlot:
+    """One result line for the tabs that write (Loot, Jobs), in a slot that
+    keeps its height, so the rows below never move under the cursor."""
+
+    def test_a_read_only_tab_has_no_slot(self, page):
+        assert page._result_slot is None and page.top_index() == 0
+        with pytest.raises(RuntimeError):
+            page.show_result("ok", "Taken")
+
+    def test_the_rows_below_stay_put(self, writing):
+        writing.show_panel("open", state(h.READY), [tp.RowSpec("Haul to Area18")])
+        QApplication.processEvents()
+        panel = writing.panels["open"]
+        before = panel.mapTo(writing, panel.rect().topLeft())
+        writing.show_result("sending", "Sending…", timed=False)
+        QApplication.processEvents()
+        assert panel.mapTo(writing, panel.rect().topLeft()) == before
+        writing.show_result("ok", "Taken. Ref 7KQ2")
+        QApplication.processEvents()
+        assert panel.mapTo(writing, panel.rect().topLeft()) == before
+        writing.clear_result()
+        QApplication.processEvents()
+        assert panel.mapTo(writing, panel.rect().topLeft()) == before
+
+    def test_one_line_at_a_time_with_its_glyph_and_name(self, writing):
+        writing.show_result("sending", "Sending…", timed=False)
+        assert not writing._result_timer.isActive()
+        writing.show_result("refused", "That job is full.")
+        rows = writing._result_slot.findChildren(type(writing.result_row))
+        assert [r for r in rows if r.isVisibleTo(writing)] == [writing.result_row]
+        assert writing.result_kind == "refused"
+        assert writing.result_row.glyph.text() == tp.RESULT_GLYPH["refused"]
+        assert writing.result_row.accessibleName() == f"{tr('tabs.result_name')}: That job is full."
+        assert writing._result_timer.interval() == tp.RESULT_MS == 8_000
+
+    def test_the_line_lapses(self, writing):
+        writing.show_result("ok", "Taken. Ref 7KQ2")
+        writing._result_timer.timeout.emit()
+        assert writing.result_row is None and writing.result_kind == ""
+
+    def test_an_action_line_sends_its_action(self, writing):
+        got = capture(writing.action_requested)
+        writing.show_result("needs_scope", "Sign in again", tp.ACT_SIGN_IN_AGAIN)
+        writing.result_row.activated.emit()
+        assert got == [("open", tp.ACT_SIGN_IN_AGAIN)]
+
+    def test_lines_above_the_panels_go_below_the_slot(self, writing):
+        assert writing.top_index() == writing._box.indexOf(writing._result_slot) + 1

@@ -15,6 +15,7 @@ from PyQt6.QtCore import QObject, Qt
 from PyQt6.QtTest import QTest
 
 from src.gui import tab_loot
+from src.gui import tab_page as tp
 from src.gui.tab_loot import LootFeed, LootPage, LootView
 from src.gui.tab_page import ACT_SIGN_IN_AGAIN, CONFIRM_LAPSE_MS
 from src.utils import asop_tabs
@@ -301,16 +302,16 @@ class TestResult:
     def test_success_shows_the_audit_ref(self, page):
         page.show_pick_result(LootPickResult(True, audit_ref=REF))
         assert page.result_row.primary.text() == tr("tab_loot.picked", ref=REF)
-        assert page.result_row.glyph.text() == tab_loot.GLYPH["ok"]
+        assert page.result_row.glyph.text() == tp.RESULT_GLYPH["ok"]
 
     def test_a_refusal_shows_its_words_with_a_glyph(self, page):
         page.show_pick_result(LootPickResult(False, code="gone"))
         assert page.result_row.primary.text() == tr("tab_loot.refused.gone")
-        assert page.result_row.glyph.text() == tab_loot.GLYPH["refused"]
+        assert page.result_row.glyph.text() == tp.RESULT_GLYPH["refused"]
 
     def test_it_goes_after_a_while(self, page):
         page.show_pick_result(LootPickResult(True, audit_ref="R"))
-        assert page._result_timer.interval() == tab_loot.RESULT_MS
+        assert page._result_timer.interval() == tp.RESULT_MS
         page._result_timer.timeout.emit()
         assert page.result_row is None
 

@@ -38,7 +38,6 @@ from src.gui.tab_page import (
     RowSpec, TabPage,
 )
 from src.gui.ui import tokens as t
-from src.gui.ui.components import ListRow
 from src.utils import asop_events, asop_home, asop_tabs
 from src.utils.asop_tabs import LootDraft, LootItem, LootPickResult, LootTab, TabFetch, refusal_words
 from src.utils.i18n import tr
@@ -53,7 +52,6 @@ ACT_PICK_AGAIN = "pick_again"
 # The usage log's name for a pick (tab_usage.TabUsage.write).
 USAGE_ACTION = "loot_pick"
 # The pick's result stays this long at the top of the tab.
-RESULT_MS = 8_000
 # The feed's tick while the tab shows (each tick reads only when due).
 TICK_MS = 5_000
 
@@ -66,8 +64,6 @@ GLYPH = {
     "you": "★",            # ★
     "delivered": "✓",      # ✓
     "not_delivered": "○",  # ○
-    "ok": "✓",
-    "refused": "!",
     "again": "↻",          # ↻
 }
 
@@ -205,16 +201,14 @@ class LootPage(TabPage):
     confirm; every other action goes out as ``action_requested``."""
 
     pick_requested = pyqtSignal(object, str, str, str)
+    WRITES = True
+    RESULT_NAME_KEY = "tab_loot.result_name"
 
     def __init__(self, density: str = "compact", in_overlay: bool = True, parent=None):
         super().__init__(TAB, [(key, tr(f"tab_loot.panel.{key}"))
                                for key in asop_tabs.LOOT_PANELS], density, in_overlay, parent)
         self.view: Optional[LootView] = None
-        self.result_row: Optional[ListRow] = None
         self._confirm_payload = None
-        self._result_timer = QTimer(self)
-        self._result_timer.setSingleShot(True)
-        self._result_timer.timeout.connect(self.clear_result)
         self.action_requested.connect(self._on_action)
         self.write_confirmed.connect(self._on_confirmed)
         self.set_web_url(dashboard_url())
@@ -314,7 +308,7 @@ class LootPage(TabPage):
         if panel != "turn" or not isinstance(payload, tuple):
             return
         if self.view is None or not self.view.can_pick:
-            self.show_result(False, tr("tab_loot.write_scope"))
+            self.show_result("refused", tr("tab_loot.write_scope"))
             return
         if len(payload) == 5 and payload[0] == ACT_PICK_AGAIN:
             # The unanswered pick again, with its own key: if the first one
@@ -327,35 +321,14 @@ class LootPage(TabPage):
         else:
             return
         # Stays until the answer replaces it (no timer).
-        self.show_result(True, tr("tab_loot.sending", item=name), glyph=GLYPH["waiting"],
-                         timed=False)
+        self.show_result("sending", tr("tab_loot.sending", item=name), timed=False)
         self.pick_requested.emit(draft, item_id, key, name)
 
     def show_pick_result(self, result: Optional[LootPickResult]) -> None:
         """The answer to a pick: ASOP's ref, or the refusal in words."""
         if result is None:
             return
-        self.show_result(result.ok, pick_result_text(result))
-
-    def show_result(self, ok: bool, text: str, glyph: str = "", timed: bool = True) -> None:
-        """One result line at the top of the tab, for ``RESULT_MS`` (until
-        the next one when not *timed*)."""
-        self.clear_result()
-        row = ListRow(text, glyph=glyph or GLYPH["ok" if ok else "refused"], density=self.density,
-                      in_overlay=self.in_overlay)
-        row.setAccessibleName(f"{tr('tab_loot.result_name')}: {text}")
-        row.setProperty("result", "ok" if ok else "refused")
-        self._box.insertWidget(0, row)
-        self.result_row = row
-        if timed:
-            self._result_timer.start(RESULT_MS)
-
-    def clear_result(self) -> None:
-        row, self.result_row = self.result_row, None
-        self._result_timer.stop()
-        if row is not None:
-            row.hide()
-            row.deleteLater()
+        self.show_result("ok" if result.ok else "refused", pick_result_text(result))
 
     def retranslate_ui(self) -> None:
         super().retranslate_ui()
@@ -532,7 +505,7 @@ class LootFeed(QObject):
         """Send one confirmed pick (the page's ``pick_requested``). Only a
         signed-in token with ``loot:write`` sends; never a key alone."""
         if not self.can_pick():
-            self.page.show_result(False, tr("tab_loot.write_scope"))
+            self.page.show_result("refused", tr("tab_loot.write_scope"))
             return
         logger.info("ASOP: loot pick confirmed")
         self._names[key] = item_name

@@ -4630,6 +4630,10 @@
         "at": ""
       }
     },
+    "result_name": {
+      "ht": "Result",
+      "at": ""
+    },
     "hotkeys": {
       "group": {
         "ht": "Overlay tabs",

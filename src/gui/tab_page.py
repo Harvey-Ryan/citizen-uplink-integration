@@ -21,6 +21,11 @@ size and colour comes from the tokens through the stylesheet.
   Confirm (primary) and Cancel, lapses after ``CONFIRM_LAPSE_MS`` and never
   takes focus by itself. ``write_confirmed(panel, payload)`` is the one
   place a tab sends its write from.
+- A tab that writes (``WRITES = True``: Loot, Jobs) has a result slot at
+  its top: ``show_result`` puts one ListRow there ("Sending…", "Taken. Ref
+  7KQ2", a refusal in words) for ``RESULT_MS``. The slot keeps one row's
+  height while it is empty, so the rows below never move under the cursor
+  when a result comes or goes (spec §10: no toast component).
 """
 from __future__ import annotations
 
@@ -37,6 +42,11 @@ from src.utils.i18n import tr
 
 # A confirm row stands this long, then lapses (holding F first takes time).
 CONFIRM_LAPSE_MS = 10_000
+# How long a write's result line ("Taken. Ref 7KQ2") stays.
+RESULT_MS = 8_000
+# The result line's glyph per kind: plain text, never colour alone (§5).
+RESULT_GLYPH = {"ok": t.GLYPH["ok"], "refused": t.GLYPH["error"], "sending": t.GLYPH["loading"],
+                "needs_scope": t.GLYPH["needs_scope"]}
 
 # Action keys sent with action_requested(panel, key).
 ACT_SIGN_IN = "sign_in"
@@ -152,6 +162,11 @@ class TabPage(QWidget):
     write_confirmed = pyqtSignal(str, object)
     write_cancelled = pyqtSignal(str, object)
 
+    # A tab that writes gets the result slot (``show_result``).
+    WRITES = False
+    # The result line's accessible name, before its text.
+    RESULT_NAME_KEY = "tabs.result_name"
+
     def __init__(self, tab: str, panels: Sequence[tuple[str, str]], density: str = "compact",
                  in_overlay: bool = True, parent=None):
         super().__init__(parent)
@@ -183,6 +198,27 @@ class TabPage(QWidget):
         scroll.setWidget(body)
         body.setAutoFillBackground(False)
 
+        self.result_row: Optional[ListRow] = None
+        self.result_kind = ""
+        self._result_slot: Optional[QWidget] = None
+        self._result_timer = QTimer(self)
+        self._result_timer.setSingleShot(True)
+        self._result_timer.timeout.connect(self.clear_result)
+        if self.WRITES:
+            slot = self._result_slot = QWidget(body)
+            slot.setObjectName("uiTabResultSlot")
+            slot_lay = QVBoxLayout(slot)
+            slot_lay.setContentsMargins(0, 0, 0, 0)
+            # A hidden row that keeps its size while no result shows, styled
+            # like the real one: the slot is always one row tall.
+            self._result_spacer = ListRow("…", glyph=RESULT_GLYPH["ok"], density=density,
+                                          in_overlay=in_overlay, parent=slot)
+            self._result_spacer.setAccessibleName("")
+            self._spacer_keeps_size(True)
+            self._result_spacer.hide()
+            slot_lay.addWidget(self._result_spacer)
+            self._box.addWidget(slot)
+
         self.panels: dict[str, Panel] = {}
         for i, (key, title) in enumerate(panels):
             panel = Panel(title, density, in_overlay, body)
@@ -203,6 +239,49 @@ class TabPage(QWidget):
 
     def first_panel(self) -> str:
         return next(iter(self.panels))
+
+    def top_index(self) -> int:
+        """Where a line that belongs above the panels goes: below the
+        result slot (``WRITES``), else at the very top."""
+        return 0 if self._result_slot is None else self._box.indexOf(self._result_slot) + 1
+
+    # ── The result line (WRITES tabs) ────────────────────────────────────
+
+    def _spacer_keeps_size(self, keep: bool) -> None:
+        policy = self._result_spacer.sizePolicy()
+        policy.setRetainSizeWhenHidden(keep)
+        self._result_spacer.setSizePolicy(policy)
+
+    def show_result(self, kind: str, text: str, action: str = "", timed: bool = True) -> None:
+        """One line in the result slot: *kind*'s glyph (``RESULT_GLYPH``:
+        ok, refused, sending, needs_scope) and *text*, for ``RESULT_MS``
+        (until the next one when not *timed*, e.g. "Sending…"). With
+        *action* (``ACT_*``) a click sends it as ``action_requested``."""
+        if self._result_slot is None:
+            raise RuntimeError(f"{type(self).__name__} has no result slot (WRITES = False)")
+        self.clear_result()
+        row = ListRow(text, glyph=RESULT_GLYPH[kind], actionable=bool(action),
+                      density=self.density, in_overlay=self.in_overlay)
+        row.setAccessibleName(f"{tr(self.RESULT_NAME_KEY)}: {text}")
+        row.setProperty("result", kind)
+        if action:
+            row.activated.connect(lambda a=action: self.action_requested.emit(
+                self.first_panel(), a))
+        self._spacer_keeps_size(False)
+        self._result_slot.layout().addWidget(row)
+        row.show()
+        self.result_row, self.result_kind = row, kind
+        if timed:
+            self._result_timer.start(RESULT_MS)
+
+    def clear_result(self) -> None:
+        self._result_timer.stop()
+        row, self.result_row, self.result_kind = self.result_row, None, ""
+        if row is not None:
+            row.hide()
+            self._result_slot.layout().removeWidget(row)
+            row.deleteLater()
+            self._spacer_keeps_size(True)
 
     def set_web_url(self, url: str) -> None:
         """The tab's quiet "Open on ASOP" link (and the default for "+N more")."""

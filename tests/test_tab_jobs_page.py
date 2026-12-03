@@ -327,7 +327,7 @@ class TestWrites:
         page.confirm_row.confirm.click()
         page.write_done("take", True, "7KQ2")
         assert page.result_row.primary.text() == "Taken. Ref 7KQ2"
-        assert page.result_row.glyph.text() == tj.RESULT_GLYPH["ok"] and not page.busy
+        assert page.result_row.glyph.text() == tp.RESULT_GLYPH["ok"] and not page.busy
         page.write_done("leave", True, "9QX4")
         assert page.result_row.primary.text() == "Left. Ref 9QX4"
 
@@ -338,7 +338,7 @@ class TestWrites:
         page.write_done("take", False, word)
         text = page.result_row.primary.text()
         assert text == tr(f"tab_jobs.refused.{word}") and not text.startswith("tab_jobs.")
-        assert page.result_row.glyph.text() == tj.RESULT_GLYPH["refused"]
+        assert page.result_row.glyph.text() == tp.RESULT_GLYPH["refused"]
 
     def test_offline_says_it_is_checking(self, page):
         page.write_done("take", False, "offline")
@@ -374,7 +374,7 @@ class TestWrites:
     def test_the_result_line_goes(self, page):
         page.write_done("take", True, "7KQ2")
         page._result_timer.timeout.emit()
-        assert page.result_row is None and tj.RESULT_MS > 0
+        assert page.result_row is None and tp.RESULT_MS > 0
 
     def test_hiding_the_tab_drops_the_confirm(self, page):
         page.show()
