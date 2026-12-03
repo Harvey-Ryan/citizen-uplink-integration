@@ -1,14 +1,14 @@
 """Visual regression for the redesign's fixture-driven states (the
 substitute for Playwright's toHaveScreenshot): every Login state, every Home
 state of spec §5 and the drawer's Home section over a game backdrop, each
-drawn at a fixed size at device pixel ratio 1 with the font pinned to Inter,
-and compared with a baseline PNG in tests/fixtures/ui_baselines/.
+drawn at a fixed size at device pixel ratio 1 with the font pinned to a
+bundled copy of Inter (tests/fixtures/fonts/, renamed so an installed Inter
+of another version can't take its place), and compared with a baseline PNG in tests/fixtures/ui_baselines/.
 
 The baselines are rendered on Linux by Qt's offscreen platform (the CI job
-in .github/workflows/ui-evidence.yml runs on ubuntu with fonts-inter).
-Windows draws text differently, so this test runs on Linux only; the
-Windows job of that workflow captures screenshots for people to look at
-instead. Without Inter installed it skips, and under CI it fails.
+in .github/workflows/ui-evidence.yml runs on ubuntu). Windows draws text
+differently, so this test runs on Linux only; the Windows job of that
+workflow captures screenshots for people to look at instead.
 
     UPDATE_UI_BASELINES=1 pytest tests/test_ui_visual.py   # write new baselines
 
@@ -38,6 +38,8 @@ pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("english_ui"),
                                  reason="baselines are Linux-rendered (see the docstring)")]
 
 BASELINES = pathlib.Path(__file__).resolve().parent / "fixtures" / "ui_baselines"
+FONTS = pathlib.Path(__file__).resolve().parent / "fixtures" / "fonts"
+TEST_FAMILY = "Inter UI Test"
 UPDATE = os.environ.get("UPDATE_UI_BASELINES") == "1"
 PAGE_SIZE = (960, 720)
 # A channel may differ by this much (anti-aliasing), and this share of the
@@ -55,22 +57,36 @@ DRAWER = [(case, "dark") for case in ("officer-t5", "partial-t3", "lower-rank-t2
 
 @pytest.fixture(scope="module", autouse=True)
 def pinned_font(qapp):
-    """Inter for every family the tokens and the app ask for, whatever the
-    machine's fontconfig would pick, and as the app font."""
-    if "Inter" not in QFontDatabase.families():
-        if os.environ.get("CI"):
-            pytest.fail("Inter is not installed (apt install fonts-inter)")
-        pytest.skip("Inter is not installed")
-    asked = [f for f in t.FONT_FAMILIES if f != "Inter"]
+    """The bundled test font for every family the tokens and the app ask
+    for, whatever the machine has installed, and as the app font.
+
+    tests/fixtures/fonts/ holds Inter 4.0 renamed to "Inter UI Test", so no
+    system font can stand in for it: an installed Inter of another version
+    (Ubuntu's fonts-inter is 4.1) draws glyphs differently enough to fail
+    every picture.
+
+    The design-system sheet names its families in order, and Qt only
+    consults a substitution when a family is missing, so an installed
+    "Inter" would still win over one. The token stack itself is pointed at
+    the test family for the module instead (the sheet reads it each time it
+    is built), and the substitutions cover anything else that names a
+    family. test_the_test_font_is_what_draws checks it took."""
+    for name in ("InterUITest-Regular.otf", "InterUITest-SemiBold.otf"):
+        if QFontDatabase.addApplicationFont(str(FONTS / name)) < 0:
+            pytest.fail(f"could not load {FONTS / name}")
+    asked = list(t.FONT_FAMILIES)
     for family in asked:
-        QFont.insertSubstitution(family, "Inter")
+        QFont.insertSubstitution(family, TEST_FAMILY)
+    patch = pytest.MonkeyPatch()
+    patch.setattr(t, "FONT_FAMILIES", (TEST_FAMILY,))
     saved = QApplication.font()
-    font = QFont("Inter")
+    font = QFont(TEST_FAMILY)
     font.setPixelSize(13)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     QApplication.setFont(font)
     yield
     QApplication.setFont(saved)
+    patch.undo()
     for family in asked:
         QFont.removeSubstitutions(family)
 
@@ -205,6 +221,32 @@ def test_drawer_home(qapp, case, theme, tmp_path, monkeypatch):
         d.close_drawer()
         d.hide()
         d.deleteLater()
+
+
+def test_the_test_font_is_what_draws(qapp):
+    """Every visible widget of a Login and a Home page resolves to the
+    bundled family, at both weights the type scale uses."""
+    from src.gui.home_view import HomeView
+    from src.gui.login_view import LoginView
+
+    login = LoginView("dark")
+    home = HomeView("comfortable", in_overlay=False)
+    seen = set()
+    for view, show in ((login, lambda: fx.show_login(login, "idle")),
+                       (home, lambda: home.set_model(fx.home_model("officer-t5", "comfortable")))):
+        frame = _page(view, "dark")
+        show()
+        _settle()
+        try:
+            for w in [frame, *frame.findChildren(QWidget)]:
+                if w.isVisible():
+                    info = w.fontInfo()
+                    assert info.family() == TEST_FAMILY, (w.objectName(), info.family())
+                    seen.add(info.weight())
+        finally:
+            frame.hide()
+            frame.deleteLater()
+    assert {400, 600} <= seen
 
 
 def test_the_comparison_finds_a_change(tmp_path, monkeypatch):

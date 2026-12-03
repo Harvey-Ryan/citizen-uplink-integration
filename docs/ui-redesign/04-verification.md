@@ -23,11 +23,14 @@ what it does instead.
 | axe-core | `tools/ui_audit/a11y_audit.py` | Reads each widget's accessible name and role the way Qt's accessibility layer works them out (what a screen reader hears), and the Tab order, and applies axe-style rules: `name`, `focusable`, `target-size`, `text-size`, `scrollable-region`, `focus-order`, `overlay-focus`, `duplicate-name`. Each finding is serious, moderate or minor | Run a real screen reader. PyQt6 6.12 has no `QAccessible` binding, so the name is computed by the same precedence Qt uses (accessibleName, text, buddy label, placeholder, tooltip) |
 | axe color-contrast | `tools/ui_audit/contrast_audit.py` | Measures the pixels each text widget really draws in the screenshot: background = the commonest colour in its on-screen box, text = the pixel furthest from it in luminance, WCAG 2.x ratio. 4.5:1 for text, 3:1 at 24 px and up. Also every design-token pair (text 4.5:1, borders and focus ring 3:1) and the overlay surface over each backdrop | Judge text drawn over a picture (there is none on the new screens). Widgets scrolled mostly out of view are left out (counted in each report) |
 | Keyboard-only test | `tests/test_ui_keyboard_walk.py` | Drives the real window with key presses only (`QTest.keyClick`) and records each step's focus | Press "Sign in" (it would start a real device-code sign-in); it checks the button is reachable and named |
-| Playwright visual regression | `tests/test_ui_visual.py` | Draws each fixture state at a fixed size, DPR 1, font pinned to Inter, and compares it with a baseline PNG in `tests/fixtures/ui_baselines/` (per channel 40 levels, at most 0.3% of pixels beyond). A failure writes the new picture and a diff | Compare on Windows: the baselines are Linux-rendered, so the test runs on Linux only (CI: ubuntu). Windows screenshots are captured for people to look at |
+| Playwright visual regression | `tests/test_ui_visual.py` | Draws each fixture state at a fixed size, DPR 1, font pinned to a bundled, renamed copy of Inter 4.0 (`tests/fixtures/fonts/`), and compares it with a baseline PNG in `tests/fixtures/ui_baselines/` (per channel 40 levels, at most 0.3% of pixels beyond). A failure writes the new picture and a diff | Compare on Windows: the baselines are Linux-rendered, so the test runs on Linux only (CI: ubuntu). Windows screenshots are captured for people to look at |
 | Permission matrix | `tests/test_permission_matrix.py` | Every tier (manager, creator, viewer, member, outsider) against every panel and action, from the fixture `me_*.json` | |
 
-Fonts: the cloud machine maps Segoe UI to Inter (`fonts-inter`), the CI job
-installs it, and the visual test pins it by substitution. Windows draws
+Fonts: the captures map Segoe UI to an installed Inter (`fonts-inter` in CI).
+The visual test doesn't rely on that: it loads Inter 4.0 from
+`tests/fixtures/fonts/`, renamed "Inter UI Test" so no installed Inter of
+another version (Ubuntu's is 4.1, which moved enough glyph edges to fail
+every picture) can take its place, and substitutes it for every family. Windows draws
 with Segoe UI; the Windows CI job's captures show that.
 
 Profiles (`tools/ui_audit/profiles.py`): 1080p at 100%, 1440p at 125%, 4K at

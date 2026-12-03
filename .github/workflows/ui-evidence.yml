@@ -5,9 +5,10 @@ name: UI evidence
 #
 # - ubuntu: the UI tests (tokens, components, a11y, keyboard walk, visual
 #   regression, permission matrix, login, shell, home) under Qt's offscreen
-#   platform with Inter installed, then the redesign capture with its a11y
+#   platform, then the redesign capture (with Inter installed) and its a11y
 #   and contrast reports. The visual baselines in tests/fixtures/ui_baselines/
-#   are Linux-rendered, so they are compared here only. Diffs, the focus log,
+#   are Linux-rendered with the test's own bundled font
+#   (tests/fixtures/fonts/), so they are compared here only. Diffs, the focus log,
 #   the captures and the reports are uploaded as one artifact.
 # - windows: the redesign capture at each screen profile, for people to look
 #   at how Windows draws it (no baseline comparison: Windows text rendering
@@ -23,6 +24,7 @@ on:
       - "tools/ui_audit/**"
       - "tests/test_ui_*"
       - "tests/fixtures/ui_baselines/**"
+      - "tests/fixtures/fonts/**"
       - ".github/workflows/ui-evidence.yml"
   workflow_dispatch:
 
