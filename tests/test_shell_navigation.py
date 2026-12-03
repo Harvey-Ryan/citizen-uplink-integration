@@ -221,6 +221,34 @@ def test_a_theme_swap_restyles_the_shell(shell):
     assert shell.rail.styleSheet() == dark
 
 
+class _Page(QLabel):
+    """A page that styles and words itself, as Login, Home and Account do."""
+
+    def __init__(self, key):
+        super().__init__(key)
+        self.themes, self.retranslated = [], 0
+
+    def apply_theme(self, theme):
+        self.themes.append(theme)
+
+    def retranslate_ui(self):
+        self.retranslated += 1
+
+
+def test_theme_and_language_reach_the_pages_that_ask(qapp):
+    pages = {key: _Page(key) for key in ("login", "home", "account")}
+    pages["tools"] = _Page("tools")
+    s = AppShell(pages, theme="dark")
+    assert pages["login"].themes == ["dark"]          # at build
+    s.apply_theme("light")
+    s.retranslate_ui()
+    for key in ("login", "home", "account"):
+        assert pages[key].themes[-1] == "light" and pages[key].retranslated == 1, key
+    # Tools keeps the app's own look and retranslates through MainWindow.
+    assert pages["tools"].themes == [] and pages["tools"].retranslated == 0
+    s.deleteLater()
+
+
 def test_landing_runs_once_and_only_when_nothing_was_picked(qapp):
     asked = []
     s = AppShell(_pages(), landing=lambda: asked.append(1) or "login")

@@ -245,6 +245,10 @@ class AppShell(QWidget):
         for key, frame in self._frames.items():
             if key != "tools":
                 frame.setStyleSheet(sheet)
+                # A page that styles itself (Login) is told too.
+                page_theme = getattr(self.pages[key], "apply_theme", None)
+                if callable(page_theme):
+                    page_theme(theme)
 
     def retranslate_ui(self) -> None:
         self.rail.setAccessibleName(tr("shell.rail_name"))
@@ -254,3 +258,9 @@ class AppShell(QWidget):
             item.setAccessibleName(item.label)
             item.set_labelled(self._labelled)
         self._sync_overlay_name()
+        # The pages' own texts (Login, Home, Account); Tools retranslates
+        # itself through MainWindow.
+        for key, page in self.pages.items():
+            again = getattr(page, "retranslate_ui", None) if key != "tools" else None
+            if callable(again):
+                again()
