@@ -8835,6 +8835,10 @@ class MainWindow(QMainWindow):
             feed = self.__dict__["_home_feed_obj"] = HomeFeed(self)
         return feed
 
+    def _home_feed_if_made(self):
+        """Home's feed if something already made it, else None (never makes it)."""
+        return self.__dict__.get("_home_feed_obj")
+
     def _refresh_home(self, fetch: bool = False) -> None:
         """Home branch: redraw Home from what is known; fetch when asked.
         A new or forgotten sign-in resets Home and its heartbeat."""
@@ -9226,7 +9230,7 @@ class MainWindow(QMainWindow):
                     and getattr(self._asop_events_worker, "had_change", False)))
         # Home's feed knows the servers (/me) and a 401: the page's locked
         # and expired states (asop_tabs.tab_panel_state). Not made here.
-        feed = self.__dict__.get("_home_feed_obj")
+        feed = self._home_feed_if_made()
         self._sco_overlay.drawer.events_page.set_view(EventsView(
             state=state, events=self._asop_events, loaded_at=self._asop_events_loaded_at,
             busy=busy, error=self._asop_events_error, moved=self._asop_events_moved,
