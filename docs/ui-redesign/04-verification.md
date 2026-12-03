@@ -30,7 +30,11 @@ Fonts: the captures map Segoe UI to an installed Inter (`fonts-inter` in CI).
 The visual test doesn't rely on that: it loads Inter 4.0 from
 `tests/fixtures/fonts/`, renamed "Inter UI Test" so no installed Inter of
 another version (Ubuntu's is 4.1, which moved enough glyph edges to fail
-every picture) can take its place, and substitutes it for every family. Windows draws
+every picture) can take its place, and substitutes it for every family.
+Text rendering is pinned too: `tests/fixtures/fonts/fonts.conf` (set as
+`FONTCONFIG_FILE` by `tests/conftest.py` and the CI job) draws text unhinted
+and in grayscale. Ubuntu's defaults hint slightly and use RGB subpixels,
+which alone failed every picture on CI. Windows draws
 with Segoe UI; the Windows CI job's captures show that.
 
 Profiles (`tools/ui_audit/profiles.py`): 1080p at 100%, 1440p at 125%, 4K at

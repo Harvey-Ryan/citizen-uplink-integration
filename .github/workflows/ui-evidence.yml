@@ -39,13 +39,16 @@ jobs:
   linux:
     name: UI tests + capture (ubuntu)
     # Pinned, not ubuntu-latest: text is rasterised by the system FreeType,
-    # and the baselines were drawn on 24.04. A newer release (26.04 became
-    # ubuntu-latest) moves glyph edges enough to fail every picture. Moving
-    # this means regenerating tests/fixtures/ui_baselines/ on that release.
+    # and the baselines were drawn on 24.04. Moving to a newer release means
+    # checking tests/test_ui_visual.py there, and regenerating the baselines
+    # if it fails.
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       QT_QPA_PLATFORM: offscreen
+      # Unhinted grayscale text, as the baselines were drawn (see the file).
+      # tests/conftest.py sets the same for the tests; this covers the capture.
+      FONTCONFIG_FILE: ${{ github.workspace }}/tests/fixtures/fonts/fonts.conf
       # src/utils/settings.py imports winreg; the audit tools' shim stands in.
       PYTHONPATH: tools/ui_audit/shims
       UI_DIFF_DIR: ${{ github.workspace }}/ui-evidence/visual-diffs
