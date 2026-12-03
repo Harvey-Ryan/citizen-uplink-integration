@@ -363,7 +363,7 @@ def test_event_rows_show_the_date_not_a_count(qapp, density):
     assert view._row_spec("events", soon, NOW)[2] == format_day_time(soon.event.start, NOW)
     # Drawn in a narrow overlay row, the date keeps its room.
     drawn = view._make_row("events", (primary, secondary, meta, "", badges, None), False)
-    drawn.resize(360, drawn.sizeHint().height())
+    drawn.resize(140, drawn.sizeHint().height())  # narrower than everything wants
     drawn.show()
     qapp.processEvents()
     assert drawn.meta.width() >= drawn.meta.fontMetrics().horizontalAdvance(meta)

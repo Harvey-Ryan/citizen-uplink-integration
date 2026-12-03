@@ -21,7 +21,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QBoxLayout, QFrame, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QBoxLayout, QFrame, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from src.gui.ui import tokens as t
 from src.gui.ui.components import ListRow, Panel
@@ -362,6 +362,10 @@ class HomeView(QWidget):
         primary, secondary, meta, glyph, badges, ids = spec
         row = ListRow(primary, secondary, meta, glyph, badges, actionable=ids is not None,
                       density=self.density, in_overlay=self.in_overlay)
+        if name == "events":
+            # The date never shrinks: a long op name (or Windows' wider font)
+            # cuts the name instead, which keeps its tooltip.
+            row.meta.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
         if dim:
             row.primary.setProperty("muted", True)
             row.setProperty("stale", True)
