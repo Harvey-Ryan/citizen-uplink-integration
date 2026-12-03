@@ -296,6 +296,24 @@ def test_landing_is_home_with_a_saved_account(window, monkeypatch):
     assert window._shell.rail.current() == "home"
 
 
+@pytest.mark.parametrize("account, signing_in", [
+    (None, False), ({"username": "Pilot"}, False), ({"username": "Pilot"}, True), (None, True)])
+def test_landing_follows_asop_session(window, monkeypatch, account, signing_in):
+    """One rule for the start page: asop_session.decide (a sign-in running
+    keeps Login, where its code shows)."""
+    from src.utils import asop_session
+    monkeypatch.setattr(window, "_asop_account", account)
+    monkeypatch.setitem(window.__dict__, "_asop_link_worker", object() if signing_in else None)
+    want = asop_session.decide(account, signing_in=signing_in).page
+    assert window._landing_page() == want
+    assert want == ("home" if account and not signing_in else "login")
+
+
+def test_the_pages_are_built_before_the_shell_takes_them(window):
+    assert window._shell.pages["account"] is window._account_view
+    assert window._shell.pages["login"] is window._login_view
+
+
 @pytest.mark.parametrize("key, tab_attr", [("overlay", "_overlay_tab_index"),
                                            ("help", "_about_tab_index")])
 def test_jumps_open_tools_on_the_right_tab(window, qapp, key, tab_attr):

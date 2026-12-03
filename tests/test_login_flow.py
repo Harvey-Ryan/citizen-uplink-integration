@@ -273,6 +273,14 @@ class TestSessionEnds:
         win._show_asop_account()
         assert view.state == s.LOGIN_IDLE
 
+    def test_a_401_tells_home_the_session_ended(self, win, env):
+        from src.utils import asop_home
+        self._signed_in(win, env)
+        win._asop_signed_out_remotely()
+        feed = win._home_feed()
+        assert feed.expired and feed.model().events.kind == asop_home.EXPIRED
+        assert win._login_view.state == s.LOGIN_EXPIRED
+
     def test_a_401_from_the_events_fetch_too(self, win, env):
         from src.gui.workers import ASOP_SIGNED_OUT
         self._signed_in(win, env)

@@ -8699,15 +8699,23 @@ class MainWindow(QMainWindow):
         shell (rail + pages) and return the central widget. A page another
         branch has not built yet is an empty placeholder."""
         from src.gui.app_shell import AppShell
-        pages = {"login": self._build_login_page(), "home": self._build_home_page(),
-                 "tools": tools_page, "account": getattr(self, "_account_view", None)}
+        # Build each page first: _build_home_page makes _account_view, so the
+        # dict never leans on the order its entries are worked out in.
+        login = self._build_login_page()
+        home = self._build_home_page()
+        account = getattr(self, "_account_view", None)
+        pages = {"login": login, "home": home, "tools": tools_page, "account": account}
         self._shell = AppShell(pages, router=self._show_page, landing=self._landing_page,
                                theme=AppSettings.get_theme())
         return self._shell
 
     def _landing_page(self) -> str:
-        """Login with no saved ASOP account, else Home (spec §2)."""
-        return "home" if getattr(self, "_asop_account", None) is not None else "login"
+        """Login with no saved ASOP account, else Home (spec §2): the same
+        rule as every other page change, asop_session.decide."""
+        from src.utils import asop_session
+        return asop_session.decide(
+            getattr(self, "_asop_account", None),
+            signing_in=self.__dict__.get("_asop_link_worker") is not None).page
 
     def _show_page(self, key: str) -> None:
         """Navigation branch: show a shell page ("login", "home", "tools",
@@ -8944,8 +8952,11 @@ class MainWindow(QMainWindow):
         if self._asop_account is None:
             return
         logger.info("ASOP: this device is no longer signed in")
-        self._session_reason = "expired"  # asop_session.REASON_EXPIRED: Login says so
+        from src.utils import asop_session
+        # Both before the account is forgotten, which redraws Home and Login:
+        # Home says the session ended, Login shows the expired note.
         self._home_feed().note_expired()
+        self._session_reason = asop_session.REASON_EXPIRED
         self._forget_asop_account()
         self.statusBar().showMessage(tr("asop.signed_out_remote"), 15000)
 
