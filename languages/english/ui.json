@@ -105,6 +105,234 @@
     "overlay": {
       "ht": "Overlay",
       "at": ""
+    },
+    "section": {
+      "events": {
+        "ht": "Events",
+        "at": ""
+      },
+      "loot": {
+        "ht": "Loot",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Trades",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Jobs",
+        "at": ""
+      }
+    },
+    "drawer": {
+      "loot": {
+        "ht": "Loot",
+        "at": ""
+      },
+      "loot_hint": {
+        "ht": "Your turn to pick, your wins and the last op's loot, from ASOP.",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Trades",
+        "at": ""
+      },
+      "trades_hint": {
+        "ht": "Requests on your listings and the trades you asked for, from ASOP.",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Jobs",
+        "at": ""
+      },
+      "jobs_hint": {
+        "ht": "Open jobs you can take, your jobs and the jobs you crew, from ASOP.",
+        "at": ""
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "Sign in to ASOP to see this",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Your session ended",
+        "at": ""
+      },
+      "expired_body": {
+        "ht": "Sign in again to carry on.",
+        "at": ""
+      },
+      "outsider": {
+        "ht": "None of your Discord servers use ASOP yet.",
+        "at": ""
+      },
+      "locked": {
+        "ht": "{server} shows this to its {role} role",
+        "at": ""
+      },
+      "discord_busy": {
+        "ht": "Discord is busy: your servers could not be listed",
+        "at": ""
+      },
+      "error": {
+        "ht": "Can't reach ASOP",
+        "at": ""
+      },
+      "empty": {
+        "ht": "Nothing here right now",
+        "at": ""
+      }
+    },
+    "needs_scope": {
+      "events": {
+        "ht": "Sign in again to show events",
+        "at": ""
+      },
+      "loot": {
+        "ht": "Sign in again to show loot",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Sign in again to show trades",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Sign in again to show jobs",
+        "at": ""
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "viewer",
+        "at": ""
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "Sign in",
+        "at": ""
+      },
+      "sign_in_again": {
+        "ht": "Sign in again",
+        "at": ""
+      },
+      "retry": {
+        "ht": "Try again",
+        "at": ""
+      },
+      "refresh": {
+        "ht": "Refresh",
+        "at": ""
+      },
+      "open_asop": {
+        "ht": "Open on ASOP",
+        "at": ""
+      },
+      "open_server": {
+        "ht": "Open server on ASOP",
+        "at": ""
+      }
+    },
+    "more": {
+      "ht": "+{n} more",
+      "at": ""
+    },
+    "note": {
+      "locked": {
+        "ht": "Servers hidden, they need a role: {n}",
+        "at": ""
+      },
+      "hidden": {
+        "ht": "Servers hidden: {n}",
+        "at": ""
+      },
+      "servers_unavailable": {
+        "ht": "Discord did not list all your servers",
+        "at": ""
+      }
+    },
+    "confirm": {
+      "confirm": {
+        "ht": "Confirm",
+        "at": ""
+      },
+      "cancel": {
+        "ht": "Cancel",
+        "at": ""
+      }
+    },
+    "result_name": {
+      "ht": "Result",
+      "at": ""
+    },
+    "hotkeys": {
+      "group": {
+        "ht": "Overlay tabs",
+        "at": ""
+      },
+      "title": {
+        "ht": "Tab hotkeys",
+        "at": ""
+      },
+      "hint": {
+        "ht": "Each tab can have its own hotkey: it opens the drawer on that tab, and closes it when that tab is open. Pick a chord without an F key, such as Ctrl+Shift+L. Ctrl+Alt with a digit types @ or # on many keyboards, so avoid it.",
+        "at": ""
+      },
+      "set": {
+        "ht": "Set",
+        "at": ""
+      },
+      "clear": {
+        "ht": "Clear",
+        "at": ""
+      },
+      "box_name": {
+        "ht": "{tab} tab hotkey",
+        "at": ""
+      },
+      "set_name": {
+        "ht": "Set the {tab} tab hotkey",
+        "at": ""
+      },
+      "clear_name": {
+        "ht": "Clear the {tab} tab hotkey",
+        "at": ""
+      },
+      "clash_drawer": {
+        "ht": "The drawer hotkey already uses this. Pick another.",
+        "at": ""
+      },
+      "clash_tab": {
+        "ht": "The {tab} tab already uses this. Pick another.",
+        "at": ""
+      },
+      "clash": {
+        "ht": "Another hotkey uses this, so it is not in use.",
+        "at": ""
+      }
+    },
+    "usage": {
+      "switch": {
+        "ht": "Count how I use the overlay tabs (stays on this PC)",
+        "at": ""
+      },
+      "hint": {
+        "ht": "Writes which tabs you open and how, and when you leave the game, to tab_usage.jsonl in the logs folder. No names or ids, and nothing is sent.",
+        "at": ""
+      },
+      "export": {
+        "ht": "Export usage summary",
+        "at": ""
+      },
+      "exported": {
+        "ht": "Saved {n} days to {path}",
+        "at": ""
+      },
+      "export_failed": {
+        "ht": "Could not save the summary. See the log.",
+        "at": ""
+      }
     }
   },
   "toolbar": {
@@ -3376,18 +3604,6 @@
       "ht": "Cancelled",
       "at": ""
     },
-    "events_mine_yes": {
-      "ht": "You're in: {role}",
-      "at": ""
-    },
-    "events_mine_maybe": {
-      "ht": "You said maybe",
-      "at": ""
-    },
-    "events_mine_waiting": {
-      "ht": "Waitlist for {role}: #{place}",
-      "at": ""
-    },
     "events_unassigned": {
       "ht": "Unassigned",
       "at": ""
@@ -4485,6 +4701,500 @@
         "ht": "Loot off",
         "at": ""
       }
+    }
+  },
+  "tab_loot": {
+    "panel": {
+      "turn": {
+        "ht": "Your turn",
+        "at": ""
+      },
+      "wins": {
+        "ht": "Your wins (7 days)",
+        "at": ""
+      },
+      "last_op": {
+        "ht": "Last op",
+        "at": ""
+      },
+      "last_op_named": {
+        "ht": "Last op: {event}",
+        "at": ""
+      },
+      "undelivered": {
+        "ht": "Not delivered",
+        "at": ""
+      }
+    },
+    "empty": {
+      "turn": {
+        "ht": "No draft is waiting on you",
+        "at": ""
+      },
+      "wins": {
+        "ht": "You won nothing this week",
+        "at": ""
+      },
+      "last_op": {
+        "ht": "No op with loot this week",
+        "at": ""
+      },
+      "undelivered": {
+        "ht": "Everything is delivered",
+        "at": ""
+      }
+    },
+    "badge": {
+      "your_turn": {
+        "ht": "Your turn",
+        "at": ""
+      },
+      "picks_before": {
+        "ht": "{n} before you",
+        "at": ""
+      },
+      "waiting": {
+        "ht": "Waiting",
+        "at": ""
+      },
+      "pick": {
+        "ht": "Pick",
+        "at": ""
+      },
+      "you": {
+        "ht": "You",
+        "at": ""
+      },
+      "delivered": {
+        "ht": "Delivered",
+        "at": ""
+      },
+      "not_delivered": {
+        "ht": "Not delivered",
+        "at": ""
+      },
+      "again": {
+        "ht": "Try again",
+        "at": ""
+      }
+    },
+    "draft_line": {
+      "ht": "{tag} · round {round}/{total} · {n} left",
+      "at": ""
+    },
+    "quantity": {
+      "ht": "×{n}",
+      "at": ""
+    },
+    "quality": {
+      "ht": "Q{q}",
+      "at": ""
+    },
+    "not_picked": {
+      "ht": "Not picked yet",
+      "at": ""
+    },
+    "unnamed": {
+      "ht": "Loot session",
+      "at": ""
+    },
+    "write_scope": {
+      "ht": "Sign in again to pick loot from the overlay",
+      "at": ""
+    },
+    "writes_off": {
+      "ht": "Picking from the overlay is switched off on ASOP",
+      "at": ""
+    },
+    "confirm": {
+      "ht": "Pick {item}?",
+      "at": ""
+    },
+    "confirm_button": {
+      "ht": "Pick",
+      "at": ""
+    },
+    "sending": {
+      "ht": "Picking {item}…",
+      "at": ""
+    },
+    "picked": {
+      "ht": "Picked. Ref {ref}",
+      "at": ""
+    },
+    "picked_no_ref": {
+      "ht": "Picked.",
+      "at": ""
+    },
+    "refused": {
+      "missing_scope": {
+        "ht": "Sign in again to pick loot from the overlay.",
+        "at": ""
+      },
+      "not_enabled": {
+        "ht": "Picking from the overlay is off on ASOP right now.",
+        "at": ""
+      },
+      "not_your_turn": {
+        "ht": "It is not your turn any more.",
+        "at": ""
+      },
+      "already_taken": {
+        "ht": "Someone already has that item.",
+        "at": ""
+      },
+      "gone": {
+        "ht": "That draft or item is gone.",
+        "at": ""
+      },
+      "rate_limited": {
+        "ht": "Too many picks in a minute. Wait a moment.",
+        "at": ""
+      },
+      "bad_request": {
+        "ht": "ASOP could not read that pick.",
+        "at": ""
+      },
+      "other": {
+        "ht": "ASOP refused the pick: {message}",
+        "at": ""
+      }
+    },
+    "not_sent": {
+      "ht": "ASOP did not answer, so the pick may have gone through. Picks stay off until the tab reads ASOP again.",
+      "at": ""
+    },
+    "result_name": {
+      "ht": "Pick result",
+      "at": ""
+    },
+    "again": {
+      "ht": "Try again: {item}",
+      "at": ""
+    },
+    "again_body": {
+      "ht": "Sends the same pick. ASOP never makes it twice.",
+      "at": ""
+    },
+    "confirm_again": {
+      "ht": "Send the pick of {item} again?",
+      "at": ""
+    }
+  },
+  "tab_trades": {
+    "incoming": {
+      "title": {
+        "ht": "Requests on your listings",
+        "at": ""
+      },
+      "empty": {
+        "ht": "No requests on your listings this week",
+        "at": ""
+      }
+    },
+    "outgoing": {
+      "title": {
+        "ht": "Your requests",
+        "at": ""
+      },
+      "empty": {
+        "ht": "No trades you asked for this week",
+        "at": ""
+      }
+    },
+    "status": {
+      "pending": {
+        "ht": "Pending",
+        "at": ""
+      },
+      "accepted": {
+        "ht": "Accepted",
+        "at": ""
+      },
+      "declined": {
+        "ht": "Declined",
+        "at": ""
+      },
+      "cancelled": {
+        "ht": "Cancelled",
+        "at": ""
+      }
+    },
+    "badge": {
+      "unread": {
+        "ht": "{n} unread",
+        "at": ""
+      }
+    },
+    "row": {
+      "detail": {
+        "ht": "×{qty} · {name}",
+        "at": ""
+      }
+    },
+    "open": {
+      "ht": "Open trades on ASOP",
+      "at": ""
+    },
+    "note": {
+      "unread_more": {
+        "ht": "{n} more unread on ASOP",
+        "at": ""
+      },
+      "pending_more": {
+        "ht": "{n} more pending on ASOP",
+        "at": ""
+      }
+    }
+  },
+  "tab_jobs": {
+    "panel": {
+      "open": {
+        "ht": "Open jobs you can take",
+        "at": ""
+      },
+      "posted": {
+        "ht": "Your jobs",
+        "at": ""
+      },
+      "crewing": {
+        "ht": "Crewing",
+        "at": ""
+      }
+    },
+    "empty": {
+      "open": {
+        "ht": "No open jobs you can take",
+        "at": ""
+      },
+      "posted": {
+        "ht": "You have no jobs posted",
+        "at": ""
+      },
+      "crewing": {
+        "ht": "You are not crewing any jobs",
+        "at": ""
+      }
+    },
+    "status": {
+      "open": {
+        "ht": "Open",
+        "at": ""
+      },
+      "full": {
+        "ht": "Full",
+        "at": ""
+      },
+      "done": {
+        "ht": "Done",
+        "at": ""
+      },
+      "cancelled": {
+        "ht": "Cancelled",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Expired",
+        "at": ""
+      }
+    },
+    "badge": {
+      "take": {
+        "ht": "Take",
+        "at": ""
+      },
+      "leave": {
+        "ht": "Leave",
+        "at": ""
+      }
+    },
+    "crew": {
+      "ht": "Crew: {names}",
+      "at": ""
+    },
+    "no_crew": {
+      "ht": "No crew yet",
+      "at": ""
+    },
+    "posted_by": {
+      "ht": "by {name}",
+      "at": ""
+    },
+    "confirm": {
+      "take": {
+        "ht": "Take “{title}” for {server}?",
+        "at": ""
+      },
+      "leave": {
+        "ht": "Leave “{title}” in {server}?",
+        "at": ""
+      },
+      "take_button": {
+        "ht": "Take",
+        "at": ""
+      },
+      "leave_button": {
+        "ht": "Leave",
+        "at": ""
+      }
+    },
+    "sending": {
+      "ht": "Sending…",
+      "at": ""
+    },
+    "done": {
+      "take": {
+        "ht": "Taken. Ref {ref}",
+        "at": ""
+      },
+      "leave": {
+        "ht": "Left. Ref {ref}",
+        "at": ""
+      }
+    },
+    "needs_write_scope": {
+      "ht": "Sign in again to take jobs from the overlay",
+      "at": ""
+    },
+    "refused": {
+      "job_full": {
+        "ht": "That job is full.",
+        "at": ""
+      },
+      "already_taken": {
+        "ht": "You are already on that job's crew.",
+        "at": ""
+      },
+      "not_on_crew": {
+        "ht": "You are not on that job's crew.",
+        "at": ""
+      },
+      "gone": {
+        "ht": "That job is closed or gone.",
+        "at": ""
+      },
+      "rate_limited": {
+        "ht": "Too many changes at once. Wait a minute and try again.",
+        "at": ""
+      },
+      "missing_scope": {
+        "ht": "Sign in again to take jobs from the overlay",
+        "at": ""
+      },
+      "not_enabled": {
+        "ht": "Taking jobs from the overlay is off on ASOP for now.",
+        "at": ""
+      },
+      "bad_request": {
+        "ht": "ASOP could not read that request.",
+        "at": ""
+      },
+      "offline": {
+        "ht": "Can't reach ASOP. Checking again…",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Your session ended. Sign in again to carry on.",
+        "at": ""
+      },
+      "failed": {
+        "ht": "That did not go through. Try again on ASOP.",
+        "at": ""
+      }
+    }
+  },
+  "tab_events": {
+    "next_op": {
+      "ht": "Next op",
+      "at": ""
+    },
+    "op_of": {
+      "ht": "Op {n} of {total}",
+      "at": ""
+    },
+    "roles": {
+      "ht": "Roles with room",
+      "at": ""
+    },
+    "actions": {
+      "ht": "Sign-up actions",
+      "at": ""
+    },
+    "earlier": {
+      "ht": "Earlier",
+      "at": ""
+    },
+    "later": {
+      "ht": "Later",
+      "at": ""
+    },
+    "earlier_name": {
+      "ht": "Show the earlier op",
+      "at": ""
+    },
+    "later_name": {
+      "ht": "Show the later op",
+      "at": ""
+    },
+    "objective": {
+      "ht": "Objective: {text}",
+      "at": ""
+    },
+    "status_yes": {
+      "ht": "In: {role}",
+      "at": ""
+    },
+    "status_maybe": {
+      "ht": "Maybe",
+      "at": ""
+    },
+    "status_waitlist": {
+      "ht": "Waitlist #{place}",
+      "at": ""
+    },
+    "status_none": {
+      "ht": "Not signed up",
+      "at": ""
+    },
+    "role_you": {
+      "ht": "You",
+      "at": ""
+    },
+    "role_full": {
+      "ht": "Full",
+      "at": ""
+    },
+    "role_open": {
+      "ht": "{n} open",
+      "at": ""
+    },
+    "role_other_server": {
+      "ht": "Another server's role",
+      "at": ""
+    },
+    "role_join_waitlist": {
+      "ht": "Click to join the waitlist",
+      "at": ""
+    },
+    "roles_range": {
+      "ht": "Roles {first}–{last} of {total}",
+      "at": ""
+    },
+    "earlier_roles": {
+      "ht": "Earlier roles",
+      "at": ""
+    },
+    "later_roles": {
+      "ht": "Later roles",
+      "at": ""
+    },
+    "earlier_roles_name": {
+      "ht": "Show the earlier roles",
+      "at": ""
+    },
+    "later_roles_name": {
+      "ht": "Show the later roles",
+      "at": ""
     }
   }
 }

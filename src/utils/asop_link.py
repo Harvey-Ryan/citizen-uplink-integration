@@ -106,18 +106,23 @@ def request_json(
     body=None,
     timeout: float = REQUEST_TIMEOUT_S,
     opener=urllib.request.urlopen,
+    headers: dict | None = None,
 ):
     """One call to ``/api/desktop<path>``; returns the answer's ``data``.
+
+    *headers* adds request headers (the writes' ``Idempotency-Key``); it never
+    replaces the app's own User-Agent, Accept, Content-Type or Authorization.
 
     Raises :class:`AsopSignedOut` on 401 and :class:`AsopError` on any other
     failure, with ASOP's own message when it sent one."""
     data = None if body is None else json.dumps(body).encode("utf-8")
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    sent = dict(headers or {})
+    sent.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
     if data is not None:
-        headers["Content-Type"] = "application/json"
+        sent["Content-Type"] = "application/json"
     if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(DESKTOP_API_URL + path, data=data, headers=headers, method=method)
+        sent["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(DESKTOP_API_URL + path, data=data, headers=sent, method=method)
     try:
         with opener(req, timeout=timeout) as r:  # noqa: S310 - fixed https address
             payload = json.loads(r.read().decode("utf-8") or "{}")

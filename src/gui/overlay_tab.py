@@ -13,13 +13,14 @@ import logging
 from PyQt6.QtCore import QEvent, QKeyCombination, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
-    QCheckBox, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QCheckBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QVBoxLayout, QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.theme import get_button_color, get_button_text_color, host_in_scroll_area
+from src.utils import asop_tabs
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 
@@ -34,6 +35,9 @@ SOUND_ALERT = ALERT_PREFIX + "sound"
 DRAWER_SECTION_INDENT = 22
 # The hotkey box's width: room for a long combination such as Ctrl+Alt+Shift+F12.
 HOTKEY_EDIT_WIDTH = 170
+# A tab hotkey refused in the setting: this, then the drawer or the tab it
+# clashes with (asop_tabs.hotkey_clash).
+CLASH_PREFIX = "clash:"
 # A checkbox's indicator plus its gap: a switch's hint lines up with the
 # checkbox text above it, not its box.
 CHECK_TEXT_INDENT = 22
@@ -164,6 +168,15 @@ class HotkeyEdit(QLineEdit):
         self.recorded.emit("")
 
 
+def _switch_text(name: str, suffix: str = "") -> str:
+    """A switch's text (or, with "_hint", its hint). The overlay tabs'
+    drawer switches added with docs/overlay-tabs keep theirs in ``tabs``."""
+    section = name[len(DRAWER_SECTION_PREFIX):] if name.startswith(DRAWER_SECTION_PREFIX) else ""
+    if section in asop_tabs.TABS and section != "events":
+        return tr(f"tabs.drawer.{section}{suffix}")
+    return tr(f"overlay.{name}{suffix}")
+
+
 class OverlayTab(QWidget):
     """Start/stop button plus one checkbox per SCO option, in a titled box
     per part: scan decoder, drawer, blueprints from Game.log."""
@@ -240,6 +253,7 @@ class OverlayTab(QWidget):
         under.addLayout(self._hotkey_row())
         under.addWidget(self._hotkey_hint)
         under.addWidget(self._hotkey_problem)
+        self._overlay_tabs_group(layout)
 
         self._add_switch(self._group(layout, "blueprint_watch_group"),
                          AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
@@ -276,8 +290,8 @@ class OverlayTab(QWidget):
         for name, box in self._groups.items():
             box.setTitle(tr(f"overlay.{name}"))
         for name, check in self._checks.items():
-            check.setText(tr(f"overlay.{name}"))
-            hint = tr(f"overlay.{name}_hint")
+            check.setText(_switch_text(name))
+            hint = _switch_text(name, "_hint")
             if name in self._hints:
                 self._hints[name].setText(hint)
             else:
@@ -298,6 +312,7 @@ class OverlayTab(QWidget):
         self._hotkey_clear.setText(tr("overlay.drawer_hotkey_clear"))
         self._hotkey_hint.setText(tr("overlay.drawer_hotkey_hint"))
         self._show_hotkey_problem()
+        self._retranslate_overlay_tabs()
         self._show_asop_account()
 
     def set_asop_account(self, name: str | None, busy: bool = False) -> None:
@@ -396,7 +411,11 @@ class OverlayTab(QWidget):
         row = QHBoxLayout()
         for name in AppSettings.SCO_OPTION_SETTING:
             if name.startswith(prefix):
-                row.addWidget(self._new_switch(name))
+                check = self._new_switch(name)
+                # An overlay tab's switch shows once its page is built.
+                check.setVisible(asop_tabs.is_built(name[len(prefix):])
+                                 if prefix == DRAWER_SECTION_PREFIX else True)
+                row.addWidget(check)
                 row.addSpacing(8)
         row.addStretch()
         return row
@@ -492,7 +511,155 @@ class OverlayTab(QWidget):
                        self._hotkey_edit, self._hotkey_hint):
             widget.setEnabled(drawer_on)
         self._hotkey_clear.setEnabled(drawer_on and bool(self._hotkey_edit.sequence()))
+        for tab, (label, edit, set_btn, clear_btn) in self._tab_rows.items():
+            for widget in (label, edit, set_btn):
+                widget.setEnabled(drawer_on)
+            clear_btn.setEnabled(drawer_on and bool(edit.sequence()))
         signed_in = self._asop_name is not None
         for name in (AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS):
             self._checks[name].setEnabled(signed_in)
             self._hints[name].setEnabled(signed_in)
+
+    # ── Overlay tabs: hotkeys and usage counts (docs/overlay-tabs/spec.md) ──
+
+    def _overlay_tabs_group(self, layout: QVBoxLayout) -> None:
+        """"Tab hotkeys": one row per overlay tab (its name, the box, Set and
+        Clear), shown once the tab's page is built; and the opt-in usage
+        switch with its Export button (spec §4, §5)."""
+        self._tabs_box = QGroupBox()
+        layout.addWidget(self._tabs_box)
+        box = QVBoxLayout(self._tabs_box)
+        self._tab_hotkeys_title = QLabel()
+        box.addWidget(self._tab_hotkeys_title)
+        self._tab_rows: dict[str, tuple[QLabel, HotkeyEdit, QPushButton, QPushButton]] = {}
+        self._tab_row_widgets: dict[str, QWidget] = {}
+        for tab in asop_tabs.TAB_ORDER:
+            row_widget = QWidget()
+            row = QHBoxLayout(row_widget)
+            row.setContentsMargins(0, 0, 0, 0)
+            label, edit = QLabel(), HotkeyEdit()
+            edit.setFixedWidth(HOTKEY_EDIT_WIDTH)
+            edit.set_sequence(AppSettings.get_sco_tab_hotkey(tab))
+            label.setBuddy(edit)
+            edit.recorded.connect(lambda seq, t=tab: self._on_tab_hotkey_recorded(t, seq))
+            edit.refused.connect(lambda t=tab: self.set_tab_hotkey_problem(t, HOTKEY_UNSUPPORTED))
+            set_btn, clear_btn = QPushButton(), QPushButton()
+            # "Set" puts the keyboard in the box: the next combination is the hotkey.
+            set_btn.clicked.connect(
+                lambda _=False, e=edit: e.setFocus(Qt.FocusReason.TabFocusReason))
+            clear_btn.clicked.connect(edit.clear_hotkey)
+            for widget in (label, edit, set_btn, clear_btn):
+                row.addWidget(widget)
+            row.addStretch()
+            row_widget.setVisible(asop_tabs.is_built(tab))
+            box.addWidget(row_widget)
+            self._tab_rows[tab] = (label, edit, set_btn, clear_btn)
+            self._tab_row_widgets[tab] = row_widget
+        self._tab_hotkey_hint = QLabel()
+        self._tab_hotkey_hint.setProperty("role", "secondary")
+        self._tab_hotkey_hint.setWordWrap(True)
+        box.addWidget(self._tab_hotkey_hint)
+        self._tab_hotkey_problem = QLabel()
+        self._tab_hotkey_problem.setStyleSheet(self._hotkey_problem.styleSheet())
+        self._tab_hotkey_problem.setWordWrap(True)
+        self._tab_hotkey_problem.hide()
+        box.addWidget(self._tab_hotkey_problem)
+        self._tab_problems: dict[str, str] = {}
+        self._usage_check = QCheckBox()
+        self._usage_check.setChecked(AppSettings.get_tab_usage_enabled())
+        self._usage_check.toggled.connect(self._on_usage_toggled)
+        box.addWidget(self._usage_check)
+        self._usage_hint = QLabel()
+        self._usage_hint.setProperty("role", "secondary")
+        self._usage_hint.setWordWrap(True)
+        box.addWidget(self._usage_hint)
+        self._usage_export = QPushButton()
+        self._usage_export.clicked.connect(self._export_usage)
+        self._usage_status = QLabel()
+        self._usage_status.setWordWrap(True)
+        self._usage_status.hide()
+        row = QHBoxLayout()
+        row.addWidget(self._usage_export)
+        row.addWidget(self._usage_status, 1)
+        box.addLayout(row)
+
+    def _retranslate_overlay_tabs(self) -> None:
+        self._tabs_box.setTitle(tr("tabs.hotkeys.group"))
+        self._tab_hotkeys_title.setText(tr("tabs.hotkeys.title"))
+        for tab, (label, edit, set_btn, clear_btn) in self._tab_rows.items():
+            name = tr(f"tabs.section.{tab}")
+            label.setText(name)
+            edit.setAccessibleName(tr("tabs.hotkeys.box_name", tab=name))
+            set_btn.setText(tr("tabs.hotkeys.set"))
+            set_btn.setAccessibleName(tr("tabs.hotkeys.set_name", tab=name))
+            clear_btn.setText(tr("tabs.hotkeys.clear"))
+            clear_btn.setAccessibleName(tr("tabs.hotkeys.clear_name", tab=name))
+        self._tab_hotkey_hint.setText(tr("tabs.hotkeys.hint"))
+        self._show_tab_hotkey_problem()
+        self._usage_check.setText(tr("tabs.usage.switch"))
+        self._usage_hint.setText(tr("tabs.usage.hint"))
+        self._usage_export.setText(tr("tabs.usage.export"))
+
+    def _on_tab_hotkey_recorded(self, tab: str, sequence: str) -> None:
+        """Save a tab's hotkey, unless it clashes with the drawer hotkey or
+        another tab's (spec §4): then the box goes back and says why."""
+        saved = AppSettings.get_sco_tab_hotkeys()
+        clash = asop_tabs.hotkey_clash(tab, sequence, AppSettings.get_sco_drawer_hotkey(), saved)
+        if clash:
+            self._tab_rows[tab][1].set_sequence(saved.get(tab, ""))
+            self.set_tab_hotkey_problem(tab, CLASH_PREFIX + clash)
+            return
+        AppSettings.set_sco_tab_hotkey(tab, sequence)
+        self.set_tab_hotkey_problem(tab, "")
+        self._sync_enabled()
+        self.options_changed.emit()
+
+    def set_tab_hotkey_problem(self, tab: str, problem: str) -> None:
+        """Why *tab*'s hotkey is not in use: a ``global_hotkey`` problem,
+        ``asop_tabs.HOTKEY_CLASH``, ``CLASH_PREFIX`` + what it clashes
+        with, or "" for none."""
+        self._tab_problems[tab] = problem
+        self._show_tab_hotkey_problem()
+
+    def _tab_problem_text(self, problem: str) -> str:
+        if problem.startswith(CLASH_PREFIX):
+            other = problem[len(CLASH_PREFIX):]
+            if other == asop_tabs.CLASH_DRAWER:
+                return tr("tabs.hotkeys.clash_drawer")
+            return tr("tabs.hotkeys.clash_tab", tab=tr(f"tabs.section.{other}"))
+        if problem == asop_tabs.HOTKEY_CLASH:
+            return tr("tabs.hotkeys.clash")
+        return hotkey_problem_text(problem)
+
+    def _show_tab_hotkey_problem(self) -> None:
+        lines = [f"{tr(f'tabs.section.{tab}')}: {self._tab_problem_text(problem)}"
+                 for tab, problem in self._tab_problems.items() if problem]
+        self._tab_hotkey_problem.setText("\n".join(lines))
+        self._tab_hotkey_problem.setVisible(bool(lines))
+
+    def _on_usage_toggled(self, on: bool) -> None:
+        AppSettings.set_tab_usage_enabled(on)
+        self.options_changed.emit()
+
+    def _ask_save_path(self, suggested: str) -> str:
+        path, _ = QFileDialog.getSaveFileName(self, tr("tabs.usage.export"), suggested,
+                                              "CSV (*.csv)")
+        return path
+
+    def _export_usage(self) -> None:
+        """"Export usage summary": the per-day CSV of tab_usage.jsonl."""
+        from pathlib import Path
+
+        from src.utils import tab_usage
+        logs = AppSettings.get_logs_dir()
+        target = self._ask_save_path(str(logs / tab_usage.CSV_NAME))
+        if not target:
+            return
+        try:
+            rows = tab_usage.export_csv(logs / tab_usage.FILE_NAME, Path(target))
+        except OSError as exc:
+            logger.warning("Tab usage: could not export to %s: %s", target, exc)
+            self._usage_status.setText(tr("tabs.usage.export_failed"))
+        else:
+            self._usage_status.setText(tr("tabs.usage.exported", n=rows, path=target))
+        self._usage_status.show()

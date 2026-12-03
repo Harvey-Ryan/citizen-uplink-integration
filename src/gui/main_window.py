@@ -8544,6 +8544,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay.decoder_failed.connect(
                 lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            self._sco_overlay.tab_hotkey_problem.connect(self.overlay_tab.set_tab_hotkey_problem)
             events_page = self._sco_overlay.drawer.events_page
             events_page.change_requested.connect(self._on_asop_event_change)
             events_page.refresh_requested.connect(lambda: self._fetch_asop_events())
@@ -8551,6 +8552,15 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.section_opened.connect(self._on_sco_section_opened)
             # The drawer's Home section (spec §2), fed like the window's Home.
             self._register_home_view(self._sco_overlay.drawer.home_page)
+            # The Trades tab (docs/overlay-tabs/spec.md §6 tabs/trades): read only.
+            from src.gui.tab_trades import TradesFeed
+            self._trades_feed = TradesFeed(self, self._sco_overlay.drawer.trades_page)
+            # The drawer's Loot tab (docs/overlay-tabs, tab_loot.py).
+            from src.gui.tab_loot import LootFeed
+            self._loot_feed = LootFeed(self, self._sco_overlay.drawer.loot_page,
+                                       wanted=self._asop_loot_wanted)
+            # The drawer's Jobs tab (docs/overlay-tabs/spec.md, tab_jobs.py).
+            self._jobs_feed().register(self._sco_overlay.drawer.jobs_page)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -8601,6 +8611,8 @@ class MainWindow(QMainWindow):
             self._sync_asop_alerts()
         if hasattr(self, "_asop_events_timer"):
             self._sync_asop_events()
+        self._sync_asop_trades()
+        self._refresh_loot_tab()
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(False)
@@ -8618,10 +8630,14 @@ class MainWindow(QMainWindow):
             return
         self._sco_overlay.set_options(
             {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
+        self._sync_asop_trades()
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
+        self._sco_overlay.set_tab_hotkeys(AppSettings.get_sco_tab_hotkeys())
+        self._sync_tab_usage()
+        self._refresh_loot_tab()
         self._sync_asop_signatures()
         if not self._sco_overlay.is_running():
             return
@@ -8630,6 +8646,19 @@ class MainWindow(QMainWindow):
                 self._start_sco_log_watcher()
         else:
             self._stop_sco_log_watcher()
+
+    def _sync_tab_usage(self):
+        """Count overlay tab use in logs/tab_usage.jsonl while the Overlay
+        tab's switch is on (docs/overlay-tabs/spec.md §5); nothing is sent."""
+        overlay = self._sco_overlay
+        if not AppSettings.get_tab_usage_enabled():
+            overlay.set_usage(None)
+            return
+        if overlay.usage is None:
+            from src.gui.sco_overlay import game_in_front
+            from src.utils.tab_usage import FILE_NAME, TabUsage
+            overlay.set_usage(TabUsage(AppSettings.get_logs_dir() / FILE_NAME,
+                                       game_foreground=game_in_front))
 
     def _sync_asop_signatures(self):
         """Decode with ASOP's live signature list while its switch is on (D6).
@@ -8706,6 +8735,8 @@ class MainWindow(QMainWindow):
             None if account is None else str(account.get("username") or ""), busy=busy)
         self._on_session_changed("busy" if busy else "")
         self._refresh_home(fetch=not busy)
+        self._sync_asop_trades()
+        self._refresh_loot_tab()
 
     # ── Redesign seams (docs/ui-redesign/03-spec.md §8). One owner each. ──
 
@@ -8819,12 +8850,42 @@ class MainWindow(QMainWindow):
             feed = self.__dict__["_home_feed_obj"] = HomeFeed(self)
         return feed
 
+    def _home_feed_if_made(self):
+        """Home's feed if something already made it, else None (never makes it)."""
+        return self.__dict__.get("_home_feed_obj")
+
     def _refresh_home(self, fetch: bool = False) -> None:
         """Home branch: redraw Home from what is known; fetch when asked.
         A new or forgotten sign-in resets Home and its heartbeat."""
         if getattr(self, "_close_committed", False):
             return
         self._home_feed().refresh(fetch)
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.refresh(fetch)
+
+    def _jobs_feed(self):
+        """The overlay Jobs tab's reads and writes (tab_jobs.JobsFeed), made
+        on first use."""
+        feed = self.__dict__.get("_jobs_feed_obj")
+        if feed is None:
+            from src.gui.tab_jobs import JobsFeed
+            feed = self.__dict__["_jobs_feed_obj"] = JobsFeed(self)
+        return feed
+
+    def _asop_loot_wanted(self) -> bool:
+        """The Loot tab may read ASOP: signed in, the overlay running with
+        its drawer and the Loot section switched on."""
+        running = self._sco_overlay is not None and self._sco_overlay.is_running()
+        return (running and self._asop_account is not None and not self._close_committed
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER)
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "loot"))
+
+    def _refresh_loot_tab(self) -> None:
+        """Redraw the Loot tab and keep its polling (tab_loot.LootFeed)."""
+        feed = self.__dict__.get("_loot_feed")
+        if feed is not None and not getattr(self, "_close_committed", False):
+            feed.refresh()
 
     def _register_home_view(self, view) -> None:
         """Home branch: keep *view* (a home_view.HomeView, the window's or
@@ -9208,10 +9269,15 @@ class MainWindow(QMainWindow):
         busy = (self._asop_events_pending_change is not None
                 or (self._asop_events_worker is not None
                     and getattr(self._asop_events_worker, "had_change", False)))
+        # Home's feed knows the servers (/me) and a 401: the page's locked
+        # and expired states (asop_tabs.tab_panel_state). Not made here.
+        feed = self._home_feed_if_made()
         self._sco_overlay.drawer.events_page.set_view(EventsView(
             state=state, events=self._asop_events, loaded_at=self._asop_events_loaded_at,
             busy=busy, error=self._asop_events_error, moved=self._asop_events_moved,
-            clock_off=asop_events.CLOCK.is_off()))
+            clock_off=asop_events.CLOCK.is_off(), account=self._asop_account,
+            access=getattr(feed, "access", None), failed=bool(self._asop_events_failed),
+            expired=bool(getattr(feed, "expired", False))))
 
     def _forget_asop_events(self):
         """Signed out: nothing of the old account's list stays."""
@@ -9223,6 +9289,24 @@ class MainWindow(QMainWindow):
         self._asop_events_moved = asop_events.MovedTracker()
         asop_events.CLOCK.reset()
         self._sync_asop_events()
+
+    # The drawer's Trades tab (tab_trades.py) -------------------------------
+
+    def _asop_trades_wanted(self) -> bool:
+        """Signed in, the overlay running with its drawer and the Trades
+        section switched on."""
+        running = self._sco_overlay is not None and self._sco_overlay.is_running()
+        return (running and self.__dict__.get("_asop_account") is not None
+                and not self.__dict__.get("_close_committed", False)
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER)
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "trades"))
+
+    def _sync_asop_trades(self):
+        """Start or stop the Trades tab's reads (TradesFeed polls only while
+        the tab shows) and pass on a new or forgotten sign-in."""
+        feed = self.__dict__.get("_trades_feed")
+        if feed is not None:
+            feed.sync(self._asop_trades_wanted())
 
     # ASOP's live stream: "fetch again" ------------------------------------
 
@@ -9282,6 +9366,16 @@ class MainWindow(QMainWindow):
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
         self._stop_home_for_close()
+        feed = self.__dict__.get("_trades_feed")
+        if feed is not None:
+            # A read still running is kept here, like the other ASOP workers.
+            self._asop_trades_worker = feed.stop_for_close(ASOP_FETCH_CLOSE_WAIT_MS)
+        loot = self.__dict__.get("_loot_feed")
+        if loot is not None:
+            loot.stop_for_close(ASOP_FETCH_CLOSE_WAIT_MS)
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.stop_for_close()
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

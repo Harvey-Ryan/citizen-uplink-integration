@@ -27,6 +27,9 @@ Rules, with axe-like impact levels:
   duplicate-name   minor     two interactive widgets in one view with the
                              same name (a screen reader cannot tell them
                              apart)
+  status-colour    serious   a status badge with no word or number in it
+                             (a dot or a colour alone: overlay tabs spec §4,
+                             WCAG 1.4.1 Use of Color)
   focus-order      serious   Tab order that goes against reading order
                              inside a region (rail, panel), leaves a region
                              and comes back, or visits regions out of
@@ -44,6 +47,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 from collections import Counter
 
@@ -61,6 +65,10 @@ LEGACY_INTERACTIVE = {"QPushButton", "QCheckBox", "QComboBox", "QLineEdit", "QTo
 INTERACTIVE_ROLES = {"button", "checkbox", "radio", "combobox", "textbox", "list", "table",
                      "tree", "tablist", "slider", "spinbox", "row-button"}
 ITEM_VIEWS = {"list", "table", "tree"}
+# Status badges (components.Badge): each must carry a word or a number, not
+# only a glyph or its tone's colour.
+STATUS_CLASSES = {"Badge"}
+_WORDISH = re.compile(r"[^\W_]")
 # Region containers for the focus-order rule (object names).
 REGION_NAMES = ("uiNavRail", "uiPanel", "uiAccount")
 
@@ -366,6 +374,9 @@ def _audit_widgets(capture: dict, dpr: float) -> list[dict]:
         if area.startswith("overlay") and w["focus"] not in ("NoFocus",):
             found.append({"rule": "overlay-focus", "impact": "serious", "where": _where(w),
                           "why": f'focus policy {w["focus"]} in the overlay'})
+        if w["cls"] in STATUS_CLASSES and not _WORDISH.search(w.get("text") or ""):
+            found.append({"rule": "status-colour", "impact": "serious", "where": _where(w),
+                          "why": "status shown without a word or number (colour or glyph alone)"})
         if w.get("text") and 0 < w.get("font_px", 0) < MIN_TEXT_PX:
             found.append({"rule": "text-size", "impact": "moderate", "where": _where(w),
                           "why": f'{w["font_px"]} px logical ({w["font_px"] * dpr:g} physical)'})

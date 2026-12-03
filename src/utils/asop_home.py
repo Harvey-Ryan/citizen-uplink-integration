@@ -47,7 +47,8 @@ UNLOCKED_BY = {"events": "viewer", "loot": "viewer", "players": "viewer"}
 PANEL_SCOPE = {"events": "events:read", "loot": "loot:read", "players": "presence:read"}
 PRESENCE_WRITE_SCOPE = "presence:write"
 # A server's module switch that hides it from a panel (None: no switch).
-PANEL_MODULE = {"events": "events", "loot": "loot", "players": None}
+PANEL_MODULE = {"events": "events", "loot": "loot", "players": None, "jobs": "jobs",
+                "trades": None}
 
 # ── Polling (spec §7) ────────────────────────────────────────────────────────
 POLL_S = {"events": 60, "loot": 120, "players": 30, "me": 600}
@@ -95,6 +96,8 @@ class ServerAccess:
     tier: int  # T2_MEMBER .. T5_OFFICER
     events: bool  # module switches on that server
     loot: bool
+    jobs: bool = True  # Job Board (jobsEnabled), since the overlay tabs
+    market: bool = True  # Exchange (exchangeEnabled); Trades never hides on it
 
     def module_on(self, panel: str) -> bool:
         module = PANEL_MODULE[panel]
@@ -133,9 +136,12 @@ def _server(s) -> ServerAccess | None:
         name=_text(s.get("name"), NAME_MAX) or gid,
         tag=_text(s.get("tag"), NAME_MAX),
         tier=tier,
-        # A missing switch reads as on: ASOP's default for both modules.
+        # A missing switch reads as on: ASOP's default for every module, and
+        # what an ASOP from before the overlay tabs (no jobs/market) means.
         events=modules.get("events") is not False,
         loot=modules.get("loot") is not False,
+        jobs=modules.get("jobs") is not False,
+        market=modules.get("market") is not False,
     )
 
 

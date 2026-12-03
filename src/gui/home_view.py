@@ -62,7 +62,8 @@ def _in(minutes: int) -> str:
     return tr("home.time.in_d", n=minutes // (24 * 60))
 
 
-def _ago(minutes: int) -> str:
+def ago(minutes: int) -> str:
+    """*minutes* ago in words ("just now", "20 min ago", "3 h ago", "2 d ago")."""
     if minutes < 1:
         return tr("home.time.just_now")
     if minutes < 60:
@@ -89,10 +90,10 @@ def freshness_text(state: h.PanelState) -> tuple[str, bool]:
     if state.offline:
         local = state.loaded_at.astimezone()
         return tr("home.fresh.offline", time=local.strftime("%H:%M")), True
-    ago = _ago(state.age_s // 60)
+    since = ago(state.age_s // 60)
     if state.kind == h.STALE:
-        return tr("home.fresh.stale", ago=ago), True
-    return tr("home.fresh.updated", ago=ago), False
+        return tr("home.fresh.stale", ago=since), True
+    return tr("home.fresh.updated", ago=since), False
 
 
 class HomeView(QWidget):
@@ -348,7 +349,7 @@ class HomeView(QWidget):
                 badges.append(tr("home.badge.you"))
             if row.not_delivered:
                 badges.append(tr("home.badge.not_delivered"))
-            return (item, " · ".join(bits), _ago(row.age_minutes), None, tuple(badges), None)
+            return (item, " · ".join(bits), ago(row.age_minutes), None, tuple(badges), None)
         p = row.player
         secondary = " · ".join(x for x in (row.tag, p.rsi_handle) if x)
         badges = (tr("home.badge.your_op"),) if row.in_my_op else ()

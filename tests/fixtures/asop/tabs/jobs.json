@@ -1,0 +1,446 @@
+{
+  "_note": "Examples of the Jobs tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step. Write refusals copy ASOP_Terminal feat/desktop-tabs-writes (apps/api/src/lib/desktopWrites.ts, server/routes/desktopWrites.ts, lib/desktopAuth.ts, packages/shared/src/jobs.ts JOB_TAKE_MESSAGES) word for word. _take_server_error is ASOP's 500 body, outside the contract (no 500 there), so the contract check skips it.",
+  "posted_and_crewing": {
+    "path": "/desktop/jobs",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "open": [
+          {
+            "id": "j1",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "HAULING",
+            "title": "Haul to Area18",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 3,
+            "taken": 1,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "none",
+            "canTake": true,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          },
+          {
+            "id": "j2",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "MINING",
+            "title": "Quantanium run",
+            "reward": null,
+            "location": null,
+            "whenText": null,
+            "slots": 2,
+            "taken": 0,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "none",
+            "canTake": true,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          },
+          {
+            "id": "j3",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "BOUNTY",
+            "title": "VHRT at Yela",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 1,
+            "taken": 0,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "none",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          }
+        ],
+        "posted": [
+          {
+            "id": "j4",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "ESCORT",
+            "title": "Escort my Hull C",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 2,
+            "taken": 2,
+            "poster": {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [
+              {
+                "discordId": "100000000000000002",
+                "username": "Ava"
+              },
+              {
+                "discordId": "100000000000000003",
+                "username": "Cy"
+              }
+            ],
+            "mine": "poster",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          },
+          {
+            "id": "j5",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "SALVAGE",
+            "title": "Wreck at CRU-L1",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 4,
+            "taken": 0,
+            "poster": {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            "status": "EXPIRED",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "poster",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          }
+        ],
+        "crewing": [
+          {
+            "id": "j6",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "MEDICAL",
+            "title": "Rescue beacon",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 2,
+            "taken": 1,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [
+              {
+                "discordId": "100000000000000001",
+                "username": "ryan"
+              }
+            ],
+            "mine": "crew",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          },
+          {
+            "id": "j7",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "CRAFTING",
+            "title": "Armor batch",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 3,
+            "taken": 3,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "DONE",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [
+              {
+                "discordId": "100000000000000001",
+                "username": "ryan"
+              },
+              {
+                "discordId": "100000000000000002",
+                "username": "Ava"
+              },
+              {
+                "discordId": "100000000000000003",
+                "username": "Cy"
+              }
+            ],
+            "mine": "crew",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+          }
+        ]
+      }
+    }
+  },
+  "all_empty": {
+    "path": "/desktop/jobs",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 2,
+        "open": [],
+        "posted": [],
+        "crewing": []
+      }
+    }
+  },
+  "not_enabled": {
+    "path": "/desktop/jobs",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Desktop tabs are not enabled",
+      "code": "not_enabled"
+    }
+  },
+  "missing_scope": {
+    "path": "/desktop/jobs",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This token lacks jobs:read",
+      "code": "missing_scope"
+    }
+  },
+  "take_ok": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "auditRef": "cmiq7kq2x0001s60h3d9f2a1b",
+        "job": {
+          "id": "j1",
+          "guildId": "g919",
+          "guildTag": "F919",
+          "kind": "HAULING",
+          "title": "Haul to Area18",
+          "reward": "25k aUEC",
+          "location": "Area18",
+          "whenText": "Tonight 20:00",
+          "slots": 3,
+          "taken": 2,
+          "poster": {
+            "discordId": "100000000000000002",
+            "username": "Ava"
+          },
+          "status": "OPEN",
+          "expiresAt": "2026-12-05T20:00:00.000Z",
+          "createdAt": "2026-12-03T12:00:00.000Z",
+          "crew": [
+            {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            }
+          ],
+          "mine": "crew",
+          "canTake": false,
+          "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+        }
+      }
+    }
+  },
+  "take_full": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "This job already has its crew.",
+      "code": "job_full"
+    }
+  },
+  "leave_ok": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/leave",
+    "method": "post",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "auditRef": "cmiq9qx4z0002s60h8b1c4e7d",
+        "job": {
+          "id": "j6",
+          "guildId": "g919",
+          "guildTag": "F919",
+          "kind": "MEDICAL",
+          "title": "Rescue beacon",
+          "reward": "25k aUEC",
+          "location": "Area18",
+          "whenText": "Tonight 20:00",
+          "slots": 2,
+          "taken": 0,
+          "poster": {
+            "discordId": "100000000000000002",
+            "username": "Ava"
+          },
+          "status": "OPEN",
+          "expiresAt": "2026-12-05T20:00:00.000Z",
+          "createdAt": "2026-12-03T12:00:00.000Z",
+          "crew": [],
+          "mine": "none",
+          "canTake": true,
+          "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
+        }
+      }
+    }
+  },
+  "take_already_taken": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "You're already on this job.",
+      "code": "already_taken"
+    }
+  },
+  "take_gone": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "This job is closed.",
+      "code": "gone"
+    }
+  },
+  "take_rate_limited": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 429,
+    "body": {
+      "success": false,
+      "error": "Too many changes at once. Wait a minute.",
+      "code": "rate_limited"
+    }
+  },
+  "take_missing_scope": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This device isn't allowed to do that. Sign in again from the app to allow it.",
+      "code": "missing_scope"
+    }
+  },
+  "leave_not_on_crew": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/leave",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "You're not on this job's crew.",
+      "code": "not_on_crew"
+    }
+  },
+  "take_not_found": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Job not found",
+      "code": "gone"
+    }
+  },
+  "take_writes_off": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not enabled",
+      "code": "not_enabled"
+    }
+  },
+  "take_forbidden": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Forbidden"
+    }
+  },
+  "take_board_off": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "The job board is switched off in this server."
+    }
+  },
+  "take_own": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "That's your own job."
+    }
+  },
+  "take_busy": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "That request is still being handled. Try again in a moment."
+    }
+  },
+  "_take_server_error": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Internal server error"
+    }
+  }
+}

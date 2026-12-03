@@ -101,4 +101,10 @@ GLYPH = {
     "needs_scope": "↻",  # ↻
     "signed_out": "→",   # →
     "live": "●",         # ●
+    # A write's result line (overlay tabs §3): done.
+    "ok": "✓",           # ✓ U+2713, text presentation (never ✔, which has an emoji form)
+    # Job kinds (overlay tabs §1 Jobs): geometric shapes only. Medical is a
+    # plain "+": ✚ falls back to an emoji font on some Windows setups.
+    "job_hauling": "▤", "job_escort": "◈", "job_mining": "◆", "job_salvage": "◍",
+    "job_crafting": "◫", "job_bounty": "◎", "job_medical": "+", "job_other": "•",
 }

@@ -663,6 +663,88 @@ class AsopEventsWorker(QThread):
         self.finished.emit(ASOP_OK, loaded, change_error)
 
 
+def _read_asop_tab(tab: str, token: str, request):
+    """One read of an overlay tab (``asop_tabs.fetch_tab``): ``(asop_tabs.OK,
+    the parsed tab)``, or ``(the outcome asop_tabs.outcome_of names, None)``
+    (signed out, needs permission, not enabled, offline, failed)."""
+    from src.utils import asop_tabs
+    try:
+        return asop_tabs.OK, asop_tabs.fetch_tab(tab, token, request)
+    except Exception as exc:  # noqa: BLE001 - offline is normal
+        outcome = asop_tabs.outcome_of(exc)
+        log = logger.info if hasattr(exc, "status") else logger.warning
+        log("ASOP: %s tab not read (%s): %s", tab, outcome, exc)
+        return outcome, None
+
+
+class AsopTabFetchWorker(QThread):
+    """One read of an overlay tab (docs/overlay-tabs/spec.md §2: Trades,
+    Jobs): ``finished(outcome, data)`` fires once, ``asop_tabs.OK`` with the
+    parsed tab (the clock learned from it), else the outcome with None.
+    Loot reads through ``AsopLootWorker``, which can pick first."""
+
+    finished = pyqtSignal(str, object)
+
+    def __init__(self, tab: str, token: str, request=None):
+        super().__init__()
+        self.tab, self._token = tab, token
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link
+        self.finished.emit(*_read_asop_tab(self.tab, self._token,
+                                           self._request or asop_link.request_json))
+
+
+class AsopLootWorker(QThread):
+    """The overlay's Loot tab (docs/overlay-tabs/spec.md): one read of
+    ``/loot`` (``asop_tabs.fetch_tab``), optionally after one pick (W2,
+    ``asop_tabs.loot_pick``).
+
+    - ``picked(result)`` fires as soon as the pick has its answer, before
+      the read: an ``asop_tabs.LootPickResult`` (status 0: no answer, 401:
+      the session ended).
+    - ``finished(outcome, tab, pick)`` fires once at the end: *outcome* is
+      an ``asop_tabs.OUTCOMES`` value for the read, *tab* the parsed
+      ``asop_tabs.LootTab`` on ``asop_tabs.OK`` and None otherwise, *pick*
+      the same result again (None without a pick).
+
+    A refused or unanswered pick still reads the tab straight away, so it
+    shows what is true now; a 401 does not read. *pick* is ``(draft, item
+    id, idempotency key)``; the key is the one the confirm made (or the one
+    a "Try again" reuses), so ASOP never makes the pick twice."""
+
+    picked = pyqtSignal(object)
+    finished = pyqtSignal(str, object, object)
+
+    def __init__(self, token: str, pick=None, request=None):
+        super().__init__()
+        self._token, self._pick = token, pick
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link, asop_tabs
+        request = self._request or asop_link.request_json
+        result = None
+        if self._pick is not None:
+            draft, item_id, key = self._pick
+            try:
+                result = asop_tabs.loot_pick(self._token, request, draft, item_id, key)
+                logger.info("ASOP: loot pick %s", "made" if result.ok
+                            else f"refused ({result.status} {result.code})")
+            except Exception as exc:  # noqa: BLE001 - offline is normal
+                status = 401 if isinstance(exc, asop_link.AsopSignedOut) else (
+                    getattr(exc, "status", 0) or 0)
+                logger.info("ASOP: loot pick not answered (%s): %s", status, exc)
+                result = asop_tabs.LootPickResult(False, message=str(exc), status=status)
+            self.picked.emit(result)
+            if result.status == 401:
+                self.finished.emit(asop_tabs.SIGNED_OUT_OUTCOME, None, result)
+                return
+        outcome, tab = _read_asop_tab("loot", self._token, request)
+        self.finished.emit(outcome, tab, result)
+
+
 class AsopNoticeStreamWorker(QThread):
     """Keeps ASOP's "fetch again" stream open while the overlay runs
     (``asop_link.NoticeStream``) and emits ``notice`` for each one. A dropped
@@ -1742,3 +1824,35 @@ class TestPlanSubmitWorker(QThread):
             # a urllib exception's text, so scrub it before it reaches the log.
             logger.error("Test plan report submission failed: %s", self._redact(str(e)))
             self.finished.emit(False, f"Could not send report: {self._redact(str(e))}")
+
+
+class AsopJobWriteWorker(QThread):
+    """W1 (docs/overlay-tabs/spec.md §3): take or leave one job, with the
+    ``Idempotency-Key`` made when the player confirmed. ``finished(ok,
+    detail, extra)`` fires once: (True, ASOP's ``auditRef``, the job as it now
+    is or None), or (False, the refusal word from ``asop_tabs.jobs_refusal``,
+    ASOP's own words from ``refusal_words``). A 401 is the word
+    "expired"."""
+
+    finished = pyqtSignal(bool, str, object)
+
+    def __init__(self, token: str, action: str, guild_id: str, job_id: str, key: str,
+                 request=None):
+        super().__init__()
+        self._token, self.action = token, action
+        self._guild_id, self._job_id, self.key = guild_id, job_id, key
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link, asop_tabs
+        request = self._request or asop_link.request_json
+        try:
+            ref, job = asop_tabs.jobs_write(self.action, self._guild_id, self._job_id,
+                                            self._token, self.key, request)
+        except Exception as exc:  # noqa: BLE001 - a refusal is normal
+            word = asop_tabs.jobs_refusal(exc)
+            logger.info("ASOP: job %s refused (%s): %s", self.action, word, exc)
+            self.finished.emit(False, word, asop_tabs.refusal_words(exc))
+            return
+        logger.info("ASOP: job %s done, ref %s", self.action, ref)
+        self.finished.emit(True, ref, job)

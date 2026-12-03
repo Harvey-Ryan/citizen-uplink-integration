@@ -381,9 +381,10 @@ def test_the_home_switch_is_on_by_default_and_hides_the_section(qapp, monkeypatc
     overlay.set_options({name: False})
     assert "home" not in overlay.drawer._handle.sections
     assert not overlay.drawer.is_open()
-    # With Home off the hotkey opens the first section left.
+    # With Home off the hotkey opens the first section left (Events follows
+    # Home since docs/overlay-tabs/spec.md §4).
     overlay.drawer.open_last_section()
-    assert overlay.drawer._current == "blueprints"
+    assert overlay.drawer._current == "events"
 
 
 def test_the_overlay_tab_has_a_home_switch(qapp, tmp_path):

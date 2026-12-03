@@ -105,6 +105,234 @@
     "overlay": {
       "ht": "",
       "at": "疊加層"
+    },
+    "section": {
+      "events": {
+        "ht": "",
+        "at": "活動"
+      },
+      "loot": {
+        "ht": "",
+        "at": "戰利品"
+      },
+      "trades": {
+        "ht": "",
+        "at": "交易"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "工作"
+      }
+    },
+    "drawer": {
+      "loot": {
+        "ht": "",
+        "at": "戰利品"
+      },
+      "loot_hint": {
+        "ht": "",
+        "at": "輪到你挑選、你贏得的物品和上次行動的戰利品，來自 ASOP。"
+      },
+      "trades": {
+        "ht": "",
+        "at": "交易"
+      },
+      "trades_hint": {
+        "ht": "",
+        "at": "你的刊登收到的請求和你發起的交易，來自 ASOP。"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "工作"
+      },
+      "jobs_hint": {
+        "ht": "",
+        "at": "你可以接的開放工作、你的工作和你擔任船員的工作，來自 ASOP。"
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "登入 ASOP 以查看此內容"
+      },
+      "expired": {
+        "ht": "",
+        "at": "你的工作階段已結束"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "重新登入以繼續。"
+      },
+      "outsider": {
+        "ht": "",
+        "at": "你的 Discord 伺服器都還沒有使用 ASOP。"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} 只向其{role}身分組顯示此內容"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord 忙碌中：無法列出你的伺服器"
+      },
+      "error": {
+        "ht": "",
+        "at": "無法連線到 ASOP"
+      },
+      "empty": {
+        "ht": "",
+        "at": "目前沒有內容"
+      }
+    },
+    "needs_scope": {
+      "events": {
+        "ht": "",
+        "at": "重新登入以顯示活動"
+      },
+      "loot": {
+        "ht": "",
+        "at": "重新登入以顯示戰利品"
+      },
+      "trades": {
+        "ht": "",
+        "at": "重新登入以顯示交易"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "重新登入以顯示工作"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "檢視者"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "登入"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "重新登入"
+      },
+      "retry": {
+        "ht": "",
+        "at": "重試"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "重新整理"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "在 ASOP 上開啟"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "在 ASOP 上開啟伺服器"
+      }
+    },
+    "more": {
+      "ht": "",
+      "at": "還有 {n} 項"
+    },
+    "note": {
+      "locked": {
+        "ht": "",
+        "at": "已隱藏的伺服器，需要身分組：{n}"
+      },
+      "hidden": {
+        "ht": "",
+        "at": "已隱藏的伺服器：{n}"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord 沒有列出你的所有伺服器"
+      }
+    },
+    "confirm": {
+      "confirm": {
+        "ht": "",
+        "at": "確認"
+      },
+      "cancel": {
+        "ht": "",
+        "at": "取消"
+      }
+    },
+    "result_name": {
+      "ht": "",
+      "at": "結果"
+    },
+    "hotkeys": {
+      "group": {
+        "ht": "",
+        "at": "覆蓋層分頁"
+      },
+      "title": {
+        "ht": "",
+        "at": "分頁快速鍵"
+      },
+      "hint": {
+        "ht": "",
+        "at": "每個分頁都可以有自己的快速鍵：按下後在該分頁開啟抽屜，若該分頁已開啟則關閉。請選擇不含 F 鍵的組合，例如 Ctrl+Shift+L。Ctrl+Alt 加數字在許多鍵盤上會輸入 @ 或 #，請避免使用。"
+      },
+      "set": {
+        "ht": "",
+        "at": "設定"
+      },
+      "clear": {
+        "ht": "",
+        "at": "清除"
+      },
+      "box_name": {
+        "ht": "",
+        "at": "{tab} 分頁快速鍵"
+      },
+      "set_name": {
+        "ht": "",
+        "at": "設定 {tab} 分頁快速鍵"
+      },
+      "clear_name": {
+        "ht": "",
+        "at": "清除 {tab} 分頁快速鍵"
+      },
+      "clash_drawer": {
+        "ht": "",
+        "at": "抽屜快速鍵已在使用此組合。請換一個。"
+      },
+      "clash_tab": {
+        "ht": "",
+        "at": "{tab} 分頁已在使用此組合。請換一個。"
+      },
+      "clash": {
+        "ht": "",
+        "at": "另一個快速鍵正在使用此組合，因此未生效。"
+      }
+    },
+    "usage": {
+      "switch": {
+        "ht": "",
+        "at": "統計我如何使用覆蓋層分頁（僅儲存在此電腦上）"
+      },
+      "hint": {
+        "ht": "",
+        "at": "將你開啟了哪些分頁、如何開啟以及何時離開遊戲寫入記錄資料夾中的 tab_usage.jsonl。不含名稱或 ID，也不會傳送任何內容。"
+      },
+      "export": {
+        "ht": "",
+        "at": "匯出使用摘要"
+      },
+      "exported": {
+        "ht": "",
+        "at": "已將 {n} 天儲存到 {path}"
+      },
+      "export_failed": {
+        "ht": "",
+        "at": "無法儲存摘要。請查看記錄。"
+      }
     }
   },
   "toolbar": {
@@ -3598,18 +3826,6 @@
       "ht": "",
       "at": "已取消"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "你已參加：{role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "你回覆了可能"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "{role} 候補名單：第 {place} 位"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "未分配"
@@ -4707,6 +4923,500 @@
         "ht": "",
         "at": "戰利品已關閉"
       }
+    }
+  },
+  "tab_loot": {
+    "panel": {
+      "turn": {
+        "ht": "",
+        "at": "輪到你"
+      },
+      "wins": {
+        "ht": "",
+        "at": "你贏得的物品（7 天）"
+      },
+      "last_op": {
+        "ht": "",
+        "at": "上次行動"
+      },
+      "last_op_named": {
+        "ht": "",
+        "at": "上次行動：{event}"
+      },
+      "undelivered": {
+        "ht": "",
+        "at": "未交付"
+      }
+    },
+    "empty": {
+      "turn": {
+        "ht": "",
+        "at": "沒有等你挑選的輪選"
+      },
+      "wins": {
+        "ht": "",
+        "at": "你本週沒有贏得任何物品"
+      },
+      "last_op": {
+        "ht": "",
+        "at": "本週沒有帶戰利品的行動"
+      },
+      "undelivered": {
+        "ht": "",
+        "at": "全部已交付"
+      }
+    },
+    "badge": {
+      "your_turn": {
+        "ht": "",
+        "at": "輪到你"
+      },
+      "picks_before": {
+        "ht": "",
+        "at": "你之前還有 {n} 人"
+      },
+      "waiting": {
+        "ht": "",
+        "at": "等待中"
+      },
+      "pick": {
+        "ht": "",
+        "at": "挑選"
+      },
+      "you": {
+        "ht": "",
+        "at": "你"
+      },
+      "delivered": {
+        "ht": "",
+        "at": "已交付"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "未交付"
+      },
+      "again": {
+        "ht": "",
+        "at": "重試"
+      }
+    },
+    "draft_line": {
+      "ht": "",
+      "at": "{tag} · 第 {round}/{total} 輪 · 剩餘 {n}"
+    },
+    "quantity": {
+      "ht": "",
+      "at": "×{n}"
+    },
+    "quality": {
+      "ht": "",
+      "at": "Q{q}"
+    },
+    "not_picked": {
+      "ht": "",
+      "at": "尚未挑選"
+    },
+    "unnamed": {
+      "ht": "",
+      "at": "戰利品場次"
+    },
+    "write_scope": {
+      "ht": "",
+      "at": "重新登入以在覆蓋層中挑選戰利品"
+    },
+    "writes_off": {
+      "ht": "",
+      "at": "ASOP 已關閉從覆蓋層挑選"
+    },
+    "confirm": {
+      "ht": "",
+      "at": "挑選 {item}？"
+    },
+    "confirm_button": {
+      "ht": "",
+      "at": "挑選"
+    },
+    "sending": {
+      "ht": "",
+      "at": "正在挑選 {item}…"
+    },
+    "picked": {
+      "ht": "",
+      "at": "已挑選。編號 {ref}"
+    },
+    "picked_no_ref": {
+      "ht": "",
+      "at": "已挑選。"
+    },
+    "refused": {
+      "missing_scope": {
+        "ht": "",
+        "at": "重新登入以在覆蓋層中挑選戰利品。"
+      },
+      "not_enabled": {
+        "ht": "",
+        "at": "ASOP 目前關閉了從覆蓋層挑選的功能。"
+      },
+      "not_your_turn": {
+        "ht": "",
+        "at": "已經不是你的回合了。"
+      },
+      "already_taken": {
+        "ht": "",
+        "at": "已有人拿到該物品。"
+      },
+      "gone": {
+        "ht": "",
+        "at": "該輪選或物品已不存在。"
+      },
+      "rate_limited": {
+        "ht": "",
+        "at": "一分鐘內挑選次數過多。請稍候。"
+      },
+      "bad_request": {
+        "ht": "",
+        "at": "ASOP 無法讀取該挑選。"
+      },
+      "other": {
+        "ht": "",
+        "at": "ASOP 拒絕了此次挑選：{message}"
+      }
+    },
+    "not_sent": {
+      "ht": "",
+      "at": "ASOP 沒有回應，挑選可能已經完成。在分頁重新讀取 ASOP 之前無法挑選。"
+    },
+    "result_name": {
+      "ht": "",
+      "at": "挑選結果"
+    },
+    "again": {
+      "ht": "",
+      "at": "重試：{item}"
+    },
+    "again_body": {
+      "ht": "",
+      "at": "傳送相同的挑選。ASOP 絕不會重複執行。"
+    },
+    "confirm_again": {
+      "ht": "",
+      "at": "再次傳送對 {item} 的挑選？"
+    }
+  },
+  "tab_trades": {
+    "incoming": {
+      "title": {
+        "ht": "",
+        "at": "你的刊登收到的請求"
+      },
+      "empty": {
+        "ht": "",
+        "at": "本週你的刊登沒有收到請求"
+      }
+    },
+    "outgoing": {
+      "title": {
+        "ht": "",
+        "at": "你的請求"
+      },
+      "empty": {
+        "ht": "",
+        "at": "你本週沒有發起交易"
+      }
+    },
+    "status": {
+      "pending": {
+        "ht": "",
+        "at": "待處理"
+      },
+      "accepted": {
+        "ht": "",
+        "at": "已接受"
+      },
+      "declined": {
+        "ht": "",
+        "at": "已拒絕"
+      },
+      "cancelled": {
+        "ht": "",
+        "at": "已取消"
+      }
+    },
+    "badge": {
+      "unread": {
+        "ht": "",
+        "at": "{n} 則未讀"
+      }
+    },
+    "row": {
+      "detail": {
+        "ht": "",
+        "at": "×{qty} · {name}"
+      }
+    },
+    "open": {
+      "ht": "",
+      "at": "在 ASOP 上開啟交易"
+    },
+    "note": {
+      "unread_more": {
+        "ht": "",
+        "at": "ASOP 上還有 {n} 則未讀"
+      },
+      "pending_more": {
+        "ht": "",
+        "at": "ASOP 上還有 {n} 項待處理"
+      }
+    }
+  },
+  "tab_jobs": {
+    "panel": {
+      "open": {
+        "ht": "",
+        "at": "你可以接的開放工作"
+      },
+      "posted": {
+        "ht": "",
+        "at": "你的工作"
+      },
+      "crewing": {
+        "ht": "",
+        "at": "擔任船員"
+      }
+    },
+    "empty": {
+      "open": {
+        "ht": "",
+        "at": "沒有你可以接的開放工作"
+      },
+      "posted": {
+        "ht": "",
+        "at": "你沒有發布工作"
+      },
+      "crewing": {
+        "ht": "",
+        "at": "你沒有擔任任何工作的船員"
+      }
+    },
+    "status": {
+      "open": {
+        "ht": "",
+        "at": "開放"
+      },
+      "full": {
+        "ht": "",
+        "at": "已滿"
+      },
+      "done": {
+        "ht": "",
+        "at": "已完成"
+      },
+      "cancelled": {
+        "ht": "",
+        "at": "已取消"
+      },
+      "expired": {
+        "ht": "",
+        "at": "已過期"
+      }
+    },
+    "badge": {
+      "take": {
+        "ht": "",
+        "at": "接取"
+      },
+      "leave": {
+        "ht": "",
+        "at": "退出"
+      }
+    },
+    "crew": {
+      "ht": "",
+      "at": "船員：{names}"
+    },
+    "no_crew": {
+      "ht": "",
+      "at": "還沒有船員"
+    },
+    "posted_by": {
+      "ht": "",
+      "at": "由 {name} 發布"
+    },
+    "confirm": {
+      "take": {
+        "ht": "",
+        "at": "為 {server} 接取「{title}」？"
+      },
+      "leave": {
+        "ht": "",
+        "at": "退出 {server} 的「{title}」？"
+      },
+      "take_button": {
+        "ht": "",
+        "at": "接取"
+      },
+      "leave_button": {
+        "ht": "",
+        "at": "退出"
+      }
+    },
+    "sending": {
+      "ht": "",
+      "at": "正在傳送…"
+    },
+    "done": {
+      "take": {
+        "ht": "",
+        "at": "已接取。編號 {ref}"
+      },
+      "leave": {
+        "ht": "",
+        "at": "已退出。編號 {ref}"
+      }
+    },
+    "needs_write_scope": {
+      "ht": "",
+      "at": "重新登入以在覆蓋層中接取工作"
+    },
+    "refused": {
+      "job_full": {
+        "ht": "",
+        "at": "該工作已滿。"
+      },
+      "already_taken": {
+        "ht": "",
+        "at": "你已經是該工作的船員。"
+      },
+      "not_on_crew": {
+        "ht": "",
+        "at": "你不是該工作的船員。"
+      },
+      "gone": {
+        "ht": "",
+        "at": "該工作已關閉或已不存在。"
+      },
+      "rate_limited": {
+        "ht": "",
+        "at": "同時變更過多。請等一分鐘後重試。"
+      },
+      "missing_scope": {
+        "ht": "",
+        "at": "重新登入以在覆蓋層中接取工作"
+      },
+      "not_enabled": {
+        "ht": "",
+        "at": "ASOP 暫時關閉了從覆蓋層接取工作的功能。"
+      },
+      "bad_request": {
+        "ht": "",
+        "at": "ASOP 無法讀取該請求。"
+      },
+      "offline": {
+        "ht": "",
+        "at": "無法連線到 ASOP。正在重新檢查…"
+      },
+      "expired": {
+        "ht": "",
+        "at": "你的工作階段已結束。重新登入以繼續。"
+      },
+      "failed": {
+        "ht": "",
+        "at": "未能完成。請在 ASOP 上重試。"
+      }
+    }
+  },
+  "tab_events": {
+    "next_op": {
+      "ht": "",
+      "at": "下一次行動"
+    },
+    "op_of": {
+      "ht": "",
+      "at": "行動 {n}/{total}"
+    },
+    "roles": {
+      "ht": "",
+      "at": "有空位的職位"
+    },
+    "actions": {
+      "ht": "",
+      "at": "報名操作"
+    },
+    "earlier": {
+      "ht": "",
+      "at": "更早"
+    },
+    "later": {
+      "ht": "",
+      "at": "更晚"
+    },
+    "earlier_name": {
+      "ht": "",
+      "at": "顯示更早的行動"
+    },
+    "later_name": {
+      "ht": "",
+      "at": "顯示更晚的行動"
+    },
+    "objective": {
+      "ht": "",
+      "at": "目標：{text}"
+    },
+    "status_yes": {
+      "ht": "",
+      "at": "已報名：{role}"
+    },
+    "status_maybe": {
+      "ht": "",
+      "at": "可能"
+    },
+    "status_waitlist": {
+      "ht": "",
+      "at": "候補第 {place} 位"
+    },
+    "status_none": {
+      "ht": "",
+      "at": "未報名"
+    },
+    "role_you": {
+      "ht": "",
+      "at": "你"
+    },
+    "role_full": {
+      "ht": "",
+      "at": "已滿"
+    },
+    "role_open": {
+      "ht": "",
+      "at": "空 {n} 個"
+    },
+    "role_other_server": {
+      "ht": "",
+      "at": "另一個伺服器的職位"
+    },
+    "role_join_waitlist": {
+      "ht": "",
+      "at": "點擊加入候補名單"
+    },
+    "roles_range": {
+      "ht": "",
+      "at": "職位 {first}–{last}，共 {total}"
+    },
+    "earlier_roles": {
+      "ht": "",
+      "at": "前面的職位"
+    },
+    "later_roles": {
+      "ht": "",
+      "at": "後面的職位"
+    },
+    "earlier_roles_name": {
+      "ht": "",
+      "at": "顯示前面的職位"
+    },
+    "later_roles_name": {
+      "ht": "",
+      "at": "顯示後面的職位"
     }
   }
 }

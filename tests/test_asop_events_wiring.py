@@ -476,7 +476,19 @@ def _visible_buttons(page):
     return {b.text() for b in page.findChildren(QPushButton) if not b.isHidden()}
 
 
+def _role_rows(page):
+    """The Roles panel's rows by role name (the rebuild's role buttons)."""
+    return {r.primary.text(): r for r in page.panels["roles"].rows}
+
+
+def _note(page, panel="next"):
+    return page.panels[panel].note.text()
+
+
 class TestThePage:
+    # Rebuilt on the tab frame (tab_page.TabPage, docs/overlay-tabs/spec.md):
+    # these follow the old checks through the new widgets. More in
+    # tests/test_tab_events.py.
     @pytest.mark.parametrize(
         "state,button,signal",
         [
@@ -491,17 +503,19 @@ class TestThePage:
         set_language("english")
         page = _page(qapp)
         page.set_view(EventsView(state=state))
-        assert page._message_btn.text() == button and not page._message_btn.isHidden()
-        assert page._list.isHidden() and page._card.isHidden()
+        action = page.panels["next"].state.action
+        assert action.text() == button and not action.isHidden()
+        assert page.panels["roles"].isHidden() and page.panels["actions"].isHidden()
         fired = []
         getattr(page, signal).connect(lambda: fired.append(1))
-        page._message_btn.click()
+        action.click()
         assert fired == [1]
 
     def test_loading_has_no_button(self, qapp):
         page = _page(qapp)
         page.set_view(EventsView(state=ev.LOADING))
-        assert page._message_btn.isHidden() and not page._message.isHidden()
+        assert not page.panels["next"].skeleton.isHidden()
+        assert page.panels["next"].state.isHidden()
 
     def test_nothing_takes_the_keyboard(self, qapp):
         page = _page(qapp)
@@ -514,29 +528,28 @@ class TestThePage:
         page = _page(qapp)
         mine = {"status": "yes", "role": "g", "roleName": "Gunner", "waitlistRole": None}
         page.set_view(_view(_dto(1, minutes=120, mine=mine)))
-        assert page._card_title.text() == "Op 1 [F919]"
-        assert "Gunner" in page._card_mine.text()
-        assert "Alpha" not in page._card_extra.text() and page._card_thread.isHidden()
-        assert page._card.property("starting") is False
+        card = page.panels["next"].rows[0]
+        assert card.primary.text() == "Op 1 [F919]"
+        assert any("Gunner" in b.text() for b in card.badges)
+        assert "Alpha" not in _note(page) and page._thread_btn.text() == "Thread"
         page.set_view(_view(_dto(1, minutes=20, mine=mine)))
-        assert "Alpha" in page._card_extra.text() and not page._card_thread.isHidden()
-        assert page._card.property("starting") is True
+        assert "Alpha" in _note(page)
 
     def test_no_next_op(self, qapp):
         page = _page(qapp)
         page.set_view(_view(_dto()))  # not signed up
-        assert page._card_when.isHidden()
+        assert "No upcoming op" in _note(page)
 
     def test_role_buttons_ask_for_the_right_change(self, qapp):
         page = _page(qapp)
         asked = []
         page.change_requested.connect(asked.append)
         page.set_view(_view(_dto()))
-        buttons = {b.text().split(" ")[0]: b for b in page._role_buttons}
-        assert set(buttons) == {"Pilot", "Gunner", "Ally"}
-        assert not buttons["Ally"].isEnabled()  # another server's role
-        buttons["Gunner"].click()
-        buttons["Pilot"].click()  # full: the waitlist
+        rows = _role_rows(page)
+        assert set(rows) == {"Pilot", "Gunner", "Ally"}
+        assert not rows["Ally"].actionable  # another server's role
+        rows["Gunner"].activated.emit()
+        rows["Pilot"].activated.emit()  # full: the waitlist
         assert asked == [("100", "e1", ev.YES, "g"), ("100", "e1", ev.WAITLIST, "p")]
 
     def test_actions_follow_the_players_place(self, qapp):
@@ -552,7 +565,8 @@ class TestThePage:
         page.set_view(_view(_dto(mine=mine)))
         assert not page._leave_btn.isHidden() and not page._leave_line_btn.isHidden()
         assert not page._maybe_btn.isHidden() and page._signup_btn.isHidden()
-        assert "Pilot" in page._detail_info.text() and "2" in page._detail_info.text()
+        badges = " ".join(b.text() for b in page.panels["next"].rows[0].badges)
+        assert "Waitlist" in badges and "2" in badges
         asked = []
         page.change_requested.connect(asked.append)
         page._leave_line_btn.click()
@@ -573,7 +587,7 @@ class TestThePage:
         asked = []
         page.change_requested.connect(asked.append)
         page.set_view(_view(_dto(), busy=True))
-        assert not any(b.isEnabled() for b in page._role_buttons)
+        assert not any(r.actionable for r in page.panels["roles"].rows)
         page._maybe_btn.click()
         page.set_view(_view(_dto(canChange=False)))
         page._maybe_btn.click()
@@ -593,7 +607,7 @@ class TestThePage:
         page.set_view(_view(_dto(briefingUrl="https://evil.example/x")))
         assert page._briefing_btn.isHidden()  # dropped when read
         page._thread_btn.click()
-        page._web_btn.click()
+        page.open_asop.click()
         assert opened == [
             "https://discord.com/channels/100/200",
             "https://asop.f919.org/dashboard/servers/100",
@@ -611,21 +625,28 @@ class TestThePage:
                 listed={"hiddenServers": 2},
             )
         )
-        text = page._status.text()
-        assert "That role is full" in text and "2" in text
-        assert len(text.splitlines()) == 5
-        assert not page._refresh_btn.isEnabled()
+        assert "That role is full" in _note(page, "actions")
+        assert "Saving" in _note(page, "actions")
+        assert "2" in _note(page) and "clock" in _note(page)
+        fresh = page.panels["next"].freshness
+        assert fresh.property("stale") is True and "10 min" in fresh.text()
+        assert not page._maybe_btn.isEnabled()
 
     def test_a_row_click_picks_the_event(self, qapp):
         page = _page(qapp)
         page.set_view(_view(_dto(1, minutes=60), _dto(2, minutes=90)))
-        page._on_row_clicked(page._list.item(1))
-        assert page._detail_title.text() == "Op 2 [F919]"
+        page._next_btn.click()
+        assert page.panels["next"].rows[0].primary.text() == "Op 2 [F919]"
 
     def test_empty_and_more(self, qapp):
         page = _page(qapp)
         page.set_view(_view(listed={"more": 3}))
-        assert page._list.count() == 2 and page._details.isHidden()
+        # No "+N more" here: with no events there are no rows, so the panel
+        # shows its empty message, and show_panel only draws the "+N more"
+        # footer beside rows (ASOP counts "more" only past the events it sent).
+        assert page.panels["next"].state.kind == "empty"
+        assert not page.panels["next"].footer.isVisibleTo(page)
+        assert page.panels["actions"].isHidden()
 
 
 # ── The window ───────────────────────────────────────────────────────────────
@@ -651,6 +672,7 @@ def _window(signed_in=True, running=True, section="events"):
     win._fetch_asop_events = lambda change=None: MainWindow._fetch_asop_events(win, change)
     win._push_asop_events_view = lambda: MainWindow._push_asop_events_view(win)
     win._asop_wanted = lambda switch: MainWindow._asop_wanted(win, switch)
+    win._home_feed_if_made = lambda: MainWindow._home_feed_if_made(win)
     return win
 
 
@@ -876,7 +898,8 @@ def _keys(source):
 def test_every_text_in_every_language():
     root = Path(__file__).parent.parent / "src" / "gui"
     used = _keys((root / "sco_events_page.py").read_text("utf-8"))
-    assert len(used) > 40  # the pattern reads the page
+    # The page names 24 keys; a much smaller count means the pattern broke.
+    assert len(used) >= 22
     used |= {"sco.events_ended", "sco.events_cancelled"}  # built from the phase
     used |= {"sco.section_events", "overlay.drawer_events", "overlay.drawer_events_hint"}
     english = dict(_languages())["english"]
@@ -891,3 +914,72 @@ def test_every_text_in_every_language():
             text = leaf["ht"] or leaf["at"]
             want = set(re.findall(r"\{[a-z_]+\}", english[sec][name]["ht"]))
             assert set(re.findall(r"\{[a-z_]+\}", text)) == want, (lang, key)
+
+
+# The overlay tabs' blocks (docs/overlay-tabs/spec.md §6): tab_* whole, and
+# the keys the tabs added to the older "tabs" block (the main window's tab
+# names before them are human-translated in some languages).
+TAB_BLOCKS = ("tab_loot", "tab_trades", "tab_jobs", "tab_events")
+TABS_SUBBLOCKS = ("section", "drawer", "state", "needs_scope", "role", "action", "more", "note",
+                  "confirm", "result_name", "hotkeys", "usage")
+_SENTENCE_RUN_TOGETHER = re.compile(r"[.?!][가-힣]")
+
+
+def _tab_leaves(d):
+    def walk(node, path):
+        for k, v in node.items():
+            p = f"{path}.{k}"
+            if isinstance(v, dict) and set(v) == {"ht", "at"}:
+                yield p, v
+            elif isinstance(v, dict):
+                yield from walk(v, p)
+    for block in TAB_BLOCKS:
+        yield from walk(d.get(block, {}), block)
+    for sub in TABS_SUBBLOCKS:
+        node = d.get("tabs", {}).get(sub)
+        if node is None:
+            continue
+        if set(node) == {"ht", "at"}:
+            yield f"tabs.{sub}", node
+        else:
+            yield from walk(node, f"tabs.{sub}")
+
+
+def test_every_tab_text_in_every_language():
+    english = dict(_tab_leaves(dict(_languages())["english"]))
+    # Base, Loot, Trades, Jobs and Events together: a much smaller count
+    # means a block went missing.
+    assert len(english) >= 160
+    assert all(leaf["ht"] for leaf in english.values())
+    for lang, d in _languages():
+        if lang == "english":
+            continue
+        theirs = dict(_tab_leaves(d))
+        assert sorted(theirs) == sorted(english), (lang, sorted(set(english) ^ set(theirs))[:5])
+        for key, leaf in theirs.items():
+            # AI-written so far: at filled, ht left for a human translator.
+            assert leaf["ht"] == "" and leaf["at"], (lang, key)
+            want = sorted(re.findall(r"\{[a-z_]+\}", english[key]["ht"]))
+            assert sorted(re.findall(r"\{[a-z_]+\}", leaf["at"])) == want, (lang, key)
+            if lang == "korean":
+                assert not _SENTENCE_RUN_TOGETHER.search(leaf["at"]), key
+
+
+def test_every_tab_key_the_code_names_exists():
+    """Each literal tab_* / tabs.* key in the tab code is in English."""
+    root = Path(__file__).parent.parent / "src" / "gui"
+    sources = ["tab_page.py", "tab_loot.py", "tab_trades.py", "tab_jobs.py", "sco_events_page.py",
+               "overlay_tab.py", "sco_overlay.py"]
+    used = set()
+    for name in sources:
+        text = (root / name).read_text("utf-8")
+        used |= set(re.findall(r'"((?:tab_(?:loot|trades|jobs|events)|tabs)\.[a-z_.]+[a-z_])"',
+                               text))
+    english = dict(_languages())["english"]
+    assert len(used) >= 60
+    for key in sorted(used):
+        node = english
+        for part in key.split("."):
+            assert part in node, key
+            node = node[part]
+        assert set(node) == {"ht", "at"}, key

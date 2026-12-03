@@ -68,6 +68,10 @@ from PyQt6.QtWidgets import (
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.home_view import HomeView
 from src.gui.sco_events_page import EventsPage
+from src.gui.tab_jobs import JobsPage
+from src.gui.tab_loot import LootPage
+from src.gui.tab_trades import TradesPage
+from src.utils import asop_tabs, tab_usage
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
 from src.utils.mining_catalog import (
@@ -147,6 +151,10 @@ ALERT_TEXT_SCALE = 1.5
 # How long after the hotkey opens the drawer it checks whether Windows gave
 # it focus, for the log.
 FOCUS_CHECK_MS = 250
+# A tab hotkey that clashes with the drawer hotkey or another tab's.
+TAB_HOTKEY_CLASH = asop_tabs.HOTKEY_CLASH
+# How often opt-in tab usage notes whether the game is in front (an alt-tab).
+USAGE_TICK_MS = 1000
 # How often, while the drawer shows, the overlay asks whether Star Citizen is
 # in front (``game_in_front``) with its pointer hidden (``pointer_hidden``) and
 # lets clicks pass through the drawer while it is. With the game in front it
@@ -898,10 +906,40 @@ def _home_icon() -> QPainterPath:
     return path
 
 
+def _loot_icon() -> QPainterPath:
+    """A crate: lid, body and a latch."""
+    path = QPainterPath()
+    _polyline(path, (3, 8), (21, 8), (21, 20), (3, 20), close=True)
+    _polyline(path, (4, 4), (20, 4), (21, 8), (3, 8), close=True)
+    _polyline(path, (10, 11), (14, 11), (14, 14), (10, 14), close=True)
+    return path
+
+
+def _trades_icon() -> QPainterPath:
+    """Two arrows passing each other: a swap."""
+    path = QPainterPath()
+    _polyline(path, (4, 8), (19, 8))
+    _polyline(path, (15, 4), (19, 8), (15, 12))
+    _polyline(path, (20, 16), (5, 16))
+    _polyline(path, (9, 12), (5, 16), (9, 20))
+    return path
+
+
+def _jobs_icon() -> QPainterPath:
+    """A briefcase with its handle and a seam."""
+    path = QPainterPath()
+    _polyline(path, (3, 8), (21, 8), (21, 20), (3, 20), close=True)
+    _polyline(path, (9, 8), (9, 5), (15, 5), (15, 8))
+    _polyline(path, (3, 13), (21, 13))
+    return path
+
+
 # Drawer sections in handle order, each with its icon on a 24-unit grid.
 #
-# Sections are data (docs/ui-redesign/03-spec.md §9). To add one (Loot,
-# Marketplace, Jobs next):
+# Sections are data (docs/ui-redesign/03-spec.md §9); the order is
+# docs/overlay-tabs/spec.md §4's. The overlay tabs (events, loot, trades,
+# jobs) are listed in asop_tabs.TABS: a tab whose page is not built yet
+# (``TabSpec.built`` False) never shows (``section_available``). To add one:
 #   1. an icon function above and its entry here, in handle order;
 #   2. its page in BlueprintDrawer's ``pages`` dict, built from the
 #      src/gui/ui components with ``in_overlay=True`` (never takes focus);
@@ -911,11 +949,28 @@ def _home_icon() -> QPainterPath:
 #      ``overlay.drawer_<name>_hint`` in languages/english/ui.json.
 SECTION_ICONS = {
     "home": _home_icon,
+    "events": _events_icon,
+    "loot": _loot_icon,
+    "trades": _trades_icon,
+    "jobs": _jobs_icon,
     "blueprints": _blueprints_icon,
     "minerals": _minerals_icon,
     "crafting": _crafting_icon,
-    "events": _events_icon,
 }
+
+
+def section_available(name: str) -> bool:
+    """Whether section *name* has a page to show: every section but an
+    overlay tab whose page is not built yet (``asop_tabs.TabSpec.built``)."""
+    return asop_tabs.is_built(name)
+
+
+def section_title(name: str) -> str:
+    """A section's name, for its tab's tooltip. The overlay tabs added with
+    docs/overlay-tabs keep their texts in the ``tabs`` block."""
+    if name in asop_tabs.TABS and name != "events":
+        return tr(f"tabs.section.{name}")
+    return tr(f"sco.section_{name}")
 
 
 class SectionTabBar(QWidget):
@@ -931,7 +986,7 @@ class SectionTabBar(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMouseTracking(True)
         self.colors = DEFAULT_OVERLAY_COLORS
-        self.sections: list[str] = list(SECTION_ICONS)
+        self.sections: list[str] = [n for n in SECTION_ICONS if section_available(n)]
         self.current: Optional[str] = None
         self.edge = RIGHT
         self._icons = {name: make() for name, make in SECTION_ICONS.items()}
@@ -942,7 +997,8 @@ class SectionTabBar(QWidget):
         self._resize()
 
     def set_sections(self, sections: list[str]) -> None:
-        self.sections = [name for name in SECTION_ICONS if name in sections]
+        self.sections = [name for name in SECTION_ICONS
+                         if name in sections and section_available(name)]
         self._resize()
 
     def set_current(self, name: Optional[str]) -> None:
@@ -1015,7 +1071,7 @@ class SectionTabBar(QWidget):
 
     def mouseMoveEvent(self, event):
         name = self.tab_at(event.position())
-        self.setToolTip(tr(f"sco.section_{name}") if name else "")
+        self.setToolTip(section_title(name) if name else "")
 
     def paintEvent(self, _event):
         p = QPainter(self)
@@ -1140,6 +1196,11 @@ class BlueprintDrawer(QWidget):
         self._front_under_pointer = 0
 
         self._handle = SectionTabBar(self)
+        # Sections the player's settings ask for, and tabs ASOP switched off
+        # (404 not_enabled): a switched-off tab stays hidden whatever the
+        # settings say, until its feed reports it on again.
+        self._wanted_sections: list[str] = list(SECTION_ICONS)
+        self._server_off: set[str] = set()
         self._handle.clicked.connect(self.open_section)
 
         self._minerals: dict[str, MineralInfo] = {}
@@ -1200,11 +1261,19 @@ class BlueprintDrawer(QWidget):
         # Home: next op, loot rolls and who is in game, compact (home_view.py).
         # MainWindow registers it with _register_home_view, which feeds it.
         self.home_page = HomeView(density="compact", in_overlay=True)
+        # Loot (docs/overlay-tabs, tab_loot.py): MainWindow's LootFeed feeds it.
+        self.loot_page = LootPage()
+        # Trades (docs/overlay-tabs/spec.md §6 tabs/trades): read only,
+        # fed by MainWindow's TradesFeed (tab_trades.py).
+        self.trades_page = TradesPage()
+        # Jobs (docs/overlay-tabs, tab_jobs.py): MainWindow's JobsFeed feeds it.
+        self.jobs_page = JobsPage()
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         pages = {"home": self.home_page, "blueprints": bp_page, "minerals": mineral_page,
-                 "crafting": crafting_page, "events": self.events_page}
+                 "crafting": crafting_page, "events": self.events_page,
+                 "loot": self.loot_page, "trades": self.trades_page, "jobs": self.jobs_page}
         self._section_pages = {name: pages[name] for name in SECTION_ICONS}
         for page in self._section_pages.values():
             self._sections.addWidget(page)
@@ -1253,6 +1322,9 @@ class BlueprintDrawer(QWidget):
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
         self.events_page.retranslate_ui()
         self.home_page.retranslate_ui()
+        self.loot_page.retranslate_ui()
+        self.trades_page.retranslate_ui()
+        self.jobs_page.retranslate_ui()
         self._render()
         self._render_minerals()
         self._render_crafting()
@@ -1266,8 +1338,10 @@ class BlueprintDrawer(QWidget):
         # overlay variant (surface at OVERLAY_ALPHA), in the app's palette.
         from src.gui.ui import qss
         from src.gui.ui import tokens as ui_tokens
-        self.home_page.setStyleSheet(qss.stylesheet(
-            ui_tokens.palette_for_theme(AppSettings.get_theme()), overlay=True))
+        sheet = qss.stylesheet(ui_tokens.palette_for_theme(AppSettings.get_theme()), overlay=True)
+        for page in (self.home_page, self.events_page, self.loot_page, self.trades_page,
+                     self.jobs_page):
+            page.setStyleSheet(sheet)
         self._panel.setStyleSheet(f"""
             QFrame#scoDrawerPanel {{
                 background: {_rgba(colors.background)};
@@ -1320,12 +1394,35 @@ class BlueprintDrawer(QWidget):
         return search, tree, page
 
     def set_sections(self, shown) -> None:
-        """Show only the sections (``SECTION_ICONS`` names) in *shown*."""
-        shown = [name for name in SECTION_ICONS if name in shown]
+        """Show only the sections (``SECTION_ICONS`` names) in *shown*, less
+        any tab ASOP switched off (``set_tab_server_off``)."""
+        self._wanted_sections = list(shown)
+        shown = [name for name in SECTION_ICONS if name in shown and section_available(name)
+                 and name not in self._server_off]
         self._handle.set_sections(shown)
         if self._current not in shown:
             self.close_drawer()
         self._dock()
+
+    def set_tab_server_off(self, tab: str, off: bool) -> None:
+        """ASOP answered 404 ``not_enabled`` for *tab* (or, with *off* False,
+        answers it again): hide or show its section. The one place a tab
+        feed hides its tab, so the settings can never show it again behind
+        the feed's back."""
+        if (tab in self._server_off) == off:
+            return
+        if off:
+            self._server_off.add(tab)
+        else:
+            self._server_off.discard(tab)
+        self.set_sections(self._wanted_sections)
+
+    def tab_server_off(self, tab: str) -> bool:
+        return tab in self._server_off
+
+    def shown_sections(self) -> list[str]:
+        """The sections whose tabs show, in handle order."""
+        return list(self._handle.sections)
 
     def has_sections(self) -> bool:
         """False when every section is switched off, leaving no tab to show."""
@@ -1786,6 +1883,9 @@ class ScoOverlay(QObject):
     # After each try at the drawer hotkey: "" when it is in use or there is
     # none, else global_hotkey.HOTKEY_TAKEN or HOTKEY_UNSUPPORTED (#523).
     hotkey_problem = pyqtSignal(str)
+    # A tab hotkey's problem changed (docs/overlay-tabs/spec.md §4): (tab,
+    # "" or HOTKEY_TAKEN, HOTKEY_UNSUPPORTED or TAB_HOTKEY_CLASH).
+    tab_hotkey_problem = pyqtSignal(str, str)
 
     def __init__(self, parent=None, sample_dir: Optional[Path] = None):
         super().__init__(parent)
@@ -1797,7 +1897,10 @@ class ScoOverlay(QObject):
         self.drawer.expanded_changed.connect(self._on_drawer_expanded)
         self.drawer.taking_focus.connect(self._remember_focus)
         self._hotkey = GlobalHotkey(self)
+        # Tab usage (tab_usage.py) names the drawer hotkey as how a tab opened.
+        self._hotkey.activated.connect(self._note_drawer_hotkey)
         self._hotkey.activated.connect(self.toggle_drawer)
+        self._hotkey.activated.connect(self._forget_open_via)
         self._hotkey_sequence = ""
         # A sequence Windows refused is not tried again until it changes or
         # the overlay restarts, so one start reports it once.
@@ -1812,6 +1915,25 @@ class ScoOverlay(QObject):
         # which also sets the interval, and runs before every start).
         self._pass_through_timer = QTimer(self)
         self._pass_through_timer.timeout.connect(self._sync_pass_through)
+        # The overlay tabs' own hotkeys (docs/overlay-tabs/spec.md §4): one
+        # GlobalHotkey each, held like the drawer's, their keys checked on
+        # the same tick while the game is in front.
+        self._tab_hotkeys: dict[str, GlobalHotkey] = {}
+        self._tab_sequences: dict[str, str] = {}
+        self._tab_refused: dict[str, tuple[str, str]] = {}
+        self._tab_problem: dict[str, str] = {}
+        self._pass_through_timer.timeout.connect(self._check_tab_keys)
+        # Opt-in tab usage (tab_usage.TabUsage, None while off), how the
+        # next section opens, the overlay tab open now, and the tick that
+        # notes when the game stops being in front.
+        self.usage = None
+        self._open_via = tab_usage.VIA_CLICK
+        self._usage_tab: Optional[str] = None
+        self.drawer.section_opened.connect(self._on_section_opened_usage)
+        self.drawer.expanded_changed.connect(self._on_expanded_usage)
+        self._usage_timer = QTimer(self)
+        self._usage_timer.setInterval(USAGE_TICK_MS)
+        self._usage_timer.timeout.connect(self._usage_tick)
         # A hand-back waiting for the mouse button to come up: the window it
         # goes to, how long it has waited, and the timer that looks again.
         self._hand_back_to = 0
@@ -1861,6 +1983,8 @@ class ScoOverlay(QObject):
             [name for name in SECTION_ICONS if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
         if self._running:
             self._sync_windows()
+        else:
+            self._sync_tab_hotkeys()
 
     def set_label_size(self, size: str) -> None:
         """The signature label's text size (``AppSettings.SCO_LABEL_SIZES``)."""
@@ -1921,6 +2045,8 @@ class ScoOverlay(QObject):
         self.label.hide()
         self.drawer.hide()
         self._sync_hotkey()
+        self._sync_tab_hotkeys()
+        self._end_usage_session()
 
     def _sync_windows(self) -> None:
         if self._show_drawer and self.drawer.has_sections():
@@ -1938,6 +2064,8 @@ class ScoOverlay(QObject):
             self.label.hide()
         self._sync_timer()
         self._sync_hotkey()
+        self._sync_tab_hotkeys()
+        self._sync_usage_timer()
 
     def _sync_pass_through(self) -> None:
         """Clicks pass through the drawer to the game while Star Citizen is
@@ -1991,6 +2119,141 @@ class ScoOverlay(QObject):
         drawer.raise_()
         drawer.activateWindow()
         QTimer.singleShot(FOCUS_CHECK_MS, self._report_focus)
+
+    # ── Overlay tab hotkeys (docs/overlay-tabs/spec.md §4) ───────────────
+
+    def set_tab_hotkeys(self, hotkeys: dict) -> None:
+        """Each overlay tab's hotkey (``asop_tabs.TAB_ORDER`` name ->
+        QKeySequence portable text, "" for none). Held, like the drawer
+        hotkey, while the overlay runs with that tab's section showing. One
+        that clashes with the drawer hotkey or an earlier tab's is not held
+        and reported as ``TAB_HOTKEY_CLASH``."""
+        self._tab_sequences = {tab: (hotkeys.get(tab) or "") for tab in asop_tabs.TAB_ORDER}
+        # Also after a drawer hotkey change, which a clash depends on;
+        # nothing is registered again unless it changed.
+        self._sync_tab_hotkeys()
+
+    def _new_tab_hotkey(self, tab: str) -> GlobalHotkey:
+        hotkey = GlobalHotkey(self)
+        hotkey.activated.connect(lambda t=tab: self.toggle_tab(t))
+        return hotkey
+
+    def _sync_tab_hotkeys(self) -> None:
+        drawer_up = self._running and self._show_drawer and self.drawer.has_sections()
+        shown = self.drawer.shown_sections()
+        for i, tab in enumerate(asop_tabs.TAB_ORDER):
+            sequence = self._tab_sequences.get(tab, "")
+            earlier = {t: self._tab_sequences.get(t, "") for t in asop_tabs.TAB_ORDER[:i]}
+            clash = asop_tabs.hotkey_clash(tab, sequence, self._hotkey_sequence, earlier)
+            wanted = sequence if drawer_up and tab in shown and not clash else ""
+            refused_sequence, refused_problem = self._tab_refused.get(tab, ("", ""))
+            problem = ""
+            if wanted and wanted == refused_sequence:
+                problem = refused_problem             # not tried again until it changes
+            elif wanted or tab in self._tab_hotkeys:
+                hotkey = self._tab_hotkeys.get(tab)
+                if hotkey is None:
+                    hotkey = self._tab_hotkeys[tab] = self._new_tab_hotkey(tab)
+                if wanted != (hotkey.registered or ""):
+                    problem = hotkey.register(wanted)
+                self._tab_refused[tab] = (wanted, problem) if problem else ("", "")
+            if clash:
+                problem = TAB_HOTKEY_CLASH
+            if problem != self._tab_problem.get(tab, ""):
+                self._tab_problem[tab] = problem
+                self.tab_hotkey_problem.emit(tab, problem)
+
+    def _check_tab_keys(self) -> None:
+        """The tab hotkeys' key checks on the overlay's tick, as the drawer
+        hotkey's (``GlobalHotkey.check_keys``): the game keeps WM_HOTKEY
+        away while it is in front."""
+        held = [h for h in self._tab_hotkeys.values() if h.registered]
+        if not held:
+            return
+        in_front = game_in_front()
+        for hotkey in held:
+            if in_front:
+                hotkey.check_keys()
+            else:
+                hotkey.forget_keys()
+
+    def toggle_tab(self, tab: str) -> None:
+        """A tab's hotkey: open the drawer on that tab, or close the drawer
+        when that tab is the one open. Opening from closed takes focus as
+        the drawer hotkey does; nothing a key does here writes anything."""
+        drawer = self.drawer
+        if not drawer.isVisible() or tab not in drawer.shown_sections():
+            return
+        if drawer.open_section_name() == tab:
+            drawer.close_drawer()
+            return
+        was_open = drawer.is_open()
+        if not was_open:
+            self._remember_focus(drawer.window_to_hand_back())
+        self._open_via = tab_usage.VIA_HOTKEY
+        try:
+            drawer.open_section(tab)
+        finally:
+            self._open_via = tab_usage.VIA_CLICK
+        if not was_open:
+            drawer.raise_()
+            drawer.activateWindow()
+            QTimer.singleShot(FOCUS_CHECK_MS, self._report_focus)
+
+    # ── Tab usage (docs/overlay-tabs/spec.md §5, opt-in, local) ──────────
+
+    def set_usage(self, usage) -> None:
+        """Count tab use in *usage* (a ``tab_usage.TabUsage``), or stop (None)."""
+        if usage is self.usage:
+            return
+        self._end_usage_session()
+        self.usage = usage
+        self._sync_usage_timer()
+
+    def _note_drawer_hotkey(self) -> None:
+        self._open_via = tab_usage.VIA_DRAWER_HOTKEY
+
+    def _forget_open_via(self) -> None:
+        self._open_via = tab_usage.VIA_CLICK
+
+    def _on_section_opened_usage(self, name: str) -> None:
+        via, self._open_via = self._open_via, tab_usage.VIA_CLICK
+        if self.usage is None:
+            return
+        if self._usage_tab is not None and self._usage_tab != name:
+            self.usage.tab_close(self._usage_tab)
+            self._usage_tab = None
+        if name in asop_tabs.TABS:
+            self._usage_tab = name
+            self.usage.tab_open(name, via)
+
+    def _on_expanded_usage(self, expanded: bool) -> None:
+        if not expanded and self.usage is not None and self._usage_tab is not None:
+            self.usage.tab_close(self._usage_tab)
+            self._usage_tab = None
+
+    def _sync_usage_timer(self) -> None:
+        if self.usage is not None and self._running:
+            self._usage_timer.start()
+        else:
+            self._usage_timer.stop()
+
+    def _usage_tick(self) -> None:
+        if self.usage is not None:
+            self.usage.note_foreground(game_in_front())
+
+    def _end_usage_session(self) -> None:
+        self._usage_timer.stop()
+        if self.usage is None:
+            return
+        if self._usage_tab is not None:
+            self.usage.tab_close(self._usage_tab)
+            self._usage_tab = None
+        # For the before/after comparison: were any of the new tabs (all but
+        # Events, which the drawer had before them) there to use.
+        shown = self.drawer.shown_sections()
+        self.usage.tabs_enabled = any(t in shown for t in asop_tabs.TAB_ORDER if t != "events")
+        self.usage.end_session()
 
     def _report_focus(self) -> None:
         """Say in the log when Windows kept focus on another window (a game

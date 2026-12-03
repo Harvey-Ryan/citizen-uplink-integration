@@ -105,6 +105,234 @@
     "overlay": {
       "ht": "",
       "at": "Katman"
+    },
+    "section": {
+      "events": {
+        "ht": "",
+        "at": "Etkinlikler"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Ganimet"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Takaslar"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "İşler"
+      }
+    },
+    "drawer": {
+      "loot": {
+        "ht": "",
+        "at": "Ganimet"
+      },
+      "loot_hint": {
+        "ht": "",
+        "at": "Seçme sıran, kazandıkların ve son operasyonun ganimeti, ASOP'tan."
+      },
+      "trades": {
+        "ht": "",
+        "at": "Takaslar"
+      },
+      "trades_hint": {
+        "ht": "",
+        "at": "İlanlarına gelen talepler ve istediğin takaslar, ASOP'tan."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "İşler"
+      },
+      "jobs_hint": {
+        "ht": "",
+        "at": "Alabileceğin açık işler, senin işlerin ve ekibinde olduğun işler, ASOP'tan."
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "Bunu görmek için ASOP'ta oturum aç"
+      },
+      "expired": {
+        "ht": "",
+        "at": "Oturumun sona erdi"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "Devam etmek için yeniden oturum aç."
+      },
+      "outsider": {
+        "ht": "",
+        "at": "Discord sunucularının hiçbiri henüz ASOP kullanmıyor."
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} bunu yalnızca {role} rolüne gösterir"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord meşgul: sunucuların listelenemedi"
+      },
+      "error": {
+        "ht": "",
+        "at": "ASOP'a ulaşılamıyor"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Şu an burada bir şey yok"
+      }
+    },
+    "needs_scope": {
+      "events": {
+        "ht": "",
+        "at": "Etkinlikleri görmek için yeniden oturum aç"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Ganimeti görmek için yeniden oturum aç"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Takasları görmek için yeniden oturum aç"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "İşleri görmek için yeniden oturum aç"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "izleyici"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "Oturum aç"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "Yeniden oturum aç"
+      },
+      "retry": {
+        "ht": "",
+        "at": "Yeniden dene"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "Yenile"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "ASOP'ta aç"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "Sunucuyu ASOP'ta aç"
+      }
+    },
+    "more": {
+      "ht": "",
+      "at": "+{n} tane daha"
+    },
+    "note": {
+      "locked": {
+        "ht": "",
+        "at": "Gizli sunucular, rol gerekiyor: {n}"
+      },
+      "hidden": {
+        "ht": "",
+        "at": "Gizli sunucular: {n}"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord tüm sunucularını listelemedi"
+      }
+    },
+    "confirm": {
+      "confirm": {
+        "ht": "",
+        "at": "Onayla"
+      },
+      "cancel": {
+        "ht": "",
+        "at": "İptal"
+      }
+    },
+    "result_name": {
+      "ht": "",
+      "at": "Sonuç"
+    },
+    "hotkeys": {
+      "group": {
+        "ht": "",
+        "at": "Overlay sekmeleri"
+      },
+      "title": {
+        "ht": "",
+        "at": "Sekme kısayolları"
+      },
+      "hint": {
+        "ht": "",
+        "at": "Her sekmenin kendi kısayolu olabilir: çekmeceyi o sekmede açar, o sekme açıkken kapatır. F tuşu içermeyen bir kombinasyon seç, örneğin Ctrl+Shift+L. Ctrl+Alt ile bir rakam birçok klavyede @ veya # yazar, bu yüzden bundan kaçın."
+      },
+      "set": {
+        "ht": "",
+        "at": "Ayarla"
+      },
+      "clear": {
+        "ht": "",
+        "at": "Temizle"
+      },
+      "box_name": {
+        "ht": "",
+        "at": "{tab} sekmesinin kısayolu"
+      },
+      "set_name": {
+        "ht": "",
+        "at": "{tab} sekmesinin kısayolunu ayarla"
+      },
+      "clear_name": {
+        "ht": "",
+        "at": "{tab} sekmesinin kısayolunu temizle"
+      },
+      "clash_drawer": {
+        "ht": "",
+        "at": "Çekmece kısayolu bunu zaten kullanıyor. Başka birini seç."
+      },
+      "clash_tab": {
+        "ht": "",
+        "at": "{tab} sekmesi bunu zaten kullanıyor. Başka birini seç."
+      },
+      "clash": {
+        "ht": "",
+        "at": "Başka bir kısayol bunu kullanıyor, bu yüzden etkin değil."
+      }
+    },
+    "usage": {
+      "switch": {
+        "ht": "",
+        "at": "Overlay sekmelerini nasıl kullandığımı say (bu bilgisayarda kalır)"
+      },
+      "hint": {
+        "ht": "",
+        "at": "Hangi sekmeleri nasıl açtığını ve oyundan ne zaman çıktığını günlük klasöründeki tab_usage.jsonl dosyasına yazar. Ad veya kimlik yok ve hiçbir şey gönderilmez."
+      },
+      "export": {
+        "ht": "",
+        "at": "Kullanım özetini dışa aktar"
+      },
+      "exported": {
+        "ht": "",
+        "at": "{n} gün {path} konumuna kaydedildi"
+      },
+      "export_failed": {
+        "ht": "",
+        "at": "Özet kaydedilemedi. Günlüğe bak."
+      }
     }
   },
   "toolbar": {
@@ -3598,18 +3826,6 @@
       "ht": "",
       "at": "İptal edildi"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "Katılıyorsun: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "Belki dedin"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "{role} bekleme listesi: {place}. sıra"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "Atanmamış"
@@ -4707,6 +4923,500 @@
         "ht": "",
         "at": "Ganimet kapalı"
       }
+    }
+  },
+  "tab_loot": {
+    "panel": {
+      "turn": {
+        "ht": "",
+        "at": "Senin sıran"
+      },
+      "wins": {
+        "ht": "",
+        "at": "Kazandıkların (7 gün)"
+      },
+      "last_op": {
+        "ht": "",
+        "at": "Son operasyon"
+      },
+      "last_op_named": {
+        "ht": "",
+        "at": "Son operasyon: {event}"
+      },
+      "undelivered": {
+        "ht": "",
+        "at": "Teslim edilmedi"
+      }
+    },
+    "empty": {
+      "turn": {
+        "ht": "",
+        "at": "Seni bekleyen bir draft yok"
+      },
+      "wins": {
+        "ht": "",
+        "at": "Bu hafta bir şey kazanmadın"
+      },
+      "last_op": {
+        "ht": "",
+        "at": "Bu hafta ganimetli operasyon yok"
+      },
+      "undelivered": {
+        "ht": "",
+        "at": "Her şey teslim edildi"
+      }
+    },
+    "badge": {
+      "your_turn": {
+        "ht": "",
+        "at": "Senin sıran"
+      },
+      "picks_before": {
+        "ht": "",
+        "at": "senden önce {n}"
+      },
+      "waiting": {
+        "ht": "",
+        "at": "Bekliyor"
+      },
+      "pick": {
+        "ht": "",
+        "at": "Seç"
+      },
+      "you": {
+        "ht": "",
+        "at": "Sen"
+      },
+      "delivered": {
+        "ht": "",
+        "at": "Teslim edildi"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "Teslim edilmedi"
+      },
+      "again": {
+        "ht": "",
+        "at": "Yeniden dene"
+      }
+    },
+    "draft_line": {
+      "ht": "",
+      "at": "{tag} · tur {round}/{total} · {n} kaldı"
+    },
+    "quantity": {
+      "ht": "",
+      "at": "×{n}"
+    },
+    "quality": {
+      "ht": "",
+      "at": "Q{q}"
+    },
+    "not_picked": {
+      "ht": "",
+      "at": "Henüz seçilmedi"
+    },
+    "unnamed": {
+      "ht": "",
+      "at": "Ganimet oturumu"
+    },
+    "write_scope": {
+      "ht": "",
+      "at": "Overlay'den ganimet seçmek için yeniden oturum aç"
+    },
+    "writes_off": {
+      "ht": "",
+      "at": "Katmandan seçim ASOP'ta kapalı"
+    },
+    "confirm": {
+      "ht": "",
+      "at": "{item} seçilsin mi?"
+    },
+    "confirm_button": {
+      "ht": "",
+      "at": "Seç"
+    },
+    "sending": {
+      "ht": "",
+      "at": "{item} seçiliyor…"
+    },
+    "picked": {
+      "ht": "",
+      "at": "Seçildi. Ref {ref}"
+    },
+    "picked_no_ref": {
+      "ht": "",
+      "at": "Seçildi."
+    },
+    "refused": {
+      "missing_scope": {
+        "ht": "",
+        "at": "Overlay'den ganimet seçmek için yeniden oturum aç."
+      },
+      "not_enabled": {
+        "ht": "",
+        "at": "Overlay'den seçim şu an ASOP'ta kapalı."
+      },
+      "not_your_turn": {
+        "ht": "",
+        "at": "Artık senin sıran değil."
+      },
+      "already_taken": {
+        "ht": "",
+        "at": "O eşya zaten başkasında."
+      },
+      "gone": {
+        "ht": "",
+        "at": "O draft ya da eşya artık yok."
+      },
+      "rate_limited": {
+        "ht": "",
+        "at": "Bir dakikada çok fazla seçim. Biraz bekle."
+      },
+      "bad_request": {
+        "ht": "",
+        "at": "ASOP bu seçimi okuyamadı."
+      },
+      "other": {
+        "ht": "",
+        "at": "ASOP seçimi reddetti: {message}"
+      }
+    },
+    "not_sent": {
+      "ht": "",
+      "at": "ASOP yanıt vermedi, seçim gerçekleşmiş olabilir. Sekme ASOP'u yeniden okuyana kadar seçim kapalı kalır."
+    },
+    "result_name": {
+      "ht": "",
+      "at": "Seçim sonucu"
+    },
+    "again": {
+      "ht": "",
+      "at": "Yeniden dene: {item}"
+    },
+    "again_body": {
+      "ht": "",
+      "at": "Aynı seçimi gönderir. ASOP onu asla iki kez yapmaz."
+    },
+    "confirm_again": {
+      "ht": "",
+      "at": "{item} seçimi yeniden gönderilsin mi?"
+    }
+  },
+  "tab_trades": {
+    "incoming": {
+      "title": {
+        "ht": "",
+        "at": "İlanlarına gelen talepler"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Bu hafta ilanlarına talep gelmedi"
+      }
+    },
+    "outgoing": {
+      "title": {
+        "ht": "",
+        "at": "Taleplerin"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Bu hafta takas istemedin"
+      }
+    },
+    "status": {
+      "pending": {
+        "ht": "",
+        "at": "Beklemede"
+      },
+      "accepted": {
+        "ht": "",
+        "at": "Kabul edildi"
+      },
+      "declined": {
+        "ht": "",
+        "at": "Reddedildi"
+      },
+      "cancelled": {
+        "ht": "",
+        "at": "İptal edildi"
+      }
+    },
+    "badge": {
+      "unread": {
+        "ht": "",
+        "at": "{n} okunmamış"
+      }
+    },
+    "row": {
+      "detail": {
+        "ht": "",
+        "at": "×{qty} · {name}"
+      }
+    },
+    "open": {
+      "ht": "",
+      "at": "Takasları ASOP'ta aç"
+    },
+    "note": {
+      "unread_more": {
+        "ht": "",
+        "at": "ASOP'ta {n} okunmamış daha"
+      },
+      "pending_more": {
+        "ht": "",
+        "at": "ASOP'ta {n} beklemede daha"
+      }
+    }
+  },
+  "tab_jobs": {
+    "panel": {
+      "open": {
+        "ht": "",
+        "at": "Alabileceğin açık işler"
+      },
+      "posted": {
+        "ht": "",
+        "at": "Senin işlerin"
+      },
+      "crewing": {
+        "ht": "",
+        "at": "Ekipte"
+      }
+    },
+    "empty": {
+      "open": {
+        "ht": "",
+        "at": "Alabileceğin açık iş yok"
+      },
+      "posted": {
+        "ht": "",
+        "at": "Yayımladığın iş yok"
+      },
+      "crewing": {
+        "ht": "",
+        "at": "Hiçbir işin ekibinde değilsin"
+      }
+    },
+    "status": {
+      "open": {
+        "ht": "",
+        "at": "Açık"
+      },
+      "full": {
+        "ht": "",
+        "at": "Dolu"
+      },
+      "done": {
+        "ht": "",
+        "at": "Tamamlandı"
+      },
+      "cancelled": {
+        "ht": "",
+        "at": "İptal edildi"
+      },
+      "expired": {
+        "ht": "",
+        "at": "Süresi doldu"
+      }
+    },
+    "badge": {
+      "take": {
+        "ht": "",
+        "at": "Al"
+      },
+      "leave": {
+        "ht": "",
+        "at": "Ayrıl"
+      }
+    },
+    "crew": {
+      "ht": "",
+      "at": "Ekip: {names}"
+    },
+    "no_crew": {
+      "ht": "",
+      "at": "Henüz ekip yok"
+    },
+    "posted_by": {
+      "ht": "",
+      "at": "{name} tarafından"
+    },
+    "confirm": {
+      "take": {
+        "ht": "",
+        "at": "{server} için “{title}” alınsın mı?"
+      },
+      "leave": {
+        "ht": "",
+        "at": "{server} içindeki “{title}” bırakılsın mı?"
+      },
+      "take_button": {
+        "ht": "",
+        "at": "Al"
+      },
+      "leave_button": {
+        "ht": "",
+        "at": "Ayrıl"
+      }
+    },
+    "sending": {
+      "ht": "",
+      "at": "Gönderiliyor…"
+    },
+    "done": {
+      "take": {
+        "ht": "",
+        "at": "Alındı. Ref {ref}"
+      },
+      "leave": {
+        "ht": "",
+        "at": "Ayrıldın. Ref {ref}"
+      }
+    },
+    "needs_write_scope": {
+      "ht": "",
+      "at": "Overlay'den iş almak için yeniden oturum aç"
+    },
+    "refused": {
+      "job_full": {
+        "ht": "",
+        "at": "O iş dolu."
+      },
+      "already_taken": {
+        "ht": "",
+        "at": "Zaten o işin ekibindesin."
+      },
+      "not_on_crew": {
+        "ht": "",
+        "at": "O işin ekibinde değilsin."
+      },
+      "gone": {
+        "ht": "",
+        "at": "O iş kapandı ya da artık yok."
+      },
+      "rate_limited": {
+        "ht": "",
+        "at": "Aynı anda çok fazla değişiklik. Bir dakika bekleyip yeniden dene."
+      },
+      "missing_scope": {
+        "ht": "",
+        "at": "Overlay'den iş almak için yeniden oturum aç"
+      },
+      "not_enabled": {
+        "ht": "",
+        "at": "Overlay'den iş alma şimdilik ASOP'ta kapalı."
+      },
+      "bad_request": {
+        "ht": "",
+        "at": "ASOP bu isteği okuyamadı."
+      },
+      "offline": {
+        "ht": "",
+        "at": "ASOP'a ulaşılamıyor. Yeniden kontrol ediliyor…"
+      },
+      "expired": {
+        "ht": "",
+        "at": "Oturumun sona erdi. Devam etmek için yeniden oturum aç."
+      },
+      "failed": {
+        "ht": "",
+        "at": "Gerçekleşmedi. ASOP'ta yeniden dene."
+      }
+    }
+  },
+  "tab_events": {
+    "next_op": {
+      "ht": "",
+      "at": "Sıradaki operasyon"
+    },
+    "op_of": {
+      "ht": "",
+      "at": "Operasyon {n}/{total}"
+    },
+    "roles": {
+      "ht": "",
+      "at": "Yeri olan roller"
+    },
+    "actions": {
+      "ht": "",
+      "at": "Kayıt işlemleri"
+    },
+    "earlier": {
+      "ht": "",
+      "at": "Önceki"
+    },
+    "later": {
+      "ht": "",
+      "at": "Sonraki"
+    },
+    "earlier_name": {
+      "ht": "",
+      "at": "Önceki operasyonu göster"
+    },
+    "later_name": {
+      "ht": "",
+      "at": "Sonraki operasyonu göster"
+    },
+    "objective": {
+      "ht": "",
+      "at": "Hedef: {text}"
+    },
+    "status_yes": {
+      "ht": "",
+      "at": "Katılıyorsun: {role}"
+    },
+    "status_maybe": {
+      "ht": "",
+      "at": "Belki"
+    },
+    "status_waitlist": {
+      "ht": "",
+      "at": "Bekleme listesi #{place}"
+    },
+    "status_none": {
+      "ht": "",
+      "at": "Kayıtlı değil"
+    },
+    "role_you": {
+      "ht": "",
+      "at": "Sen"
+    },
+    "role_full": {
+      "ht": "",
+      "at": "Dolu"
+    },
+    "role_open": {
+      "ht": "",
+      "at": "{n} boş"
+    },
+    "role_other_server": {
+      "ht": "",
+      "at": "Başka bir sunucunun rolü"
+    },
+    "role_join_waitlist": {
+      "ht": "",
+      "at": "Bekleme listesine girmek için tıkla"
+    },
+    "roles_range": {
+      "ht": "",
+      "at": "Roller {first}–{last} / {total}"
+    },
+    "earlier_roles": {
+      "ht": "",
+      "at": "Önceki roller"
+    },
+    "later_roles": {
+      "ht": "",
+      "at": "Sonraki roller"
+    },
+    "earlier_roles_name": {
+      "ht": "",
+      "at": "Önceki rolleri göster"
+    },
+    "later_roles_name": {
+      "ht": "",
+      "at": "Sonraki rolleri göster"
     }
   }
 }

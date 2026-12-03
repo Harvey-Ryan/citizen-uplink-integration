@@ -74,6 +74,10 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 #uiButton[variant="primary"] {{ background: {p.accent}; color: {p.on_accent}; border-color: {p.accent}; }}
 #uiButton[variant="secondary"] {{ background: transparent; color: {p.text}; border-color: {p.border_strong}; }}
 #uiButton[variant="quiet"] {{ background: transparent; color: {p.accent}; padding: 0 {t.MD}px; }}
+/* A quiet button outside the panels ("Open on ASOP") sits on the panel surface */
+#uiButton[variant="quiet"][onSurface="true"] {{
+    background: {surface}; border-color: {p.border}; qproperty-ringGap: {p.surface};
+}}
 #uiButton[variant="secondary"]:hover, #uiButton[variant="quiet"]:hover,
 #uiButton[variant="secondary"]:pressed, #uiButton[variant="quiet"]:pressed {{ background: {p.surface_raised}; }}
 #uiButton[variant="primary"]:hover, #uiButton[variant="primary"]:pressed {{ border-color: {p.on_accent}; }}
@@ -97,6 +101,9 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 /* 4 ListRow */
 #uiRow {{ background: transparent; border: none; border-radius: {t.RADIUS_SM}px; qproperty-ringColor: {p.accent}; }}
 #uiRow[actionable="true"]:hover {{ background: {p.surface_raised}; }}
+/* A tab's result line sits outside the panels: it gets the panel surface too */
+#uiRow[result] {{ background: {surface}; border: 1px solid {p.border}; }}
+#uiRow[result][actionable="true"]:hover {{ background: {p.surface_raised}; }}
 
 /* 5 Badge: neutral outline; accent only for Live */
 #uiBadge {{

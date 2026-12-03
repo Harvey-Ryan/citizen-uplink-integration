@@ -152,10 +152,12 @@ def _diff(base: QImage, new: QImage) -> tuple[int, QImage]:
     return int(bad.sum()), out
 
 
-def _compare(name: str, image: QImage, tmp_path) -> None:
-    path = BASELINES / f"{name}.png"
+def _compare(name: str, image: QImage, tmp_path, baselines: pathlib.Path | None = None) -> None:
+    """*image* against baselines/<name>.png (BASELINES by default)."""
+    baselines = baselines or BASELINES
+    path = baselines / f"{name}.png"
     if UPDATE:
-        BASELINES.mkdir(parents=True, exist_ok=True)
+        baselines.mkdir(parents=True, exist_ok=True)
         assert image.save(str(path))
         return
     assert path.exists(), f"no baseline {path.name}: run with UPDATE_UI_BASELINES=1"

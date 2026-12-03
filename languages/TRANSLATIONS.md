@@ -82,6 +82,27 @@ them against the new source.
 
 ## Backfill log
 
+- **3.1.0 cycle (2026-12-03, Claude Opus 5.5):** the overlay tabs
+  (docs/overlay-tabs/spec.md). 164 new `ui.json` keys: the overlay-tab keys
+  added to the older `tabs` block (`section`, `drawer`, `state`,
+  `needs_scope`, `role`, `action`, `more`, `note`, `confirm`, `result_name`,
+  `hotkeys`, `usage`, after `legal_load_failed` and `overlay`) and four new
+  top-level blocks at the end, in English's order: `tab_loot` (draft turns,
+  wins, the last op, Pick and its answers), `tab_trades` (requests on your
+  listings and your own), `tab_jobs` (open jobs, your jobs, crewing, Take
+  and Leave and their answers) and `tab_events` (next op, roles with room,
+  the steppers). English in `ht`; in all 11 other languages `at`-only (`ht`
+  empty), styled on each file's own strings: its words for signing in, the
+  op, servers, Discord roles (cargo, 身份组, 身分組) and event roles (função,
+  职位, 職位), loot (butin, botín, bottino, ganimet, добыча, 戦利品, 전리품,
+  战利品), trades and listings, jobs and crew, and the drawer and hotkey
+  words the Overlay tab already uses; chinese_traditional in Taiwan terms
+  (登入, 伺服器, 身分組, 資料, 覆蓋層, 分頁). Every `{placeholder}` is kept
+  as in the English. Each string was back-translated and compared with the
+  English in the same pass, not by a separate checker: no meaning errors,
+  and the Korean sentence-spacing rule holds (also checked by
+  `tests/test_asop_events_wiring.py::test_every_tab_text_in_every_language`).
+  No `ht` changed, so nothing needs human re-review.
 - **3.1.0 cycle (2026-12-03, Claude Opus 5.5):** the ASOP Overlay redesign
   (docs/ui-redesign/03-spec.md). 118 new `ui.json` keys: `sco.section_home`
   after `sco.signatures_builtin`, `overlay.drawer_home`(`_hint`) after
