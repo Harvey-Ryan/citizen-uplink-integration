@@ -93,12 +93,25 @@ def over_backdrop(d: QWidget, backdrop: str) -> QPixmap:
     """The see-through drawer as the player sees it over the game (as
     capture_redesign.py draws it; that module opens its own QApplication on
     import, so it is not imported here)."""
-    dpr = d.devicePixelRatioF()
+    # The profile's scale, drawn for real: the offscreen platform's grabs
+    # come out at 1:1 whatever its configured device pixel ratio.
+    dpr = max(d.devicePixelRatioF(), SPEC["dpr"])
     pix = QPixmap(round(d.width() * dpr), round(d.height() * dpr))
     pix.setDevicePixelRatio(dpr)
     pix.fill(QColor(GAME_BACKDROPS[backdrop]))
     painter = QPainter(pix)
     d.render(painter)
+    painter.end()
+    return pix
+
+
+def grab_at_scale(w: QWidget) -> QPixmap:
+    dpr = max(w.devicePixelRatioF(), SPEC["dpr"])
+    pix = QPixmap(round(w.width() * dpr), round(w.height() * dpr))
+    pix.setDevicePixelRatio(dpr)
+    pix.fill(QColor(0, 0, 0, 0))
+    painter = QPainter(pix)
+    w.render(painter)
     painter.end()
     return pix
 
@@ -161,7 +174,7 @@ def capture_settings(tmp: pathlib.Path, mp) -> None:
         settle()
         snap(f"settings-overlay-tabs-{th}", w,
              "Tools > Overlay: the Overlay tabs box (tab hotkeys, usage switch, Export usage "
-             "summary)", "new", w.grab(), new_roots=[box])
+             "summary)", "new", grab_at_scale(w), new_roots=[box])
     theme.apply_theme(app, "dark")
     AppSettings.set_theme("dark")
 

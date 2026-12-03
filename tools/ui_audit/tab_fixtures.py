@@ -211,7 +211,6 @@ def _show_events(page, case: str) -> None:
 
 
 def _show_loot(page, case: str) -> None:
-    from src.gui import tab_loot
     from src.gui.tab_loot import LootView
     from src.utils import asop_tabs as at
     name = "waiting_open_op" if case == "waiting" else "my_turn"
