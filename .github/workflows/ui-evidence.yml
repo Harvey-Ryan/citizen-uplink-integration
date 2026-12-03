@@ -23,7 +23,9 @@ on:
       - "languages/**"
       - "tools/ui_audit/**"
       - "tests/test_ui_*"
+      - "tests/test_tabs_*"
       - "tests/fixtures/ui_baselines/**"
+      - "tests/fixtures/visual/**"
       - "tests/fixtures/fonts/**"
       - ".github/workflows/ui-evidence.yml"
   workflow_dispatch:
@@ -85,6 +87,7 @@ jobs:
             tests/test_ui_visual.py tests/test_permission_matrix.py \
             tests/test_login_view.py tests/test_login_flow.py tests/test_shell_navigation.py \
             tests/test_home_view.py tests/test_home_model.py tests/test_home_feed.py \
+            tests/test_tabs_a11y.py tests/test_tabs_visual.py tests/test_tabs_permission_matrix.py \
             2>&1 | tee ui-evidence/reports/ui-tests.txt || status=1
           # The keyboard walk on its own, so one process writes the whole focus log.
           python -m pytest -q -p no:cacheprovider -rfE tests/test_ui_keyboard_walk.py \
@@ -98,6 +101,10 @@ jobs:
           python tools/ui_audit/run_capture.py ui-evidence/after capture_redesign.py
           python tools/ui_audit/a11y_audit.py ui-evidence/after ui-evidence/reports --label after
           python tools/ui_audit/contrast_audit.py ui-evidence/after ui-evidence/reports --label after
+          # The overlay tabs (docs/overlay-tabs/spec.md §4), into their own folder.
+          python tools/ui_audit/run_capture.py ui-evidence/tabs capture_tabs.py
+          python tools/ui_audit/a11y_audit.py ui-evidence/tabs ui-evidence/reports/tabs --label tabs
+          python tools/ui_audit/contrast_audit.py ui-evidence/tabs ui-evidence/reports/tabs --label tabs
         shell: bash
 
       - name: Upload
