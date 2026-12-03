@@ -1178,14 +1178,18 @@ class MainWindow(QMainWindow):
         # The Game text page's header: the title, and on its right the
         # Simple | Advanced switch (docs/ui-redesign/06-app-layout.md), the
         # one place the mode is picked.
-        title_row = QHBoxLayout()
-        title_row.addWidget(self.title_label)
-        title_row.addStretch()
-        title_row.addWidget(self._build_mode_switch())
-        main_layout.addLayout(title_row)
-
+        # The title and tagline stack on the left with the window's own
+        # spacing between them, so the switch's height never parts them.
         self.tagline_label = QLabel(tr("branding.tagline"))
-        main_layout.addWidget(self.tagline_label)
+        brand = QVBoxLayout()
+        brand.setSpacing(main_layout.spacing())
+        brand.addWidget(self.title_label)
+        brand.addWidget(self.tagline_label)
+        title_row = QHBoxLayout()
+        title_row.addLayout(brand)
+        title_row.addStretch()
+        title_row.addWidget(self._build_mode_switch(), 0, Qt.AlignmentFlag.AlignTop)
+        main_layout.addLayout(title_row)
         self._apply_branding_styles()
 
         # Fixed height on both. A QLabel defaults to a Preferred vertical
