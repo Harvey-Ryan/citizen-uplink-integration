@@ -4394,6 +4394,10 @@
       "mine_waitlist": {
         "ht": "Waitlist",
         "at": ""
+      },
+      "fill": {
+        "ht": "{fill} signed up",
+        "at": ""
       }
     },
     "loot": {

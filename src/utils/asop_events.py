@@ -394,8 +394,12 @@ OFFLINE = "offline"  # never loaded, or the last list is older than STALE_HIDE
 
 
 def has_events_scopes(account) -> bool:
+    """Whether the saved sign-in was given the Events scopes. A sign-in saved
+    without a scope list is let through, as ``asop_home.has_scope`` does:
+    ASOP's 403 ``missing_scope`` says it instead. (Sign-ins never kept their
+    list before, so a strict check sent every one of them to "Sign in again".)"""
     scopes = account.get("scopes") if isinstance(account, dict) else None
-    return isinstance(scopes, list) and all(s in scopes for s in EVENTS_SCOPES)
+    return not isinstance(scopes, list) or all(s in scopes for s in EVENTS_SCOPES)
 
 
 def view_state(

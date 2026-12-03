@@ -62,6 +62,16 @@ def _in(minutes: int) -> str:
     return tr("home.time.in_d", n=minutes // (24 * 60))
 
 
+def _starts(start: datetime, minutes: int, now: datetime) -> str:
+    """When an op starts: "in 40 min" / "in 3 h 05" within a day, then the
+    day and time in the player's own zone ("Tomorrow 8:00 PM", "Sat 8:00 PM"),
+    as the drawer's Events page words it. "in 2 d" alone hid when."""
+    if minutes < 24 * 60:
+        return _in(minutes)
+    from src.gui.sco_events_page import format_day_time
+    return format_day_time(start, now)
+
+
 def ago(minutes: int) -> str:
     """*minutes* ago in words ("just now", "20 min ago", "3 h ago", "2 d ago")."""
     if minutes < 1:
@@ -329,11 +339,14 @@ class HomeView(QWidget):
             if row.live:
                 badges.append((tr("home.badge.live"), "accent"))
             if row.fill:
-                badges.append(row.fill)
-            when = tr("home.time.now") if row.live else _in(row.minutes)
-            secondary = " · ".join(x for x in (when, e.host_tag) if x)
-            meta = tr(f"home.events.mine_{status}") if status else ""
-            return (e.name, secondary, meta, _MINE_GLYPH.get(status, ""), tuple(badges),
+                # Worded, so "10/39" never reads as a date.
+                badges.append(tr("home.events.fill", fill=row.fill))
+            # The start sits in the trailing column, which a long op name
+            # can't push out of the row the way it can the secondary text.
+            when = tr("home.time.now") if row.live else _starts(e.start, row.minutes, now)
+            mine = tr(f"home.events.mine_{status}") if status else ""
+            secondary = " · ".join(x for x in (mine, e.host_tag) if x)
+            return (e.name, secondary, when, _MINE_GLYPH.get(status, ""), tuple(badges),
                     (e.guild_id, e.id))
         if name == "loot":
             r = row.roll

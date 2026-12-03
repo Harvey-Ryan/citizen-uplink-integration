@@ -4616,6 +4616,10 @@
       "mine_waitlist": {
         "ht": "",
         "at": "Warteliste"
+      },
+      "fill": {
+        "ht": "",
+        "at": "{fill} angemeldet"
       }
     },
     "loot": {

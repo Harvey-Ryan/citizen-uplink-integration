@@ -4616,6 +4616,10 @@
       "mine_waitlist": {
         "ht": "",
         "at": "候補"
+      },
+      "fill": {
+        "ht": "",
+        "at": "{fill} 已報名"
       }
     },
     "loot": {

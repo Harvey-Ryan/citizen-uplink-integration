@@ -131,12 +131,12 @@ def test_ready_rows_freshness_and_footers(qapp, density):
     ev, loot, pl = (view.panels[p] for p in P)
     assert [r.primary.text() for r in ev.rows] == ["Mining op", "Cargo run", "Owl patrol",
                                                    "Owl raid"][:limit]
-    assert [b.text() for b in ev.rows[0].badges] == ["Live", "3/4"]
+    assert [b.text() for b in ev.rows[0].badges] == ["Live", "3/4 signed up"]
     # The Home view says which badge is Live; only that one takes the accent.
     assert [b.property("tone") for b in ev.rows[0].badges] == ["accent", "neutral"]
     assert {b.property("tone") for r in loot.rows for b in r.badges} <= {"neutral"}
-    assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == "Going"
-    assert ev.rows[1].secondary.text() == "in 1 h 00 · F919"
+    assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == "in 1 h 00"
+    assert ev.rows[1].secondary.text() == "Going · F919"
     assert loot.rows[1].badges[0].text() == "Not delivered"
     assert pl.rows[0].meta.text() == "for 1 h 20"
     assert pl.rows[0].badges[0].text() == "Your op"
@@ -334,3 +334,31 @@ def test_account_view_discord_busy(qapp):
     assert view.server_rows[-1].text() == tr("home.note.servers_unavailable")
     assert [r.primary.text() for r in view.server_rows[:-1]] == ["Fleet 919", "Night Owls"]
 
+
+
+@pytest.mark.parametrize("density", DENSITIES)
+def test_event_start_and_fill_never_read_as_dates(qapp, density):
+    """Ryan's test build: an op two days out said only "in 2 d", the
+    organiser's "10/39" read like a date, and in the overlay a long op name
+    pushed the start out of the row. The start is the trailing text (the
+    day and time past a day), and the fill badge is worded."""
+    from dataclasses import replace
+
+    from src.gui.home_view import _starts
+    from src.gui.sco_events_page import format_day_time
+
+    view = make_view(qapp, density)
+    e = replace(EVENTS.events[0], name="The Siege of Lazarus & the Long Night " * 2,
+                start=NOW + timedelta(hours=50))
+    row = h.EventRow(e, False, 50 * 60, "10/39")
+    primary, secondary, meta, _glyph, badges, _ids = view._row_spec("events", row, NOW)
+    assert meta == format_day_time(e.start, NOW) and "in" not in meta
+    assert badges == ("10/39 signed up",)
+    assert _starts(NOW + timedelta(minutes=90), 90, NOW) == "in 1 h 30"
+    # Drawn in a narrow overlay row, the start keeps its room.
+    drawn = view._make_row("events", (primary, secondary, meta, "", badges, None), False)
+    drawn.resize(360, drawn.sizeHint().height())
+    drawn.show()
+    qapp.processEvents()
+    assert drawn.meta.width() >= drawn.meta.fontMetrics().horizontalAdvance(meta)
+    drawn.close()
