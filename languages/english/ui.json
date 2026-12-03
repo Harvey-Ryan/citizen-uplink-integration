@@ -3982,5 +3982,83 @@
       "ht": "Sent {count} blueprint change(s) to ASOP.",
       "at": ""
     }
+  },
+  "login": {
+    "title": {
+      "ht": "Sign in to ASOP",
+      "at": ""
+    },
+    "intro": {
+      "ht": "See your next op, your loot rolls and who is in game, here and in the overlay.",
+      "at": ""
+    },
+    "sign_in": {
+      "ht": "Sign in with ASOP",
+      "at": ""
+    },
+    "offline": {
+      "ht": "Use offline tools",
+      "at": ""
+    },
+    "code_caption": {
+      "ht": "Your code",
+      "at": ""
+    },
+    "waiting": {
+      "ht": "Waiting for you to approve in your browser",
+      "at": ""
+    },
+    "waiting_hint": {
+      "ht": "Check that ASOP shows this code, then approve it. The code works for 10 minutes.",
+      "at": ""
+    },
+    "getting_code": {
+      "ht": "Getting a code from ASOP...",
+      "at": ""
+    },
+    "open_again": {
+      "ht": "Open ASOP again",
+      "at": ""
+    },
+    "cancel": {
+      "ht": "Cancel",
+      "at": ""
+    },
+    "refused_title": {
+      "ht": "The sign-in was refused",
+      "at": ""
+    },
+    "refused_body": {
+      "ht": "It was refused on ASOP's website. Sign in to try again.",
+      "at": ""
+    },
+    "code_expired_title": {
+      "ht": "The code expired",
+      "at": ""
+    },
+    "code_expired_body": {
+      "ht": "Codes work for 10 minutes. Sign in to get a new one.",
+      "at": ""
+    },
+    "unreachable_title": {
+      "ht": "Can't reach ASOP",
+      "at": ""
+    },
+    "unreachable_body": {
+      "ht": "Check your connection and try again.",
+      "at": ""
+    },
+    "expired_title": {
+      "ht": "Your session ended. Sign in again.",
+      "at": ""
+    },
+    "needs_scope_title": {
+      "ht": "Sign in again to allow the new Home panels",
+      "at": ""
+    },
+    "needs_scope_body": {
+      "ht": "Your sign-in still works. Signing in again lets Home show loot rolls and who is in game.",
+      "at": ""
+    }
   }
 }
