@@ -3264,6 +3264,10 @@
       "ht": "Mining scan decoder stopped after an error. Restart the overlay to try again; the Log tab has the details.",
       "at": ""
     },
+    "section_home": {
+      "ht": "Home",
+      "at": ""
+    },
     "section_blueprints": {
       "ht": "Blueprints",
       "at": ""
@@ -3750,6 +3754,14 @@
       "ht": "A drawer docked at the screen edge, at the position chosen below. Turn off to hide it and its sections.",
       "at": ""
     },
+    "drawer_home": {
+      "ht": "Home",
+      "at": ""
+    },
+    "drawer_home_hint": {
+      "ht": "Your next op, recent loot rolls and who is in game. Needs an ASOP sign-in.",
+      "at": ""
+    },
     "drawer_blueprints": {
       "ht": "Blueprints",
       "at": ""
@@ -3980,6 +3992,36 @@
     },
     "blueprints_sent": {
       "ht": "Sent {count} blueprint change(s) to ASOP.",
+      "at": ""
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "Main navigation",
+      "at": ""
+    },
+    "home": {
+      "ht": "Home",
+      "at": ""
+    },
+    "tools": {
+      "ht": "Tools",
+      "at": ""
+    },
+    "overlay": {
+      "ht": "Overlay",
+      "at": ""
+    },
+    "account": {
+      "ht": "Account",
+      "at": ""
+    },
+    "help": {
+      "ht": "Help",
+      "at": ""
+    },
+    "overlay_running": {
+      "ht": "Overlay is running",
       "at": ""
     }
   }
