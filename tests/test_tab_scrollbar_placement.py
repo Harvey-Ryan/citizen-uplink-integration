@@ -71,6 +71,8 @@ def window(qapp, tmp_path_factory):
         # lines scroll.
         win.log_tab._view.appendPlainText("Y" * 400)
         win.show()
+        # The shell lands on Login with no ASOP account; the tabs are Tools.
+        win._show_page("tools")
         win.resize(*NARROW)
         for _ in range(8):
             qapp.processEvents()
