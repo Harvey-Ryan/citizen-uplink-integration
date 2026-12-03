@@ -19,9 +19,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import QEvent, QObject, QTimer
 
+from src.gui.asop_web_open import open_asop_url
 from src.gui.home_view import ago
 from src.gui.tab_page import (
     ACT_OPEN_ASOP, ACT_REFRESH, ACT_RETRY, ACT_SIGN_IN, ACT_SIGN_IN_AGAIN, RowSpec, TabPage,
@@ -318,7 +318,7 @@ class TradesFeed(QObject):
     @staticmethod
     def _open(url: str) -> None:
         if url:
-            QDesktopServices.openUrl(QUrl(url))
+            open_asop_url(url)
 
     # ── Close ────────────────────────────────────────────────────────────
 

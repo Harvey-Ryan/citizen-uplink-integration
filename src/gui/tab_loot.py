@@ -29,9 +29,9 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Optional
 
-from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import QEvent, QObject, QTimer, pyqtSignal
 
+from src.gui.asop_web_open import open_asop_url
 from src.gui.home_view import ago
 from src.gui.tab_page import (
     ACT_OPEN_ASOP, ACT_OPEN_SERVER, ACT_REFRESH, ACT_RETRY, ACT_SIGN_IN, ACT_SIGN_IN_AGAIN,
@@ -616,7 +616,7 @@ class LootFeed(QObject):
 
     def _open(self, url: str) -> None:
         if url:
-            QDesktopServices.openUrl(QUrl(url))
+            open_asop_url(url)
 
     def stop_for_close(self, wait_ms: int) -> None:
         """At close: stop polling and wait up to *wait_ms* (MainWindow's
