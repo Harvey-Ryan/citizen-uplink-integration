@@ -59,8 +59,16 @@ class TestPanels:
         panel.footer_action.emit()
         assert urls == [("https://asop.example/jobs",)]
 
-    def test_the_state_more_count_is_added(self, page):
+    def test_the_state_more_count_is_used(self, page):
         page.show_panel("posted", state(h.READY, loaded_at=NOW, age_s=10, more=4), ROWS[:3],
+                        more_url="https://asop.example/x")
+        assert page.panels["posted"].footer.text() == tr("tabs.more", n=4)
+
+    def test_a_full_list_with_its_state_counts_once(self, page):
+        # tab_panel_state counted the four rows past three; the same rows
+        # handed in full must not count them again.
+        page.show_panel("posted", state(h.READY, loaded_at=NOW, age_s=10, more=4),
+                        ROWS + ROWS[:2],
                         more_url="https://asop.example/x")
         assert page.panels["posted"].footer.text() == tr("tabs.more", n=4)
 
