@@ -5024,6 +5024,10 @@
       "ht": "",
       "at": "Entre de novo para escolher loot pelo overlay"
     },
+    "writes_off": {
+      "ht": "",
+      "at": "Escolher pelo overlay está desativado no ASOP"
+    },
     "confirm": {
       "ht": "",
       "at": "Escolher {item}?"

@@ -5024,6 +5024,10 @@
       "ht": "",
       "at": "Reconnectez-vous pour choisir du butin depuis l'overlay"
     },
+    "writes_off": {
+      "ht": "",
+      "at": "Le choix depuis l'overlay est désactivé sur ASOP"
+    },
     "confirm": {
       "ht": "",
       "at": "Choisir {item} ?"

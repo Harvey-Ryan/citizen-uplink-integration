@@ -4802,6 +4802,10 @@
       "ht": "Sign in again to pick loot from the overlay",
       "at": ""
     },
+    "writes_off": {
+      "ht": "Picking from the overlay is switched off on ASOP",
+      "at": ""
+    },
     "confirm": {
       "ht": "Pick {item}?",
       "at": ""

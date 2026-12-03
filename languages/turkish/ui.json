@@ -5024,6 +5024,10 @@
       "ht": "",
       "at": "Overlay'den ganimet seçmek için yeniden oturum aç"
     },
+    "writes_off": {
+      "ht": "",
+      "at": "Katmandan seçim ASOP'ta kapalı"
+    },
     "confirm": {
       "ht": "",
       "at": "{item} seçilsin mi?"

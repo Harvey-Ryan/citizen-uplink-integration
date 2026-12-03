@@ -5024,6 +5024,10 @@
       "ht": "",
       "at": "Accedi di nuovo per scegliere il bottino dall'overlay"
     },
+    "writes_off": {
+      "ht": "",
+      "at": "La scelta dall'overlay è disattivata su ASOP"
+    },
     "confirm": {
       "ht": "",
       "at": "Scegliere {item}?"

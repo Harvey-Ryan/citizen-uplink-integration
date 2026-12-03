@@ -5024,6 +5024,10 @@
       "ht": "",
       "at": "Melde dich erneut an, um Loot im Overlay zu wählen"
     },
+    "writes_off": {
+      "ht": "",
+      "at": "Wählen im Overlay ist auf ASOP ausgeschaltet"
+    },
     "confirm": {
       "ht": "",
       "at": "{item} wählen?"

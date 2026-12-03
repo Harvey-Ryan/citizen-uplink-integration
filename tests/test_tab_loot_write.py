@@ -349,6 +349,11 @@ def sync_worker(monkeypatch):
     monkeypatch.setattr(workers, "AsopLootWorker", Now)
 
 
+def asop_events_now():
+    from src.utils import asop_events
+    return asop_events.CLOCK.now()
+
+
 def feed_for(qapp, account=CAN, pick="pick_ok"):
     asop = FakeAsop(pick)
     window = FakeWindow(account)
@@ -406,6 +411,54 @@ class TestFeed:
         page.confirm_row.confirm.click()
         assert page.result_row.primary.text() == tr("tab_loot.refused.not_enabled")
         assert not feed.fetch.not_enabled
+
+    def test_a_not_enabled_pick_drops_pick_with_a_quiet_line(self, qapp, sync_worker):
+        # As Jobs: ASOP refusing writes as not_enabled (DESKTOP_WRITES off)
+        # drops Pick until the /me interval passes or a new sign-in, with a
+        # quiet line that never asks to sign in again.
+        from datetime import timedelta
+
+        from src.utils import asop_home
+
+        feed, page, asop, window = feed_for(qapp)
+        asop.pick = AsopError(404, "Not enabled", "not_enabled")
+        feed.refresh()
+        page.panels["turn"].rows[1].activated.emit()
+        page.confirm_row.confirm.click()
+        assert feed.writes_off() and not feed.can_pick()
+        rows = page.panels["turn"].rows
+        line = rows[1]
+        assert line.primary.text() == tr("tab_loot.writes_off")
+        assert tr("tab_loot.writes_off") != tr("tab_loot.write_scope")
+        assert not line.actionable
+        assert not any(r.actionable for r in rows[2:])
+        assert not any(tr("tab_loot.badge.pick") in b.text() for r in rows for b in r.badges)
+        # A direct pick is refused with the same words, nothing sent.
+        asop.calls.clear()
+        feed.pick(turn_draft(), "it1", "k" * 10, "P4-AR Rifle")
+        assert asop.calls == []
+        assert page.result_row.primary.text() == tr("tab_loot.writes_off")
+        # The /me interval later, Pick is back.
+        feed.writes_off_at = asop_events_now() - timedelta(seconds=asop_home.POLL_S["me"])
+        feed.refresh()
+        assert feed.can_pick() and not feed.writes_off()
+        assert page.panels["turn"].rows[1].primary.text() != tr("tab_loot.writes_off")
+        # And a new sign-in clears it at once.
+        feed.writes_off_at = asop_events_now()
+        window._asop_account = dict(CAN, token="asopd_other")
+        feed.refresh()
+        assert feed.writes_off_at is None and feed.can_pick()
+
+    def test_the_writes_off_line_is_translated_everywhere(self):
+        for lang in sorted(p.name for p in (ROOT / "languages").iterdir() if p.is_dir()):
+            leaf = json.loads((ROOT / "languages" / lang / "ui.json").read_text("utf-8"))[
+                "tab_loot"]["writes_off"]
+            if lang == "english":
+                assert leaf == {"ht": "Picking from the overlay is switched off on ASOP",
+                                "at": ""}
+            else:
+                assert leaf["ht"] == "" and leaf["at"].strip(), lang
+                assert "ASOP" in leaf["at"], lang
 
     def test_the_feed_never_sends_without_the_scope(self, qapp, sync_worker):
         feed, page, asop, _ = feed_for(qapp, account=CANNOT)

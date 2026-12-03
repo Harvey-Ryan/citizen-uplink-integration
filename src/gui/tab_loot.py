@@ -97,12 +97,15 @@ def pick_action(draft: LootDraft, item: LootItem) -> str:
 
 
 def turn_rows(tab: LootTab, can_pick: bool, busy: bool = False,
-              unsure: Optional[tuple] = None) -> list[RowSpec]:
+              unsure: Optional[tuple] = None, writes_off: bool = False) -> list[RowSpec]:
     """Your turn: each draft waiting on me (my turn first). Under a draft on
     my turn, its items left, each a Pick (none while a pick is sent or one
     went unanswered, and none without ``loot:write``: then a row asks to
-    sign in again). *unsure* (``LootFeed.unsure``: draft, item id, key,
-    name) puts "Try again" for that pick first."""
+    sign in again). *writes_off* (ASOP refused a pick as ``not_enabled``:
+    DESKTOP_WRITES off) drops Pick too, with one quiet line saying picking
+    from the overlay is switched off, never "Sign in again". *unsure*
+    (``LootFeed.unsure``: draft, item id, key, name) puts "Try again" for
+    that pick first."""
     rows = []
     if unsure is not None and can_pick:
         rows.append(RowSpec(tr("tab_loot.again", item=unsure[3]), tr("tab_loot.again_body"),
@@ -116,7 +119,9 @@ def turn_rows(tab: LootTab, can_pick: bool, busy: bool = False,
             rows.append(RowSpec(_event(d.event_name), line, badges=(word,)))
             continue
         rows.append(RowSpec(_event(d.event_name), line, badges=(badge("your_turn"),)))
-        if d.items_left and not can_pick:
+        if d.items_left and writes_off:
+            rows.append(RowSpec(tr("tab_loot.writes_off"), glyph=t.GLYPH["locked"]))
+        elif d.items_left and not can_pick:
             rows.append(RowSpec(tr("tab_loot.write_scope"), glyph=t.GLYPH["needs_scope"],
                                 action=ACT_SIGN_IN_AGAIN))
         for item in d.items_left:
@@ -184,8 +189,10 @@ def loot_url(guild_id: str, session_id: str, event_id: str = "") -> str:
 @dataclass(frozen=True)
 class LootView:
     """What the page draws: the sign-in, ``/me`` access, the tab's fetch and
-    ASOP's time; *can_pick* (``loot:write``), *busy* (a pick is being sent,
-    or one went unanswered), *unsure* (that pick: draft, item id, key, name)."""
+    ASOP's time; *can_pick* (``loot:write``, and ASOP not refusing picks as
+    ``not_enabled``), *busy* (a pick is being sent, or one went unanswered),
+    *unsure* (that pick: draft, item id, key, name), *writes_off* (ASOP
+    refused a pick as ``not_enabled``: no Pick, a quiet line says why)."""
 
     account: object
     access: Optional[asop_home.Access]
@@ -194,6 +201,7 @@ class LootView:
     can_pick: bool = False
     busy: bool = False
     unsure: Optional[tuple] = None
+    writes_off: bool = False
 
 
 class LootPage(TabPage):
@@ -228,7 +236,8 @@ class LootPage(TabPage):
         self.panels["undelivered"].setVisible("undelivered" in shown)
         rows = {"turn": [], "wins": [], "last_op": [], "undelivered": []}
         if tab is not None:
-            rows = {"turn": turn_rows(tab, view.can_pick, view.busy, view.unsure),
+            rows = {"turn": turn_rows(tab, view.can_pick, view.busy, view.unsure,
+                                      view.writes_off),
                     "wins": win_rows(tab, view.now),
                     "last_op": op_rows(tab, view.now),
                     "undelivered": undelivered_rows(tab, view.now)}
@@ -309,7 +318,8 @@ class LootPage(TabPage):
         if panel != "turn" or not isinstance(payload, tuple):
             return
         if self.view is None or not self.view.can_pick:
-            self.show_result("refused", tr("tab_loot.write_scope"))
+            self.show_result("refused", tr("tab_loot.writes_off") if self.view is not None
+                             and self.view.writes_off else tr("tab_loot.write_scope"))
             return
         if len(payload) == 5 and payload[0] == ACT_PICK_AGAIN:
             # The unanswered pick again, with its own key: if the first one
@@ -388,6 +398,9 @@ class LootFeed(QObject):
         self._request = request
         self.fetch = TabFetch()
         self.write_missing = False
+        # ASOP refused a pick as not enabled (DESKTOP_WRITES off): no Pick
+        # until the next /me interval or a new sign-in (as Jobs does).
+        self.writes_off_at: Optional[datetime] = None
         self._token = None
         self._worker = None
         self._pending_pick = None
@@ -421,14 +434,26 @@ class LootFeed(QObject):
         return (self._pending_pick is not None or self.unsure is not None
                 or getattr(self._worker, "pick", None) is not None)
 
+    def writes_off(self) -> bool:
+        """ASOP refused a pick as ``not_enabled`` less than one ``/me``
+        interval ago (``asop_home.POLL_S["me"]``)."""
+        if self.writes_off_at is None:
+            return False
+        age = (asop_events.CLOCK.now() - self.writes_off_at).total_seconds()
+        if age >= asop_home.POLL_S["me"]:
+            self.writes_off_at = None
+            return False
+        return True
+
     def can_pick(self) -> bool:
         account = self._account()
-        return (account is not None and not self.write_missing
+        return (account is not None and not self.write_missing and not self.writes_off()
                 and asop_tabs.loot_can_pick(account))
 
     def view(self) -> LootView:
         return LootView(self._account(), self._access(), self.fetch, asop_events.CLOCK.now(),
-                        self.can_pick(), self.busy(), self.unsure)
+                        self.can_pick(), self.busy(), self.unsure,
+                        self._account() is not None and self.writes_off())
 
     def eventFilter(self, obj, event):  # noqa: N802 (Qt's name)
         if obj is self.page and event.type() in (QEvent.Type.Show, QEvent.Type.Hide):
@@ -445,7 +470,7 @@ class LootFeed(QObject):
         token = None if account is None else account.get("token")
         if token != self._token:
             self._token = token
-            self.fetch, self.write_missing = TabFetch(), False
+            self.fetch, self.write_missing, self.writes_off_at = TabFetch(), False, None
             self._pending_pick, self._again, self.unsure = None, False, None
             self._names.clear()
             self.page.drop_confirm()
@@ -506,7 +531,8 @@ class LootFeed(QObject):
         """Send one confirmed pick (the page's ``pick_requested``). Only a
         signed-in token with ``loot:write`` sends; never a key alone."""
         if not self.can_pick():
-            self.page.show_result("refused", tr("tab_loot.write_scope"))
+            self.page.show_result("refused", tr("tab_loot.writes_off") if self.writes_off()
+                                  else tr("tab_loot.write_scope"))
             return
         logger.info("ASOP: loot pick confirmed")
         self._names[key] = item_name
@@ -524,6 +550,8 @@ class LootFeed(QObject):
             usage.write(USAGE_ACTION, usage_result(result))
         if result.code == "missing_scope":
             self.write_missing = True
+        if result.code == "not_enabled":
+            self.writes_off_at = asop_events.CLOCK.now()
         # No answer: the pick may have landed. Keep it, to resend with the
         # same key, and keep Pick off until a read says what is true.
         self.unsure = (draft, item_id, key, name) if result.status == 0 else None

@@ -5024,6 +5024,10 @@
       "ht": "",
       "at": "Vuelve a iniciar sesión para elegir botín desde el overlay"
     },
+    "writes_off": {
+      "ht": "",
+      "at": "Elegir desde el overlay está desactivado en ASOP"
+    },
     "confirm": {
       "ht": "",
       "at": "¿Elegir {item}?"
