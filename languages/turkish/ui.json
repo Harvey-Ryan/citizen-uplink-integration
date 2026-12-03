@@ -3598,18 +3598,6 @@
       "ht": "",
       "at": "İptal edildi"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "Katılıyorsun: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "Belki dedin"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "{role} bekleme listesi: {place}. sıra"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "Atanmamış"

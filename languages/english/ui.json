@@ -3600,18 +3600,6 @@
       "ht": "Cancelled",
       "at": ""
     },
-    "events_mine_yes": {
-      "ht": "You're in: {role}",
-      "at": ""
-    },
-    "events_mine_maybe": {
-      "ht": "You said maybe",
-      "at": ""
-    },
-    "events_mine_waiting": {
-      "ht": "Waitlist for {role}: #{place}",
-      "at": ""
-    },
     "events_unassigned": {
       "ht": "Unassigned",
       "at": ""
@@ -4709,6 +4697,100 @@
         "ht": "Loot off",
         "at": ""
       }
+    }
+  },
+  "tab_events": {
+    "next_op": {
+      "ht": "Next op",
+      "at": ""
+    },
+    "op_of": {
+      "ht": "Op {n} of {total}",
+      "at": ""
+    },
+    "roles": {
+      "ht": "Roles with room",
+      "at": ""
+    },
+    "actions": {
+      "ht": "Sign-up actions",
+      "at": ""
+    },
+    "earlier": {
+      "ht": "Earlier",
+      "at": ""
+    },
+    "later": {
+      "ht": "Later",
+      "at": ""
+    },
+    "earlier_name": {
+      "ht": "Show the earlier op",
+      "at": ""
+    },
+    "later_name": {
+      "ht": "Show the later op",
+      "at": ""
+    },
+    "objective": {
+      "ht": "Objective: {text}",
+      "at": ""
+    },
+    "status_yes": {
+      "ht": "In: {role}",
+      "at": ""
+    },
+    "status_maybe": {
+      "ht": "Maybe",
+      "at": ""
+    },
+    "status_waitlist": {
+      "ht": "Waitlist #{place}",
+      "at": ""
+    },
+    "status_none": {
+      "ht": "Not signed up",
+      "at": ""
+    },
+    "role_you": {
+      "ht": "You",
+      "at": ""
+    },
+    "role_full": {
+      "ht": "Full",
+      "at": ""
+    },
+    "role_open": {
+      "ht": "{n} open",
+      "at": ""
+    },
+    "role_other_server": {
+      "ht": "Another server's role",
+      "at": ""
+    },
+    "role_join_waitlist": {
+      "ht": "Click to join the waitlist",
+      "at": ""
+    },
+    "roles_range": {
+      "ht": "Roles {first}–{last} of {total}",
+      "at": ""
+    },
+    "earlier_roles": {
+      "ht": "Earlier roles",
+      "at": ""
+    },
+    "later_roles": {
+      "ht": "Later roles",
+      "at": ""
+    },
+    "earlier_roles_name": {
+      "ht": "Show the earlier roles",
+      "at": ""
+    },
+    "later_roles_name": {
+      "ht": "Show the later roles",
+      "at": ""
     }
   }
 }

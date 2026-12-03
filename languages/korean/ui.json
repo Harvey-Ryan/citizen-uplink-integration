@@ -3598,18 +3598,6 @@
       "ht": "",
       "at": "취소됨"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "참가: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "'아마도'로 응답함"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "{role} 대기 명단: {place}번째"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "미배정"

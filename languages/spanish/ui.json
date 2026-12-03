@@ -3598,18 +3598,6 @@
       "ht": "",
       "at": "Cancelado"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "Estás dentro: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "Dijiste quizás"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "Lista de espera de {role}: n.º {place}"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "Sin asignar"

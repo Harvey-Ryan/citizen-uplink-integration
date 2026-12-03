@@ -8835,6 +8835,10 @@ class MainWindow(QMainWindow):
             feed = self.__dict__["_home_feed_obj"] = HomeFeed(self)
         return feed
 
+    def _home_feed_if_made(self):
+        """Home's feed if something already made it, else None (never makes it)."""
+        return self.__dict__.get("_home_feed_obj")
+
     def _refresh_home(self, fetch: bool = False) -> None:
         """Home branch: redraw Home from what is known; fetch when asked.
         A new or forgotten sign-in resets Home and its heartbeat."""
@@ -9224,10 +9228,15 @@ class MainWindow(QMainWindow):
         busy = (self._asop_events_pending_change is not None
                 or (self._asop_events_worker is not None
                     and getattr(self._asop_events_worker, "had_change", False)))
+        # Home's feed knows the servers (/me) and a 401: the page's locked
+        # and expired states (asop_tabs.tab_panel_state). Not made here.
+        feed = self._home_feed_if_made()
         self._sco_overlay.drawer.events_page.set_view(EventsView(
             state=state, events=self._asop_events, loaded_at=self._asop_events_loaded_at,
             busy=busy, error=self._asop_events_error, moved=self._asop_events_moved,
-            clock_off=asop_events.CLOCK.is_off()))
+            clock_off=asop_events.CLOCK.is_off(), account=self._asop_account,
+            access=getattr(feed, "access", None), failed=bool(self._asop_events_failed),
+            expired=bool(getattr(feed, "expired", False))))
 
     def _forget_asop_events(self):
         """Signed out: nothing of the old account's list stays."""

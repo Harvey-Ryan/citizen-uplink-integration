@@ -3598,18 +3598,6 @@
       "ht": "",
       "at": "已取消"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "你已参加：{role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "你回复了可能"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "{role} 候补名单：第 {place} 位"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "未分配"

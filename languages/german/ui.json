@@ -3598,18 +3598,6 @@
       "ht": "",
       "at": "Abgesagt"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "Du bist dabei: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "Du hast vielleicht gesagt"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "Warteliste für {role}: Nr. {place}"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "Ohne Rolle"

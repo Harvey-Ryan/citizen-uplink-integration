@@ -3598,18 +3598,6 @@
       "ht": "",
       "at": "中止"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "参加: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "「未定」と回答済み"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "{role} の待機リスト: {place} 番目"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "未割り当て"
