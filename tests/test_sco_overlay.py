@@ -750,8 +750,8 @@ def test_sections_follow_the_options(qapp):
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
     # Spec order (docs/overlay-tabs/spec.md §4): Events follows Home.
-    assert overlay.drawer._handle.sections == ["home", "events", "trades", "blueprints",
-                                               "crafting"]
+    assert overlay.drawer._handle.sections == ["home", "events", "loot", "trades",
+                                               "blueprints", "crafting"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()
@@ -766,7 +766,9 @@ def test_a_tab_asop_switched_off_stays_hidden(qapp):
     overlay.set_options({"drawer_minerals": False})
     assert "events" not in drawer._handle.sections
     drawer.set_tab_server_off("events", False)
-    assert drawer._handle.sections == ["home", "events", "blueprints", "crafting"]
+    # Back in its place, whichever other tabs are built.
+    assert drawer._handle.sections[:2] == ["home", "events"]
+    assert drawer._handle.sections[-2:] == ["blueprints", "crafting"]
 
 
 def test_no_sections_hides_the_drawer(qapp):

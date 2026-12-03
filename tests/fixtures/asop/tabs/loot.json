@@ -189,5 +189,100 @@
       "error": "This token lacks loot:read",
       "code": "missing_scope"
     }
+  },
+  "waiting_open_op": {
+    "path": "/desktop/loot",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "drafts": [
+          {
+            "sessionId": "ls5",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "eventId": "ev5",
+            "eventName": "Cargo run",
+            "myTurn": false,
+            "picksBeforeMe": 5,
+            "round": 1,
+            "totalRounds": 2,
+            "itemsLeftCount": 4,
+            "itemsLeft": [
+              {
+                "itemId": "it50",
+                "name": "Titanium",
+                "quantity": 6,
+                "qualityLevel": 300
+              }
+            ],
+            "pickPath": "guilds/g919/loot/sessions/ls5/pick"
+          }
+        ],
+        "wins": [
+          {
+            "itemName": "Old helmet",
+            "quantity": 1,
+            "winner": {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            "mine": true,
+            "delivered": null,
+            "assignedAt": "2026-11-20T21:10:00.000Z",
+            "guildTag": "F919",
+            "eventName": "Old op"
+          }
+        ],
+        "lastOp": {
+          "sessionId": "ls5",
+          "guildId": "g919",
+          "guildTag": "F919",
+          "eventId": "ev5",
+          "eventName": "Cargo run",
+          "status": "OPEN",
+          "completedAt": null,
+          "more": 0,
+          "rows": [
+            {
+              "itemName": "Titanium",
+              "quantity": 6,
+              "winner": null,
+              "mine": false,
+              "delivered": null,
+              "assignedAt": null
+            }
+          ]
+        },
+        "undelivered": [],
+        "canSeeUndelivered": false
+      }
+    }
+  },
+  "pick_ok": {
+    "path": "/desktop/guilds/{guildId}/loot/sessions/{sessionId}/pick",
+    "method": "post",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:05.000Z",
+        "auditRef": "LP-20261203-7KQ2M9XA4B3T7",
+        "draft": null
+      }
+    }
+  },
+  "pick_not_your_turn": {
+    "path": "/desktop/guilds/{guildId}/loot/sessions/{sessionId}/pick",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "It isn't your turn to pick.",
+      "code": "not_your_turn"
+    }
   }
 }
