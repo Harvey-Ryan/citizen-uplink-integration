@@ -92,6 +92,7 @@ STALE_AFTER_S = {"events": 300, "loot": 300, "players": 120}
 
 # ── State glyphs (spec §5): drawn as text, never emoji fonts ────────────────
 GLYPH = {
+    "loading": "…",      # …  (a StateMessage of this kind; a Panel shows Skeleton rows)
     "empty": "○",        # ○
     "error": "!",
     "stale": "⏱",        # ⏱
