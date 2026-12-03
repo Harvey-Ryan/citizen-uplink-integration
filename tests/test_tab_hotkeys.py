@@ -43,6 +43,13 @@ def json_backend(tmp_path):
 
 
 @pytest.fixture
+def loot_unbuilt(monkeypatch):
+    """Loot's page as if not built yet, whichever tab branches have landed."""
+    from dataclasses import replace
+    monkeypatch.setitem(asop_tabs.TABS, "loot", replace(asop_tabs.TABS["loot"], built=False))
+
+
+@pytest.fixture
 def overlay(qapp, monkeypatch):
     fake = _FakeUser32()
     o = ScoOverlay()
@@ -77,7 +84,7 @@ class TestSettings:
 
 
 class TestOverlayHoldsThem:
-    def test_held_only_while_running_and_only_for_built_tabs(self, overlay):
+    def test_held_only_while_running_and_only_for_built_tabs(self, loot_unbuilt, overlay):
         o, fake, problems = overlay
         o.set_tab_hotkeys({"events": "F7", "loot": "F8"})
         assert fake.calls == []                                  # not running
@@ -124,7 +131,7 @@ class TestOverlayHoldsThem:
         o.toggle_tab("events")
         assert o.drawer.is_open() and o.drawer.open_section_name() == "events"
 
-    def test_a_tab_not_shown_does_nothing(self, overlay):
+    def test_a_tab_not_shown_does_nothing(self, loot_unbuilt, overlay):
         o, _, _ = overlay
         o.start()
         o.toggle_tab("loot")
@@ -132,7 +139,7 @@ class TestOverlayHoldsThem:
 
 
 class TestOverlayTabRows:
-    def test_rows_are_named_and_keyboard_operable(self, qapp, json_backend):
+    def test_rows_are_named_and_keyboard_operable(self, qapp, json_backend, loot_unbuilt):
         tab = OverlayTab()
         label, edit, set_btn, clear_btn = tab._tab_rows["events"]
         assert label.buddy() is edit

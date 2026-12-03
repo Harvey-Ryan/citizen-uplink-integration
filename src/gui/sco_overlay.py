@@ -67,6 +67,7 @@ from PyQt6.QtWidgets import (
 
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.home_view import HomeView
+from src.gui.tab_loot import LootPage
 from src.gui.sco_events_page import EventsPage
 from src.utils import asop_tabs, tab_usage
 from src.utils.blueprint_meta import mission_display_name
@@ -1253,11 +1254,14 @@ class BlueprintDrawer(QWidget):
         # Home: next op, loot rolls and who is in game, compact (home_view.py).
         # MainWindow registers it with _register_home_view, which feeds it.
         self.home_page = HomeView(density="compact", in_overlay=True)
+        # Loot (docs/overlay-tabs, tab_loot.py): MainWindow's LootFeed feeds it.
+        self.loot_page = LootPage()
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         pages = {"home": self.home_page, "blueprints": bp_page, "minerals": mineral_page,
-                 "crafting": crafting_page, "events": self.events_page}
+                 "crafting": crafting_page, "events": self.events_page,
+                 "loot": self.loot_page}
         # An overlay tab's page (docs/overlay-tabs/spec.md §6) goes in
         # ``pages`` with its TabSpec turned built; until then an empty
         # stand-in, which never shows (section_available).
@@ -1309,6 +1313,7 @@ class BlueprintDrawer(QWidget):
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
         self.events_page.retranslate_ui()
         self.home_page.retranslate_ui()
+        self.loot_page.retranslate_ui()
         self._render()
         self._render_minerals()
         self._render_crafting()
@@ -1322,8 +1327,9 @@ class BlueprintDrawer(QWidget):
         # overlay variant (surface at OVERLAY_ALPHA), in the app's palette.
         from src.gui.ui import qss
         from src.gui.ui import tokens as ui_tokens
-        self.home_page.setStyleSheet(qss.stylesheet(
-            ui_tokens.palette_for_theme(AppSettings.get_theme()), overlay=True))
+        sheet = qss.stylesheet(ui_tokens.palette_for_theme(AppSettings.get_theme()), overlay=True)
+        self.home_page.setStyleSheet(sheet)
+        self.loot_page.setStyleSheet(sheet)
         self._panel.setStyleSheet(f"""
             QFrame#scoDrawerPanel {{
                 background: {_rgba(colors.background)};

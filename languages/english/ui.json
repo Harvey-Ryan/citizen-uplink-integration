@@ -4710,5 +4710,163 @@
         "at": ""
       }
     }
+  },
+  "tab_loot": {
+    "panel": {
+      "turn": {
+        "ht": "Your turn",
+        "at": ""
+      },
+      "wins": {
+        "ht": "Your wins (7 days)",
+        "at": ""
+      },
+      "last_op": {
+        "ht": "Last op",
+        "at": ""
+      },
+      "last_op_named": {
+        "ht": "Last op: {event}",
+        "at": ""
+      },
+      "undelivered": {
+        "ht": "Not delivered",
+        "at": ""
+      }
+    },
+    "empty": {
+      "turn": {
+        "ht": "No draft is waiting on you",
+        "at": ""
+      },
+      "wins": {
+        "ht": "You won nothing this week",
+        "at": ""
+      },
+      "last_op": {
+        "ht": "No op with loot this week",
+        "at": ""
+      },
+      "undelivered": {
+        "ht": "Everything is delivered",
+        "at": ""
+      }
+    },
+    "badge": {
+      "your_turn": {
+        "ht": "Your turn",
+        "at": ""
+      },
+      "picks_before": {
+        "ht": "{n} before you",
+        "at": ""
+      },
+      "waiting": {
+        "ht": "Waiting",
+        "at": ""
+      },
+      "pick": {
+        "ht": "Pick",
+        "at": ""
+      },
+      "you": {
+        "ht": "You",
+        "at": ""
+      },
+      "delivered": {
+        "ht": "Delivered",
+        "at": ""
+      },
+      "not_delivered": {
+        "ht": "Not delivered",
+        "at": ""
+      }
+    },
+    "draft_line": {
+      "ht": "{tag} · round {round}/{total} · {n} left",
+      "at": ""
+    },
+    "quantity": {
+      "ht": "×{n}",
+      "at": ""
+    },
+    "quality": {
+      "ht": "Q{q}",
+      "at": ""
+    },
+    "not_picked": {
+      "ht": "Not picked yet",
+      "at": ""
+    },
+    "unnamed": {
+      "ht": "Loot session",
+      "at": ""
+    },
+    "write_scope": {
+      "ht": "Sign in again to pick loot from the overlay",
+      "at": ""
+    },
+    "confirm": {
+      "ht": "Pick {item}?",
+      "at": ""
+    },
+    "confirm_button": {
+      "ht": "Pick",
+      "at": ""
+    },
+    "sending": {
+      "ht": "Picking {item}…",
+      "at": ""
+    },
+    "picked": {
+      "ht": "Picked. Ref {ref}",
+      "at": ""
+    },
+    "picked_no_ref": {
+      "ht": "Picked.",
+      "at": ""
+    },
+    "refused": {
+      "missing_scope": {
+        "ht": "Sign in again to pick loot from the overlay.",
+        "at": ""
+      },
+      "not_enabled": {
+        "ht": "Picking from the overlay is off on ASOP right now.",
+        "at": ""
+      },
+      "not_your_turn": {
+        "ht": "It is not your turn any more.",
+        "at": ""
+      },
+      "already_taken": {
+        "ht": "Someone already has that item.",
+        "at": ""
+      },
+      "gone": {
+        "ht": "That draft or item is gone.",
+        "at": ""
+      },
+      "rate_limited": {
+        "ht": "Too many picks in a minute. Wait a moment.",
+        "at": ""
+      },
+      "bad_request": {
+        "ht": "ASOP could not read that pick.",
+        "at": ""
+      },
+      "other": {
+        "ht": "ASOP refused the pick: {message}",
+        "at": ""
+      }
+    },
+    "not_sent": {
+      "ht": "ASOP did not answer the pick. The tab reads again: check it before picking again.",
+      "at": ""
+    },
+    "result_name": {
+      "ht": "Pick result",
+      "at": ""
+    }
   }
 }
