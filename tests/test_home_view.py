@@ -83,12 +83,11 @@ STATES = {
                         tr("home.action.sign_in_again")) for p in P},
     "outsider": {p: ("locked", tr("home.state.outsider"), tr("home.action.open_asop"))
                  for p in P},
-    "locked": {"loot": ("locked", "Fleet 919 shows loot to its viewer role",
-                        tr("home.action.open_server")),
-               "players": ("locked", "Fleet 919 shows who is in game to its viewer role",
-                           tr("home.action.open_server")),
-               "events": ("locked", "Fleet 919 shows events to its viewer role",
-                          tr("home.action.open_server"))},
+    # Servers the player can't see are left out without a word (Ryan): a
+    # panel with only those is plainly empty.
+    "locked": {"events": ("empty", "No ops in the next 7 days", tr("home.action.open_asop")),
+               "loot": ("empty", "No loot rolled this week", ""),
+               "players": ("empty", "Nobody is in game", "")},
     "empty": {"events": ("empty", "No ops in the next 7 days", tr("home.action.open_asop")),
               "loot": ("empty", "No loot rolled this week", ""),
               "players": ("empty", "Nobody is in game", tr("home.action.share"))},
@@ -123,6 +122,13 @@ def test_state_messages(qapp, case, density):
         assert panel.state.action.isHidden() == (not action)
 
 
+def _day_time(name):
+    """The date Home shows for the fixture op *name* (zone and format are the
+    test machine's, so worked out the same way)."""
+    from src.gui.sco_events_page import format_day_time
+    return format_day_time(next(e for e in EVENTS.events if e.name == name).start, NOW)
+
+
 @pytest.mark.parametrize("density", DENSITIES)
 def test_ready_rows_freshness_and_footers(qapp, density):
     view = make_view(qapp, density)
@@ -131,12 +137,12 @@ def test_ready_rows_freshness_and_footers(qapp, density):
     ev, loot, pl = (view.panels[p] for p in P)
     assert [r.primary.text() for r in ev.rows] == ["Mining op", "Cargo run", "Owl patrol",
                                                    "Owl raid"][:limit]
-    assert [b.text() for b in ev.rows[0].badges] == ["Live", "3/4"]
+    assert [b.text() for b in ev.rows[0].badges] == ["Live"]
     # The Home view says which badge is Live; only that one takes the accent.
-    assert [b.property("tone") for b in ev.rows[0].badges] == ["accent", "neutral"]
+    assert [b.property("tone") for b in ev.rows[0].badges] == ["accent"]
     assert {b.property("tone") for r in loot.rows for b in r.badges} <= {"neutral"}
-    assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == "Going"
-    assert ev.rows[1].secondary.text() == "in 1 h 00 · F919"
+    assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == _day_time("Cargo run")
+    assert ev.rows[1].secondary.text() == "Going · F919"
     assert loot.rows[1].badges[0].text() == "Not delivered"
     assert pl.rows[0].meta.text() == "for 1 h 20"
     assert pl.rows[0].badges[0].text() == "Your op"
@@ -174,7 +180,9 @@ def test_offline_freshness(qapp):
 def test_partial_lock_note(qapp, density):
     view = make_view(qapp, density)
     view.set_model(model("partial", density))
-    assert "1 server hidden: needs a role" in view.panels["loot"].note.text()
+    # Ryan: a server whose loot they can't see is not mentioned at all.
+    assert "hidden" not in view.panels["loot"].note.text()
+    assert "role" not in view.panels["loot"].note.text()
 
 
 @pytest.mark.parametrize("density", DENSITIES)
@@ -185,15 +193,13 @@ def test_actions_ask_with_their_keys(qapp, density):
     view.open_event.connect(lambda g, e: opened.append((g, e)))
     view.set_model(model("error", density))
     view.panels["loot"].state.action.click()
-    view.set_model(model("locked", density))
-    view.panels["players"].state.action.click()
     view.set_model(model("needs_scope", density))
     view.panels["events"].state.action.click()
     view.set_model(model("ready", density))
     view.panels["events"].footer.click()
     view.panels["players"].footer.click()
     view.panels["events"].rows[1].activated.emit()
-    assert asked == [("loot", "retry"), ("players", "open_server:111"),
+    assert asked == [("loot", "retry"),
                      ("events", "sign_in_again"), ("events", "open_asop"),
                      ("players", "share")]
     assert opened == [("111", "e2")]
@@ -334,3 +340,38 @@ def test_account_view_discord_busy(qapp):
     assert view.server_rows[-1].text() == tr("home.note.servers_unavailable")
     assert [r.primary.text() for r in view.server_rows[:-1]] == ["Fleet 919", "Night Owls"]
 
+
+@pytest.mark.parametrize("density", DENSITIES)
+def test_event_rows_show_the_date_not_a_count(qapp, density):
+    """Ryan's test build: an op two days out said only "in 2 d", the
+    organiser's "10/39" sign-up count read like a date, and in the overlay a
+    long op name pushed the start out of the row. Now the trailing text is
+    the date and time (Ryan: "Show the date"), and there's no count badge."""
+    from dataclasses import replace
+
+    from src.gui.sco_events_page import format_day_time
+
+    view = make_view(qapp, density)
+    e = replace(EVENTS.events[0], name="The Siege of Lazarus & the Long Night " * 2,
+                start=NOW + timedelta(hours=50))
+    row = h.EventRow(e, False, 50 * 60, "10/39")
+    primary, secondary, meta, _glyph, badges, _ids = view._row_spec("events", row, NOW)
+    assert meta == format_day_time(e.start, NOW)
+    assert badges == ()
+    soon = h.EventRow(replace(e, start=NOW + timedelta(minutes=90)), False, 90, "")
+    assert view._row_spec("events", soon, NOW)[2] == format_day_time(soon.event.start, NOW)
+    # Drawn in a narrow overlay row, the date keeps its room.
+    drawn = view._make_row("events", (primary, secondary, meta, "", badges, None), False)
+    drawn.resize(140, drawn.sizeHint().height())  # narrower than everything wants
+    drawn.show()
+    qapp.processEvents()
+    assert drawn.meta.width() >= drawn.meta.fontMetrics().horizontalAdvance(meta)
+    drawn.close()
+
+
+def test_servers_it_cannot_see_are_never_mentioned():
+    """Ryan: "If the user doesn't have the ability to see a server's events,
+    it shouldn't say anything about needing a role or being hidden." """
+    view = HomeView(density="compact", in_overlay=True)
+    state = h.PanelState("events", h.READY, rows=("r",), locked=("s",), hidden=2)
+    assert view._note(state) == ""

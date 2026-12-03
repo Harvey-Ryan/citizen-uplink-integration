@@ -184,6 +184,11 @@ class TestStates:
         loaded = ev.parse_events(_list())
         assert ev.view_state(None, False, None, None, NOW) == ev.SIGNED_OUT
         assert ev.view_state(old, False, loaded, NOW, NOW) == ev.NEEDS_PERMISSION
+        # A sign-in saved without its scope list (every one before the list
+        # was kept) shows the events; ASOP's 403 would say if it lacks them.
+        unlisted = {"token": "asopd_x"}
+        assert ev.view_state(unlisted, False, loaded, NOW, NOW) == ev.READY
+        assert ev.view_state(unlisted, True, loaded, NOW, NOW) == ev.NEEDS_PERMISSION
         assert ev.view_state(self.ACCOUNT, True, loaded, NOW, NOW) == ev.NEEDS_PERMISSION
         assert ev.view_state(self.ACCOUNT, False, None, None, NOW) == ev.LOADING
         assert (

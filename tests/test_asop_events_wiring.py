@@ -627,7 +627,8 @@ class TestThePage:
         )
         assert "That role is full" in _note(page, "actions")
         assert "Saving" in _note(page, "actions")
-        assert "2" in _note(page) and "clock" in _note(page)
+        # Servers it can't see are never mentioned (Ryan), only the clock.
+        assert "hidden" not in _note(page) and "clock" in _note(page)
         fresh = page.panels["next"].freshness
         assert fresh.property("stale") is True and "10 min" in fresh.text()
         assert not page._maybe_btn.isEnabled()

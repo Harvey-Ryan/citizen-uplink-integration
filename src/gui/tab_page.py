@@ -369,10 +369,7 @@ class TabPage(QWidget):
 
     def _note(self, state: h.PanelState) -> str:
         parts = []
-        if state.note_locked:
-            parts.append(tr("tabs.note.locked", n=state.note_locked))
-        if state.hidden and state.rows:
-            parts.append(tr("tabs.note.hidden", n=state.hidden))
+        # Servers the person can't see are left out without a word (Ryan).
         if state.servers_unavailable and not state.discord_busy:
             parts.append(tr("tabs.note.servers_unavailable"))
         return " · ".join(parts)
@@ -394,17 +391,14 @@ class TabPage(QWidget):
             if state.outsider or not state.locked:
                 return ("locked", tr("tabs.state.outsider"), "", tr("tabs.action.open_asop"),
                         ACT_OPEN_ASOP)
-            first = state.locked[0]
-            return ("locked", tr("tabs.state.locked", server=first.name,
-                                 role=tr(f"tabs.role.{h.UNLOCKED_BY['events']}")), "",
-                    tr("tabs.action.open_server"), ACT_OPEN_SERVER + first.guild_id)
+            # Only servers it can't see: shown as empty, saying nothing of them.
         if k == h.ERROR:
             title = tr("tabs.state.discord_busy" if state.discord_busy else "tabs.state.error")
             return ("error", title, "", tr("tabs.action.retry"), ACT_RETRY)
         if k == h.STALE:
             return ("stale", empty or tr("tabs.state.empty"), "", tr("tabs.action.refresh"),
                     ACT_REFRESH)
-        body = empty_body or (tr("tabs.note.hidden", n=state.hidden) if state.hidden else "")
+        body = empty_body
         return ("empty", empty or tr("tabs.state.empty"), body, "", "")
 
     # ── Confirm rows (spec §3) ───────────────────────────────────────────

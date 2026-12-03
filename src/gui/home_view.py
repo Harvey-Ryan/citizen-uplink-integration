@@ -21,7 +21,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QBoxLayout, QFrame, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QBoxLayout, QFrame, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from src.gui.ui import tokens as t
 from src.gui.ui.components import ListRow, Panel
@@ -52,14 +52,12 @@ def _status(event) -> str:
     return "waitlist" if event.mine.waitlist_role else ""
 
 
-def _in(minutes: int) -> str:
-    if minutes <= 0:
-        return tr("home.time.now")
-    if minutes < 60:
-        return tr("home.time.in_min", n=minutes)
-    if minutes < 24 * 60:
-        return tr("home.time.in_h", h=minutes // 60, m=f"{minutes % 60:02d}")
-    return tr("home.time.in_d", n=minutes // (24 * 60))
+def _starts(start: datetime, now: datetime) -> str:
+    """When an op starts, as a date in the player's own zone ("Today 8:00 PM",
+    "Tomorrow 8:00 PM", "Sat 8:00 PM"), worded as the drawer's Events page
+    words it. Ryan: show the date, not "in 2 d"."""
+    from src.gui.sco_events_page import format_day_time
+    return format_day_time(start, now)
 
 
 def ago(minutes: int) -> str:
@@ -249,10 +247,8 @@ class HomeView(QWidget):
 
     def _note(self, state: h.PanelState) -> str:
         parts = []
-        if state.note_locked:
-            parts.append(_count("note.locked", state.note_locked))
-        if state.hidden and state.rows:
-            parts.append(_count("note.hidden", state.hidden))
+        # Servers whose events (or loot, or players) the person can't see are
+        # left out without a word (Ryan): no "needs a role", no "hidden".
         if state.more:
             parts.append(tr("home.note.more", n=state.more))
         if state.servers_unavailable and not state.discord_busy:
@@ -290,14 +286,7 @@ class HomeView(QWidget):
             if state.outsider or not state.locked:
                 return ("locked", tr("home.state.outsider"), tr("home.state.outsider_body"),
                         tr("home.action.open_asop"), ACT_OPEN_ASOP)
-            first = state.locked[0]
-            role = tr(f"home.role.{h.UNLOCKED_BY[name]}")
-            title = tr(f"home.{name}.locked", server=first.name, role=role)
-            others = len(state.locked) - 1
-            body = (_count("state.locked_more", others) if others
-                    else tr("home.state.locked_body"))
-            return ("locked", title, body, tr("home.action.open_server"),
-                    ACT_OPEN_SERVER + first.guild_id)
+            # Only servers it can't see: shown as empty, saying nothing of them.
         if k == h.ERROR and state.discord_busy:
             return ("error", tr("home.state.discord_busy"), tr("home.state.discord_busy_body"),
                     tr("home.action.retry"), ACT_RETRY)
@@ -309,7 +298,7 @@ class HomeView(QWidget):
             return ("stale", tr(f"home.{name}.empty"), fresh, tr("home.action.refresh"),
                     ACT_REFRESH)
         # EMPTY
-        body = _count("note.hidden", state.hidden) if state.hidden else ""
+        body = ""
         if name == "events":
             return ("empty", tr("home.events.empty"), body, tr("home.action.open_asop"),
                     ACT_OPEN_ASOP)
@@ -328,12 +317,13 @@ class HomeView(QWidget):
             badges = []
             if row.live:
                 badges.append((tr("home.badge.live"), "accent"))
-            if row.fill:
-                badges.append(row.fill)
-            when = tr("home.time.now") if row.live else _in(row.minutes)
-            secondary = " · ".join(x for x in (when, e.host_tag) if x)
-            meta = tr(f"home.events.mine_{status}") if status else ""
-            return (e.name, secondary, meta, _MINE_GLYPH.get(status, ""), tuple(badges),
+            # No sign-up count here (Ryan): the row says when. The start sits
+            # in the trailing column, which a long op name can't push out of
+            # the row the way it can the secondary text.
+            when = tr("home.time.now") if row.live else _starts(e.start, now)
+            mine = tr(f"home.events.mine_{status}") if status else ""
+            secondary = " · ".join(x for x in (mine, e.host_tag) if x)
+            return (e.name, secondary, when, _MINE_GLYPH.get(status, ""), tuple(badges),
                     (e.guild_id, e.id))
         if name == "loot":
             r = row.roll
@@ -359,6 +349,10 @@ class HomeView(QWidget):
         primary, secondary, meta, glyph, badges, ids = spec
         row = ListRow(primary, secondary, meta, glyph, badges, actionable=ids is not None,
                       density=self.density, in_overlay=self.in_overlay)
+        if name == "events":
+            # The date never shrinks: a long op name (or Windows' wider font)
+            # cuts the name instead, which keeps its tooltip.
+            row.meta.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
         if dim:
             row.primary.setProperty("muted", True)
             row.setProperty("stale", True)

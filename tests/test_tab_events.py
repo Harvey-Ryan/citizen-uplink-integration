@@ -158,14 +158,12 @@ class TestStates:
         page.panels["next"].state.action.click()
         assert asked == [1]
 
-    def test_locked_names_the_role(self, page):
+    def test_a_server_it_cannot_see_is_not_named(self, page):
+        """Ryan: no "needs a role", no "hidden": plainly empty."""
         member = h.ServerAccess("g1", "Fleet 919", "F919", h.T2_MEMBER, True, True)
         page.set_view(_view(_data("empty"), access=h.Access((member,))))
-        assert _kind(page) == "locked"
-        state = page.panels["next"].state
-        assert "Fleet 919" in state.title.text()
-        state.action.click()
-        assert page.opened == [sp.DASHBOARD_URL + "/servers/g1"]
+        assert _kind(page) == "empty"
+        assert "Fleet 919" not in page.panels["next"].state.title.text()
 
     def test_needs_scope_from_asops_answer(self, page):
         body = EXAMPLES["missing_scope"]["body"]

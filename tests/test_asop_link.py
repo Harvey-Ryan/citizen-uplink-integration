@@ -197,6 +197,14 @@ class TestDeviceCode:
         assert got == asop_link.LINK_OK
         assert account == {"token": TOKEN, "deviceId": "d1", "discordId": "42", "username": "Ryan"}
 
+    def test_poll_ok_keeps_the_scopes_asop_gave(self):
+        got, account = poll_link(
+            "asopdc_x",
+            request=_asop([{"token": TOKEN, "scopes": ["events:read", "events:write", 7]}]),
+        )
+        assert got == asop_link.LINK_OK
+        assert account["scopes"] == ["events:read", "events:write"]
+
     def test_poll_offline_raises_for_the_worker_to_retry(self):
         with pytest.raises(AsopError):
             poll_link("asopdc_x", request=_asop([AsopError(0, "down")]))

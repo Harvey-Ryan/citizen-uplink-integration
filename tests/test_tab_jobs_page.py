@@ -192,14 +192,16 @@ class TestStates:
     def test_locked(self, page, tier):
         access = h.parse_me(json.loads((FIX / "home" / f"me_{tier}.json").read_text()))
         page.set_model(states(tab("all_empty"), access=access), access, True)
-        assert page.panels["open"].state.kind == h.LOCKED
+        # In no ASOP server (t1) still says so; only servers it can't see
+        # (t2) is plainly empty, naming none (Ryan).
+        assert page.panels["open"].state.kind == (h.LOCKED if tier == "t1" else h.EMPTY)
 
-    def test_module_off_says_servers_hidden(self, page):
+    def test_module_off_says_nothing_of_the_servers(self, page):
         off = h.parse_me({"access": [{"guildId": "g919", "name": "Fleet 919", "tier": "viewer",
                                       "modules": {"jobs": False}}]})
         page.set_model(states(tab("all_empty"), access=off), off, True)
         assert page.panels["open"].state.kind == h.EMPTY
-        assert page.panels["open"].state.body.text() == tr("tabs.note.hidden", n=2)
+        assert page.panels["open"].state.body.text() == ""
 
     def test_stale_and_offline(self, page):
         old = t.TabFetch(data=tab(), loaded_at=NOW - timedelta(seconds=600), failed=True)

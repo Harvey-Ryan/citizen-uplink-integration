@@ -198,12 +198,18 @@ def poll_link(device_code: str, request: Request = request_json) -> tuple[str, d
     token = data.get("token") if isinstance(data, dict) else None
     if not isinstance(token, str) or not token.startswith("asopd_"):
         raise AsopError(200, "ASOP sent no token")
-    return LINK_OK, {
+    account = {
         "token": token,
         "deviceId": str(data.get("deviceId") or ""),
         "discordId": str(data.get("discordId") or ""),
         "username": str(data.get("username") or ""),
     }
+    # The scopes ASOP gave this token, so the panels can tell an old sign-in
+    # from a new one without asking (asop_events.has_events_scopes).
+    scopes = data.get("scopes")
+    if isinstance(scopes, list):
+        account["scopes"] = [s for s in scopes if isinstance(s, str)]
+    return LINK_OK, account
 
 
 def sign_out(token: str, request: Request = request_json) -> None:
