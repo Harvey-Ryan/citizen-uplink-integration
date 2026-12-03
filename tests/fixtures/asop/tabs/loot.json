@@ -1,0 +1,193 @@
+{
+  "_note": "Examples of the Loot tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step.",
+  "my_turn": {
+    "path": "/desktop/loot",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "drafts": [
+          {
+            "sessionId": "ls1",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "eventId": "ev1",
+            "eventName": "Pyro salvage run",
+            "myTurn": true,
+            "picksBeforeMe": 0,
+            "round": 1,
+            "totalRounds": 2,
+            "itemsLeftCount": 3,
+            "itemsLeft": [
+              {
+                "itemId": "it1",
+                "name": "P4-AR Rifle",
+                "quantity": 1,
+                "qualityLevel": null
+              },
+              {
+                "itemId": "it2",
+                "name": "Quantanium",
+                "quantity": 12,
+                "qualityLevel": 800
+              },
+              {
+                "itemId": "it3",
+                "name": "Medpen",
+                "quantity": 4,
+                "qualityLevel": null
+              }
+            ],
+            "pickPath": "guilds/g919/loot/sessions/ls1/pick"
+          },
+          {
+            "sessionId": "ls2",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "eventId": null,
+            "eventName": "Standalone draft",
+            "myTurn": false,
+            "picksBeforeMe": 2,
+            "round": 1,
+            "totalRounds": 3,
+            "itemsLeftCount": 1,
+            "itemsLeft": [
+              {
+                "itemId": "it9",
+                "name": "Arrowhead",
+                "quantity": 1,
+                "qualityLevel": null
+              }
+            ],
+            "pickPath": "guilds/g919/loot/sessions/ls2/pick"
+          },
+          {
+            "sessionId": "ls3",
+            "guildId": "g7",
+            "guildTag": "ALLY",
+            "eventId": "ev7",
+            "eventName": "Not started",
+            "myTurn": false,
+            "picksBeforeMe": null,
+            "round": 1,
+            "totalRounds": 2,
+            "itemsLeftCount": 0,
+            "itemsLeft": [],
+            "pickPath": "guilds/g7/loot/sessions/ls3/pick"
+          }
+        ],
+        "wins": [
+          {
+            "itemName": "Hornet canopy",
+            "quantity": 1,
+            "winner": {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            "mine": true,
+            "delivered": null,
+            "assignedAt": "2026-12-02T21:10:00.000Z",
+            "guildTag": "F919",
+            "eventName": "Hangar op"
+          }
+        ],
+        "lastOp": {
+          "sessionId": "ls0",
+          "guildId": "g919",
+          "guildTag": "F919",
+          "eventId": "ev0",
+          "eventName": "Hangar op",
+          "status": "COMPLETED",
+          "completedAt": "2026-12-02T21:30:00.000Z",
+          "more": 2,
+          "rows": [
+            {
+              "itemName": "Hornet canopy",
+              "quantity": 1,
+              "winner": {
+                "discordId": "100000000000000001",
+                "username": "ryan"
+              },
+              "mine": true,
+              "delivered": true,
+              "assignedAt": "2026-12-02T21:10:00.000Z"
+            },
+            {
+              "itemName": "Laser repeater",
+              "quantity": 2,
+              "winner": {
+                "discordId": "100000000000000002",
+                "username": "Ava"
+              },
+              "mine": false,
+              "delivered": false,
+              "assignedAt": "2026-12-02T21:12:00.000Z"
+            },
+            {
+              "itemName": "Scrap",
+              "quantity": 40,
+              "winner": null,
+              "mine": false,
+              "delivered": null,
+              "assignedAt": null
+            }
+          ]
+        },
+        "undelivered": [
+          {
+            "guildId": "g919",
+            "guildTag": "F919",
+            "sessionId": "ls0",
+            "eventName": "Hangar op",
+            "itemName": "Laser repeater",
+            "quantity": 2,
+            "winner": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "assignedAt": "2026-12-02T21:12:00.000Z"
+          }
+        ],
+        "canSeeUndelivered": true
+      }
+    }
+  },
+  "member_nothing_open": {
+    "path": "/desktop/loot",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": true,
+        "hiddenGuilds": 1,
+        "drafts": [],
+        "wins": [],
+        "lastOp": null,
+        "undelivered": [],
+        "canSeeUndelivered": false
+      }
+    }
+  },
+  "not_enabled": {
+    "path": "/desktop/loot",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Desktop tabs are not enabled",
+      "code": "not_enabled"
+    }
+  },
+  "missing_scope": {
+    "path": "/desktop/loot",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This token lacks loot:read",
+      "code": "missing_scope"
+    }
+  }
+}

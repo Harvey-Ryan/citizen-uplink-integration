@@ -1,0 +1,174 @@
+{
+  "_note": "Examples of the Events tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step.",
+  "next_op": {
+    "path": "/desktop/events",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "more": 0,
+        "hiddenServers": 1,
+        "serversUnavailable": false,
+        "events": [
+          {
+            "id": "e1",
+            "name": "Op e1",
+            "hostGuildId": "g919",
+            "hostName": "Fleet 919",
+            "hostTag": "F919",
+            "guildId": "g919",
+            "startTime": "2026-12-03T20:20:00.000Z",
+            "endTime": null,
+            "phase": "soon",
+            "startVersion": "v3",
+            "musterPoint": "Area18 hangar 03",
+            "briefingSummary": "Salvage the wreck field",
+            "vcNames": [
+              "Ops 1"
+            ],
+            "threadUrl": "https://discord.com/channels/1/2",
+            "webUrl": "https://asop.f919.org/events/e1",
+            "briefingUrl": null,
+            "yes": 3,
+            "maybe": 1,
+            "slots": 4,
+            "roles": [
+              {
+                "key": "pilot",
+                "name": "Pilot",
+                "count": 2,
+                "taken": 2,
+                "waiting": 0,
+                "forMe": true
+              },
+              {
+                "key": "gunner",
+                "name": "Gunner",
+                "count": 2,
+                "taken": 1,
+                "waiting": 1,
+                "forMe": false
+              }
+            ],
+            "mine": {
+              "status": "yes",
+              "role": "pilot",
+              "roleName": "Pilot",
+              "waitlistRole": null,
+              "waitlistRoleName": null,
+              "waitlistPlace": null
+            },
+            "canChange": true
+          },
+          {
+            "id": "e2",
+            "name": "Op e2",
+            "hostGuildId": "g919",
+            "hostName": "Fleet 919",
+            "hostTag": "F919",
+            "guildId": "g919",
+            "startTime": "2026-12-03T20:20:00.000Z",
+            "endTime": null,
+            "phase": "live",
+            "startVersion": "v3",
+            "musterPoint": "Area18 hangar 03",
+            "briefingSummary": "Salvage the wreck field",
+            "vcNames": [
+              "Ops 1"
+            ],
+            "threadUrl": "https://discord.com/channels/1/2",
+            "webUrl": "https://asop.f919.org/events/e2",
+            "briefingUrl": null,
+            "yes": 3,
+            "maybe": 1,
+            "slots": null,
+            "roles": [],
+            "mine": {
+              "status": "maybe",
+              "role": null,
+              "roleName": null,
+              "waitlistRole": null,
+              "waitlistRoleName": null,
+              "waitlistPlace": null
+            },
+            "canChange": true
+          },
+          {
+            "id": "e3",
+            "name": "Op e3",
+            "hostGuildId": "g919",
+            "hostName": "Fleet 919",
+            "hostTag": "F919",
+            "guildId": "g919",
+            "startTime": "2026-12-03T20:20:00.000Z",
+            "endTime": null,
+            "phase": "upcoming",
+            "startVersion": "v3",
+            "musterPoint": null,
+            "briefingSummary": "Salvage the wreck field",
+            "vcNames": [
+              "Ops 1"
+            ],
+            "threadUrl": "https://discord.com/channels/1/2",
+            "webUrl": "https://asop.f919.org/events/e3",
+            "briefingUrl": null,
+            "yes": 3,
+            "maybe": 1,
+            "slots": 6,
+            "roles": [
+              {
+                "key": "pilot",
+                "name": "Pilot",
+                "count": 2,
+                "taken": 2,
+                "waiting": 0,
+                "forMe": true
+              },
+              {
+                "key": "gunner",
+                "name": "Gunner",
+                "count": 2,
+                "taken": 1,
+                "waiting": 1,
+                "forMe": false
+              }
+            ],
+            "mine": {
+              "status": "none",
+              "role": null,
+              "roleName": null,
+              "waitlistRole": "gunner",
+              "waitlistRoleName": "Gunner",
+              "waitlistPlace": 2
+            },
+            "canChange": true
+          }
+        ]
+      }
+    }
+  },
+  "empty": {
+    "path": "/desktop/events",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "more": 0,
+        "hiddenServers": 0,
+        "serversUnavailable": true,
+        "events": []
+      }
+    }
+  },
+  "missing_scope": {
+    "path": "/desktop/events",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This token lacks events:read",
+      "code": "missing_scope"
+    }
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "_note": "Examples of the Jobs tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step.",
+  "posted_and_crewing": {
+    "path": "/desktop/jobs",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "open": [
+          {
+            "id": "j1",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "HAULING",
+            "title": "Haul to Area18",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 3,
+            "taken": 1,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "none",
+            "canTake": true,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j1"
+          },
+          {
+            "id": "j2",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "MINING",
+            "title": "Quantanium run",
+            "reward": null,
+            "location": null,
+            "whenText": null,
+            "slots": 2,
+            "taken": 0,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "none",
+            "canTake": true,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j2"
+          },
+          {
+            "id": "j3",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "BOUNTY",
+            "title": "VHRT at Yela",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 1,
+            "taken": 0,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "none",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j3"
+          }
+        ],
+        "posted": [
+          {
+            "id": "j4",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "ESCORT",
+            "title": "Escort my Hull C",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 2,
+            "taken": 2,
+            "poster": {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [
+              {
+                "discordId": "100000000000000002",
+                "username": "Ava"
+              },
+              {
+                "discordId": "100000000000000003",
+                "username": "Cy"
+              }
+            ],
+            "mine": "poster",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j4"
+          },
+          {
+            "id": "j5",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "SALVAGE",
+            "title": "Wreck at CRU-L1",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 4,
+            "taken": 0,
+            "poster": {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            "status": "EXPIRED",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [],
+            "mine": "poster",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j5"
+          }
+        ],
+        "crewing": [
+          {
+            "id": "j6",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "MEDICAL",
+            "title": "Rescue beacon",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 2,
+            "taken": 1,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "OPEN",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [
+              {
+                "discordId": "100000000000000001",
+                "username": "ryan"
+              }
+            ],
+            "mine": "crew",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j6"
+          },
+          {
+            "id": "j7",
+            "guildId": "g919",
+            "guildTag": "F919",
+            "kind": "CRAFTING",
+            "title": "Armor batch",
+            "reward": "25k aUEC",
+            "location": "Area18",
+            "whenText": "Tonight 20:00",
+            "slots": 3,
+            "taken": 3,
+            "poster": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "DONE",
+            "expiresAt": "2026-12-05T20:00:00.000Z",
+            "createdAt": "2026-12-03T12:00:00.000Z",
+            "crew": [
+              {
+                "discordId": "100000000000000001",
+                "username": "ryan"
+              },
+              {
+                "discordId": "100000000000000002",
+                "username": "Ava"
+              },
+              {
+                "discordId": "100000000000000003",
+                "username": "Cy"
+              }
+            ],
+            "mine": "crew",
+            "canTake": false,
+            "webUrl": "https://asop.f919.org/dashboard/jobs/j7"
+          }
+        ]
+      }
+    }
+  },
+  "all_empty": {
+    "path": "/desktop/jobs",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 2,
+        "open": [],
+        "posted": [],
+        "crewing": []
+      }
+    }
+  },
+  "not_enabled": {
+    "path": "/desktop/jobs",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Desktop tabs are not enabled",
+      "code": "not_enabled"
+    }
+  },
+  "missing_scope": {
+    "path": "/desktop/jobs",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This token lacks jobs:read",
+      "code": "missing_scope"
+    }
+  },
+  "take_ok": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "auditRef": "7KQ2",
+        "job": {
+          "id": "j1",
+          "guildId": "g919",
+          "guildTag": "F919",
+          "kind": "HAULING",
+          "title": "Haul to Area18",
+          "reward": "25k aUEC",
+          "location": "Area18",
+          "whenText": "Tonight 20:00",
+          "slots": 3,
+          "taken": 2,
+          "poster": {
+            "discordId": "100000000000000002",
+            "username": "Ava"
+          },
+          "status": "OPEN",
+          "expiresAt": "2026-12-05T20:00:00.000Z",
+          "createdAt": "2026-12-03T12:00:00.000Z",
+          "crew": [
+            {
+              "discordId": "100000000000000001",
+              "username": "ryan"
+            },
+            {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            }
+          ],
+          "mine": "crew",
+          "canTake": false,
+          "webUrl": "https://asop.f919.org/dashboard/jobs/j1"
+        }
+      }
+    }
+  },
+  "take_full": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "That job is full",
+      "code": "job_full"
+    }
+  }
+}

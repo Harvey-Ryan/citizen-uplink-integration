@@ -1,0 +1,161 @@
+{
+  "_note": "Examples of the Trades tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step.",
+  "pending_unread": {
+    "path": "/desktop/trades",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "incoming": [
+          {
+            "tradeId": "t1",
+            "guildId": "g919",
+            "itemName": "Quantanium",
+            "quantityRequested": 12.5,
+            "other": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "PENDING",
+            "updatedAt": "2026-12-03T18:00:00.000Z",
+            "unread": 2,
+            "lastMessageAt": "2026-12-03T19:40:00.000Z",
+            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t1"
+          },
+          {
+            "tradeId": "t2",
+            "guildId": "g919",
+            "itemName": "Quantanium",
+            "quantityRequested": 12.5,
+            "other": {
+              "discordId": "100000000000000003",
+              "username": "Cy"
+            },
+            "status": "PENDING",
+            "updatedAt": "2026-12-03T18:00:00.000Z",
+            "unread": 0,
+            "lastMessageAt": null,
+            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t2"
+          },
+          {
+            "tradeId": "t3",
+            "guildId": "g919",
+            "itemName": "Quantanium",
+            "quantityRequested": 12.5,
+            "other": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "ACCEPTED",
+            "updatedAt": "2026-12-01T10:00:00.000Z",
+            "unread": 0,
+            "lastMessageAt": null,
+            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t3"
+          }
+        ],
+        "outgoing": [
+          {
+            "tradeId": "t4",
+            "guildId": "g919",
+            "itemName": "Quantanium",
+            "quantityRequested": 12.5,
+            "other": {
+              "discordId": "100000000000000003",
+              "username": "Cy"
+            },
+            "status": "PENDING",
+            "updatedAt": "2026-12-03T18:00:00.000Z",
+            "unread": 1,
+            "lastMessageAt": "2026-12-03T19:00:00.000Z",
+            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t4"
+          },
+          {
+            "tradeId": "t5",
+            "guildId": "g919",
+            "itemName": "Quantanium",
+            "quantityRequested": 12.5,
+            "other": {
+              "discordId": "100000000000000002",
+              "username": "Ava"
+            },
+            "status": "DECLINED",
+            "updatedAt": "2026-12-03T18:00:00.000Z",
+            "unread": 0,
+            "lastMessageAt": null,
+            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t5"
+          },
+          {
+            "tradeId": "t6",
+            "guildId": "g919",
+            "itemName": "Quantanium",
+            "quantityRequested": 12.5,
+            "other": {
+              "discordId": "100000000000000003",
+              "username": "Cy"
+            },
+            "status": "CANCELLED",
+            "updatedAt": "2026-12-03T18:00:00.000Z",
+            "unread": 0,
+            "lastMessageAt": null,
+            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t6"
+          }
+        ],
+        "pendingIncoming": 2,
+        "unreadTotal": 3
+      }
+    }
+  },
+  "empty": {
+    "path": "/desktop/trades",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "incoming": [],
+        "outgoing": [],
+        "pendingIncoming": 0,
+        "unreadTotal": 0
+      }
+    }
+  },
+  "glance_web": {
+    "path": "/me/glance/trades",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "serversUnavailable": false,
+        "hiddenGuilds": 0,
+        "incoming": [],
+        "outgoing": [],
+        "pendingIncoming": 0,
+        "unreadTotal": 0
+      }
+    }
+  },
+  "not_enabled": {
+    "path": "/desktop/trades",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Desktop tabs are not enabled",
+      "code": "not_enabled"
+    }
+  },
+  "missing_scope": {
+    "path": "/desktop/trades",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This token lacks market:read",
+      "code": "missing_scope"
+    }
+  }
+}
