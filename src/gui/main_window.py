@@ -1375,6 +1375,8 @@ class MainWindow(QMainWindow):
         # footer. A hidden widget's layout item is empty, so the page that
         # isn't showing costs nothing and the one that is takes the stretch
         # and centres itself.
+        self._tools_tab_alone = None
+        self.tabs.currentChanged.connect(self._keep_tools_tab_alone)
         main_layout.addWidget(self.tabs, 1)          # Advanced
         main_layout.addWidget(self.simple_page, 1)   # Simple
 
@@ -1427,6 +1429,10 @@ class MainWindow(QMainWindow):
         self.tabs.setVisible(not simple)
         self.toolbar_container.setVisible(not simple)
         AppSettings.set_ui_mode(mode)
+        # A mode switch ends a one-tab view the Overlay or Help rail item
+        # opened in Simple mode (see _show_tools_tab_alone).
+        if self.__dict__.get("_tools_tab_alone") is not None:
+            self._show_tools_tab_alone(None)
         # Resize to suit the new view on a live switch. At startup the window
         # isn't shown yet (isVisible() is False) — showEvent applies the
         # initial size once instead. isVisible() also lets the unit-test stub
@@ -8776,12 +8782,43 @@ class MainWindow(QMainWindow):
             return
         jump_tab = {"overlay": "_overlay_tab_index", "help": "_about_tab_index"}.get(key)
         if jump_tab is None:
+            if self.__dict__.get("_tools_tab_alone") is not None:
+                self._show_tools_tab_alone(None)
             shell.set_page(key)
             return
         shell.set_page("tools", rail_key=key)
         index = getattr(self, jump_tab, None)
         if index is not None:
             self.tabs.setCurrentIndex(index)
+            if AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE:
+                self._show_tools_tab_alone(index)
+
+    def _show_tools_tab_alone(self, index) -> None:
+        """Simple mode hides the tabs, so the Overlay and Help rail items
+        used to show the Simple page, the same as Tools. With *index*, show
+        that one tab with no tab bar and no toolbar; with None, put the
+        saved mode's view back. Advanced mode is left as it is."""
+        if not hasattr(self, "simple_page"):
+            return
+        self._tools_tab_alone = index
+        simple = AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE
+        if index is None or not simple:
+            self.tabs.tabBar().setVisible(True)
+            self.simple_page.setVisible(simple)
+            self.tabs.setVisible(not simple)
+            return
+        self.tabs.tabBar().setVisible(False)
+        self.simple_page.setVisible(False)
+        self.toolbar_container.setVisible(False)
+        self.tabs.setVisible(True)
+        self.tabs.setCurrentIndex(index)
+
+    def _keep_tools_tab_alone(self, _index: int) -> None:
+        """Ctrl+Tab still moves a QTabWidget with its bar hidden, so a
+        one-tab view stays on its tab."""
+        alone = self.__dict__.get("_tools_tab_alone")
+        if alone is not None and self.tabs.currentIndex() != alone:
+            self.tabs.setCurrentIndex(alone)
 
     def _build_login_page(self):
         """Login/auth branch: the Login screen widget, or None.

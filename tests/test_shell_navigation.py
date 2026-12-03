@@ -326,6 +326,55 @@ def test_jumps_open_tools_on_the_right_tab(window, qapp, key, tab_attr):
     assert window.tabs.currentIndex() == getattr(window, tab_attr)
 
 
+@pytest.mark.parametrize("key, tab_attr", [("overlay", "_overlay_tab_index"),
+                                           ("help", "_about_tab_index")])
+def test_jumps_in_simple_mode_show_their_tab_alone(window, qapp, key, tab_attr):
+    """Simple mode hides the tabs, so Overlay and Help showed the Simple page,
+    the same as Tools. They now show their one tab, with no tab bar or
+    toolbar, and Tools, another page or Advanced put the views back."""
+    window.show()
+    try:
+        window._apply_ui_mode(AppSettings.UI_MODE_SIMPLE)
+        window._show_page("tools")
+        qapp.processEvents()
+        assert window.simple_page.isVisible() and not window.tabs.isVisible()
+
+        window._shell.rail.item(key).click()
+        qapp.processEvents()
+        index = getattr(window, tab_attr)
+        assert window._shell.rail.current() == key
+        assert window.tabs.isVisible() and not window.simple_page.isVisible()
+        assert window.tabs.currentIndex() == index
+        assert not window.tabs.tabBar().isVisible()
+        assert not window.toolbar_container.isVisible()
+        # Ctrl+Tab moves a QTabWidget even with its bar hidden.
+        window.tabs.setCurrentIndex(0)
+        assert window.tabs.currentIndex() == index
+
+        window._shell.rail.item("tools").click()
+        qapp.processEvents()
+        assert window.simple_page.isVisible() and not window.tabs.isVisible()
+        assert AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE
+
+        window._shell.rail.item(key).click()
+        window._show_page("home")
+        window._show_page("tools")
+        qapp.processEvents()
+        assert window.simple_page.isVisible() and not window.tabs.isVisible()
+
+        window._shell.rail.item(key).click()
+        window._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        qapp.processEvents()
+        assert window.tabs.isVisible() and window.tabs.tabBar().isVisible()
+        assert window.toolbar_container.isVisible()
+        window.tabs.setCurrentIndex(0)
+        assert window.tabs.currentIndex() == 0
+    finally:
+        window._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        window.hide()
+        qapp.processEvents()
+
+
 def test_show_page_is_idempotent(window):
     window._show_page("tools")
     index = window.tabs.currentIndex()
