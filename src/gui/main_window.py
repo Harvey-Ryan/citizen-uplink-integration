@@ -3765,6 +3765,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "_shell"):
+            self._shell.apply_theme(AppSettings.get_theme())
         self._render_document_browsers()
         self._apply_editor_dock_canvas_tint()
 
@@ -5549,6 +5551,8 @@ class MainWindow(QMainWindow):
         self.tabs.setTabText(self._about_tab_index, tr("tabs.about"))
         self.tabs.setTabText(self._faq_tab_index, tr("tabs.faq"))
         self.tabs.setTabText(self._legal_tab_index, tr("tabs.legal"))
+        if hasattr(self, "_shell"):
+            self._shell.retranslate_ui()
 
         # Toolbar buttons
         self.apply_btn.setText(tr("toolbar.apply_btn"))
@@ -8530,12 +8534,15 @@ class MainWindow(QMainWindow):
             events_page.refresh_requested.connect(lambda: self._fetch_asop_events())
             events_page.sign_in_requested.connect(self._on_asop_sign_in)
             self._sco_overlay.drawer.section_opened.connect(self._on_sco_section_opened)
+            # The drawer's Home section (spec §2), fed like the window's Home.
+            self._register_home_view(self._sco_overlay.drawer.home_page)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
         self._sco_overlay.start()
         self._apply_sco_options()
         self.overlay_tab.set_running(True)
+        self._shell.set_overlay_running(True)
 
     def _refresh_sco_catalog(self):
         """Feed the drawer's Minerals and Crafting searches.
@@ -8582,6 +8589,9 @@ class MainWindow(QMainWindow):
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(False)
+        shell = getattr(self, "_shell", None)
+        if shell is not None:
+            shell.set_overlay_running(False)
 
     def _apply_sco_options(self):
         """Push the Overlay tab's switches to a running overlay (and the
@@ -8685,12 +8695,34 @@ class MainWindow(QMainWindow):
 
     def _build_shell(self, tools_page):
         """Navigation branch: wrap the tabbed app (*tools_page*) in the
-        shell (rail + pages) and return the central widget."""
-        return tools_page
+        shell (rail + pages) and return the central widget. A page another
+        branch has not built yet is an empty placeholder."""
+        from src.gui.app_shell import AppShell
+        pages = {"login": self._build_login_page(), "home": self._build_home_page(),
+                 "tools": tools_page, "account": getattr(self, "_account_view", None)}
+        self._shell = AppShell(pages, router=self._show_page, landing=self._landing_page,
+                               theme=AppSettings.get_theme())
+        return self._shell
+
+    def _landing_page(self) -> str:
+        """Login with no saved ASOP account, else Home (spec §2)."""
+        return "home" if getattr(self, "_asop_account", None) is not None else "login"
 
     def _show_page(self, key: str) -> None:
         """Navigation branch: show a shell page ("login", "home", "tools",
-        "account") or jump to a Tools tab ("overlay", "help")."""
+        "account") or jump to a Tools tab ("overlay", "help"). Showing the
+        page already showing changes nothing."""
+        shell = getattr(self, "_shell", None)
+        if shell is None:
+            return
+        jump_tab = {"overlay": "_overlay_tab_index", "help": "_about_tab_index"}.get(key)
+        if jump_tab is None:
+            shell.set_page(key)
+            return
+        shell.set_page("tools", rail_key=key)
+        index = getattr(self, jump_tab, None)
+        if index is not None:
+            self.tabs.setCurrentIndex(index)
 
     def _build_login_page(self):
         """Login/auth branch: the Login screen widget, or None."""

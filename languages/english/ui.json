@@ -3547,6 +3547,10 @@
     "signatures_builtin": {
       "ht": "Scan signatures: ASOP's list is unavailable, using the built-in list.",
       "at": ""
+    },
+    "section_home": {
+      "ht": "Home",
+      "at": ""
     }
   },
   "overlay": {
@@ -3877,6 +3881,14 @@
     "asop_alerts_hint": {
       "ht": "While the overlay runs, a banner tells you when an event you signed up for is about to start, someone asks you to trade, or a loot session opens. Checked once a minute.",
       "at": ""
+    },
+    "drawer_home": {
+      "ht": "Home",
+      "at": ""
+    },
+    "drawer_home_hint": {
+      "ht": "Your next op, recent loot rolls and who is in game. Needs an ASOP sign-in.",
+      "at": ""
     }
   },
   "shader_cache": {
@@ -4014,6 +4026,36 @@
     },
     "offline_showing": {
       "ht": "Offline: showing {time}",
+      "at": ""
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "Main navigation",
+      "at": ""
+    },
+    "home": {
+      "ht": "Home",
+      "at": ""
+    },
+    "tools": {
+      "ht": "Tools",
+      "at": ""
+    },
+    "overlay": {
+      "ht": "Overlay",
+      "at": ""
+    },
+    "account": {
+      "ht": "Account",
+      "at": ""
+    },
+    "help": {
+      "ht": "Help",
+      "at": ""
+    },
+    "overlay_running": {
+      "ht": "Overlay is running",
       "at": ""
     }
   }

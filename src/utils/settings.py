@@ -769,6 +769,7 @@ class AppSettings:
         SCO_ALERT_PREFIX + "bigger": ("sco/alert_bigger", False),
         SCO_ALERT_PREFIX + "sound":  ("sco/alert_sound", False),
         SCO_DRAWER:               ("sco/drawer", True),
+        SCO_DRAWER_SECTION_PREFIX + "home":       ("sco/drawer_home", True),
         SCO_DRAWER_SECTION_PREFIX + "blueprints": ("sco/drawer_blueprints", True),
         SCO_DRAWER_SECTION_PREFIX + "minerals":   ("sco/drawer_minerals", True),
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
