@@ -21,5 +21,5 @@ for name in PROFILES:
         print(f"{script} {name} failed with exit code {r.returncode}", file=sys.stderr)
         print(r.stderr[-4000:], file=sys.stderr)
         sys.exit(r.returncode or 1)
-    if not r.stdout.strip():
-        sys.exit(f"{script} {name} wrote nothing; see its output above")
+    if not (pathlib.Path(out) / name / "manifest.json").exists():
+        sys.exit(f"{script} {name} wrote no manifest; see its output above")

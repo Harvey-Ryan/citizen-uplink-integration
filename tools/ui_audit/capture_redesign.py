@@ -208,7 +208,7 @@ def main() -> None:
         "font": QApplication.font().family(),
         "captures": manifest,
     }, indent=1))
-    print(f"{PROFILE}: {len(manifest)} captures -> {OUT}")
+    print(f"{PROFILE}: {len(manifest)} captures -> {OUT}", flush=True)  # os._exit skips the flush
 
 
 if __name__ == "__main__":
