@@ -4780,6 +4780,10 @@
       "not_delivered": {
         "ht": "Not delivered",
         "at": ""
+      },
+      "again": {
+        "ht": "Try again",
+        "at": ""
       }
     },
     "draft_line": {
@@ -4861,11 +4865,23 @@
       }
     },
     "not_sent": {
-      "ht": "ASOP did not answer the pick. The tab reads again: check it before picking again.",
+      "ht": "ASOP did not answer, so the pick may have gone through. Picks stay off until the tab reads ASOP again.",
       "at": ""
     },
     "result_name": {
       "ht": "Pick result",
+      "at": ""
+    },
+    "again": {
+      "ht": "Try again: {item}",
+      "at": ""
+    },
+    "again_body": {
+      "ht": "Sends the same pick. ASOP never makes it twice.",
+      "at": ""
+    },
+    "confirm_again": {
+      "ht": "Send the pick of {item} again?",
       "at": ""
     }
   }

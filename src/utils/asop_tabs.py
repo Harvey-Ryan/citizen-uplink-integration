@@ -129,6 +129,7 @@ class LootOp:
     completed_at: Optional[datetime]
     rows: tuple[LootWin, ...]
     more: int
+    event_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -239,6 +240,7 @@ def _loot_op(raw) -> Optional[LootOp]:
         completed_at=asop_events._when(raw.get("completedAt")),
         rows=tuple(x for x in map(_loot_win, rows) if x is not None),
         more=_loot_count(raw.get("more")),
+        event_id=_loot_id(raw.get("eventId")),
     )
 
 
@@ -342,6 +344,31 @@ def loot_pick_path(draft: LootDraft) -> str:
     from urllib.parse import quote
     return (f"/guilds/{quote(draft.guild_id, safe='')}/loot/sessions/"
             f"{quote(draft.session_id, safe='')}/pick")
+
+
+def loot_web_path(guild_id: str, session_id: str, event_id: str = "") -> str:
+    """The website's page for a draft's or an op's loot, from its ids,
+    escaped as the pick route is: the event's loot page when the session
+    belongs to an event, else the session's own page (under ``/dashboard``)."""
+    from urllib.parse import quote
+    guild = quote(guild_id, safe="")
+    if event_id:
+        return f"/servers/{guild}/events/{quote(event_id, safe='')}/loot"
+    return f"/servers/{guild}/loot/sessions/{quote(session_id, safe='')}"
+
+
+def loot_overflow(tab: Optional[LootTab], panel: str) -> int:
+    """Rows ASOP itself left out of *panel* (beyond what it sent): the
+    items left past ``itemsLeft`` in drafts on my turn, the last op's
+    ``more``. Added to the page's own "+N more"."""
+    if tab is None:
+        return 0
+    if panel == "turn":
+        return sum(max(0, d.items_left_count - len(d.items_left))
+                   for d in tab.drafts if d.my_turn)
+    if panel == "last_op" and tab.last_op is not None:
+        return tab.last_op.more
+    return 0
 
 
 @dataclass(frozen=True)

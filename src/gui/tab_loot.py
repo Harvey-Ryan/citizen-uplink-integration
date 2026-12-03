@@ -16,20 +16,23 @@ sends a confirmed pick and shows its result: ASOP's ``auditRef`` ("Picked.
 Ref 7KQ2") or the refusal in words, then the tab as it is now.
 
 A pick goes out only from ``TabPage.write_confirmed``: a click on Pick, then
-on Confirm (or Enter where the drawer has focus, which in game it never
-does). No hotkey reaches it, and each confirm gets a fresh Idempotency-Key.
+a click on Confirm (the drawer never takes keyboard focus, so no key confirms
+it, spec §3). No hotkey reaches it, and each confirm gets a fresh
+Idempotency-Key. A pick ASOP did not answer may have landed: Pick rows stay
+off until a read succeeds, the tab reads at once, and "Try again" resends
+that pick with the same key, which ASOP answers with its stored result.
 """
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Optional
 
 from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices
 
-from src.gui.home_view import _ago
+from src.gui.home_view import ago
 from src.gui.tab_page import (
     ACT_OPEN_ASOP, ACT_OPEN_SERVER, ACT_REFRESH, ACT_RETRY, ACT_SIGN_IN, ACT_SIGN_IN_AGAIN,
     RowSpec, TabPage,
@@ -45,6 +48,10 @@ logger = logging.getLogger(__name__)
 TAB = "loot"
 # Row action of a Pick: "pick:<session id>:<item id>".
 ACT_PICK = "pick:"
+# Row action of "Try again" for a pick ASOP did not answer (same key).
+ACT_PICK_AGAIN = "pick_again"
+# The usage log's name for a pick (tab_usage.TabUsage.write).
+USAGE_ACTION = "loot_pick"
 # The pick's result stays this long at the top of the tab.
 RESULT_MS = 8_000
 # The feed's tick while the tab shows (each tick reads only when due).
@@ -61,6 +68,7 @@ GLYPH = {
     "not_delivered": "○",  # ○
     "ok": "✓",
     "refused": "!",
+    "again": "↻",          # ↻
 }
 
 
@@ -77,7 +85,7 @@ def _amount(name: str, quantity: int) -> str:
 def _minutes_ago(at: Optional[datetime], now: datetime) -> str:
     if at is None:
         return ""
-    return _ago(max(0, int((now - at).total_seconds()) // 60))
+    return ago(max(0, int((now - at).total_seconds()) // 60))
 
 
 def _event(name: str) -> str:
@@ -91,11 +99,17 @@ def pick_action(draft: LootDraft, item: LootItem) -> str:
 # ── Rows (one function per panel, Qt-free but for the texts) ────────────────
 
 
-def turn_rows(tab: LootTab, can_pick: bool, busy: bool = False) -> list[RowSpec]:
+def turn_rows(tab: LootTab, can_pick: bool, busy: bool = False,
+              unsure: Optional[tuple] = None) -> list[RowSpec]:
     """Your turn: each draft waiting on me (my turn first). Under a draft on
-    my turn, its items left, each a Pick (none while a pick is sent, and
-    none without ``loot:write``: then a row asks to sign in again)."""
+    my turn, its items left, each a Pick (none while a pick is sent or one
+    went unanswered, and none without ``loot:write``: then a row asks to
+    sign in again). *unsure* (``LootFeed.unsure``: draft, item id, key,
+    name) puts "Try again" for that pick first."""
     rows = []
+    if unsure is not None and can_pick:
+        rows.append(RowSpec(tr("tab_loot.again", item=unsure[3]), tr("tab_loot.again_body"),
+                            badges=(badge("again"),), action=ACT_PICK_AGAIN))
     for d in asop_tabs.loot_drafts(tab):
         line = tr("tab_loot.draft_line", tag=d.guild_tag, round=d.round, total=d.total_rounds,
                   n=d.items_left_count)
@@ -162,13 +176,19 @@ def dashboard_url() -> str:
     return DASHBOARD_URL
 
 
+def loot_url(guild_id: str, session_id: str, event_id: str = "") -> str:
+    """The website's loot page for a draft or an op (``asop_tabs.loot_web_path``)."""
+    return dashboard_url() + asop_tabs.loot_web_path(guild_id, session_id, event_id)
+
+
 # ── The page ─────────────────────────────────────────────────────────────────
 
 
 @dataclass(frozen=True)
 class LootView:
     """What the page draws: the sign-in, ``/me`` access, the tab's fetch and
-    ASOP's time; *can_pick* (``loot:write``), *busy* (a pick is being sent)."""
+    ASOP's time; *can_pick* (``loot:write``), *busy* (a pick is being sent,
+    or one went unanswered), *unsure* (that pick: draft, item id, key, name)."""
 
     account: object
     access: Optional[asop_home.Access]
@@ -176,6 +196,7 @@ class LootView:
     now: datetime
     can_pick: bool = False
     busy: bool = False
+    unsure: Optional[tuple] = None
 
 
 class LootPage(TabPage):
@@ -212,7 +233,7 @@ class LootPage(TabPage):
         self.panels["undelivered"].setVisible("undelivered" in shown)
         rows = {"turn": [], "wins": [], "last_op": [], "undelivered": []}
         if tab is not None:
-            rows = {"turn": turn_rows(tab, view.can_pick, view.busy),
+            rows = {"turn": turn_rows(tab, view.can_pick, view.busy, view.unsure),
                     "wins": win_rows(tab, view.now),
                     "last_op": op_rows(tab, view.now),
                     "undelivered": undelivered_rows(tab, view.now)}
@@ -222,24 +243,33 @@ class LootPage(TabPage):
             else tr("tab_loot.panel.last_op"))
         first = asop_tabs.loot_turn_draft(tab) or (
             asop_tabs.loot_drafts(tab)[0] if tab is not None and tab.drafts else None)
-        more_urls = {"turn": server_url(first.guild_id) if first is not None else "",
-                     "last_op": server_url(op.guild_id) if op is not None else ""}
+        more_urls = {
+            "turn": loot_url(first.guild_id, first.session_id, first.event_id) if first else "",
+            "last_op": loot_url(op.guild_id, op.session_id, op.event_id) if op else ""}
         for key in shown:
             state = asop_tabs.tab_panel_state(
                 TAB, account=view.account, access=view.access, fetch=view.fetch,
                 rows=rows[key], now=view.now, panel=key, density=self.density,
                 hidden_by_server=tab.hidden_guilds if tab is not None else 0,
                 unavailable_by_server=bool(tab is not None and tab.servers_unavailable))
+            extra = asop_tabs.loot_overflow(tab, key)
+            if extra:   # ASOP's own overflow joins the page's "+N more"
+                state = replace(state, more=state.more + extra)
             self.show_panel(key, state, state.rows, empty=tr(f"tab_loot.empty.{key}"),
                             more_url=more_urls.get(key, ""))
         if self.confirm_row is not None and not self._confirm_still_valid():
             self.drop_confirm()
 
     def _confirm_still_valid(self) -> bool:
-        """A confirm row stays only while its item can still be picked."""
+        """A confirm row stays only while its item can still be picked (a
+        "Try again" while that pick is still unanswered)."""
         payload = self._confirm_payload
         tab = self._tab()
         if payload is None or tab is None or self.view is None or not self.view.can_pick:
+            return False
+        if payload[0] == ACT_PICK_AGAIN:
+            return self.view.unsure is not None and self.view.unsure[2] == payload[3]
+        if self.view.busy:
             return False
         draft, item = payload
         return any(d.session_id == draft.session_id and d.my_turn
@@ -259,6 +289,15 @@ class LootPage(TabPage):
         return None
 
     def _on_action(self, panel: str, key: str) -> None:
+        if key == ACT_PICK_AGAIN:
+            unsure = self.view.unsure if self.view is not None else None
+            if unsure is None or not self.view.can_pick:
+                return
+            payload = (ACT_PICK_AGAIN, *unsure)
+            self._confirm_payload = payload
+            self.ask_confirm("turn", tr("tab_loot.confirm_again", item=unsure[3]), payload,
+                             confirm_text=tr("tab_loot.confirm_button"))
+            return
         if not key.startswith(ACT_PICK):
             return
         if self.view is None or not self.view.can_pick or self.view.busy:
@@ -272,17 +311,25 @@ class LootPage(TabPage):
 
     def _on_confirmed(self, panel: str, payload) -> None:
         self._confirm_payload = None
-        if panel != "turn" or not isinstance(payload, tuple) or len(payload) != 2:
+        if panel != "turn" or not isinstance(payload, tuple):
             return
         if self.view is None or not self.view.can_pick:
             self.show_result(False, tr("tab_loot.write_scope"))
             return
-        draft, item = payload
-        # A fresh key for this confirm: ASOP answers a repeat of it with the
-        # stored result, and a new confirm is a new pick.
-        key = asop_tabs.new_idempotency_key()
-        self.show_result(True, tr("tab_loot.sending", item=item.name), glyph=GLYPH["waiting"])
-        self.pick_requested.emit(draft, item.item_id, key, item.name)
+        if len(payload) == 5 and payload[0] == ACT_PICK_AGAIN:
+            # The unanswered pick again, with its own key: if the first one
+            # landed, ASOP answers with the stored result and picks nothing.
+            _, draft, item_id, key, name = payload
+        elif len(payload) == 2:
+            draft, item = payload
+            # A fresh key for this confirm: a new confirm is a new pick.
+            item_id, key, name = item.item_id, asop_tabs.new_idempotency_key(), item.name
+        else:
+            return
+        # Stays until the answer replaces it (no timer).
+        self.show_result(True, tr("tab_loot.sending", item=name), glyph=GLYPH["waiting"],
+                         timed=False)
+        self.pick_requested.emit(draft, item_id, key, name)
 
     def show_pick_result(self, result: Optional[LootPickResult]) -> None:
         """The answer to a pick: ASOP's ref, or the refusal in words."""
@@ -290,8 +337,9 @@ class LootPage(TabPage):
             return
         self.show_result(result.ok, pick_result_text(result))
 
-    def show_result(self, ok: bool, text: str, glyph: str = "") -> None:
-        """One result line at the top of the tab, for ``RESULT_MS``."""
+    def show_result(self, ok: bool, text: str, glyph: str = "", timed: bool = True) -> None:
+        """One result line at the top of the tab, for ``RESULT_MS`` (until
+        the next one when not *timed*)."""
         self.clear_result()
         row = ListRow(text, glyph=glyph or GLYPH["ok" if ok else "refused"], density=self.density,
                       in_overlay=self.in_overlay)
@@ -299,7 +347,8 @@ class LootPage(TabPage):
         row.setProperty("result", "ok" if ok else "refused")
         self._box.insertWidget(0, row)
         self.result_row = row
-        self._result_timer.start(RESULT_MS)
+        if timed:
+            self._result_timer.start(RESULT_MS)
 
     def clear_result(self) -> None:
         row, self.result_row = self.result_row, None
@@ -316,12 +365,26 @@ class LootPage(TabPage):
             self.set_view(self.view)
 
 
+def usage_result(result: LootPickResult) -> str:
+    """A pick's result for the usage log: a kind, never an id or a name."""
+    if result.ok:
+        return "ok"
+    if result.status == 0:
+        return "no_answer"
+    if result.status == 401:
+        return "signed_out"
+    return result.code or "refused"
+
+
 def pick_result_text(result: LootPickResult) -> str:
     """"Picked. Ref 7KQ2", or why ASOP refused, in words: each contract code
-    its own line, anything else ASOP's message; no answer at all says so."""
+    its own line, anything else ASOP's message; no answer at all says so,
+    and a 401 says the session ended."""
     if result.ok:
         return (tr("tab_loot.picked", ref=result.audit_ref) if result.audit_ref
                 else tr("tab_loot.picked_no_ref"))
+    if result.status == 401:
+        return f"{tr('tabs.state.expired')}. {tr('tabs.state.expired_body')}"
     if result.code:
         return tr(f"tab_loot.refused.{result.code}")
     if result.status == 0:
@@ -351,6 +414,10 @@ class LootFeed(QObject):
         self._token = None
         self._worker = None
         self._pending_pick = None
+        # A pick ASOP did not answer: (draft, item id, key, name) until a
+        # read succeeds. Picks stay off meanwhile; "Try again" reuses the key.
+        self.unsure: Optional[tuple] = None
+        self._names: dict[str, str] = {}   # idempotency key -> item name
         self._again = False
         self._closed = False
         self._timer = QTimer(self)
@@ -374,7 +441,8 @@ class LootFeed(QObject):
         return self.page.isVisible()
 
     def busy(self) -> bool:
-        return self._pending_pick is not None or getattr(self._worker, "pick", None) is not None
+        return (self._pending_pick is not None or self.unsure is not None
+                or getattr(self._worker, "pick", None) is not None)
 
     def can_pick(self) -> bool:
         account = self._account()
@@ -383,7 +451,7 @@ class LootFeed(QObject):
 
     def view(self) -> LootView:
         return LootView(self._account(), self._access(), self.fetch, asop_events.CLOCK.now(),
-                        self.can_pick(), self.busy())
+                        self.can_pick(), self.busy(), self.unsure)
 
     def eventFilter(self, obj, event):  # noqa: N802 (Qt's name)
         if obj is self.page and event.type() in (QEvent.Type.Show, QEvent.Type.Hide):
@@ -401,7 +469,8 @@ class LootFeed(QObject):
         if token != self._token:
             self._token = token
             self.fetch, self.write_missing = TabFetch(), False
-            self._pending_pick, self._again = None, False
+            self._pending_pick, self._again, self.unsure = None, False, None
+            self._names.clear()
             self.page.drop_confirm()
             self.page.clear_result()
             fetch = fetch or token is not None
@@ -411,8 +480,7 @@ class LootFeed(QObject):
                 self._timer.start()
         else:
             self._timer.stop()
-        if self.fetch.not_enabled and not asop_tabs.tab_visible(TAB, self.fetch):
-            self._hide_section()
+        self._set_server_off(self.fetch.not_enabled)
         if wanted and fetch:
             self._read()
         elif wanted:
@@ -450,6 +518,7 @@ class LootFeed(QObject):
         worker = AsopLootWorker(self._token, pick, **({"request": self._request}
                                                       if self._request else {}))
         worker.token, worker.pick = self._token, pick
+        worker.picked.connect(lambda result, w=worker: self._on_picked(w, result))
         worker.finished.connect(
             lambda outcome, tab, result, w=worker: self._on_finished(w, outcome, tab, result))
         self._worker = worker
@@ -463,7 +532,27 @@ class LootFeed(QObject):
             self.page.show_result(False, tr("tab_loot.write_scope"))
             return
         logger.info("ASOP: loot pick confirmed")
+        self._names[key] = item_name
         self._read(pick=(draft, item_id, key))
+        self._draw()
+
+    def _on_picked(self, worker, result) -> None:
+        """The pick's answer, before the read that follows it."""
+        if worker is not self._worker or self._closed or worker.token != self._token:
+            return
+        draft, item_id, key = worker.pick
+        name = self._names.pop(key, "")
+        usage = getattr(getattr(self._w, "_sco_overlay", None), "usage", None)
+        if usage is not None:
+            usage.write(USAGE_ACTION, usage_result(result))
+        if result.code == "missing_scope":
+            self.write_missing = True
+        # No answer: the pick may have landed. Keep it, to resend with the
+        # same key, and keep Pick off until a read says what is true.
+        self.unsure = (draft, item_id, key, name) if result.status == 0 else None
+        if self.unsure is not None:
+            self._names[key] = name
+        self.page.show_pick_result(result)
         self._draw()
 
     def _on_finished(self, worker, outcome: str, tab, result) -> None:
@@ -475,19 +564,14 @@ class LootFeed(QObject):
             reap(worker)
         if self._closed or worker.token != self._token:
             return
-        was_off = self.fetch.not_enabled
         self.fetch = asop_tabs.record(self.fetch, outcome, tab, asop_events.CLOCK.now())
-        if result is not None:
-            if result.code == "missing_scope":
-                self.write_missing = True
-            self.page.show_pick_result(result)
+        if outcome == asop_tabs.OK:
+            self.unsure = None   # the tab says now whether that pick landed
         if outcome == asop_tabs.SIGNED_OUT_OUTCOME:
             signed_out = getattr(self._w, "_asop_signed_out_remotely", None)
             if signed_out is not None:
                 signed_out()
             return
-        if was_off and not self.fetch.not_enabled:
-            self._show_section()
         pick, self._pending_pick = self._pending_pick, None
         again, self._again = self._again, False
         if pick is not None or again:
@@ -497,19 +581,13 @@ class LootFeed(QObject):
     def _drawer(self):
         return getattr(getattr(self._w, "_sco_overlay", None), "drawer", None)
 
-    def _hide_section(self) -> None:
-        """ASOP switched the tabs off (404 not_enabled): hide the section
-        until a later read says otherwise (``asop_tabs.tab_visible``)."""
+    def _set_server_off(self, off: bool) -> None:
+        """ASOP switched the tabs off (404 not_enabled) or on again: the
+        drawer's one switch for it (``set_tab_server_off``), which the
+        settings cannot undo."""
         drawer = self._drawer()
-        if drawer is not None and TAB in drawer.shown_sections():
-            drawer.set_sections([s for s in drawer.shown_sections() if s != TAB])
-
-    def _show_section(self) -> None:
-        """ASOP switched the tabs on again: the section shows (its switch is
-        on, or the feed would not have read)."""
-        drawer = self._drawer()
-        if drawer is not None and TAB not in drawer.shown_sections():
-            drawer.set_sections(drawer.shown_sections() + [TAB])
+        if drawer is not None and drawer.tab_server_off(TAB) != off:
+            drawer.set_tab_server_off(TAB, off)
 
     # ── Actions ──────────────────────────────────────────────────────────
 
@@ -535,8 +613,11 @@ class LootFeed(QObject):
         if url:
             QDesktopServices.openUrl(QUrl(url))
 
-    def stop_for_close(self, wait_ms: int = 22_000) -> None:
-        """At close: stop polling and let a running read or pick end."""
+    def stop_for_close(self, wait_ms: int) -> None:
+        """At close: stop polling and wait up to *wait_ms* (MainWindow's
+        ``ASOP_FETCH_CLOSE_WAIT_MS``) for a running read or pick to end. A
+        worker still running after that stays referenced by the feed, so Qt
+        never destroys a live thread."""
         self._closed = True
         self._timer.stop()
         worker = self._worker

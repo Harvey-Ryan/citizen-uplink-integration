@@ -8630,7 +8630,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._sco_overlay.set_tab_hotkeys(AppSettings.get_sco_tab_hotkeys())
         self._sync_tab_usage()
-        MainWindow._refresh_loot_tab(self)  # unbound: test stubs of the window lack it
+        self._refresh_loot_tab()
         self._sync_asop_signatures()
         if not self._sco_overlay.is_running():
             return
@@ -9321,7 +9321,7 @@ class MainWindow(QMainWindow):
         self._stop_home_for_close()
         loot = self.__dict__.get("_loot_feed")
         if loot is not None:
-            loot.stop_for_close()
+            loot.stop_for_close(ASOP_FETCH_CLOSE_WAIT_MS)
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

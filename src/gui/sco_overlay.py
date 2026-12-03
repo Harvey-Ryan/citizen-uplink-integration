@@ -67,8 +67,8 @@ from PyQt6.QtWidgets import (
 
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.home_view import HomeView
-from src.gui.tab_loot import LootPage
 from src.gui.sco_events_page import EventsPage
+from src.gui.tab_loot import LootPage
 from src.utils import asop_tabs, tab_usage
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
