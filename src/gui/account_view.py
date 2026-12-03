@@ -8,6 +8,12 @@ Owned by the Home branch. MainWindow builds it in ``_build_home_page`` as
 it (``AppSettings.set_asop_presence_sharing``) and tells the heartbeat.
 Module switches are shown, not changed: a server's managers set them on
 ASOP's website.
+
+It also holds what the link shares with ASOP, which used to sit in the
+Overlay tab's ASOP Terminal box (docs/ui-redesign/06-app-layout.md): the
+owned-blueprint upload and the overlay alerts (``AppSettings``'s
+``SCO_ASOP_BLUEPRINT_SYNC`` and ``SCO_ASOP_ALERTS``), saved by MainWindow
+when ``option_changed`` comes, both greyed while signed out.
 """
 from __future__ import annotations
 
@@ -18,6 +24,11 @@ from src.gui.ui import tokens as t
 from src.gui.ui.components import Button, ListRow
 from src.utils import asop_home as h
 from src.utils.i18n import tr
+from src.utils.settings import AppSettings
+
+# The link's switches on this page, in order, each with its text key.
+LINK_SWITCHES = ((AppSettings.SCO_ASOP_BLUEPRINT_SYNC, "overlay.asop_blueprint_sync"),
+                 (AppSettings.SCO_ASOP_ALERTS, "overlay.asop_alerts"))
 
 TIER_KEY = {h.T2_MEMBER: "member", h.T3_VIEWER: "viewer", h.T4_ORGANIZER: "creator",
             h.T5_OFFICER: "manager"}
@@ -34,6 +45,7 @@ def _label(text: str, role: str, parent=None, muted: bool = False) -> QLabel:
 class AccountView(QWidget):
     sign_out_requested = pyqtSignal()
     sharing_changed = pyqtSignal(bool)
+    option_changed = pyqtSignal(str, bool)   # a LINK_SWITCHES name, on
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -57,28 +69,46 @@ class AccountView(QWidget):
         lay.addLayout(self.servers_box)
         self.server_rows: list[QWidget] = []
 
-        # The switch's words are a design-system label (the stylesheet colours
-        # QLabels, not check box text); a click on them toggles it too.
-        share_row = QHBoxLayout()
-        share_row.setSpacing(t.SM)
-        self.share = QCheckBox(self)
-        self.share.setObjectName("uiSwitch")
-        self.share.setMinimumSize(t.MIN_TARGET, t.MIN_TARGET)
+        self.share, self.share_label, self.share_hint = self._switch(lay)
         self.share.toggled.connect(self._on_share)
-        self.share_label = _label("", "label", self)
-        self.share_label.mouseReleaseEvent = lambda _e: (
-            self.share.isEnabled() and self.share.toggle())
-        share_row.addWidget(self.share)
-        share_row.addWidget(self.share_label, 1)
-        lay.addLayout(share_row)
-        self.share_hint = _label("", "caption", self, muted=True)
-        lay.addWidget(self.share_hint)
+        # What the link shares, each off until turned on.
+        self.link_switches: dict[str, tuple[QCheckBox, QLabel, QLabel]] = {}
+        for name, _key in LINK_SWITCHES:
+            check, label, hint = self._switch(lay)
+            check.setChecked(AppSettings.get_sco_option(name))
+            check.toggled.connect(lambda on, n=name: self.option_changed.emit(n, on))
+            self.link_switches[name] = (check, label, hint)
 
         self.sign_out = Button("", "secondary", False, self)
         self.sign_out.clicked.connect(self.sign_out_requested)
         lay.addWidget(self.sign_out, 0, Qt.AlignmentFlag.AlignLeft)
         lay.addStretch(1)
         self.retranslate_ui()
+
+    def _switch(self, lay: QVBoxLayout) -> tuple[QCheckBox, QLabel, QLabel]:
+        """A switch row with its hint under it. The words are a design-system
+        label (the stylesheet colours QLabels, not check box text); a click
+        on them toggles it too."""
+        row = QHBoxLayout()
+        row.setSpacing(t.SM)
+        check = QCheckBox(self)
+        check.setObjectName("uiSwitch")
+        check.setMinimumSize(t.MIN_TARGET, t.MIN_TARGET)
+        label = _label("", "label", self)
+        label.mouseReleaseEvent = lambda _e: check.isEnabled() and check.toggle()
+        row.addWidget(check)
+        row.addWidget(label, 1)
+        lay.addLayout(row)
+        hint = _label("", "caption", self, muted=True)
+        lay.addWidget(hint)
+        return check, label, hint
+
+    def set_option(self, name: str, on: bool) -> None:
+        """Mirror a link switch saved elsewhere without emitting."""
+        check = self.link_switches[name][0]
+        check.blockSignals(True)
+        check.setChecked(on)
+        check.blockSignals(False)
 
     def set_account(self, username: str | None, access: h.Access | None, sharing: bool,
                     needs_scope: bool = False) -> None:
@@ -93,6 +123,11 @@ class AccountView(QWidget):
         self.sign_out.setText(tr("home.account.sign_out"))
         self.share_label.setText(tr("home.account.share"))
         self.share.setAccessibleName(self.share_label.text())
+        for name, key in LINK_SWITCHES:
+            check, label, hint = self.link_switches[name]
+            label.setText(tr(key))
+            hint.setText(tr(f"{key}_hint"))
+            check.setAccessibleName(label.text())
         self._draw()
 
     def _on_share(self, on: bool) -> None:
@@ -108,6 +143,9 @@ class AccountView(QWidget):
         self.share.setChecked(self._sharing)
         self.share.blockSignals(False)
         self.share.setEnabled(signed_in and not self._needs_scope)
+        for check, label, _hint in self.link_switches.values():
+            check.setEnabled(signed_in)
+            label.setEnabled(signed_in)
         self.share_hint.setText(tr("home.account.share_needs_scope") if self._needs_scope
                                 else tr("home.account.share_hint"))
         self.sign_out.setVisible(signed_in)

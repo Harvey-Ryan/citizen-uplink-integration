@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "Sua próxima operação, os últimos sorteios de loot e quem está no jogo. Requer entrar no ASOP."
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "Seção"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "Visível"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "Atalho da aba"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "Mostrar {section} na gaveta"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "Ferramentas"
+      "at": "Textos do jogo"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "O overlay está rodando"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "Simples"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "Avançado"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "Modo de exibição"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "Mostrar as funções seguintes"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "Ajuda"
+    },
+    "tour": {
+      "ht": "",
+      "at": "Iniciar o tour"
+    },
+    "guide": {
+      "ht": "",
+      "at": "Guia"
     }
   }
 }

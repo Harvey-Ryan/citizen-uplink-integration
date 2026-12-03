@@ -127,30 +127,41 @@ class TestSettings:
                     ), (folder.name, key)
 
 
-class TestTheTab:
+class TestTheAccountSwitches:
+    """The link's switches moved from the Overlay tab's ASOP Terminal box to
+    the Account page (docs/ui-redesign/06-app-layout.md); sign-in and
+    sign-out are Login's and Account's own buttons."""
+
     def test_switches_are_greyed_while_signed_out(self, qapp, json_backend):
-        tab = OverlayTab()
-        tab.set_asop_account(None)
-        assert not any(tab._checks[n].isEnabled() for n in SWITCHES)
-        tab.set_asop_account("Ryan")
-        assert all(tab._checks[n].isEnabled() for n in SWITCHES)
-        assert "Ryan" in tab._asop_status.text()
+        from src.gui.account_view import AccountView
+        view = AccountView()
+        view.set_account(None, None, False)
+        assert set(view.link_switches) == set(SWITCHES)
+        assert not any(view.link_switches[n][0].isEnabled() for n in SWITCHES)
+        view.set_account("Ryan", None, False)
+        assert all(view.link_switches[n][0].isEnabled() for n in SWITCHES)
+        for n in SWITCHES:
+            check, label, hint = view.link_switches[n]
+            assert label.text() and hint.text() and check.accessibleName()
 
-    def test_the_button_asks_for_the_right_thing(self, qapp, json_backend):
-        tab = OverlayTab()
-        asked = []
-        tab.asop_sign_in_requested.connect(lambda: asked.append("in"))
-        tab.asop_sign_out_requested.connect(lambda: asked.append("out"))
-        tab.set_asop_account(None)
-        tab._asop_btn.click()
-        tab.set_asop_account("Ryan")
-        tab._asop_btn.click()
-        assert asked == ["in", "out"]
+    def test_a_switch_is_saved_and_applied(self, qapp, json_backend):
+        from src.gui.account_view import AccountView
+        view = AccountView()
+        view.set_account("Ryan", None, False)
+        win = MagicMock()
+        view.option_changed.connect(
+            lambda name, on: MainWindow._on_account_option(win, name, on))
+        name = AppSettings.SCO_ASOP_ALERTS
+        view.link_switches[name][0].setChecked(True)
+        assert AppSettings.get_sco_option(name) is True
+        win._apply_sco_options.assert_called_once()
+        view.set_option(name, False)          # mirrors, emits nothing
+        assert win._apply_sco_options.call_count == 1
 
-    def test_busy_waits(self, qapp, json_backend):
+    def test_the_overlay_tab_no_longer_has_them(self, qapp, json_backend):
         tab = OverlayTab()
-        tab.set_asop_account(None, busy=True)
-        assert not tab._asop_btn.isEnabled()
+        assert not any(n in tab._checks for n in SWITCHES)
+        assert not hasattr(tab, "set_asop_account")
 
 
 class TestWorkers:

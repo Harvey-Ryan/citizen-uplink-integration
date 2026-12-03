@@ -191,11 +191,7 @@ def window(qapp, tmp_path_factory):
         feed._timer.stop()
         win.resize(1280, 860)
         win.show()
-        win._show_page("tools")
-        for i in range(win.tabs.count()):
-            page = win.tabs.widget(i)
-            if page is win.overlay_tab or page.isAncestorOf(win.overlay_tab):
-                win.tabs.setCurrentIndex(i)
+        win._show_page("overlay")
         _settle()
         yield win
         retire_main_window(win)
@@ -207,8 +203,8 @@ def _box_snapshot(window):
     return box, widgets, chain
 
 
-# The box lives in the Tools > Overlay tab, whose controls keep the Tools
-# tabs' pre-existing style (redesign spec: Tools is unchanged inside): 23 px
+# The box lives on the Overlay page (docs/ui-redesign/06-app-layout.md), whose
+# controls keep the Tools tabs' pre-existing style (redesign spec: Tools is unchanged inside): 23 px
 # high and 12 px text, like the drawer hotkey box beside it. Target and text
 # size are reported by the evidence run (reports/a11y), not asserted here;
 # names, keyboard reach and focus order are.

@@ -1175,7 +1175,14 @@ class MainWindow(QMainWindow):
         title_font = QFont(BRAND_FONT_FAMILY)
         title_font.setPointSize(22)
         self.title_label.setFont(title_font)
-        main_layout.addWidget(self.title_label)
+        # The Game text page's header: the title, and on its right the
+        # Simple | Advanced switch (docs/ui-redesign/06-app-layout.md), the
+        # one place the mode is picked.
+        title_row = QHBoxLayout()
+        title_row.addWidget(self.title_label)
+        title_row.addStretch()
+        title_row.addWidget(self._build_mode_switch())
+        main_layout.addLayout(title_row)
 
         self.tagline_label = QLabel(tr("branding.tagline"))
         main_layout.addWidget(self.tagline_label)
@@ -1243,15 +1250,14 @@ class MainWindow(QMainWindow):
         )
         self._bp_log_scan_worker = None
         self._bp_log_scan_progress = None
-        # Overlay tab (3.0.0): start/stop and options for the Smart Citizen
-        # Overlay. Its start button drives the toolbar's Overlay button, so
-        # both go through _toggle_sco_overlay.
+        # Overlay page (3.0.0 Overlay tab; its own rail page since the app
+        # layout, docs/ui-redesign/06-app-layout.md, so Simple mode shows it
+        # too). Its start button drives the hidden toolbar Overlay button,
+        # which keeps the one path through _toggle_sco_overlay.
         self.overlay_tab = OverlayTab()
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
-        self.overlay_tab.asop_sign_in_requested.connect(self._on_asop_sign_in)
-        self.overlay_tab.asop_sign_out_requested.connect(self._on_asop_sign_out)
-        self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
+        self._shell.replace_page("overlay", self.overlay_tab)
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1333,12 +1339,23 @@ class MainWindow(QMainWindow):
         # load that ends it is over (see _flush_asks_after_the_job).
         self._asks_after_the_job: list = []
 
+        # Help page (docs/ui-redesign/06-app-layout.md): the guide, FAQ,
+        # Log, About and Legal, and the tour, on the rail's Help item. They
+        # used to be Tools tabs; the indexes below are now the Help page's.
+        from src.gui.help_page import HelpPage
+        self.help_page = HelpPage()
+        self.help_page.tour_requested.connect(self._start_tutorial)
+        self.help_page_browser = QTextBrowser()
+        self.help_page_browser.setOpenExternalLinks(True)
+        self._help_tab_index = self.help_page.add_tab(self.help_page_browser,
+                                                      "help_page.guide")
+        self._faq_tab_index = self.help_page.add_tab(self.create_faq_tab(), "tabs.faq")
         self.log_tab = LogTab()
-        self._log_tab_index = self.tabs.addTab(self.log_tab, tr("tabs.log"))
-
-        self._about_tab_index = self.tabs.addTab(self.create_about_tab(), tr("tabs.about"))
-        self._faq_tab_index = self.tabs.addTab(self.create_faq_tab(), tr("tabs.faq"))
-        self._legal_tab_index = self.tabs.addTab(self.create_legal_tab(), tr("tabs.legal"))
+        self._log_tab_index = self.help_page.add_tab(self.log_tab, "tabs.log")
+        self._about_tab_index = self.help_page.add_tab(self.create_about_tab(), "tabs.about")
+        self._legal_tab_index = self.help_page.add_tab(self.create_legal_tab(), "tabs.legal")
+        self._render_help_html()
+        self._shell.replace_page("help", self.help_page)
 
         # Error-dialog handler: surfaces ERROR/CRITICAL log records as a
         # modal QMessageBox so users see failures without having to open
@@ -1368,6 +1385,8 @@ class MainWindow(QMainWindow):
         self.simple_page.switch_to_advanced_requested.connect(
             lambda: self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
         )
+        # The header's Simple | Advanced switch replaces this button.
+        self.simple_page.advanced_btn.setVisible(False)
         # Siblings swapped by visibility, deliberately not a QStackedWidget: a
         # stack reports its *tallest* page, so with Simple showing it would go
         # on reserving height for the Advanced tabs (323px against the 214 the
@@ -1375,8 +1394,6 @@ class MainWindow(QMainWindow):
         # footer. A hidden widget's layout item is empty, so the page that
         # isn't showing costs nothing and the one that is takes the stretch
         # and centres itself.
-        self._tools_tab_alone = None
-        self.tabs.currentChanged.connect(self._keep_tools_tab_alone)
         main_layout.addWidget(self.tabs, 1)          # Advanced
         main_layout.addWidget(self.simple_page, 1)   # Simple
 
@@ -1429,10 +1446,10 @@ class MainWindow(QMainWindow):
         self.tabs.setVisible(not simple)
         self.toolbar_container.setVisible(not simple)
         AppSettings.set_ui_mode(mode)
-        # A mode switch ends a one-tab view the Overlay or Help rail item
-        # opened in Simple mode (see _show_tools_tab_alone).
-        if self.__dict__.get("_tools_tab_alone") is not None:
-            self._show_tools_tab_alone(None)
+        # The unit tests' stub windows run this method without the switch.
+        sync = getattr(self, "_sync_mode_switch", None)
+        if sync is not None:
+            sync(mode)
         # Resize to suit the new view on a live switch. At startup the window
         # isn't shown yet (isVisible() is False) — showEvent applies the
         # initial size once instead. isVisible() also lets the unit-test stub
@@ -1441,6 +1458,86 @@ class MainWindow(QMainWindow):
         # size (a page switch never resizes it).
         if self.isVisible() and self._tools_showing():
             self._size_window_for_mode(mode)
+
+    def _show_log(self) -> None:
+        """Open the Log, on the Help page (docs/ui-redesign/06-app-layout.md)."""
+        help_page = self.__dict__.get("help_page")
+        if help_page is None:
+            return
+        if self.__dict__.get("_shell") is not None:
+            self._show_page("help")
+        help_page.tabs.setCurrentIndex(self._log_tab_index)
+
+    def _show_config_tab(self) -> None:
+        """Open Game text on its Config tab."""
+        if self.__dict__.get("_shell") is not None:
+            self._show_page("tools")
+        self.tabs.setCurrentIndex(self._config_tab_index)
+
+    def _build_mode_switch(self) -> QWidget:
+        """The Simple | Advanced switch in the Game text header
+        (docs/ui-redesign/06-app-layout.md): two exclusive buttons, the one
+        place the mode is picked. It replaces the Simple page's Switch to
+        Advanced button and More > Switch to Simple."""
+        from PyQt6.QtWidgets import QButtonGroup
+        box = QWidget()
+        lay = QHBoxLayout(box)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(0)
+        self._mode_group = QButtonGroup(box)
+        self._mode_group.setExclusive(True)
+        self._mode_buttons = {}
+        for mode in (AppSettings.UI_MODE_SIMPLE, AppSettings.UI_MODE_ADVANCED):
+            btn = QPushButton()
+            btn.setCheckable(True)
+            btn.setMinimumHeight(32)
+            btn.clicked.connect(lambda _=False, m=mode: self._on_mode_switch(m))
+            self._mode_group.addButton(btn)
+            self._mode_buttons[mode] = btn
+            lay.addWidget(btn)
+        self._mode_switch = box
+        self._style_mode_switch()
+        self._retranslate_mode_switch()
+        return box
+
+    def _style_mode_switch(self) -> None:
+        """The picked mode in the theme's button colour, the other plain."""
+        box = self.__dict__.get("_mode_switch")
+        if box is None:
+            return
+        box.setStyleSheet(
+            "QPushButton { padding: 6px 14px; }"
+            f"QPushButton:checked {{ background-color: {get_button_color('open')}; "
+            f"color: {get_button_text_color()}; font-weight: bold; }}")
+
+    def _on_mode_switch(self, mode: str) -> None:
+        if AppSettings.get_ui_mode() != mode:
+            self._apply_ui_mode(mode)
+        else:
+            self._sync_mode_switch(mode)
+
+    def _sync_mode_switch(self, mode: str) -> None:
+        """Check the button for *mode* without emitting anything. A window
+        built without the switch (the unit tests' stubs) has nothing to do."""
+        buttons = self.__dict__.get("_mode_buttons")
+        if not buttons:
+            return
+        for m, btn in buttons.items():
+            was = btn.blockSignals(True)
+            btn.setChecked(m == mode)
+            btn.blockSignals(was)
+
+    def _retranslate_mode_switch(self) -> None:
+        buttons = self.__dict__.get("_mode_buttons")
+        if not buttons:
+            return
+        self._mode_switch.setAccessibleName(tr("shell.mode_name"))
+        simple = buttons[AppSettings.UI_MODE_SIMPLE]
+        simple.setText(tr("shell.mode_simple"))
+        simple.setToolTip(tr("toolbar.switch_to_simple_tooltip"))
+        advanced = buttons[AppSettings.UI_MODE_ADVANCED]
+        advanced.setText(tr("shell.mode_advanced"))
+        advanced.setToolTip(tr("simple_mode.switch_to_advanced_tip"))
 
     def _tools_showing(self) -> bool:
         """Whether the shell shows Tools (or is about to land on it). True
@@ -1601,6 +1698,12 @@ class MainWindow(QMainWindow):
         self.sco_btn.setToolTip(tr("toolbar.sco_tooltip"))
         self.sco_btn.toggled.connect(self._toggle_sco_overlay)
         button_layout.addWidget(self.sco_btn)
+        # The app layout (docs/ui-redesign/06-app-layout.md) gives Help, the
+        # tour and the overlay their own rail pages, so these three are
+        # hidden. They stay built: the Overlay page's start button drives
+        # sco_btn, and the theme and language code still style them.
+        for button in (self.help_btn, self.tutorial_btn, self.sco_btn):
+            button.setVisible(False)
 
         # More: overflow menu for the less-frequent actions (rollback, cleanup,
         # import/export, open folder). Keeps the row focused on the core
@@ -1646,6 +1749,8 @@ class MainWindow(QMainWindow):
             lambda: self._apply_ui_mode(AppSettings.UI_MODE_SIMPLE),
         )
         self._action_switch_to_simple.setToolTip(tr("toolbar.switch_to_simple_tooltip"))
+        # The Simple | Advanced switch in the page header replaces it.
+        self._action_switch_to_simple.setVisible(False)
 
         self.more_btn = QPushButton(tr("toolbar.more_btn"))
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
@@ -2717,9 +2822,7 @@ class MainWindow(QMainWindow):
             box.addButton(tr("dialogs.dismiss_btn"), QMessageBox.ButtonRole.AcceptRole)
             box.exec()
             if box.clickedButton() is show_log_btn:
-                log_idx = self.tabs.indexOf(self.log_tab)
-                if log_idx >= 0:
-                    self.tabs.setCurrentIndex(log_idx)
+                self._show_log()
         finally:
             self._error_dialog_showing = False
             self._last_error_dialog_time = time.monotonic()
@@ -3761,7 +3864,7 @@ class MainWindow(QMainWindow):
         """
         if hasattr(self, "about_browser"):
             self._render_about_html()
-        if hasattr(self, "help_browser"):
+        if hasattr(self, "help_browser") or hasattr(self, "help_page_browser"):
             self._render_help_html()
         if hasattr(self, "legal_browser"):
             self._render_legal_html()
@@ -3785,6 +3888,9 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "help_page"):
+            self.help_page.refresh_styles()
+        self._style_mode_switch()
         if hasattr(self, "_shell"):
             self._shell.apply_theme(AppSettings.get_theme())
         self._render_document_browsers()
@@ -4286,7 +4392,7 @@ class MainWindow(QMainWindow):
                 tr("settings_backup.post_import_no_install_title"),
                 tr("settings_backup.post_import_no_install_body"),
             )
-            self.tabs.setCurrentIndex(self._config_tab_index)
+            self._show_config_tab()
             return
 
         # Named buttons rather than stock Yes/No: "Apply Now" / "Later" says
@@ -4647,21 +4753,25 @@ class MainWindow(QMainWindow):
         short stub if the file is missing so a misconfigured build still
         shows something usable instead of a blank panel.
         """
-        if not hasattr(self, "help_browser"):
+        # The Help page's guide and the side panel (still opened by the
+        # tutorial's Help step on older paths) show the same HELP.md.
+        browsers = [b for b in (getattr(self, "help_page_browser", None),
+                                getattr(self, "help_browser", None)) if b is not None]
+        if not browsers:
             return
         from PyQt6.QtWidgets import QApplication
-        self.help_browser.setPalette(QApplication.palette())
         try:
             help_path = AppSettings.get_localized_doc_path("HELP.md")
             with open(help_path, "r", encoding="utf-8") as f:
                 help_markdown = edition.rebrand_text(f.read())
-            self.help_browser.setHtml(self.markdown_to_html(help_markdown))
+            html = self.markdown_to_html(help_markdown)
         except Exception as e:
             logger.error(f"Error loading HELP.md: {e}", exc_info=True)
-            self.help_browser.setHtml(
-                "<h1>Help</h1><p>Help content could not be loaded. "
-                "See the About tab or the project README for usage details.</p>"
-            )
+            html = ("<h1>Help</h1><p>Help content could not be loaded. "
+                    "See the About tab or the project README for usage details.</p>")
+        for browser in browsers:
+            browser.setPalette(QApplication.palette())
+            browser.setHtml(html)
 
     # ── Side-docked Test Plan (#144) ─────────────────────────────────────────
 
@@ -4942,17 +5052,27 @@ class MainWindow(QMainWindow):
             target:     Callable[[], QWidget | None]
             pre_action: Optional[Callable[[], None]]
         """
+        def _show(page: str):
+            # The tour walks the Game text, Overlay and Help pages
+            # (docs/ui-redesign/06-app-layout.md), so each step first shows
+            # the page its target is on.
+            if self.__dict__.get("_shell") is not None:
+                self._show_page(page)
+
         def _switch_to(tab_index: int):
             def _action():
+                _show("tools")
                 if hasattr(self, "tabs"):
                     self.tabs.setCurrentIndex(tab_index)
             return _action
+
+        def _page(page: str):
+            return lambda: _show(page)
 
         strings_tab = getattr(self, "_strings_tab_index", 0)
         config_tab = getattr(self, "_config_tab_index", 1)
         enh_tab = getattr(self, "_enhancements_tab_index", 2)
         bp_tab = getattr(self, "_blueprint_tracker_tab_index", 3)
-        overlay_tab = getattr(self, "_overlay_tab_index", 4)
 
         return {
             "welcome":               {"target": lambda: None,                                                  "pre_action": None},
@@ -4969,7 +5089,7 @@ class MainWindow(QMainWindow):
             "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _switch_to(enh_tab)},
             "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _switch_to(enh_tab)},
             "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab._blueprints_available_list, "pre_action": _switch_to(bp_tab)},
-            "overlay":               {"target": lambda: self.overlay_tab._start_btn,                           "pre_action": _switch_to(overlay_tab)},
+            "overlay":               {"target": lambda: self.overlay_tab._start_btn,                           "pre_action": _page("overlay")},
             # Config tab section deep-dive
             "cfg_appearance":        {"target": lambda: self.config_tab._appearance_group,                     "pre_action": _switch_to(config_tab)},
             "cfg_sc_install":        {"target": lambda: self.config_tab._loc_group,                            "pre_action": _switch_to(config_tab)},
@@ -4978,7 +5098,7 @@ class MainWindow(QMainWindow):
             "cfg_tools":             {"target": lambda: self.config_tab._tools_group,                          "pre_action": _switch_to(config_tab)},
             "cfg_backup":            {"target": lambda: self.config_tab._backup_group,                         "pre_action": _switch_to(config_tab)},
             "cfg_sc_tools":          {"target": lambda: self.config_tab._sc_tools_group,                       "pre_action": _switch_to(config_tab)},
-            "help":                  {"target": lambda: self.help_btn,                                         "pre_action": _switch_to(strings_tab)},
+            "help":                  {"target": lambda: self.help_page.tour_btn,                               "pre_action": _page("help")},
         }
 
     def _build_tutorial_steps(self) -> list[CoachMarkStep]:
@@ -5571,11 +5691,8 @@ class MainWindow(QMainWindow):
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
-        self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
-        self.tabs.setTabText(self._log_tab_index, tr("tabs.log"))
-        self.tabs.setTabText(self._about_tab_index, tr("tabs.about"))
-        self.tabs.setTabText(self._faq_tab_index, tr("tabs.faq"))
-        self.tabs.setTabText(self._legal_tab_index, tr("tabs.legal"))
+        self.help_page.retranslate_ui()
+        self._retranslate_mode_switch()
         if hasattr(self, "_shell"):
             self._shell.retranslate_ui()
 
@@ -6696,7 +6813,7 @@ class MainWindow(QMainWindow):
                 tr("simple_mode.set_game_folder_body"),
             )
             self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
-            self.tabs.setCurrentIndex(self._config_tab_index)
+            self._show_config_tab()
             return
 
         reply = QMessageBox.question(
@@ -8740,9 +8857,6 @@ class MainWindow(QMainWindow):
         self._show_asop_account()
 
     def _show_asop_account(self, busy: bool = False):
-        account = self._asop_account
-        self.overlay_tab.set_asop_account(
-            None if account is None else str(account.get("username") or ""), busy=busy)
         self._on_session_changed("busy" if busy else "")
         self._refresh_home(fetch=not busy)
         self._sync_asop_trades()
@@ -8774,51 +8888,13 @@ class MainWindow(QMainWindow):
             signing_in=self.__dict__.get("_asop_link_worker") is not None).page
 
     def _show_page(self, key: str) -> None:
-        """Navigation branch: show a shell page ("login", "home", "tools",
-        "account") or jump to a Tools tab ("overlay", "help"). Showing the
-        page already showing changes nothing."""
+        """Navigation branch: show a shell page ("login", "home", "overlay",
+        "tools", "account", "help"). Showing the page already showing
+        changes nothing."""
         shell = getattr(self, "_shell", None)
         if shell is None:
             return
-        jump_tab = {"overlay": "_overlay_tab_index", "help": "_about_tab_index"}.get(key)
-        if jump_tab is None:
-            if self.__dict__.get("_tools_tab_alone") is not None:
-                self._show_tools_tab_alone(None)
-            shell.set_page(key)
-            return
-        shell.set_page("tools", rail_key=key)
-        index = getattr(self, jump_tab, None)
-        if index is not None:
-            self.tabs.setCurrentIndex(index)
-            if AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE:
-                self._show_tools_tab_alone(index)
-
-    def _show_tools_tab_alone(self, index) -> None:
-        """Simple mode hides the tabs, so the Overlay and Help rail items
-        used to show the Simple page, the same as Tools. With *index*, show
-        that one tab with no tab bar and no toolbar; with None, put the
-        saved mode's view back. Advanced mode is left as it is."""
-        if not hasattr(self, "simple_page"):
-            return
-        self._tools_tab_alone = index
-        simple = AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE
-        if index is None or not simple:
-            self.tabs.tabBar().setVisible(True)
-            self.simple_page.setVisible(simple)
-            self.tabs.setVisible(not simple)
-            return
-        self.tabs.tabBar().setVisible(False)
-        self.simple_page.setVisible(False)
-        self.toolbar_container.setVisible(False)
-        self.tabs.setVisible(True)
-        self.tabs.setCurrentIndex(index)
-
-    def _keep_tools_tab_alone(self, _index: int) -> None:
-        """Ctrl+Tab still moves a QTabWidget with its bar hidden, so a
-        one-tab view stays on its tab."""
-        alone = self.__dict__.get("_tools_tab_alone")
-        if alone is not None and self.tabs.currentIndex() != alone:
-            self.tabs.setCurrentIndex(alone)
+        shell.set_page(key)
 
     def _build_login_page(self):
         """Login/auth branch: the Login screen widget, or None.
@@ -8879,8 +8955,15 @@ class MainWindow(QMainWindow):
         self._register_home_view(view)
         self._account_view = AccountView()
         self._account_view.sign_out_requested.connect(self._on_asop_sign_out)
+        self._account_view.option_changed.connect(self._on_account_option)
         self._home_feed().set_account_view(self._account_view)
         return view
+
+    def _on_account_option(self, name: str, on: bool) -> None:
+        """An Account page switch (blueprint upload, overlay alerts): saved
+        and applied as the Overlay tab's ASOP box did."""
+        AppSettings.set_sco_option(name, on)
+        self._apply_sco_options()
 
     def _home_feed(self):
         """Home's polling and state (home_workers.HomeFeed), made on first use:

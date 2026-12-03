@@ -1,15 +1,17 @@
 """The app shell: a left rail and a stack of pages (docs/ui-redesign/03-spec.md §2).
 
-Pages: ``login``, ``home``, ``tools`` (the tabbed app, unchanged inside) and
-``account``. Two rail items are jumps, not pages: ``overlay`` opens Tools on
-its Overlay tab, ``help`` opens Tools on About. The rail hides on Login.
+Pages, one job each (docs/ui-redesign/06-app-layout.md): ``login``,
+``home``, ``overlay`` (the overlay's settings), ``tools`` (shown as "Game
+text": the Simple page or the tabbed editor), ``account`` and ``help``
+(Help, FAQ, Log, About, Legal). The rail hides on Login.
 
 The design-system stylesheet goes on the rail and on the new pages only, never
-on the Tools page, so the tabbed app keeps its look. Each new page sits in its
-own ``uiPage`` frame that paints the token background.
+on the pages built from the app's own widgets (``APP_STYLED``: Overlay, Game
+text and Help), so they keep their look. Each new page sits in its own
+``uiPage`` frame that paints the token background.
 
-Keyboard: Ctrl+1..4 jump to Home, Tools, Overlay and Account; Up and Down move
-along the rail; Enter or Space opens the item with focus.
+Keyboard: Ctrl+1..4 jump to Home, Overlay, Game text and Account; Up and Down
+move along the rail; Enter or Space opens the item with focus.
 """
 from __future__ import annotations
 
@@ -24,21 +26,22 @@ from src.gui.ui import tokens as t
 from src.gui.ui.components import NavItem, NavRail
 from src.utils.i18n import tr
 
-PAGES = ("login", "home", "tools", "account")
-# Rail items that open a Tools tab instead of a page of their own.
-JUMPS = ("overlay", "help")
+PAGES = ("login", "home", "overlay", "tools", "account", "help")
+# Pages built from the app's own widgets: they keep the app's stylesheet,
+# and MainWindow retranslates them.
+APP_STYLED = ("overlay", "tools", "help")
 
 # The rail, top to bottom: (key, glyph, bottom group). Glyphs are plain text
 # symbols, never emoji (the rail shows only these when collapsed).
 RAIL_ITEMS = (
     ("home", "⌂", False),      # ⌂
-    ("tools", "☰", False),     # ☰
     ("overlay", "◧", False),   # ◧
+    ("tools", "☰", False),     # ☰ (labelled "Game text")
     ("account", "◎", True),    # ◎
     ("help", "?", True),
 )
 # Ctrl+1..4, in this order.
-SHORTCUT_KEYS = ("home", "tools", "overlay", "account")
+SHORTCUT_KEYS = ("home", "overlay", "tools", "account")
 
 _MOVE_KEYS = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1}
 _OPEN_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
@@ -86,6 +89,7 @@ class AppShell(QWidget):
         self._current: Optional[str] = None
         self._labelled = True
         self._overlay_running = False
+        self._theme = theme
 
         self.rail = NavRail(self)
         self.rail.setAccessibleName(tr("shell.rail_name"))
@@ -108,7 +112,7 @@ class AppShell(QWidget):
         self.pages: dict[str, QWidget] = {}
         self._frames: dict[str, QWidget] = {}
         # Tools first, so the stack shows the tabbed app until a page is picked.
-        for key in ("tools", "login", "home", "account"):
+        for key in ("tools", "login", "home", "overlay", "account", "help"):
             self._add_page(key, pages.get(key))
 
         layout = QHBoxLayout(self)
@@ -127,15 +131,33 @@ class AppShell(QWidget):
     # -- pages ---------------------------------------------------------------
 
     def _add_page(self, key: str, widget: Optional[QWidget]) -> None:
+        self.stack.addWidget(self._frame_for(key, widget))
+
+    def replace_page(self, key: str, widget: QWidget) -> None:
+        """Put *widget* in *key*'s place (MainWindow builds the Overlay and
+        Help pages after the shell, inside the tabbed app's setup)."""
+        old = self._frames[key]
+        index = self.stack.indexOf(old)
+        showing = self.stack.currentWidget() is old
+        self.stack.removeWidget(old)
+        old.deleteLater()
+        frame = self._frame_for(key, widget)
+        self.stack.insertWidget(index, frame)
+        if showing:
+            self.stack.setCurrentWidget(frame)
+        if key not in APP_STYLED:
+            self.apply_theme(self._theme)
+
+    def _frame_for(self, key: str, widget: Optional[QWidget]) -> QWidget:
         if widget is None:
             widget = QWidget()
             widget.setAccessibleName(tr(f"shell.{key}"))
         self.pages[key] = widget
-        if key == "tools":
+        if key in APP_STYLED:
             frame = widget
         else:
-            # The new pages get the token background and stylesheet; Tools
-            # keeps the app's own.
+            # The new pages get the token background and stylesheet; the
+            # app-styled ones keep the app's own.
             frame = QWidget()
             frame.setObjectName("uiPage")
             frame.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -143,7 +165,7 @@ class AppShell(QWidget):
             lay.setContentsMargins(0, 0, 0, 0)
             lay.addWidget(widget)
         self._frames[key] = frame
-        self.stack.addWidget(frame)
+        return frame
 
     def set_page(self, key: str, rail_key: Optional[str] = None) -> None:
         """Show page *key*; mark *rail_key* (default *key*) current in the
@@ -163,10 +185,18 @@ class AppShell(QWidget):
         """When the page that held focus is swapped out, Qt hands focus to
         the new page, and to its unnamed frame when nothing inside can take
         it. Give it to the current rail item instead, so a screen reader
-        says where the user is and Tab goes on from there."""
-        from PyQt6.QtWidgets import QApplication
+        says where the user is and Tab goes on from there. A page that is
+        its own frame (the Overlay page) hands focus to its unnamed scroll
+        area the same way."""
+        from PyQt6.QtWidgets import QAbstractScrollArea, QApplication
         focused = QApplication.focusWidget()
-        if focused is None or focused not in self._frames.values():
+        if focused is None:
+            return
+        frames = self._frames.values()
+        page_scroller = (isinstance(focused, QAbstractScrollArea)
+                         and not focused.accessibleName()
+                         and focused.parentWidget() in frames)
+        if focused not in frames and not page_scroller:
             return
         current = self.rail.current()
         item = self.rail.item(current) if current else None
@@ -174,11 +204,8 @@ class AppShell(QWidget):
             item.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def route(self, key: str) -> None:
-        """The default router: a page shows itself, a jump shows Tools."""
-        if key in JUMPS:
-            self.set_page("tools", rail_key=key)
-        else:
-            self.set_page(key)
+        """The default router: every rail item is a page of its own."""
+        self.set_page(key)
 
     def current_page(self) -> Optional[str]:
         """The page showing, or None before anything picked one."""
@@ -253,12 +280,13 @@ class AppShell(QWidget):
 
     def apply_theme(self, theme: str) -> None:
         """Style the rail and the new pages from tokens for *theme* (the
-        app's theme name). The Tools page is left alone."""
+        app's theme name). The app-styled pages are left alone."""
+        self._theme = theme
         palette = t.palette_for_theme(theme)
         sheet = qss.stylesheet(palette) + shell_extra_stylesheet(palette)
         self.rail.setStyleSheet(sheet)
         for key, frame in self._frames.items():
-            if key != "tools":
+            if key not in APP_STYLED:
                 frame.setStyleSheet(sheet)
                 # A page that styles itself (Login) is told too.
                 page_theme = getattr(self.pages[key], "apply_theme", None)
@@ -273,9 +301,9 @@ class AppShell(QWidget):
             item.setAccessibleName(item.label)
             item.set_labelled(self._labelled)
         self._sync_overlay_name()
-        # The pages' own texts (Login, Home, Account); Tools retranslates
-        # itself through MainWindow.
+        # The pages' own texts (Login, Home, Account); the app-styled pages
+        # are retranslated by MainWindow.
         for key, page in self.pages.items():
-            again = getattr(page, "retranslate_ui", None) if key != "tools" else None
+            again = getattr(page, "retranslate_ui", None) if key not in APP_STYLED else None
             if callable(again):
                 again()

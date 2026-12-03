@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "Deine nächste Op, die letzten Loot-Würfe und wer im Spiel ist. Erfordert eine ASOP-Anmeldung."
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "Bereich"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "Angezeigt"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "Tab-Hotkey"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "{section} in der Schublade zeigen"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "Werkzeuge"
+      "at": "Spieltext"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "Overlay läuft"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "Einfach"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "Erweitert"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "Ansicht"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "Die weiteren Rollen zeigen"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "Hilfe"
+    },
+    "tour": {
+      "ht": "",
+      "at": "Tour starten"
+    },
+    "guide": {
+      "ht": "",
+      "at": "Anleitung"
     }
   }
 }

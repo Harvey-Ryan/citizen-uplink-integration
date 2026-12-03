@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "다음 작전, 최근 전리품 굴림, 지금 게임 중인 사람. ASOP 로그인이 필요합니다."
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "섹션"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "표시"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "탭 단축키"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "서랍에 {section} 표시"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "도구"
+      "at": "게임 텍스트"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "오버레이 실행 중"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "간단히"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "고급"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "보기 모드"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "다음 역할 보기"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "도움말"
+    },
+    "tour": {
+      "ht": "",
+      "at": "둘러보기 시작"
+    },
+    "guide": {
+      "ht": "",
+      "at": "가이드"
     }
   }
 }

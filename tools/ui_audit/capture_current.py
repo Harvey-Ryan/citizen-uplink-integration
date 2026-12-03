@@ -145,9 +145,12 @@ def capture_main_window(tmp: pathlib.Path, mode: str, theme_name: str) -> None:
             app.processEvents()
             label = w.tabs.tabText(i).lower().replace(" ", "-")
             snap(f"main-{label}-{theme_name}", w, f"Advanced view, {w.tabs.tabText(i)} tab")
-        w.tabs.setCurrentIndex(w._overlay_tab_index)
-        w.overlay_tab.set_asop_account("Ryan", busy=False)
-        snap(f"main-overlay-signed-in-{theme_name}", w, "Overlay tab, ASOP box signed in")
+        # Overlay and Help are pages of their own since the app layout
+        # cleanup (docs/ui-redesign/06-app-layout.md).
+        for page in ("overlay", "help"):
+            w._show_page(page)
+            app.processEvents()
+            snap(f"main-{page}-page-{theme_name}", w, f"Advanced view, {page.title()} page")
         w.hide()
 
 

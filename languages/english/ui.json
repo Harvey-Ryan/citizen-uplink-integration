@@ -4113,6 +4113,22 @@
     "drawer_home_hint": {
       "ht": "Your next op, recent loot rolls and who is in game. Needs an ASOP sign-in.",
       "at": ""
+    },
+    "sections_section": {
+      "ht": "Section",
+      "at": ""
+    },
+    "sections_shown": {
+      "ht": "Shown",
+      "at": ""
+    },
+    "sections_hotkey": {
+      "ht": "Tab hotkey",
+      "at": ""
+    },
+    "section_shown_name": {
+      "ht": "Show {section} in the drawer",
+      "at": ""
     }
   },
   "shader_cache": {
@@ -4263,7 +4279,7 @@
       "at": ""
     },
     "tools": {
-      "ht": "Tools",
+      "ht": "Game text",
       "at": ""
     },
     "overlay": {
@@ -4280,6 +4296,18 @@
     },
     "overlay_running": {
       "ht": "Overlay is running",
+      "at": ""
+    },
+    "mode_simple": {
+      "ht": "Simple",
+      "at": ""
+    },
+    "mode_advanced": {
+      "ht": "Advanced",
+      "at": ""
+    },
+    "mode_name": {
+      "ht": "View mode",
       "at": ""
     }
   },
@@ -5202,6 +5230,20 @@
     },
     "later_roles_name": {
       "ht": "Show the later roles",
+      "at": ""
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "Help",
+      "at": ""
+    },
+    "tour": {
+      "ht": "Start the tour",
+      "at": ""
+    },
+    "guide": {
+      "ht": "Guide",
       "at": ""
     }
   }

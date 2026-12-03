@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "La tua prossima operazione, gli ultimi tiri del bottino e chi è in gioco. Richiede l'accesso ad ASOP."
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "Sezione"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "Visibile"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "Tasto rapido scheda"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "Mostra {section} nel cassetto"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "Strumenti"
+      "at": "Testi di gioco"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "L'overlay è attivo"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "Semplice"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "Avanzata"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "Modalità di visualizzazione"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "Mostra i ruoli successivi"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "Aiuto"
+    },
+    "tour": {
+      "ht": "",
+      "at": "Avvia il tour"
+    },
+    "guide": {
+      "ht": "",
+      "at": "Guida"
     }
   }
 }

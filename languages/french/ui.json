@@ -4335,6 +4335,22 @@
     "drawer_home_hint": {
       "ht": "",
       "at": "Votre prochaine opération, les derniers tirages de butin et qui est en jeu. Nécessite une connexion ASOP."
+    },
+    "sections_section": {
+      "ht": "",
+      "at": "Section"
+    },
+    "sections_shown": {
+      "ht": "",
+      "at": "Affichée"
+    },
+    "sections_hotkey": {
+      "ht": "",
+      "at": "Raccourci de l'onglet"
+    },
+    "section_shown_name": {
+      "ht": "",
+      "at": "Afficher {section} dans le tiroir"
     }
   },
   "shader_cache": {
@@ -4486,7 +4502,7 @@
     },
     "tools": {
       "ht": "",
-      "at": "Outils"
+      "at": "Textes du jeu"
     },
     "overlay": {
       "ht": "",
@@ -4503,6 +4519,18 @@
     "overlay_running": {
       "ht": "",
       "at": "L'overlay est lancé"
+    },
+    "mode_simple": {
+      "ht": "",
+      "at": "Simple"
+    },
+    "mode_advanced": {
+      "ht": "",
+      "at": "Avancé"
+    },
+    "mode_name": {
+      "ht": "",
+      "at": "Mode d'affichage"
     }
   },
   "login": {
@@ -5425,6 +5453,20 @@
     "later_roles_name": {
       "ht": "",
       "at": "Afficher les rôles suivants"
+    }
+  },
+  "help_page": {
+    "title": {
+      "ht": "",
+      "at": "Aide"
+    },
+    "tour": {
+      "ht": "",
+      "at": "Lancer la visite"
+    },
+    "guide": {
+      "ht": "",
+      "at": "Guide"
     }
   }
 }
