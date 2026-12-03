@@ -8725,12 +8725,50 @@ class MainWindow(QMainWindow):
             self.tabs.setCurrentIndex(index)
 
     def _build_login_page(self):
-        """Login/auth branch: the Login screen widget, or None."""
-        return None
+        """Login/auth branch: the Login screen widget, or None.
+
+        Once it is built, the sign-in shows its code and its failures on it
+        instead of in AsopSignInDialog and a message box."""
+        from src.gui.login_view import LoginView
+        view = LoginView(AppSettings.get_theme())
+        view.sign_in_requested.connect(self._on_asop_sign_in)
+        view.cancel_requested.connect(self._on_login_cancel)
+        view.open_page_requested.connect(self._on_login_open_page)
+        view.offline_requested.connect(lambda: self._show_page("tools"))
+        self._login_view = view
+        return view
 
     def _on_session_changed(self, reason: str = "") -> None:
         """Login/auth branch: the ASOP account changed (signed in, signed
-        out, busy, expired). Called from _show_asop_account."""
+        out, busy, expired). Called from _show_asop_account.
+
+        *reason* is an ``asop_session`` REASON_*; with none, the one left in
+        ``_session_reason`` (by a 401 or a failed sign-in) is used once.
+        Home's "Sign in again" calls this with ``REASON_NEEDS_SCOPE``."""
+        from src.utils import asop_session
+        left = self.__dict__.pop("_session_reason", "")
+        if reason == "busy":  # _show_asop_account's word for "signing in"
+            reason = ""
+        decision = asop_session.decide(
+            self._asop_account, reason or left,
+            signing_in=self.__dict__.get("_asop_link_worker") is not None)
+        view = self.__dict__.get("_login_view")
+        if view is not None and not (
+                decision.login_state == asop_session.LOGIN_WAITING
+                and view.state == asop_session.LOGIN_WAITING):
+            view.set_state(decision.login_state)  # a code on screen stays
+        self._show_page(decision.page)
+
+    def _on_login_cancel(self):
+        """The Login screen's Cancel (or Esc) while waiting."""
+        worker = self._asop_link_worker
+        if worker is not None:
+            self._cancel_asop_sign_in(worker)
+
+    def _on_login_open_page(self):
+        view = self.__dict__.get("_login_view")
+        if view is not None and view.url:
+            QDesktopServices.openUrl(QUrl(view.url))
 
     def _build_home_page(self):
         """Home branch: the Home screen widget, or None."""
@@ -8765,6 +8803,12 @@ class MainWindow(QMainWindow):
 
     def _on_asop_code_ready(self, worker, user_code: str, url: str):
         if worker is not self._asop_link_worker or self._close_committed:
+            return
+        view = self.__dict__.get("_login_view")
+        if view is not None:  # the Login screen shows the code
+            view.show_code(user_code, url)
+            self._show_page("login")
+            self._on_login_open_page()
             return
         from src.gui.asop_sign_in_dialog import AsopSignInDialog
         dialog = AsopSignInDialog(user_code, url, self)
@@ -8810,6 +8854,12 @@ class MainWindow(QMainWindow):
             self._schedule_asop_sync()
             self._sync_asop_alerts()
             self._sync_asop_events(fetch=True)
+            return
+        if self.__dict__.get("_login_view") is not None:
+            # The Login screen says why, in place of the box below.
+            from src.utils import asop_session
+            self._session_reason = asop_session.reason_for_link_outcome(outcome)
+            self._show_asop_account()
             return
         self._show_asop_account()
         if outcome == "cancelled":
@@ -8860,6 +8910,7 @@ class MainWindow(QMainWindow):
         if self._asop_account is None:
             return
         logger.info("ASOP: this device is no longer signed in")
+        self._session_reason = "expired"  # asop_session.REASON_EXPIRED: Login says so
         self._forget_asop_account()
         self.statusBar().showMessage(tr("asop.signed_out_remote"), 15000)
 
