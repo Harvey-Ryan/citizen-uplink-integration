@@ -8555,7 +8555,6 @@ class MainWindow(QMainWindow):
             # The Trades tab (docs/overlay-tabs/spec.md §6 tabs/trades): read only.
             from src.gui.tab_trades import TradesFeed
             self._trades_feed = TradesFeed(self, self._sco_overlay.drawer.trades_page)
-            self._trades_feed.shown_changed.connect(lambda _shown: self._apply_tab_sections())
             # The drawer's Loot tab (docs/overlay-tabs, tab_loot.py).
             from src.gui.tab_loot import LootFeed
             self._loot_feed = LootFeed(self, self._sco_overlay.drawer.loot_page,
@@ -8631,7 +8630,6 @@ class MainWindow(QMainWindow):
             return
         self._sco_overlay.set_options(
             {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
-        self._apply_tab_sections()
         self._sync_asop_trades()
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
@@ -9309,20 +9307,6 @@ class MainWindow(QMainWindow):
         feed = self.__dict__.get("_trades_feed")
         if feed is not None:
             feed.sync(self._asop_trades_wanted())
-
-    def _apply_tab_sections(self):
-        """The drawer's sections as the Overlay tab switches them, less an
-        overlay tab ASOP switched off on its side (404 not_enabled)."""
-        if self._sco_overlay is None:
-            return
-        from src.gui.sco_overlay import SECTION_ICONS
-        off = set()
-        feed = self.__dict__.get("_trades_feed")
-        if feed is not None and not feed.shown:
-            off.add("trades")
-        self._sco_overlay.drawer.set_sections(
-            [name for name in SECTION_ICONS if name not in off and AppSettings.get_sco_option(
-                AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
 
     # ASOP's live stream: "fetch again" ------------------------------------
 

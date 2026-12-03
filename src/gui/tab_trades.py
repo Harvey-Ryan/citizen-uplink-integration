@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices
 
 from src.gui.home_view import ago
@@ -181,15 +181,14 @@ class TradesFeed(QObject):
     every ``TICK_MS`` reads ``/trades`` when ``asop_tabs.tab_due`` says so:
     every 60 s while the page shows, never while it is hidden, and after
     ASOP said the tab is off (404 ``not_enabled``) once per ``/me``
-    interval, page shown or not. ``shown_changed(shown)`` fires when ASOP
-    turns the tab off or on again, so the drawer hides or shows it.
+    interval, page shown or not. When ASOP turns the tab off or on again
+    the feed hides or shows it through the drawer's one switch,
+    ``set_tab_server_off`` (a new or forgotten sign-in shows it again).
 
     *window* is the MainWindow: the feed reads ``_asop_account`` and
     ``_close_committed`` and calls ``_asop_signed_out_remotely()``,
     ``_on_asop_sign_in()``, ``_on_session_changed(reason)`` and
     ``_reap_worker(worker)``."""
-
-    shown_changed = pyqtSignal(bool)
 
     def __init__(self, window, page: TradesPage, request=None):
         super().__init__(page)
@@ -226,13 +225,12 @@ class TradesFeed(QObject):
         account = self._account()
         token = None if account is None else account.get("token")
         if token != self._token:
-            was_shown, expired = self.shown, self.fetch.expired
+            expired = self.fetch.expired
             self._token = token
             # A 401 forgot the account: the panels say the session ended.
             self.fetch = asop_tabs.TabFetch(expired=expired and token is None)
             self._again = False
-            if self.shown != was_shown:
-                self.shown_changed.emit(self.shown)
+            self._apply_server_off()
         self.wanted = bool(wanted and token)
         if self.wanted:
             if not self._timer.isActive():
@@ -241,6 +239,13 @@ class TradesFeed(QObject):
         else:
             self._timer.stop()
         self.redraw()
+
+    def _apply_server_off(self) -> None:
+        """Hide the drawer's Trades tab while ASOP says 404 not_enabled, and
+        show it again once it doesn't (``set_tab_server_off``)."""
+        drawer = getattr(getattr(self._w, "_sco_overlay", None), "drawer", None)
+        if drawer is not None and drawer.tab_server_off(TAB) != (not self.shown):
+            drawer.set_tab_server_off(TAB, not self.shown)
 
     def redraw(self) -> None:
         self.page.set_model(build_model(self._account(), self.fetch,
@@ -285,14 +290,12 @@ class TradesFeed(QObject):
         self._w._reap_worker(worker)
         if self._closed or worker.token != self._token:
             return
-        was_shown = self.shown
         self.fetch = asop_tabs.record(self.fetch, outcome, data, asop_events.CLOCK.now())
         if outcome == asop_tabs.SIGNED_OUT_OUTCOME:
             self.redraw()
             self._w._asop_signed_out_remotely()
             return
-        if self.shown != was_shown:
-            self.shown_changed.emit(self.shown)
+        self._apply_server_off()
         again, self._again = self._again, False
         if again:
             self.read()

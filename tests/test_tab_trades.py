@@ -10,6 +10,7 @@ import time
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -346,11 +347,26 @@ class TestPage:
 # ── The feed (reads only) ────────────────────────────────────────────────────
 
 
+class FakeDrawer:
+    """The drawer's one switch for a tab ASOP turned off."""
+
+    def __init__(self):
+        self.off, self.calls = set(), []
+
+    def tab_server_off(self, tab):
+        return tab in self.off
+
+    def set_tab_server_off(self, tab, off):
+        self.calls.append((tab, off))
+        (self.off.add if off else self.off.discard)(tab)
+
+
 class FakeWindow:
     def __init__(self, account=ACCOUNT):
         self._asop_account = account
         self._close_committed = False
         self.calls = []
+        self._sco_overlay = SimpleNamespace(drawer=FakeDrawer())
 
     def _reap_worker(self, worker):
         worker.quit()
@@ -421,12 +437,32 @@ class TestFeed:
 
     def test_not_enabled_hides_the_tab(self, page, clock):
         body = EXAMPLES["not_enabled"]["body"]
-        feed, _w, _r = make_feed(page, AsopError(404, body["error"], body["code"]))
-        shown = capture(feed.shown_changed)
+        feed, window, request = make_feed(page, AsopError(404, body["error"], body["code"]))
+        drawer = window._sco_overlay.drawer
         page.show()
         feed.sync(True)
         settle(feed)
-        assert shown == [(False,)] and not feed.shown
+        assert drawer.calls == [("trades", True)] and not feed.shown
+        page.hide()
+        feed.sync(False)
+
+    @pytest.mark.parametrize("forget", ["new_token", "signed_out"])
+    def test_a_new_or_forgotten_sign_in_shows_the_tab_again(self, page, clock, forget):
+        body = EXAMPLES["not_enabled"]["body"]
+        feed, window, request = make_feed(page, AsopError(404, body["error"], body["code"]))
+        drawer = window._sco_overlay.drawer
+        page.show()
+        feed.sync(True)
+        settle(feed)
+        assert drawer.tab_server_off("trades")
+        if forget == "new_token":
+            window._asop_account = dict(ACCOUNT, token="another-token")
+        else:
+            window._asop_account = None  # a 401 forgot the account
+        request.answer = data("empty")
+        feed.sync(True)
+        settle(feed)
+        assert drawer.calls[-1] == ("trades", False) and feed.shown
         page.hide()
         feed.sync(False)
 
