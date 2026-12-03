@@ -23,7 +23,7 @@
             "updatedAt": "2026-12-03T18:00:00.000Z",
             "unread": 2,
             "lastMessageAt": "2026-12-03T19:40:00.000Z",
-            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t1"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/marketplace"
           },
           {
             "tradeId": "t2",
@@ -38,7 +38,7 @@
             "updatedAt": "2026-12-03T18:00:00.000Z",
             "unread": 0,
             "lastMessageAt": null,
-            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t2"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/marketplace"
           },
           {
             "tradeId": "t3",
@@ -53,7 +53,7 @@
             "updatedAt": "2026-12-01T10:00:00.000Z",
             "unread": 0,
             "lastMessageAt": null,
-            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t3"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/marketplace"
           }
         ],
         "outgoing": [
@@ -70,7 +70,7 @@
             "updatedAt": "2026-12-03T18:00:00.000Z",
             "unread": 1,
             "lastMessageAt": "2026-12-03T19:00:00.000Z",
-            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t4"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/marketplace"
           },
           {
             "tradeId": "t5",
@@ -85,7 +85,7 @@
             "updatedAt": "2026-12-03T18:00:00.000Z",
             "unread": 0,
             "lastMessageAt": null,
-            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t5"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/marketplace"
           },
           {
             "tradeId": "t6",
@@ -100,7 +100,7 @@
             "updatedAt": "2026-12-03T18:00:00.000Z",
             "unread": 0,
             "lastMessageAt": null,
-            "webUrl": "https://asop.f919.org/dashboard/marketplace/trades/t6"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/marketplace"
           }
         ],
         "pendingIncoming": 2,
