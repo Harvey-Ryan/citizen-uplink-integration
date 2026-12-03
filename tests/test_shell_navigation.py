@@ -398,3 +398,21 @@ def test_the_home_page_never_takes_focus(qapp):
     focus = QApplication.focusWidget()
     assert focus is None or not (focus is page or page.isAncestorOf(focus))
     drawer.hide()
+
+
+def test_the_drawer_home_gets_the_overlay_sheet_and_retranslates(qapp, monkeypatch):
+    from src.gui import sco_overlay as so
+    from src.gui.ui import qss
+
+    drawer = so.BlueprintDrawer()
+    page = drawer.home_page
+    sheet = page.styleSheet()
+    assert sheet == qss.stylesheet(t.palette_for_theme(AppSettings.get_theme()), overlay=True)
+    assert "rgba(" in sheet                      # surface at OVERLAY_ALPHA
+    drawer.apply_colors(so.DEFAULT_OVERLAY_COLORS)
+    assert page.styleSheet() == sheet
+    called = []
+    monkeypatch.setattr(page, "retranslate_ui", lambda: called.append(1))
+    drawer.retranslate_ui()
+    assert called == [1]
+    drawer.deleteLater()

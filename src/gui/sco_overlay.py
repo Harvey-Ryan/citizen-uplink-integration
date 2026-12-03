@@ -1252,6 +1252,7 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
         self.events_page.retranslate_ui()
+        self.home_page.retranslate_ui()
         self._render()
         self._render_minerals()
         self._render_crafting()
@@ -1261,6 +1262,12 @@ class BlueprintDrawer(QWidget):
         self._handle.colors = colors
         self._handle.update()
         self._summary.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
+        # Home is built from the design system (spec §9): its own sheet, the
+        # overlay variant (surface at OVERLAY_ALPHA), in the app's palette.
+        from src.gui.ui import qss
+        from src.gui.ui import tokens as ui_tokens
+        self.home_page.setStyleSheet(qss.stylesheet(
+            ui_tokens.palette_for_theme(AppSettings.get_theme()), overlay=True))
         self._panel.setStyleSheet(f"""
             QFrame#scoDrawerPanel {{
                 background: {_rgba(colors.background)};
