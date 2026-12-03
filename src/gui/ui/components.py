@@ -645,13 +645,22 @@ class Panel(QFrame):
     def show_state(self, kind: str, title: str, body: str = "", action: str = "") -> None:
         self._clear()
         self.state.show_state(kind, title, body, action)
+        # Three panels can show the same action ("Try again"): a screen
+        # reader hears which panel's it is.
+        self.state.action.setAccessibleName(self._in_panel(action))
         self.body.addWidget(self.state)
         self.state.show()
         self.note.hide()
 
     def set_footer(self, text: str) -> None:
         self.footer.setText(text)
+        self.footer.setAccessibleName(self._in_panel(text))
         self.footer.setVisible(bool(text))
+
+    def _in_panel(self, action: str) -> str:
+        """An action's accessible name: its text, then the panel's title."""
+        title = self.title.text()
+        return f"{action}, {title}" if action and title else action
 
 
 __all__ = [

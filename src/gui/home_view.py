@@ -178,6 +178,21 @@ class HomeView(QWidget):
             return
         for name in h.PANELS:
             self._draw_panel(name, model.panel(name), model)
+        self._order_tabs()
+
+    def _order_tabs(self) -> None:
+        """Tab follows reading order: each panel's rows, its state button,
+        then its footer, panel by panel. New rows join the end of the
+        window's focus chain, after the footers made with the panels."""
+        if self.in_overlay:
+            return
+        chain = []
+        for name in h.PANELS:
+            panel = self.panels[name]
+            chain += [w for w in (*panel.rows, panel.state.action, panel.footer)
+                      if w.focusPolicy() != Qt.FocusPolicy.NoFocus]
+        for before, after in zip(chain, chain[1:]):
+            QWidget.setTabOrder(before, after)
 
     def retranslate_ui(self) -> None:
         for name, panel in self.panels.items():
@@ -239,7 +254,8 @@ class HomeView(QWidget):
 
     def _footer(self, name: str, state: h.PanelState, model) -> tuple[str, str]:
         if state.kind == h.STALE:
-            return tr("home.action.refresh"), ACT_REFRESH
+            # With no rows the state message has its own Refresh: one is enough.
+            return (tr("home.action.refresh"), ACT_REFRESH) if state.rows else ("", "")
         if state.kind != h.READY:
             return "", ""
         if name == "events":
