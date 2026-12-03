@@ -12,6 +12,8 @@ with the redesign's axe-core substitute (tools/ui_audit/a11y_audit.py):
 
 The status-colour rule is tested on its own first, on hand-made rows.
 """
+import re
+
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QScrollArea, QWidget
@@ -131,6 +133,14 @@ def wide_drawer(qapp):
         _settle()
 
 
+def _label_in_name(label: str, name: str) -> bool:
+    """WCAG 2.5.3 Label in Name: the words a control shows are in its
+    accessible name, ignoring case and symbols such as the "‹" of a stepper."""
+    words = lambda s: re.findall(r"\w+", s.casefold())  # noqa: E731
+    shown, said = words(label), words(name)
+    return any(said[i:i + len(shown)] == shown for i in range(len(said) - len(shown) + 1))
+
+
 def test_every_tab_state_fits_the_drawer_in_a_wider_font(wide_drawer):
     from src.gui.ui.components import Badge, Button
 
@@ -146,7 +156,8 @@ def test_every_tab_state_fits_the_drawer_in_a_wider_font(wide_drawer):
             for w in page.findChildren((Badge, Button)):
                 if w.isVisibleTo(wide_drawer) and w._shown() != w.text():
                     cut += 1
-                    assert w.toolTip() == w.text() and w.text() in (w.accessibleName() or w.text())
+                    assert w.toolTip() == w.text()
+                    assert _label_in_name(w.text(), w.accessibleName() or w.text())
         finally:
             fx.reset(page)
     assert too_wide == []
