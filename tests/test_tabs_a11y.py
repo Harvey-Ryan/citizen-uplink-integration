@@ -60,7 +60,10 @@ def drawer(qapp):
 
 
 def _show(drawer, tab, case):
-    drawer.open_section(tab)
+    # open_section toggles: a second call on the open tab closes the drawer.
+    if drawer.open_section_name() != tab:
+        drawer.open_section(tab)
+    assert drawer.open_section_name() == tab
     page = getattr(drawer, f"{tab}_page")
     fx.show(page, tab, case)
     _settle()
