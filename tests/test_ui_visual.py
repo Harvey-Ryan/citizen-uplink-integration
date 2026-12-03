@@ -42,6 +42,10 @@ pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("english_ui"),
 BASELINES = pathlib.Path(__file__).resolve().parent / "fixtures" / "ui_baselines"
 FONTS = pathlib.Path(__file__).resolve().parent / "fixtures" / "fonts"
 TEST_FAMILY = "Inter UI Test"
+# The few symbols Inter lacks (the state glyphs ⏱ ⏻ ▣ and the like), so
+# they too come from the fixture and not from whatever fallback font a
+# machine has: a subset of GNU Unifont (OFL 1.1), renamed.
+SYMBOL_FAMILY = "UI Test Symbols"
 UPDATE = os.environ.get("UPDATE_UI_BASELINES") == "1"
 PAGE_SIZE = (960, 720)
 # A channel may differ by this much (anti-aliasing), and this share of the
@@ -73,16 +77,17 @@ def pinned_font(qapp):
     the test family for the module instead (the sheet reads it each time it
     is built), and the substitutions cover anything else that names a
     family. test_the_test_font_is_what_draws checks it took."""
-    for name in ("InterUITest-Regular.otf", "InterUITest-SemiBold.otf"):
+    for name in ("InterUITest-Regular.otf", "InterUITest-SemiBold.otf", "UITestSymbols-Regular.otf"):
         if QFontDatabase.addApplicationFont(str(FONTS / name)) < 0:
             pytest.fail(f"could not load {FONTS / name}")
     asked = list(t.FONT_FAMILIES)
     for family in asked:
         QFont.insertSubstitution(family, TEST_FAMILY)
     patch = pytest.MonkeyPatch()
-    patch.setattr(t, "FONT_FAMILIES", (TEST_FAMILY,))
+    patch.setattr(t, "FONT_FAMILIES", (TEST_FAMILY, SYMBOL_FAMILY))
     saved = QApplication.font()
     font = QFont(TEST_FAMILY)
+    font.setFamilies([TEST_FAMILY, SYMBOL_FAMILY])
     font.setPixelSize(13)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     QApplication.setFont(font)

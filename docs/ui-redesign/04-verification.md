@@ -34,7 +34,10 @@ every picture) can take its place, and substitutes it for every family.
 Text rendering is pinned too: `tests/fixtures/fonts/fonts.conf` (set as
 `FONTCONFIG_FILE` by `tests/conftest.py` and the CI job) draws text unhinted
 and in grayscale. Ubuntu's defaults hint slightly and use RGB subpixels,
-which alone failed every picture on CI. Windows draws
+which alone failed every picture on CI. The few symbols Inter lacks (the
+state glyphs ⏱ ⏻ ▣ and five others) come from a bundled subset of GNU
+Unifont (OFL 1.1, renamed "UI Test Symbols"), not from whichever fallback
+font a machine has. Windows draws
 with Segoe UI; the Windows CI job's captures show that.
 
 Profiles (`tools/ui_audit/profiles.py`): 1080p at 100%, 1440p at 125%, 4K at
