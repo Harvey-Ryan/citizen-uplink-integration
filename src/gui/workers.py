@@ -663,6 +663,50 @@ class AsopEventsWorker(QThread):
         self.finished.emit(ASOP_OK, loaded, change_error)
 
 
+class AsopLootWorker(QThread):
+    """The overlay's Loot tab (docs/overlay-tabs/spec.md): one read of
+    ``/loot`` (``asop_tabs.fetch_tab``), optionally after one pick (W2,
+    ``asop_tabs.loot_pick``). ``finished(outcome, tab, pick)`` fires once:
+
+    - *outcome* is an ``asop_tabs.OUTCOMES`` value for the read, *tab* the
+      parsed ``asop_tabs.LootTab`` on ``asop_tabs.OK`` and None otherwise;
+    - *pick* is the ``asop_tabs.LootPickResult`` when a pick was sent, else
+      None. A refused pick still reads the tab, so it shows what is true now.
+
+    *pick* is ``(draft, item id, idempotency key)``; the key is the one the
+    confirm made, so a retry of this worker never makes a second pick."""
+
+    finished = pyqtSignal(str, object, object)
+
+    def __init__(self, token: str, pick=None, request=None):
+        super().__init__()
+        self._token, self._pick = token, pick
+        self._request = request
+
+    def run(self):
+        from src.utils import asop_link, asop_tabs
+        request = self._request or asop_link.request_json
+        result = None
+        try:
+            if self._pick is not None:
+                draft, item_id, key = self._pick
+                result = asop_tabs.loot_pick(self._token, request, draft, item_id, key)
+                logger.info("ASOP: loot pick %s", "made" if result.ok
+                            else f"refused ({result.status} {result.code})")
+            tab = asop_tabs.fetch_tab("loot", self._token, request)
+        except Exception as exc:  # noqa: BLE001 - offline is normal
+            outcome = asop_tabs.outcome_of(exc)
+            log = logger.info if hasattr(exc, "status") else logger.warning
+            log("ASOP: loot tab not read (%s): %s", outcome, exc)
+            if self._pick is not None and result is None:
+                # The pick itself did not reach ASOP (or the token is gone).
+                result = asop_tabs.LootPickResult(False, message=str(exc),
+                                                  status=getattr(exc, "status", 0) or 0)
+            self.finished.emit(outcome, None, result)
+            return
+        self.finished.emit(asop_tabs.OK, tab, result)
+
+
 class AsopNoticeStreamWorker(QThread):
     """Keeps ASOP's "fetch again" stream open while the overlay runs
     (``asop_link.NoticeStream``) and emits ``notice`` for each one. A dropped

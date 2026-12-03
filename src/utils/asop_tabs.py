@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from src.utils import asop_events, asop_home
@@ -62,15 +62,321 @@ RETRY_AFTER_FAIL_S = 30
 # ── Parsers: one per tab. Events' exists; the tab branches fill the rest ─────
 
 
-def parse_loot_tab(data):
-    """``GET /api/desktop/loot``'s ``data`` (schema ``LootTab``) as the Loot
-    tab's own type, or None when it is not one.
+# ── Loot (tabs/loot): the answer, its rows and the W2 pick ──────────────────
+#
+# ``GET /api/desktop/loot`` (schema ``LootTab``) answers the Loot tab's four
+# questions (spec §1) in order: drafts (is it my turn, what is left), wins
+# (7 days), the last op, and what is not delivered (officers only). The pick
+# (W2) is ``POST /guilds/{g}/loot/sessions/{s}/pick {itemId}`` with a fresh
+# ``Idempotency-Key`` per confirm, behind ``loot:write``.
 
-    Owned by the ``tabs/loot`` branch (docs/overlay-tabs/spec.md §6), which
-    replaces this stub. The parsed answer must carry ``server_now`` (the
-    clock learns from it) and ``drafts``, each with ``my_turn`` and
-    ``picks_before_me`` (``poll_s`` reads them)."""
-    raise NotImplementedError("parse_loot_tab belongs to the tabs/loot branch")
+# The panels, in the order of the questions (spec §1, §4).
+LOOT_PANELS = ("turn", "wins", "last_op", "undelivered")
+LOOT_WIN_DAYS = 7
+# ErrorEnvelope codes a pick can be refused with, each with its own words
+# (``tab_loot.refused.<code>``); anything else shows ASOP's own message.
+LOOT_REFUSAL_CODES = ("missing_scope", "not_enabled", "not_your_turn", "already_taken",
+                      "gone", "rate_limited", "bad_request")
+_LOOT_ID_MAX = 64
+
+
+@dataclass(frozen=True)
+class LootItem:
+    item_id: str
+    name: str
+    quantity: int
+    quality: Optional[int]
+
+
+@dataclass(frozen=True)
+class LootDraft:
+    session_id: str
+    guild_id: str
+    guild_tag: str
+    event_id: str
+    event_name: str
+    my_turn: bool
+    picks_before_me: Optional[int]  # None: not started, or no pick left
+    round: int
+    total_rounds: int
+    items_left_count: int
+    items_left: tuple[LootItem, ...]
+
+
+@dataclass(frozen=True)
+class LootWin:
+    """One awarded item: a win (``guild_tag``, ``event_name`` set) or a row
+    of the last op. ``winner_name`` "" while nobody has it yet."""
+
+    item_name: str
+    quantity: int
+    winner_id: str
+    winner_name: str
+    mine: bool
+    delivered: Optional[bool]  # only sent to the host's creators and managers
+    assigned_at: Optional[datetime]
+    guild_tag: str = ""
+    event_name: str = ""
+
+
+@dataclass(frozen=True)
+class LootOp:
+    session_id: str
+    guild_id: str
+    guild_tag: str
+    event_name: str
+    status: str  # OPEN | COMPLETED
+    completed_at: Optional[datetime]
+    rows: tuple[LootWin, ...]
+    more: int
+
+
+@dataclass(frozen=True)
+class LootUndelivered:
+    guild_id: str
+    guild_tag: str
+    session_id: str
+    event_name: str
+    item_name: str
+    quantity: int
+    winner_name: str
+    assigned_at: datetime
+
+
+@dataclass(frozen=True)
+class LootTab:
+    server_now: datetime
+    drafts: tuple[LootDraft, ...]
+    wins: tuple[LootWin, ...]
+    last_op: Optional[LootOp]
+    undelivered: tuple[LootUndelivered, ...]
+    can_see_undelivered: bool
+    servers_unavailable: bool = False
+    hidden_guilds: int = 0
+
+
+def _loot_id(value) -> str:
+    return asop_home._id(value, _LOOT_ID_MAX) or ""
+
+
+def _loot_count(value, default: int = 0) -> int:
+    return asop_events._int(value, default)
+
+
+def _loot_person(value) -> tuple[str, str]:
+    if not isinstance(value, dict):
+        return "", ""
+    return (asop_home._id(value.get("discordId"), 32) or "",
+            asop_events._text(value.get("username"), asop_home.NAME_MAX) or "?")
+
+
+def _loot_item(raw) -> Optional[LootItem]:
+    if not isinstance(raw, dict):
+        return None
+    item_id, name = _loot_id(raw.get("itemId")), asop_events._text(raw.get("name"))
+    if not item_id or not name:
+        return None
+    quality = raw.get("qualityLevel")
+    return LootItem(item_id, name, max(1, _loot_count(raw.get("quantity"), 1)),
+                    quality if isinstance(quality, int) and not isinstance(quality, bool)
+                    else None)
+
+
+def _loot_draft(raw) -> Optional[LootDraft]:
+    if not isinstance(raw, dict):
+        return None
+    session, guild = _loot_id(raw.get("sessionId")), asop_home._id(raw.get("guildId"), 32)
+    if not session or not guild:
+        return None
+    before = raw.get("picksBeforeMe")
+    items = raw.get("itemsLeft") if isinstance(raw.get("itemsLeft"), list) else ()
+    left = tuple(x for x in map(_loot_item, items) if x is not None)
+    rounds = max(1, _loot_count(raw.get("totalRounds"), 1))
+    return LootDraft(
+        session_id=session, guild_id=guild,
+        guild_tag=asop_events._text(raw.get("guildTag"), asop_home.NAME_MAX),
+        event_id=_loot_id(raw.get("eventId")),
+        event_name=asop_events._text(raw.get("eventName"), asop_events.NAME_MAX),
+        my_turn=raw.get("myTurn") is True,
+        picks_before_me=before if isinstance(before, int) and not isinstance(before, bool)
+        and before >= 0 else None,
+        round=min(max(1, _loot_count(raw.get("round"), 1)), rounds),
+        total_rounds=rounds,
+        items_left_count=max(len(left), _loot_count(raw.get("itemsLeftCount"))),
+        items_left=left,
+    )
+
+
+def _loot_win(raw) -> Optional[LootWin]:
+    if not isinstance(raw, dict):
+        return None
+    name = asop_events._text(raw.get("itemName"), asop_events.NAME_MAX)
+    if not name:
+        return None
+    winner_id, winner_name = _loot_person(raw.get("winner"))
+    return LootWin(
+        item_name=name, quantity=max(1, _loot_count(raw.get("quantity"), 1)),
+        winner_id=winner_id, winner_name=winner_name, mine=raw.get("mine") is True,
+        delivered=asop_home._bool(raw.get("delivered")),
+        assigned_at=asop_events._when(raw.get("assignedAt")),
+        guild_tag=asop_events._text(raw.get("guildTag"), asop_home.NAME_MAX),
+        event_name=asop_events._text(raw.get("eventName"), asop_events.NAME_MAX),
+    )
+
+
+def _loot_op(raw) -> Optional[LootOp]:
+    if not isinstance(raw, dict):
+        return None
+    session, guild = _loot_id(raw.get("sessionId")), asop_home._id(raw.get("guildId"), 32)
+    if not session or not guild:
+        return None
+    rows = raw.get("rows") if isinstance(raw.get("rows"), list) else ()
+    return LootOp(
+        session_id=session, guild_id=guild,
+        guild_tag=asop_events._text(raw.get("guildTag"), asop_home.NAME_MAX),
+        event_name=asop_events._text(raw.get("eventName"), asop_events.NAME_MAX),
+        status="COMPLETED" if raw.get("status") == "COMPLETED" else "OPEN",
+        completed_at=asop_events._when(raw.get("completedAt")),
+        rows=tuple(x for x in map(_loot_win, rows) if x is not None),
+        more=_loot_count(raw.get("more")),
+    )
+
+
+def _loot_undelivered(raw) -> Optional[LootUndelivered]:
+    if not isinstance(raw, dict):
+        return None
+    name = asop_events._text(raw.get("itemName"), asop_events.NAME_MAX)
+    at = asop_events._when(raw.get("assignedAt"))
+    guild = asop_home._id(raw.get("guildId"), 32)
+    if not name or at is None or not guild:
+        return None
+    return LootUndelivered(
+        guild_id=guild, guild_tag=asop_events._text(raw.get("guildTag"), asop_home.NAME_MAX),
+        session_id=_loot_id(raw.get("sessionId")),
+        event_name=asop_events._text(raw.get("eventName"), asop_events.NAME_MAX),
+        item_name=name, quantity=max(1, _loot_count(raw.get("quantity"), 1)),
+        winner_name=_loot_person(raw.get("winner"))[1], assigned_at=at,
+    )
+
+
+def _loot_list(data: dict, key: str, parse) -> tuple:
+    raw = data.get(key)
+    return tuple(x for x in map(parse, raw) if x is not None) if isinstance(raw, list) else ()
+
+
+def parse_loot_tab(data) -> Optional[LootTab]:
+    """``GET /api/desktop/loot``'s ``data`` (schema ``LootTab``) as a
+    ``LootTab``, or None when it is not one (no ``serverNow``). Malformed
+    rows are left out, as ``asop_events.parse_events`` does. What is not
+    delivered is dropped unless ``canSeeUndelivered`` (ASOP's officer rule)."""
+    if not isinstance(data, dict):
+        return None
+    server_now = asop_events._when(data.get("serverNow"))
+    if server_now is None:
+        return None
+    can_see = data.get("canSeeUndelivered") is True
+    return LootTab(
+        server_now=server_now,
+        drafts=_loot_list(data, "drafts", _loot_draft),
+        wins=_loot_list(data, "wins", _loot_win),
+        last_op=_loot_op(data.get("lastOp")),
+        undelivered=_loot_list(data, "undelivered", _loot_undelivered) if can_see else (),
+        can_see_undelivered=can_see,
+        servers_unavailable=data.get("serversUnavailable") is True,
+        hidden_guilds=asop_home._hidden(data.get("hiddenGuilds")),
+    )
+
+
+def loot_panels(tab: Optional[LootTab]) -> tuple[str, ...]:
+    """The panels the Loot tab shows, in question order: Not delivered only
+    when ASOP said the reader can see it (``canSeeUndelivered``)."""
+    if tab is not None and tab.can_see_undelivered:
+        return LOOT_PANELS
+    return LOOT_PANELS[:-1]
+
+
+def loot_drafts(tab: LootTab) -> list[LootDraft]:
+    """My turn first, then by picks before me (not started or no pick left
+    last), then by event name."""
+    def key(d: LootDraft):
+        before = d.picks_before_me
+        return (not d.my_turn, before is None, before or 0, d.event_name.casefold())
+    return sorted(tab.drafts, key=key)
+
+
+def loot_turn_draft(tab: Optional[LootTab]) -> Optional[LootDraft]:
+    """The first draft on my turn with something left to pick, or None."""
+    if tab is None:
+        return None
+    return next((d for d in loot_drafts(tab) if d.my_turn and d.items_left), None)
+
+
+def loot_wins(tab: LootTab, now: datetime) -> list[LootWin]:
+    """My wins of the last ``LOOT_WIN_DAYS`` days, newest first."""
+    since = now - timedelta(days=LOOT_WIN_DAYS)
+    keep = [w for w in tab.wins if w.assigned_at is None or w.assigned_at >= since]
+    return sorted(keep, key=lambda w: w.assigned_at or now, reverse=True)
+
+
+def loot_op_rows(tab: LootTab) -> list[LootWin]:
+    """The last op's rows, mine first (otherwise as ASOP sent them)."""
+    if tab.last_op is None:
+        return []
+    return sorted(tab.last_op.rows, key=lambda r: not r.mine)
+
+
+def loot_undelivered(tab: LootTab) -> list[LootUndelivered]:
+    """What is not delivered, oldest first; empty unless the reader may see it."""
+    if not tab.can_see_undelivered:
+        return []
+    return sorted(tab.undelivered, key=lambda u: u.assigned_at)
+
+
+def loot_can_pick(account) -> bool:
+    """Whether the sign-in carries the pick's scope (``loot:write``)."""
+    return asop_home.has_scope(account, WRITE_SCOPE["loot"])
+
+
+def loot_pick_path(draft: LootDraft) -> str:
+    """The W2 route for *draft*, built from its ids (never a path ASOP sent)."""
+    from urllib.parse import quote
+    return (f"/guilds/{quote(draft.guild_id, safe='')}/loot/sessions/"
+            f"{quote(draft.session_id, safe='')}/pick")
+
+
+@dataclass(frozen=True)
+class LootPickResult:
+    """What a pick came back with: ``ok`` and ASOP's ``audit_ref``, or the
+    refusal's ``code`` (``LOOT_REFUSAL_CODES``, "" for none) and message."""
+
+    ok: bool
+    audit_ref: str = ""
+    code: str = ""
+    message: str = ""
+    status: int = 0
+
+
+def loot_pick(token: str, request, draft: LootDraft, item_id: str,
+              idempotency_key: str) -> LootPickResult:
+    """W2: pick *item_id* for myself on my turn in *draft*. Sends the
+    confirm's *idempotency_key*; a repeat answers ASOP's stored result.
+
+    A refusal (an ``ErrorEnvelope``) comes back as a result with its code;
+    a 401 (``AsopSignedOut``) and a failure to reach ASOP (status 0) raise,
+    as ``fetch_tab`` does."""
+    from src.utils import asop_link
+    try:
+        data = request("POST", loot_pick_path(draft), token=token, body={"itemId": item_id},
+                       headers={"Idempotency-Key": idempotency_key})
+    except asop_link.AsopSignedOut:
+        raise
+    except asop_link.AsopError as exc:
+        if exc.status == 0:
+            raise
+        code = exc.code if exc.code in LOOT_REFUSAL_CODES else ""
+        return LootPickResult(False, code=code, message=str(exc), status=exc.status)
+    ref = data.get("auditRef") if isinstance(data, dict) else None
+    return LootPickResult(True, audit_ref=asop_events._text(ref, 40))
 
 
 def parse_trades_tab(data):
@@ -121,7 +427,7 @@ TABS: dict[str, TabSpec] = {
     "events": TabSpec("events", "/events", "events:read", 60, 300, "parse_events",
                       "events", True, True),
     "loot": TabSpec("loot", "/loot", "loot:read", 120, 300, "parse_loot_tab",
-                    "loot", True, False),
+                    "loot", True, True),
     "trades": TabSpec("trades", "/trades", "market:read", 60, 300, "parse_trades_tab",
                       None, False, False),
     "jobs": TabSpec("jobs", "/jobs", "jobs:read", 120, 600, "parse_jobs_tab",

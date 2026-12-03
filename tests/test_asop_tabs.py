@@ -39,13 +39,13 @@ class TestRegistry:
         assert {n: t.poll_s(n) for n in t.TAB_ORDER} == {
             "events": 60, "loot": 120, "trades": 60, "jobs": 120}
 
-    def test_only_events_is_built_until_the_tab_branches_land(self):
-        assert t.built_tabs() == ("events",)
+    def test_events_and_loot_are_built_until_the_other_tab_branches_land(self):
+        assert t.built_tabs() == ("events", "loot")
         assert t.is_built("home") and t.is_built("blueprints")
-        assert not t.is_built("loot")
+        assert not t.is_built("trades")
 
     @pytest.mark.parametrize("name, branch", [
-        ("parse_loot_tab", "tabs/loot"), ("parse_trades_tab", "tabs/trades"),
+        ("parse_trades_tab", "tabs/trades"),
         ("parse_jobs_tab", "tabs/jobs")])
     def test_parser_stubs_name_their_branch(self, name, branch):
         with pytest.raises(NotImplementedError, match=branch):
