@@ -275,5 +275,8 @@ deviations, now part of this spec:
   `events:write`; confirm rows are for W1/W2 only).
 - Trades: unread or Pending beyond the rows shown is a note ("2 more unread
   on ASOP"), since the summary counts aren't rows.
-- Jobs: open jobs the player can't take are listed after the takeable ones,
-  linking to ASOP.
+- Jobs: "Open jobs you can take" lists only jobs with `canTake` (ASOP sends
+  only those). A write refused as not enabled (`DESKTOP_WRITES` off) drops
+  the Take/Leave actions like a missing write scope.
+- Refusals with no `code` show ASOP's own words (4xx); a timeout says it is
+  checking again, since the write may have landed.
