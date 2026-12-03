@@ -6,7 +6,9 @@ bundled copy of Inter (tests/fixtures/fonts/, renamed so an installed Inter
 of another version can't take its place), and compared with a baseline PNG in tests/fixtures/ui_baselines/.
 
 The baselines are rendered on Linux by Qt's offscreen platform (the CI job
-in .github/workflows/ui-evidence.yml runs on ubuntu). Windows draws text
+in .github/workflows/ui-evidence.yml runs on ubuntu 24.04, the release they
+were drawn on: Qt rasterises text with the system FreeType, so a newer
+release means new baselines). Windows draws text
 differently, so this test runs on Linux only; the Windows job of that
 workflow captures screenshots for people to look at instead.
 

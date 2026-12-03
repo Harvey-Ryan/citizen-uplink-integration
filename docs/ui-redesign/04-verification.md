@@ -223,7 +223,8 @@ All small, inside the new UI files:
 `.github/workflows/ui-evidence.yml` runs on every pull request that touches
 `src/gui/**`, `languages/**`, `tools/ui_audit/**` or `tests/test_ui_*`:
 
-- **ubuntu** runs the UI tests and the keyboard walk with `fonts-inter`,
+- **ubuntu** (pinned to 24.04, where the baselines were drawn: Qt uses the
+  system FreeType, and 26.04's draws glyph edges differently) runs the UI tests and the keyboard walk with `fonts-inter`,
   then the capture, a11y and contrast audits. It uploads
   `ui-evidence-linux-<sha>`: visual diffs on failure, the focus log, test
   logs, captures and reports.

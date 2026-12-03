@@ -38,7 +38,11 @@ permissions:
 jobs:
   linux:
     name: UI tests + capture (ubuntu)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: text is rasterised by the system FreeType,
+    # and the baselines were drawn on 24.04. A newer release (26.04 became
+    # ubuntu-latest) moves glyph edges enough to fail every picture. Moving
+    # this means regenerating tests/fixtures/ui_baselines/ on that release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       QT_QPA_PLATFORM: offscreen
