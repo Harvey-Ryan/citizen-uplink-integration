@@ -39,15 +39,9 @@ class TestRegistry:
         assert {n: t.poll_s(n) for n in t.TAB_ORDER} == {
             "events": 60, "loot": 120, "trades": 60, "jobs": 120}
 
-    def test_landed_tabs_are_built(self):
-        assert t.built_tabs() == ("events", "loot", "trades")
+    def test_every_tab_is_built(self):
+        assert t.built_tabs() == ("events", "loot", "trades", "jobs")
         assert t.is_built("home") and t.is_built("blueprints")
-
-    @pytest.mark.parametrize("name, branch", [
-        ("parse_jobs_tab", "tabs/jobs")])
-    def test_parser_stubs_name_their_branch(self, name, branch):
-        with pytest.raises(NotImplementedError, match=branch):
-            getattr(t, name)({})
 
     def test_events_parses_with_asop_events(self):
         assert t.TABS["events"].parse(TABS_FIX["empty"]["body"]["data"]) is not None

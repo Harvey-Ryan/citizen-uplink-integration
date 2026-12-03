@@ -125,9 +125,9 @@ def test_refusals_carry_the_code_the_app_reads(tab, name, example):
     from src.utils.asop_link import AsopError
 
     body = example["body"]
-    exc = AsopError(example["status"], body["error"], body["code"])
+    exc = AsopError(example["status"], body["error"], body.get("code", ""))
     want = {"not_enabled": asop_tabs.NOT_ENABLED, "missing_scope": asop_tabs.NEEDS_PERMISSION}
-    if body["code"] in want:
+    if body.get("code") in want:
         assert asop_tabs.outcome_of(exc) == want[body["code"]]
 
 

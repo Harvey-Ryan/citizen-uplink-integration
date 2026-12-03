@@ -8560,6 +8560,8 @@ class MainWindow(QMainWindow):
             from src.gui.tab_loot import LootFeed
             self._loot_feed = LootFeed(self, self._sco_overlay.drawer.loot_page,
                                        wanted=self._asop_loot_wanted)
+            # The drawer's Jobs tab (docs/overlay-tabs/spec.md, tab_jobs.py).
+            self._jobs_feed().register(self._sco_overlay.drawer.jobs_page)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -8860,6 +8862,18 @@ class MainWindow(QMainWindow):
         if getattr(self, "_close_committed", False):
             return
         self._home_feed().refresh(fetch)
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.refresh(fetch)
+
+    def _jobs_feed(self):
+        """The overlay Jobs tab's reads and writes (tab_jobs.JobsFeed), made
+        on first use."""
+        feed = self.__dict__.get("_jobs_feed_obj")
+        if feed is None:
+            from src.gui.tab_jobs import JobsFeed
+            feed = self.__dict__["_jobs_feed_obj"] = JobsFeed(self)
+        return feed
 
     def _asop_loot_wanted(self) -> bool:
         """The Loot tab may read ASOP: signed in, the overlay running with
@@ -9375,6 +9389,9 @@ class MainWindow(QMainWindow):
         loot = self.__dict__.get("_loot_feed")
         if loot is not None:
             loot.stop_for_close(ASOP_FETCH_CLOSE_WAIT_MS)
+        jobs = self.__dict__.get("_jobs_feed_obj")
+        if jobs is not None:
+            jobs.stop_for_close()
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()
