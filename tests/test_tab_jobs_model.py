@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from src.utils import asop_home as h, asop_tabs as t
-from src.utils.asop_link import AsopError
+from src.utils.asop_link import AsopError, AsopSignedOut
 
 pytestmark = pytest.mark.unit
 
@@ -71,7 +71,7 @@ class TestParser:
         assert (first.title, first.reward, first.location, first.slots, first.taken,
                 first.can_take, first.kind, first.guild_tag) == (
             "Haul to Area18", "25k aUEC", "Area18", 3, 1, True, "HAULING", "F919")
-        assert first.web_url == "https://asop.f919.org/dashboard/jobs/j1"
+        assert first.web_url == "https://asop.f919.org/dashboard/servers/g919/jobs"
         assert [p.username for p in j.posted[0].crew] == ["Ava", "Cy"]
 
     def test_the_servers_example_parses(self):
@@ -112,11 +112,12 @@ class TestRows:
     def test_panels_are_in_the_spec_order(self):
         assert t.JOBS_PANELS == ("open", "posted", "crewing")
 
-    def test_open_lists_what_i_can_take_first(self):
+    def test_open_lists_only_what_i_can_take(self):
+        assert [j.id for j in t.jobs_rows(tab(), "open", me())] == ["j1", "j2"]  # not j3
         d = json.loads(json.dumps(data()))
         d["open"][0]["canTake"] = False
         rows = t.jobs_rows(t.parse_jobs_tab(d), "open", me())
-        assert [j.id for j in rows] == ["j2", "j1", "j3"]  # stable: newest first after
+        assert [j.id for j in rows] == ["j2"]
 
     def test_the_top_answer_is_the_first_takeable_job(self):
         assert t.jobs_rows(tab(), "open", me())[0].title == "Haul to Area18"
@@ -127,7 +128,7 @@ class TestRows:
         assert t.jobs_rows(tab(), "open", me(guild="other")) == []
         # Discord did not list every server: ASOP's rows stand.
         busy = h.Access(me(guild="other").servers, servers_unavailable=True)
-        assert len(t.jobs_rows(tab(), "open", busy)) == 3
+        assert len(t.jobs_rows(tab(), "open", busy)) == 2
 
     def test_own_rows_open_first(self):
         d = json.loads(json.dumps(data()))
@@ -149,8 +150,31 @@ class TestRows:
         assert not t.jobs_can_leave(j.open[0])
 
     def test_every_kind_has_a_text_glyph(self):
-        assert set(t.JOB_KIND_GLYPH) == set(t.JOB_KINDS)
-        assert all(len(g) == 1 and ord(g) < 0x1F000 for g in t.JOB_KIND_GLYPH.values())
+        from src.gui.ui import tokens
+        glyphs = {k: tokens.GLYPH[f"job_{k.lower()}"] for k in t.JOB_KINDS}
+        # One plain character each, never from an emoji block or with an
+        # emoji presentation (✚ U+271A was dropped for that reason).
+        assert all(len(g) == 1 and ord(g) < 0x2700 for g in glyphs.values()), glyphs
+        assert len(set(glyphs.values())) == len(glyphs)
+        assert tokens.GLYPH["ok"] == "✓"
+
+    def test_more_goes_to_the_one_server_else_the_dashboard(self):
+        rows = t.jobs_rows(tab(), "open", me())
+        assert t.jobs_more_url(rows) == "https://asop.f919.org/dashboard/servers/g919/jobs"
+        d = json.loads(json.dumps(data()))
+        d["open"][1]["guildId"] = "g2"
+        assert t.jobs_more_url(t.parse_jobs_tab(d).open) == ""
+        assert t.jobs_more_url([]) == ""
+
+    def test_a_write_answer_moves_the_job(self):
+        took = t._job(JOBS["take_ok"]["body"]["data"]["job"])
+        after = t.jobs_apply(tab(), took)
+        assert after.crewing[0] == took and "j1" not in [j.id for j in after.open]
+        left = t._job(JOBS["leave_ok"]["body"]["data"]["job"])
+        after = t.jobs_apply(tab(), left)
+        assert "j6" not in [j.id for j in after.crewing]
+        assert after.open[0] == left  # takeable again
+        assert t.jobs_apply(None, took) is None and t.jobs_apply(tab(), None) == tab()
 
 
 class TestStates:
@@ -210,7 +234,7 @@ class TestStates:
 
     def test_three_rows_then_more(self):
         d = json.loads(json.dumps(data()))
-        d["open"] = d["open"] * 2
+        d["open"] = d["open"] * 3  # 6 takeable (j3 never counts)
         f = t.TabFetch(data=t.parse_jobs_tab(d), loaded_at=NOW)
         s = state("open", f, me())
         assert len(s.rows) == 3 and s.more == 3
@@ -242,7 +266,8 @@ class TestWrite:
             t.jobs_write_path("close", "g", "j")
 
     @pytest.mark.parametrize("example, action, ref", [
-        ("take_ok", "take", "7KQ2"), ("leave_ok", "leave", "9QX4")])
+        ("take_ok", "take", "cmiq7kq2x0001s60h3d9f2a1b"),
+        ("leave_ok", "leave", "cmiq9qx4z0002s60h8b1c4e7d")])
     def test_sends_the_key_and_reads_the_audit_ref(self, example, action, ref):
         req = FakeRequest(JOBS[example]["body"]["data"])
         key = t.new_idempotency_key()
@@ -261,7 +286,8 @@ class TestWrite:
     @pytest.mark.parametrize("example, word", [
         ("take_full", "job_full"), ("take_already_taken", "already_taken"),
         ("take_gone", "gone"), ("take_rate_limited", "rate_limited"),
-        ("take_missing_scope", "missing_scope"), ("leave_not_on_crew", "not_on_crew")])
+        ("take_missing_scope", "missing_scope"), ("leave_not_on_crew", "not_on_crew"),
+        ("take_not_found", "gone"), ("take_writes_off", "not_enabled")])
     def test_refusal_codes_map_to_words(self, example, word):
         body = JOBS[example]["body"]
         exc = AsopError(JOBS[example]["status"], body["error"], body["code"])
@@ -274,10 +300,35 @@ class TestWrite:
         assert t.jobs_refusal(AsopError(0, "no network")) == "offline"
         assert t.jobs_refusal(AsopError(500, "boom")) == "failed"
         assert t.jobs_refusal(ValueError("x")) == "failed"
+        assert t.jobs_refusal(AsopError(403, "HTTP 403")) == "failed"  # no body
+        assert t.jobs_refusal(AsopSignedOut(401, "Unauthorized")) == "expired"
+
+    @pytest.mark.parametrize("example, words", [
+        ("take_forbidden", "Forbidden"),
+        ("take_board_off", "The job board is switched off in this server."),
+        ("take_own", "That's your own job."),
+        ("take_busy", "That request is still being handled. Try again in a moment.")])
+    def test_a_4xx_without_a_code_shows_asops_words(self, example, words):
+        body = JOBS[example]["body"]
+        assert "code" not in body and 400 <= JOBS[example]["status"] < 500
+        exc = AsopError(JOBS[example]["status"], body["error"], body.get("code", ""))
+        assert t.jobs_refusal(exc) == t.JOB_REFUSED_SERVER
+        assert t.jobs_refusal_text(exc) == words
+
+    def test_a_5xx_says_failed(self):
+        body = JOBS["_take_server_error"]["body"]
+        exc = AsopError(JOBS["_take_server_error"]["status"], body["error"])
+        assert t.jobs_refusal(exc) == "failed"
+
+    def test_asops_words_are_redacted_and_trimmed(self):
+        exc = AsopError(409, "Token asopd_" + "a" * 40 + " is\n bad " + "x" * 200)
+        text = t.jobs_refusal_text(exc)
+        assert "asopd_[hidden]" in text and "a" * 40 not in text
+        assert "\n" not in text and len(text) <= t.JOB_TEXT_MAX and text.endswith("…")
 
     def test_every_refusal_word_has_english_text(self):
         from src.utils.i18n import tr
-        for word in set(t.JOB_REFUSALS.values()) | {"offline", "failed"}:
+        for word in set(t.JOB_REFUSALS.values()) | {"offline", "failed", "expired"}:
             key = f"tab_jobs.refused.{word}"
             assert tr(key) != key, word
 

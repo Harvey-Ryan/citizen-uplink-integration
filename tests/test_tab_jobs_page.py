@@ -54,6 +54,10 @@ def states(data=None, account=ACCOUNT, access=ACCESS, fetch=None):
     return out
 
 
+def more_urls(data, access=ACCESS):
+    return {k: t.jobs_more_url(t.jobs_rows(data, k, access)) for k in t.JOBS_PANELS}
+
+
 @pytest.fixture
 def page(qapp):
     p = tj.JobsPage()
@@ -96,11 +100,13 @@ class TestLayout:
         first = page.panels["open"].rows[0]
         assert first.primary.text() == "Haul to Area18"
         assert badges(first) == ["1/3", tr("tab_jobs.badge.take")]
-        assert first.glyph.text() == t.JOB_KIND_GLYPH["HAULING"]
+        assert first.glyph.text() == tj.kind_glyph("HAULING") == "▤"
         assert "25k aUEC" in first.secondary.text() and "Area18" in first.secondary.text()
 
-    def test_take_only_when_can_take(self, page):
-        assert tr("tab_jobs.badge.take") not in badges(row_of(page, "open", "VHRT at Yela"))
+    def test_open_lists_only_jobs_i_can_take(self, page):
+        # VHRT at Yela has canTake false: never in "Open jobs you can take".
+        assert [r.primary.text() for r in page.panels["open"].rows] == [
+            "Haul to Area18", "Quantanium run"]
 
     def test_status_is_a_word_never_colour_alone(self, page):
         full = row_of(page, "posted", "Escort my Hull C")
@@ -116,13 +122,31 @@ class TestLayout:
 
     def test_three_rows_then_more(self, page):
         many = tab(mutate=lambda d: d.update(open=d["open"] * 3))
-        page.set_model(states(many), ACCESS, True)
+        page.set_model(states(many), ACCESS, True, more_urls=more_urls(many))
         panel = page.panels["open"]
         assert len(panel.rows) == 3
-        assert panel.footer.text() == tr("tabs.more", n=6) and not panel.footer.isHidden()
+        # 6 takeable rows (the untakeable copies never count): 3 shown, 3 more.
+        assert panel.footer.text() == tr("tabs.more", n=3) and not panel.footer.isHidden()
         urls = capture(page.open_url)
         panel.footer_action.emit()
-        assert urls and urls[0][0].startswith("https://asop.f919.org/")
+        assert urls == [("https://asop.f919.org/dashboard/servers/g919/jobs",)]
+
+    def test_more_from_several_servers_goes_to_the_dashboard(self, page):
+        def two_servers(d):
+            other = [dict(j, guildId="g2", webUrl="https://asop.f919.org/dashboard/servers/g2/jobs")
+                     for j in d["open"]]
+            d["open"] = d["open"] * 2 + other
+        many = tab(mutate=two_servers)
+        access = h.parse_me({"scopes": ACCOUNT["scopes"], "access": [
+            {"guildId": g, "name": g, "tier": "viewer", "modules": {"jobs": True}}
+            for g in ("g919", "g2")]})
+        urls_by_panel = more_urls(many, access)
+        assert urls_by_panel["open"] == ""
+        page.set_web_url("https://asop.f919.org/dashboard")
+        page.set_model(states(many, access=access), access, True, more_urls=urls_by_panel)
+        urls = capture(page.open_url)
+        page.panels["open"].footer_action.emit()
+        assert urls == [("https://asop.f919.org/dashboard",)]
 
     def test_nothing_takes_the_keyboard(self, page):
         page.request_write("open", "take", tab().open[0])
@@ -257,19 +281,46 @@ class TestWrites:
 
     def test_a_row_without_a_write_opens_the_job(self, page):
         urls = capture(page.open_url)
-        row_of(page, "open", "VHRT at Yela").activated.emit()
-        assert urls == [("https://asop.f919.org/dashboard/jobs/j3",)]
+        row_of(page, "posted", "Escort my Hull C").activated.emit()
+        assert urls == [("https://asop.f919.org/dashboard/servers/g919/jobs",)]
         assert page.confirm_row is None
 
-    def test_scope_missing_names_it(self, page):
-        page.set_model(states(), ACCESS, can_write=False)
+    def test_scope_missing_names_it_and_drops_the_actions(self, page):
+        page.set_model(states(), ACCESS, can_write=False, scope_missing=True)
         sent, asked = capture(page.write_requested), capture(page.action_requested)
-        row_of(page, "open", "Haul to Area18").activated.emit()
-        assert sent == [] and page.confirm_row is None
-        assert page.result_row.primary.text() == tr("tab_jobs.needs_write_scope")
+        urls = capture(page.open_url)
+        haul = row_of(page, "open", "Haul to Area18")
+        assert badges(haul) == ["1/3"]
+        assert tr("tab_jobs.badge.leave") not in badges(row_of(page, "crewing", "Rescue beacon"))
+        haul.activated.emit()
+        assert sent == [] and page.confirm_row is None and urls  # opens the website
+        assert page.scope_row.primary.text() == tr("tab_jobs.needs_write_scope")
         assert tr("tab_jobs.needs_write_scope") == "Sign in again to take jobs from the overlay"
-        page.result_row.activated.emit()
+        page.scope_row.activated.emit()
         assert asked[-1] == ("open", tp.ACT_SIGN_IN_AGAIN)
+        # Asked directly (never from a row then), it still names it.
+        page.request_write("open", "take", tab().open[0])
+        assert page.result_row.primary.text() == tr("tab_jobs.needs_write_scope")
+        page.set_model(states(), ACCESS, True)
+        assert page.scope_row is None
+
+    def test_writes_off_drops_the_actions_quietly(self, page):
+        page.set_model(states(), ACCESS, can_write=False)
+        assert page.scope_row is None
+        assert badges(row_of(page, "open", "Haul to Area18")) == ["1/3"]
+
+    def test_an_unchanged_model_moves_only_the_freshness_line(self, page):
+        before = page.redraws
+        rows = list(page.panels["open"].rows)
+        later = t.TabFetch(data=tab(), loaded_at=NOW)
+        s = states(fetch=later)
+        s = {k: h.PanelState(**{**v.__dict__, "age_s": 90}) for k, v in s.items()}
+        assert page.set_model(s, ACCESS, True) is False
+        assert page.redraws == before and page.panels["open"].rows == rows
+        assert page.panels["open"].freshness.text()
+        changed = tab(mutate=lambda d: d["open"][0].update(taken=2))
+        assert page.set_model(states(changed), ACCESS, True) is True
+        assert page.redraws == before + 1
 
     def test_success_shows_the_audit_ref(self, page):
         page.request_write("open", "take", tab().open[0])
@@ -282,12 +333,30 @@ class TestWrites:
 
     @pytest.mark.parametrize("word", ["job_full", "already_taken", "not_on_crew", "gone",
                                       "rate_limited", "not_enabled", "bad_request",
-                                      "offline", "failed"])
+                                      "offline", "failed", "expired"])
     def test_refusals_in_words(self, page, word):
         page.write_done("take", False, word)
         text = page.result_row.primary.text()
         assert text == tr(f"tab_jobs.refused.{word}") and not text.startswith("tab_jobs.")
         assert page.result_row.glyph.text() == tj.RESULT_GLYPH["refused"]
+
+    def test_offline_says_it_is_checking(self, page):
+        page.write_done("take", False, "offline")
+        assert page.result_row.primary.text() == "Can't reach ASOP. Checking again…"
+
+    def test_a_4xx_without_a_code_shows_asops_words(self, page):
+        page.write_done("take", False, t.JOB_REFUSED_SERVER, "That's your own job.")
+        assert page.result_row.primary.text() == "That's your own job."
+        page.write_done("take", False, t.JOB_REFUSED_SERVER, "")
+        assert page.result_row.primary.text() == tr("tab_jobs.refused.failed")
+
+    def test_expired_offers_sign_in(self, page):
+        asked = capture(page.action_requested)
+        page.write_done("take", False, "expired")
+        assert page.result_row.primary.text() == tr("tab_jobs.refused.expired")
+        assert page.result_row.primary.text() != tr("tab_jobs.refused.failed")
+        page.result_row.activated.emit()
+        assert asked[-1] == ("open", tp.ACT_SIGN_IN)
 
     def test_a_refused_scope_turns_writes_off(self, page):
         page.write_done("take", False, "missing_scope")
@@ -327,7 +396,7 @@ class FakeWorker(QObject):
 
 
 class FakeWriter(QObject):
-    finished = pyqtSignal(bool, str)
+    finished = pyqtSignal(bool, str, object)
     made: list = []
 
     def __init__(self, token, action, guild, job, key):
@@ -381,7 +450,7 @@ def feed(qapp):
     p.show()
     f._sync_timer()
     yield f, p, w
-    f._timer.stop()
+    f.stop_for_close()
     p.deleteLater()
 
 
@@ -421,9 +490,15 @@ class TestFeed:
         writer = FakeWriter.made[0]
         assert writer.started and writer.args[:4] == ("asopd_x", "take", "g919", "j1")
         assert writer.args[4] == p.last_key
-        writer.finished.emit(True, "7KQ2")
+        job = t._job(JOBS["take_ok"]["body"]["data"]["job"])
+        assert job is not None and job.mine == "crew"
+        writer.finished.emit(True, "7KQ2", job)
         assert p.result_row.primary.text() == "Taken. Ref 7KQ2"
         assert len(FakeWorker.made) == 2 and FakeWorker.made[1].started  # refetch
+        # The answer's job row shows at once, before the read answers.
+        assert f.fetch.data.crewing[0] == job
+        assert "j1" not in [j.id for j in f.fetch.data.open]
+        assert row_of(p, "crewing", "Haul to Area18")
         assert usage.writes == [("job_take", "ok")]
         assert writer in w.reaped
 
@@ -432,7 +507,7 @@ class TestFeed:
         FakeWorker.made[0].finished.emit(t.OK, tab())
         row_of(p, "open", "Haul to Area18").activated.emit()
         p.confirm_row.confirm.click()
-        FakeWriter.made[0].finished.emit(False, "job_full")
+        FakeWriter.made[0].finished.emit(False, "job_full", "This job already has its crew.")
         assert p.result_row.primary.text() == tr("tab_jobs.refused.job_full")
         assert FakeWorker.made[-1].started and len(FakeWorker.made) == 2
 
@@ -441,7 +516,7 @@ class TestFeed:
         FakeWorker.made[0].finished.emit(t.OK, tab())
         row_of(p, "open", "Haul to Area18").activated.emit()
         p.confirm_row.confirm.click()
-        FakeWriter.made[0].finished.emit(False, "missing_scope")
+        FakeWriter.made[0].finished.emit(False, "missing_scope", "")
         FakeWorker.made[-1].finished.emit(t.OK, tab())
         assert not p.can_write
         w._asop_account = dict(ACCOUNT, token="asopd_new")
@@ -455,8 +530,8 @@ class TestFeed:
         FakeWorker.made[-1].finished.emit(t.OK, tab())
         row_of(p, "open", "Haul to Area18").activated.emit()
         assert p.confirm_row is None and FakeWriter.made == []
-        assert p.result_row.primary.text() == "Sign in again to take jobs from the overlay"
-        p.result_row.activated.emit()
+        assert p.scope_row.primary.text() == "Sign in again to take jobs from the overlay"
+        p.scope_row.activated.emit()
         assert w.sessions and w.sessions[-1]
 
     def test_401_signs_out(self, feed):
@@ -469,31 +544,115 @@ class TestFeed:
         FakeWorker.made[0].finished.emit(t.OK, tab())
         p.request_write("open", "take", tab().open[0])
         p.confirm_row.confirm.click()
-        FakeWriter.made[0].finished.emit(False, "signed_out")
+        FakeWriter.made[0].finished.emit(False, "expired", "")
         assert w.signed_out == 1 and not p.busy
+        assert p.result_row.primary.text() == tr("tab_jobs.refused.expired")
 
-    def test_not_enabled_hides_the_section(self, feed):
-        f, _p, w = feed
+    def test_not_enabled_hides_the_section_until_a_new_token(self, feed, monkeypatch):
+        f, p, w = feed
 
         class Drawer:
-            sections = ["home", "events", "jobs", "blueprints"]
+            def __init__(self):
+                self.off = set()
 
-            def shown_sections(self):
-                return list(self.sections)
+            def set_tab_server_off(self, tab, off):
+                (self.off.add if off else self.off.discard)(tab)
 
-            def set_sections(self, s):
-                self.sections = list(s)
-
-        w._sco_overlay = type("O", (), {"usage": None, "drawer": Drawer()})()
-        applied = []
-        w._apply_sco_options = lambda: applied.append(1)
+        drawer = Drawer()
+        w._sco_overlay = type("O", (), {"usage": None, "drawer": drawer})()
         FakeWorker.made[0].finished.emit(t.NOT_ENABLED, None)
-        assert "jobs" not in w._sco_overlay.drawer.sections
-        assert not t.tab_visible("jobs", f.fetch)
-        assert f._timer.isActive()  # asked again after the /me interval
+        assert drawer.off == {"jobs"} and not t.tab_visible("jobs", f.fetch)
+        p.hide()  # the drawer hid the section
+        f._sync_timer()
+        # One single shot at the /me interval, no 5 s ticks and no redraws.
+        assert f._timer.isActive() and f._timer.isSingleShot()
+        assert f._timer.interval() == h.POLL_S["me"] * 1000
+        drawn = p.redraws
+        clock = {"now": f.fetch.tried_at + timedelta(seconds=h.POLL_S["me"])}
+        monkeypatch.setattr(asop_events.CLOCK, "now", lambda: clock["now"])
+        f._tick()
+        assert len(FakeWorker.made) == 2 and p.redraws == drawn
+        FakeWorker.made[1].finished.emit(t.NOT_ENABLED, None)
+        assert drawer.off == {"jobs"} and f._timer.isSingleShot()
+        # A new sign-in: the section comes back and polling resumes.
+        w._asop_account = dict(ACCOUNT, token="asopd_new")
+        f.refresh()
+        assert drawer.off == set() and not f.fetch.not_enabled
+        p.show()
+        f._sync_timer()
+        assert f._timer.isActive() and not f._timer.isSingleShot()
+        assert f._timer.interval() == tj.TICK_MS
+        assert FakeWorker.made[-1].started and FakeWorker.made[-1].args == ("asopd_new",)
+
+    def test_not_enabled_then_on_again_shows_it(self, feed):
+        f, _p, w = feed
+        drawer = type("D", (), {"calls": [], "set_tab_server_off":
+                                lambda self, tab, off: self.calls.append((tab, off))})()
+        w._sco_overlay = type("O", (), {"usage": None, "drawer": drawer})()
+        FakeWorker.made[0].finished.emit(t.NOT_ENABLED, None)
         f._start()
         FakeWorker.made[-1].finished.emit(t.OK, tab())
-        assert applied == [1]
+        assert drawer.calls[-1] == ("jobs", False) and ("jobs", True) in drawer.calls
+
+    def test_a_401_shows_a_switched_off_tab_again(self, feed):
+        f, _p, w = feed
+        drawer = type("D", (), {"calls": [], "set_tab_server_off":
+                                lambda self, tab, off: self.calls.append((tab, off))})()
+        w._sco_overlay = type("O", (), {"usage": None, "drawer": drawer})()
+        FakeWorker.made[0].finished.emit(t.NOT_ENABLED, None)
+        f._start()
+        FakeWorker.made[-1].finished.emit(t.SIGNED_OUT_OUTCOME, None)
+        assert drawer.calls[-1] == ("jobs", False) and w.signed_out == 1
+
+    def test_a_tick_redraws_only_on_a_change(self, feed, monkeypatch):
+        f, p, _w = feed
+        FakeWorker.made[0].finished.emit(t.OK, tab())
+        drawn = p.redraws
+        clock = {"now": f.fetch.loaded_at + timedelta(seconds=30)}
+        monkeypatch.setattr(asop_events.CLOCK, "now", lambda: clock["now"])
+        f._tick()
+        clock["now"] += timedelta(seconds=30)
+        f._tick()
+        assert p.redraws == drawn
+
+    def test_a_read_asked_during_a_read_is_not_dropped(self, feed):
+        f, _p, _w = feed
+        f._start()  # one is running already
+        assert len(FakeWorker.made) == 1 and f.read_again
+        FakeWorker.made[0].finished.emit(t.OK, tab())
+        assert len(FakeWorker.made) == 2 and FakeWorker.made[1].started
+        FakeWorker.made[1].finished.emit(t.OK, tab())
+        assert len(FakeWorker.made) == 2 and not f.read_again
+
+    def test_a_write_offline_reads_at_once(self, feed):
+        f, p, _w = feed
+        FakeWorker.made[0].finished.emit(t.OK, tab())
+        p.request_write("open", "take", tab().open[0])
+        p.confirm_row.confirm.click()
+        FakeWriter.made[0].finished.emit(False, "offline", "")
+        assert p.result_row.primary.text() == "Can't reach ASOP. Checking again…"
+        assert len(FakeWorker.made) == 2 and FakeWorker.made[1].started
+
+    def test_writes_off_drops_the_actions_until_the_me_interval(self, feed, monkeypatch):
+        f, p, w = feed
+        FakeWorker.made[0].finished.emit(t.OK, tab())
+        p.request_write("open", "take", tab().open[0])
+        p.confirm_row.confirm.click()
+        FakeWriter.made[0].finished.emit(False, "not_enabled", "")
+        FakeWorker.made[-1].finished.emit(t.OK, tab())
+        assert not p.can_write and p.scope_row is None
+        assert badges(row_of(p, "open", "Haul to Area18")) == ["1/3"]
+        clock = {"now": asop_events.CLOCK.now() + timedelta(seconds=h.POLL_S["me"])}
+        monkeypatch.setattr(asop_events.CLOCK, "now", lambda: clock["now"])
+        f.refresh()
+        assert p.can_write
+        # A new sign-in clears it too.
+        f.writes_off_at = clock["now"]
+        f.refresh()
+        assert not p.can_write
+        w._asop_account = dict(ACCOUNT, token="asopd_new")
+        f.refresh()
+        assert p.can_write
 
     def test_actions(self, feed, monkeypatch):
         f, _p, w = feed
@@ -545,3 +704,26 @@ class TestNoWriteFromAHotkey:
         assert src.count("self.write_requested.emit(") == 1
         body = src.split("def _on_confirmed", 1)[1].split("def ", 1)[0]
         assert "write_requested.emit" in body
+
+
+class TestRealDrawer:
+    def test_not_enabled_hides_jobs_and_a_new_token_brings_it_back(self, qapp):
+        from src.gui.sco_overlay import ScoOverlay
+        FakeWorker.made, FakeWriter.made = [], []
+        overlay = ScoOverlay()
+        w = Window()
+        w._sco_overlay = overlay
+        f = tj.JobsFeed(w, fetch_worker=FakeWorker, write_worker=FakeWriter,
+                        access=lambda: ACCESS)
+        f.register(overlay.drawer.jobs_page)
+        overlay.drawer.set_sections(["home", "events", "jobs"])
+        f._start()
+        FakeWorker.made[-1].finished.emit(t.NOT_ENABLED, None)
+        assert "jobs" not in overlay.drawer.shown_sections()
+        overlay.drawer.set_sections(["home", "events", "jobs"])  # settings can't undo it
+        assert "jobs" not in overlay.drawer.shown_sections()
+        w._asop_account = dict(ACCOUNT, token="asopd_new")
+        f.refresh()
+        assert "jobs" in overlay.drawer.shown_sections()
+        f.stop_for_close()
+        overlay.deleteLater()

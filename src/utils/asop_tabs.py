@@ -33,6 +33,7 @@ that answer as stale ("Offline: showing 18:51").
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
@@ -111,16 +112,15 @@ JOBS_PANELS = ("open", "posted", "crewing")
 JOB_KINDS = ("HAULING", "ESCORT", "MINING", "SALVAGE", "CRAFTING", "BOUNTY", "MEDICAL", "OTHER")
 JOB_STATUSES = ("OPEN", "DONE", "CANCELLED", "EXPIRED")
 JOB_MINE = ("poster", "crew", "none")
-# Each kind's glyph: plain text shapes (never emoji fonts, redesign §5).
-JOB_KIND_GLYPH = {
-    "HAULING": "▤", "ESCORT": "◈", "MINING": "◆", "SALVAGE": "◍",
-    "CRAFTING": "◫", "BOUNTY": "◎", "MEDICAL": "✚", "OTHER": "•",
-}
 # W1 (spec §3): the two writes, by the path's last part.
 JOB_TAKE, JOB_LEAVE = "take", "leave"
 JOB_WRITES = (JOB_TAKE, JOB_LEAVE)
 # ASOP's refusal codes for W1 (contract ErrorEnvelope) -> the words shown
-# (``tab_jobs.refused.<word>`` in ui.json). Any other refusal says "failed".
+# (``tab_jobs.refused.<word>`` in ui.json). A 4xx with no code ASOP knows
+# shows ASOP's own words (``JOB_REFUSED_SERVER``, ``jobs_refusal_text``); a
+# 401 says the session ended (``JOB_REFUSED_EXPIRED``); a 5xx or an answer
+# the app can't read says "failed".
+JOB_REFUSED_SERVER, JOB_REFUSED_EXPIRED = "server", "expired"
 JOB_REFUSALS = {
     "job_full": "job_full", "already_taken": "already_taken", "not_on_crew": "not_on_crew",
     "gone": "gone", "rate_limited": "rate_limited", "missing_scope": "missing_scope",
@@ -258,8 +258,9 @@ def jobs_rows(tab: Optional[JobsTab], panel: str, access=None) -> list[Job]:
     assert panel in JOBS_PANELS, panel
     rows = list(getattr(tab, panel))
     if panel == "open":
-        rows = [j for j in rows if j.is_open and _job_visible(j, access)]
-        return sorted(rows, key=lambda j: not j.can_take)  # stable
+        # Only jobs the reader can take (ASOP sends only those; the app
+        # checks again, and by the tiers /me gave).
+        return [j for j in rows if j.can_take and _job_visible(j, access)]
     return sorted(rows, key=lambda j: not j.is_open)
 
 
@@ -288,16 +289,69 @@ def jobs_write(action: str, guild_id: str, job_id: str, token: str, key: str, re
     return asop_events._text(ref, 64), _job(data.get("job"))
 
 
+def jobs_apply(tab: Optional[JobsTab], job: Optional[Job]) -> Optional[JobsTab]:
+    """*tab* with *job* (a write's answer) where it now belongs: crewing when
+    the reader is on its crew, their posted jobs when they posted it, open
+    when they can take it, else gone; in place where it already was, else
+    first. The read that follows every write has the last word."""
+    if tab is None or job is None:
+        return tab
+    target = ("crewing" if job.mine == "crew" else "posted" if job.mine == "poster"
+              else "open" if job.can_take else "")
+    panels = {}
+    for panel in JOBS_PANELS:
+        rows = list(getattr(tab, panel))
+        idx = next((i for i, j in enumerate(rows) if j.id == job.id
+                   and j.guild_id == job.guild_id), None)
+        if idx is not None and panel == target:
+            rows[idx] = job
+        elif idx is not None:
+            del rows[idx]
+        elif panel == target:
+            rows.insert(0, job)
+        panels[panel] = tuple(rows)
+    return replace(tab, **panels)
+
+
 def jobs_refusal(exc) -> str:
     """The word (``tab_jobs.refused.<word>``) for a write that raised *exc*:
-    ASOP's code mapped by ``JOB_REFUSALS``, "offline" when ASOP was not
-    reached, else "failed"."""
+    ASOP's code mapped by ``JOB_REFUSALS``; "offline" when ASOP was not
+    reached (a timeout too: the write may have landed); "expired" for a 401;
+    "server" for any other 4xx, whose words ``jobs_refusal_text`` gives;
+    else "failed" (a 5xx, an answer the app can't read)."""
+    status = getattr(exc, "status", None)
     code = getattr(exc, "code", "") or ""
+    if status == 401:
+        return JOB_REFUSED_EXPIRED
     if code in JOB_REFUSALS:
         return JOB_REFUSALS[code]
-    if getattr(exc, "status", None) == 0:
+    if status == 0:
         return "offline"
+    if isinstance(status, int) and 400 <= status < 500 and jobs_refusal_text(exc):
+        return JOB_REFUSED_SERVER
     return "failed"
+
+
+def jobs_refusal_text(exc) -> str:
+    """ASOP's own words for a refusal, redacted (``asop_link.redact``), on one
+    line and at most ``JOB_TEXT_MAX`` characters ("" when it sent none)."""
+    from src.utils.asop_link import redact
+    text = " ".join(redact(str(exc)).split())
+    if re.fullmatch(r"HTTP \d+", text):
+        return ""  # no body: request_json's status line, not ASOP's words
+    if len(text) > JOB_TEXT_MAX:
+        text = text[:JOB_TEXT_MAX - 1].rstrip() + "…"
+    return text
+
+
+def jobs_more_url(rows) -> str:
+    """Where a panel's "+N more" goes: the job board of the one server its
+    *rows* come from, or "" (the tab's dashboard link) when they come from
+    more than one server or carry no link."""
+    guilds = {job.guild_id for job in rows}
+    if len(guilds) != 1:
+        return ""
+    return next((job.web_url for job in rows if job.web_url), "")
 
 
 def jobs_can_write(account) -> bool:

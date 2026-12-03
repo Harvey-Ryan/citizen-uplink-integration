@@ -1775,10 +1775,12 @@ class AsopJobsFetchWorker(QThread):
 class AsopJobWriteWorker(QThread):
     """W1 (docs/overlay-tabs/spec.md §3): take or leave one job, with the
     ``Idempotency-Key`` made when the player confirmed. ``finished(ok,
-    detail)`` fires once: (True, ASOP's ``auditRef``) or (False, the refusal
-    word from ``asop_tabs.jobs_refusal``, or "signed_out" for a 401)."""
+    detail, extra)`` fires once: (True, ASOP's ``auditRef``, the job as it now
+    is or None), or (False, the refusal word from ``asop_tabs.jobs_refusal``,
+    ASOP's own words from ``jobs_refusal_text``). A 401 is the word
+    "expired"."""
 
-    finished = pyqtSignal(bool, str)
+    finished = pyqtSignal(bool, str, object)
 
     def __init__(self, token: str, action: str, guild_id: str, job_id: str, key: str,
                  request=None):
@@ -1791,15 +1793,12 @@ class AsopJobWriteWorker(QThread):
         from src.utils import asop_link, asop_tabs
         request = self._request or asop_link.request_json
         try:
-            ref, _job = asop_tabs.jobs_write(self.action, self._guild_id, self._job_id,
-                                             self._token, self.key, request)
-        except asop_link.AsopSignedOut:
-            self.finished.emit(False, ASOP_SIGNED_OUT)
-            return
+            ref, job = asop_tabs.jobs_write(self.action, self._guild_id, self._job_id,
+                                            self._token, self.key, request)
         except Exception as exc:  # noqa: BLE001 - a refusal is normal
             word = asop_tabs.jobs_refusal(exc)
             logger.info("ASOP: job %s refused (%s): %s", self.action, word, exc)
-            self.finished.emit(False, word)
+            self.finished.emit(False, word, asop_tabs.jobs_refusal_text(exc))
             return
         logger.info("ASOP: job %s done, ref %s", self.action, ref)
-        self.finished.emit(True, ref)
+        self.finished.emit(True, ref, job)

@@ -4854,7 +4854,11 @@
         "at": ""
       },
       "offline": {
-        "ht": "Can't reach ASOP. Nothing was changed.",
+        "ht": "Can't reach ASOP. Checking again…",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Your session ended. Sign in again to carry on.",
         "at": ""
       },
       "failed": {

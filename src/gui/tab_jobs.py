@@ -17,17 +17,25 @@ W1 (take, leave) never goes out from a key or a single click: the row asks
 ConfirmRow lapses after 10 s, and only its Confirm sends, with a fresh
 ``Idempotency-Key`` per confirm (``write_requested``). A sign-in without
 ``jobs:write`` gets "Sign in again to take jobs from the overlay" instead of
-the confirm row. The result line shows ASOP's ``auditRef`` ("Taken. Ref
-7KQ2") or the refusal in words, and the tab reads again.
+the confirm row (a persistent line says so, and Take/Leave are dropped, as
+they are while ASOP refuses writes as not enabled). The result line shows
+ASOP's ``auditRef`` ("Taken. Ref …") or the refusal in words (ASOP's own
+for a 4xx it gave no code for), and the tab reads again.
 
 ``JobsFeed`` (owned by MainWindow, ``_jobs_feed``) polls ``/api/desktop/jobs``
 every 120 s while a JobsPage shows, sends the writes and feeds every page.
+A page is rebuilt only when what it shows changed; a tick otherwise moves
+only its FreshnessLine, so a hold-F click is never lost to a rebuild. A tab
+ASOP answers 404 ``not_enabled`` for is hidden with the drawer's
+``set_tab_server_off`` and asked again once per ``/me`` interval.
 """
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import Optional
 
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices
 
@@ -46,7 +54,7 @@ RESULT_MS = 8_000
 TICK_MS = 5_000
 CLOSE_WAIT_MS = 22_000
 # The result line's glyph: plain text, never colour alone (redesign §5).
-RESULT_GLYPH = {"ok": "✓", "refused": t.GLYPH["error"], "sending": t.GLYPH["loading"],
+RESULT_GLYPH = {"ok": t.GLYPH["ok"], "refused": t.GLYPH["error"], "sending": t.GLYPH["loading"],
                 "needs_scope": t.GLYPH["needs_scope"]}
 # Row action keys: "<kind>:<guild id>/<job id>".
 ROW_TAKE, ROW_LEAVE, ROW_OPEN = at.JOB_TAKE + ":", at.JOB_LEAVE + ":", "open:"
@@ -54,6 +62,11 @@ ROW_TAKE, ROW_LEAVE, ROW_OPEN = at.JOB_TAKE + ":", at.JOB_LEAVE + ":", "open:"
 
 def _job_key(job: at.Job) -> str:
     return f"{job.guild_id}/{job.id}"
+
+
+def kind_glyph(kind: str) -> str:
+    """A job kind's glyph (``tokens.GLYPH["job_<kind>"]``)."""
+    return t.GLYPH.get(f"job_{kind.lower()}", t.GLYPH["job_other"])
 
 
 class JobsPage(tp.TabPage):
@@ -69,11 +82,14 @@ class JobsPage(tp.TabPage):
         self.setObjectName("uiTabPageJobs")
         self._jobs: dict[str, at.Job] = {}
         self._access = None
+        self._drawn = None         # what the panels were last built from
+        self.redraws = 0           # rebuilds (tests: a tick doesn't rebuild)
         self.can_write = True
         self.busy = False          # a write is out
         self.last_key = ""         # the last write's Idempotency-Key (tests)
         self.result_row: Optional[ListRow] = None
         self.result_kind = ""
+        self.scope_row: Optional[ListRow] = None
         self._result_timer = QTimer(self)
         self._result_timer.setSingleShot(True)
         self._result_timer.timeout.connect(self.clear_result)
@@ -82,54 +98,76 @@ class JobsPage(tp.TabPage):
 
     # ── Drawing ──────────────────────────────────────────────────────────
 
-    def set_model(self, states: dict, access=None, can_write: bool = True) -> None:
+    def set_model(self, states: dict, access=None, can_write: bool = True,
+                  scope_missing: bool = False, more_urls: Optional[dict] = None) -> bool:
         """Draw each panel from its ``PanelState`` (whose ``rows`` are
-        ``asop_tabs.Job``, already capped); *access* names servers in the
-        confirm question; *can_write* is whether the sign-in holds
-        ``jobs:write``."""
-        self._access, self.can_write = access, can_write
+        ``asop_tabs.Job``, already capped). *access* names servers in the
+        confirm question; *can_write* offers Take and Leave; *scope_missing*
+        shows the persistent "Sign in again" line; *more_urls* is each
+        panel's "+N more" link (``asop_tabs.jobs_more_url``).
+
+        Rebuilds the panels only when what they show changed, and returns
+        whether it did; otherwise only the FreshnessLine moves."""
+        self._access = access
+        more_urls = more_urls or {}
+        drawn = (tuple((k, replace(states[k], age_s=None)) for k in at.JOBS_PANELS),
+                 bool(can_write), bool(scope_missing), tuple(sorted(more_urls.items())))
+        if drawn == self._drawn:
+            self._draw_freshness(self.panels[self.first_panel()], states[self.first_panel()])
+            return False
+        self._drawn, self.can_write = drawn, bool(can_write)
+        self.redraws += 1
+        self._set_scope_line(scope_missing)
         self._jobs = {}
         for key in at.JOBS_PANELS:
             state = states[key]
             rows = [self._row(key, job) for job in state.rows]
             self.show_panel(key, state, rows, empty=tr(f"tab_jobs.empty.{key}"),
-                            more_url=self._more_url(state))
-
-    def _more_url(self, state: h.PanelState) -> str:
-        # "+N more" opens the job board of the first server with a row.
-        for job in state.rows:
-            if job.web_url:
-                return job.web_url
-        return ""
+                            more_url=more_urls.get(key, ""))
+        return True
 
     def _row(self, panel: str, job: at.Job) -> tp.RowSpec:
         self._jobs[_job_key(job)] = job
         fill = at.jobs_fill(job)
         status = tr(f"tab_jobs.status.{at.jobs_status_key(job)}")
-        glyph = at.JOB_KIND_GLYPH.get(job.kind, at.JOB_KIND_GLYPH["OTHER"])
+        glyph = kind_glyph(job.kind)
+        opens = ROW_OPEN + _job_key(job)
         if panel == "open":
             secondary = " · ".join(x for x in (job.reward, job.location, job.guild_tag) if x)
-            badges: tuple = (fill,)
-            if job.can_take:
-                badges += (tr("tab_jobs.badge.take"),)
-                action = ROW_TAKE + _job_key(job)
-            else:
-                action = ROW_OPEN + _job_key(job)
-            return tp.RowSpec(job.title, secondary, job.when_text, glyph, badges, action)
+            if self.can_write and job.can_take:
+                return tp.RowSpec(job.title, secondary, job.when_text, glyph,
+                                  (fill, tr("tab_jobs.badge.take")), ROW_TAKE + _job_key(job))
+            return tp.RowSpec(job.title, secondary, job.when_text, glyph, (fill,), opens)
         if panel == "posted":
             names = ", ".join(p.username for p in job.crew)
             secondary = tr("tab_jobs.crew", names=names) if names else tr("tab_jobs.no_crew")
-            return tp.RowSpec(job.title, secondary, job.when_text, glyph, (fill, status),
-                              ROW_OPEN + _job_key(job))
+            return tp.RowSpec(job.title, secondary, job.when_text, glyph, (fill, status), opens)
         secondary = " · ".join(
             x for x in (tr("tab_jobs.posted_by", name=job.poster.username), job.guild_tag) if x)
-        badges = (fill, status)
-        if at.jobs_can_leave(job):
-            badges += (tr("tab_jobs.badge.leave"),)
-            action = ROW_LEAVE + _job_key(job)
-        else:
-            action = ROW_OPEN + _job_key(job)
-        return tp.RowSpec(job.title, secondary, job.when_text, glyph, badges, action)
+        if self.can_write and at.jobs_can_leave(job):
+            return tp.RowSpec(job.title, secondary, job.when_text, glyph,
+                              (fill, status, tr("tab_jobs.badge.leave")),
+                              ROW_LEAVE + _job_key(job))
+        return tp.RowSpec(job.title, secondary, job.when_text, glyph, (fill, status), opens)
+
+    def _set_scope_line(self, missing: bool) -> None:
+        """The sign-in lacks ``jobs:write``: one lasting line says so, and
+        clicking it signs in again (spec §3 "needs-scope names it")."""
+        if bool(missing) == (self.scope_row is not None):
+            return
+        if not missing:
+            row, self.scope_row = self.scope_row, None
+            row.hide()
+            row.deleteLater()
+            return
+        row = ListRow(tr("tab_jobs.needs_write_scope"), glyph=t.GLYPH["needs_scope"],
+                      actionable=True, density=self.density, in_overlay=self.in_overlay)
+        row.setProperty("result", "needs_scope")
+        row.activated.connect(lambda: self.action_requested.emit(
+            self.first_panel(), tp.ACT_SIGN_IN_AGAIN))
+        self._box.insertWidget(1 if self.result_row is not None else 0, row)
+        row.show()
+        self.scope_row = row
 
     def server_name(self, job: at.Job) -> str:
         server = self._access.server(job.guild_id) if self._access is not None else None
@@ -178,9 +216,10 @@ class JobsPage(tp.TabPage):
         self.show_result("sending", tr("tab_jobs.sending"), timeout=False)
         self.write_requested.emit(action, job.guild_id, job.id, self.last_key)
 
-    def write_done(self, action: str, ok: bool, detail: str) -> None:
+    def write_done(self, action: str, ok: bool, detail: str, text: str = "") -> None:
         """A write ended: *detail* is ASOP's ``auditRef`` on success, else the
-        refusal word (``asop_tabs.jobs_refusal``)."""
+        refusal word (``asop_tabs.jobs_refusal``); *text* is ASOP's own words
+        for the word "server"."""
         self.busy = False
         if ok:
             self.show_result("ok", tr(f"tab_jobs.done.{action}", ref=detail))
@@ -190,7 +229,14 @@ class JobsPage(tp.TabPage):
             self.show_result("needs_scope", tr("tab_jobs.refused.missing_scope"),
                              tp.ACT_SIGN_IN_AGAIN)
             return
-        self.show_result("refused", tr(f"tab_jobs.refused.{detail}"))
+        if detail == at.JOB_REFUSED_EXPIRED:
+            self.show_result("refused", tr("tab_jobs.refused.expired"), tp.ACT_SIGN_IN)
+            return
+        if detail == at.JOB_REFUSED_SERVER and text:
+            self.show_result("refused", text)
+            return
+        word = detail if detail in at.JOB_REFUSALS.values() or detail == "offline" else "failed"
+        self.show_result("refused", tr(f"tab_jobs.refused.{word}"))
 
     # ── The result line ──────────────────────────────────────────────────
 
@@ -228,13 +274,17 @@ class JobsPage(tp.TabPage):
             title = tr(f"tab_jobs.panel.{key}")
             panel.title.setText(title)
             panel.title.setAccessibleName(title)
+        if self.scope_row is not None:
+            self.scope_row.primary.setText(tr("tab_jobs.needs_write_scope"))
+        self._drawn = None  # the next set_model rebuilds the rows' words
 
 
 class JobsFeed(QObject):
     """The Jobs tab's reads and writes, owned by MainWindow (``_jobs_feed``).
 
     *window* is the MainWindow: the feed reads ``_asop_account`` and the
-    ``/me`` access Home keeps (``_home_feed().access``), and calls
+    ``/me`` access Home keeps (``_home_feed().access``), hides the tab with
+    ``_sco_overlay.drawer.set_tab_server_off``, and calls
     ``_asop_signed_out_remotely``, ``_on_asop_sign_in``,
     ``_on_session_changed`` and ``_reap_worker``. *fetch_worker* and
     *write_worker* make the QThreads (``workers.AsopJobsFetchWorker`` and
@@ -252,12 +302,15 @@ class JobsFeed(QObject):
         # ASOP refused a write for jobs:write (an old token): needs-scope
         # until a new sign-in, whatever the saved scope list says.
         self.write_scope_refused = False
+        # ASOP refused a write as not enabled (DESKTOP_WRITES off): no
+        # Take/Leave until the next /me interval or a new sign-in.
+        self.writes_off_at = None
+        self.read_again = False    # a read was asked while one ran
         self._token = None
         self._worker = None
         self._writer = None
         self._closed = False
         self._timer = QTimer(self)
-        self._timer.setInterval(TICK_MS)
         self._timer.timeout.connect(self._tick)
 
     # ── Pages ────────────────────────────────────────────────────────────
@@ -280,20 +333,29 @@ class JobsFeed(QObject):
         return False
 
     def visible(self) -> bool:
+        self.pages = [p for p in self.pages if not sip.isdeleted(p)]
         return any(p.isVisible() for p in self.pages)
 
     def _sync_timer(self) -> None:
-        if self._closed:
-            return
-        # Read only while a page shows (spec §2); a tab ASOP switched off is
-        # asked again after the /me interval even while hidden.
-        wanted = self._account() is not None and (self.visible() or self.fetch.not_enabled)
-        if wanted:
-            if not self._timer.isActive():
-                self._timer.start()
-                self._tick()
-        else:
+        """Tick every ``TICK_MS`` while a page shows; while ASOP has the tab
+        switched off (hidden), one single shot at the ``/me`` interval."""
+        if self._closed or self._account() is None:
             self._timer.stop()
+            return
+        if self.fetch.not_enabled:
+            if not (self._timer.isActive() and self._timer.isSingleShot()):
+                self._timer.stop()
+                self._timer.setSingleShot(True)
+                self._timer.start(h.POLL_S["me"] * 1000)
+            return
+        if self.visible():
+            if not self._timer.isActive() or self._timer.isSingleShot():
+                self._timer.stop()
+                self._timer.setSingleShot(False)
+                self._timer.start(TICK_MS)
+                self._tick()
+            return
+        self._timer.stop()
 
     # ── State ────────────────────────────────────────────────────────────
 
@@ -320,55 +382,89 @@ class JobsFeed(QObject):
                 unavailable_by_server=bool(data is not None and data.servers_unavailable))
         return out
 
+    def more_urls(self) -> dict:
+        """Each panel's "+N more" link, from all its rows (not only those shown)."""
+        access, data = self.access(), self.fetch.data
+        return {key: at.jobs_more_url(at.jobs_rows(data, key, access))
+                for key in at.JOBS_PANELS}
+
+    def writes_off(self) -> bool:
+        if self.writes_off_at is None:
+            return False
+        age = (asop_events.CLOCK.now() - self.writes_off_at).total_seconds()
+        if age >= h.POLL_S["me"]:
+            self.writes_off_at = None
+            return False
+        return True
+
     def refresh(self, fetch: bool = False) -> None:
         """Redraw every page; read now when *fetch* and a page shows. A new
-        or forgotten sign-in drops the last answer."""
+        or forgotten sign-in drops the last answer (and shows a tab ASOP
+        had switched off, until it says so again)."""
         if self._closed:
             return
+        self._check_token()
+        if fetch and self._token is not None and self.visible():
+            self._start()
+        self._draw()
+        self._sync_timer()
+
+    def _check_token(self) -> None:
         account = self._account()
         token = None if account is None else account.get("token")
         if token != self._token:
             self._token = token
             self.fetch = at.TabFetch()
             self.write_scope_refused = False
-        if fetch and token is not None and self.visible():
-            self._start()
-        self._draw()
-        self._sync_timer()
+            self.writes_off_at = None
+            self._apply_server_off()
 
     def _draw(self) -> None:
         account, access = self._account(), self.access()
-        can_write = (account is not None and at.jobs_can_write(account)
-                     and not self.write_scope_refused)
+        scope_ok = (account is not None and at.jobs_can_write(account)
+                    and not self.write_scope_refused)
+        can_write = scope_ok and not self.writes_off()
+        scope_missing = account is not None and not scope_ok and not self.fetch.missing_scope
+        urls = self.more_urls()
+        self.pages = [p for p in self.pages if not sip.isdeleted(p)]
         for page in self.pages:
-            page.set_model(self.states(page.density), access, can_write)
-        self.apply_visibility()
+            page.set_model(self.states(page.density), access, can_write, scope_missing, urls)
 
-    def apply_visibility(self) -> None:
-        """A tab ASOP switched off (404 not_enabled) is hidden from the
-        drawer, no new state (spec §2); shown again once ASOP answers."""
-        overlay = getattr(self._w, "_sco_overlay", None)
-        drawer = getattr(overlay, "drawer", None)
-        if drawer is None or not hasattr(drawer, "shown_sections"):
-            return
-        shown = drawer.shown_sections()
-        if not at.tab_visible(TAB, self.fetch) and TAB in shown:
-            drawer.set_sections([s for s in shown if s != TAB])
+    def _apply_server_off(self) -> None:
+        """Hide the drawer's Jobs tab while ASOP says 404 not_enabled, and
+        show it again (in its place) once it doesn't: the drawer's one switch
+        for that, which the settings cannot undo."""
+        drawer = getattr(getattr(self._w, "_sco_overlay", None), "drawer", None)
+        if drawer is not None and hasattr(drawer, "set_tab_server_off"):
+            drawer.set_tab_server_off(TAB, self.fetch.not_enabled)
 
     # ── Reading ──────────────────────────────────────────────────────────
 
     def _tick(self) -> None:
-        if not (self.visible() or self.fetch.not_enabled):
+        if self._closed:
+            return
+        self._check_token()
+        now = asop_events.CLOCK.now()
+        if self.fetch.not_enabled:
+            # Hidden: no redraw, just ask ASOP again once due.
+            if self._token is not None and at.tab_due(TAB, self.fetch, now, False):
+                self._start()
+            self._sync_timer()
+            return
+        if not self.visible():
             self._timer.stop()
             return
-        self.refresh()
-        if self._token is not None and at.tab_due(TAB, self.fetch, asop_events.CLOCK.now(),
-                                                  self.visible()):
+        self._draw()  # rebuilds only on a change; else the FreshnessLine
+        if self._token is not None and at.tab_due(TAB, self.fetch, now, True):
             self._start()
 
     def _start(self) -> None:
-        if self._worker is not None or self._token is None or self._closed:
+        if self._token is None or self._closed:
             return
+        if self._worker is not None:
+            self.read_again = True  # read once the running one ends
+            return
+        self.read_again = False
         worker = self._make_fetch(self._token)
         worker.token = self._token
         worker.finished.connect(
@@ -382,18 +478,27 @@ class JobsFeed(QObject):
             return
         self._worker = None
         self._w._reap_worker(worker)
-        if self._closed or worker.token != self._token:
+        if self._closed:
             return
-        was_off = self.fetch.not_enabled
+        if worker.token != self._token:
+            self.fetch.in_flight = False
+            if self.read_again:
+                self._start()
+            return
         self.fetch = at.record(self.fetch, outcome, data, asop_events.CLOCK.now())
         if outcome == at.SIGNED_OUT_OUTCOME:
+            self.fetch = replace(self.fetch, not_enabled=False)
+            self._apply_server_off()
             self._w._asop_signed_out_remotely()
             return
-        if was_off and not self.fetch.not_enabled:
-            apply = getattr(self._w, "_apply_sco_options", None)
-            if apply is not None:
-                apply()  # the switches put the section back
+        self._apply_server_off()
+        again, self.read_again = self.read_again, False
+        if self.fetch.not_enabled:
+            self._sync_timer()
+            return
         self.refresh()
+        if again:
+            self._start()
 
     # ── Writing (W1) ─────────────────────────────────────────────────────
 
@@ -406,31 +511,36 @@ class JobsFeed(QObject):
             return
         writer = self._make_write(self._token, action, guild_id, job_id, key)
         writer.finished.connect(
-            lambda ok, detail, w=writer, p=page: self._on_written(w, p, ok, detail))
+            lambda ok, detail, extra, w=writer, p=page: self._on_written(w, p, ok, detail, extra))
         self._writer = writer
         writer.action = action
         writer.start()
 
-    def _on_written(self, writer, page: JobsPage, ok: bool, detail: str) -> None:
+    def _on_written(self, writer, page: JobsPage, ok: bool, detail: str, extra=None) -> None:
         if writer is not self._writer:
             return
         self._writer = None
         self._w._reap_worker(writer)
         if self._closed:
             return
-        from src.gui.workers import ASOP_SIGNED_OUT
         usage = getattr(getattr(self._w, "_sco_overlay", None), "usage", None)
         if usage is not None:
             usage.write(f"job_{writer.action}", "ok" if ok else "refused")
-        if not ok and detail == ASOP_SIGNED_OUT:
-            page.write_done(writer.action, False, "failed")
+        if not ok and detail == at.JOB_REFUSED_EXPIRED:
+            page.write_done(writer.action, False, detail)
             self._w._asop_signed_out_remotely()
             return
+        if ok and isinstance(extra, at.Job) and self.fetch.data is not None:
+            # Show the job where it now is before the read below answers.
+            self.fetch = replace(self.fetch, data=at.jobs_apply(self.fetch.data, extra))
         if not ok and detail == "missing_scope":
             self.write_scope_refused = True
-        page.write_done(writer.action, ok, detail)
-        # Taken, left or refused: read again, so the tab shows what is true.
-        self.refresh()
+        if not ok and detail == "not_enabled":
+            self.writes_off_at = asop_events.CLOCK.now()
+        page.write_done(writer.action, ok, detail, extra if isinstance(extra, str) else "")
+        # Taken, left, refused or not reached (a timeout may have landed):
+        # read again now, so the tab shows what is true.
+        self._draw()
         self._start()
 
     # ── Actions ──────────────────────────────────────────────────────────
@@ -470,4 +580,4 @@ def _dashboard_url() -> str:
     return DASHBOARD_URL
 
 
-__all__ = ["JobsFeed", "JobsPage", "RESULT_MS", "TICK_MS"]
+__all__ = ["JobsFeed", "JobsPage", "RESULT_MS", "TICK_MS", "kind_glyph"]

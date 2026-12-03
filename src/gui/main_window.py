@@ -8626,9 +8626,6 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._sco_overlay.set_tab_hotkeys(AppSettings.get_sco_tab_hotkeys())
-        jobs = self.__dict__.get("_jobs_feed_obj")
-        if jobs is not None:
-            jobs.apply_visibility()  # a Jobs tab ASOP switched off stays hidden
         self._sync_tab_usage()
         self._sync_asop_signatures()
         if not self._sco_overlay.is_running():

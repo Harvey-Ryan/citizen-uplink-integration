@@ -1,5 +1,5 @@
 {
-  "_note": "Examples of the Jobs tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step.",
+  "_note": "Examples of the Jobs tab answer, written from the pinned contract docs/overlay-tabs/desktop-tabs.json for tests/test_tabs_contract.py. Each example: the path (under /api), the HTTP status and the body. Replace with ASOP_Terminal packages/shared/openapi/examples/ when they land; keep the two in step. Write refusals copy ASOP_Terminal feat/desktop-tabs-writes (apps/api/src/lib/desktopWrites.ts, server/routes/desktopWrites.ts, lib/desktopAuth.ts, packages/shared/src/jobs.ts JOB_TAKE_MESSAGES) word for word. _take_server_error is ASOP's 500 body, outside the contract (no 500 there), so the contract check skips it.",
   "posted_and_crewing": {
     "path": "/desktop/jobs",
     "status": 200,
@@ -31,7 +31,7 @@
             "crew": [],
             "mine": "none",
             "canTake": true,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j1"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           },
           {
             "id": "j2",
@@ -54,7 +54,7 @@
             "crew": [],
             "mine": "none",
             "canTake": true,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j2"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           },
           {
             "id": "j3",
@@ -77,7 +77,7 @@
             "crew": [],
             "mine": "none",
             "canTake": false,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j3"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           }
         ],
         "posted": [
@@ -111,7 +111,7 @@
             ],
             "mine": "poster",
             "canTake": false,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j4"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           },
           {
             "id": "j5",
@@ -134,7 +134,7 @@
             "crew": [],
             "mine": "poster",
             "canTake": false,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j5"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           }
         ],
         "crewing": [
@@ -164,7 +164,7 @@
             ],
             "mine": "crew",
             "canTake": false,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j6"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           },
           {
             "id": "j7",
@@ -200,7 +200,7 @@
             ],
             "mine": "crew",
             "canTake": false,
-            "webUrl": "https://asop.f919.org/dashboard/jobs/j7"
+            "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
           }
         ]
       }
@@ -247,7 +247,7 @@
       "success": true,
       "data": {
         "serverNow": "2026-12-03T20:00:00.000Z",
-        "auditRef": "7KQ2",
+        "auditRef": "cmiq7kq2x0001s60h3d9f2a1b",
         "job": {
           "id": "j1",
           "guildId": "g919",
@@ -278,7 +278,7 @@
           ],
           "mine": "crew",
           "canTake": false,
-          "webUrl": "https://asop.f919.org/dashboard/jobs/j1"
+          "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
         }
       }
     }
@@ -289,7 +289,7 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "That job is full",
+      "error": "This job already has its crew.",
       "code": "job_full"
     }
   },
@@ -301,7 +301,7 @@
       "success": true,
       "data": {
         "serverNow": "2026-12-03T20:00:00.000Z",
-        "auditRef": "9QX4",
+        "auditRef": "cmiq9qx4z0002s60h8b1c4e7d",
         "job": {
           "id": "j6",
           "guildId": "g919",
@@ -323,7 +323,7 @@
           "crew": [],
           "mine": "none",
           "canTake": true,
-          "webUrl": "https://asop.f919.org/dashboard/jobs/j6"
+          "webUrl": "https://asop.f919.org/dashboard/servers/g919/jobs"
         }
       }
     }
@@ -334,17 +334,17 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "You already took that job",
+      "error": "You're already on this job.",
       "code": "already_taken"
     }
   },
   "take_gone": {
     "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
     "method": "post",
-    "status": 404,
+    "status": 409,
     "body": {
       "success": false,
-      "error": "That job is closed",
+      "error": "This job is closed.",
       "code": "gone"
     }
   },
@@ -354,7 +354,7 @@
     "status": 429,
     "body": {
       "success": false,
-      "error": "Too many writes",
+      "error": "Too many changes at once. Wait a minute.",
       "code": "rate_limited"
     }
   },
@@ -364,7 +364,7 @@
     "status": 403,
     "body": {
       "success": false,
-      "error": "This token lacks jobs:write",
+      "error": "This device isn't allowed to do that. Sign in again from the app to allow it.",
       "code": "missing_scope"
     }
   },
@@ -374,8 +374,73 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "You are not on that crew",
+      "error": "You're not on this job's crew.",
       "code": "not_on_crew"
+    }
+  },
+  "take_not_found": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Job not found",
+      "code": "gone"
+    }
+  },
+  "take_writes_off": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "Not enabled",
+      "code": "not_enabled"
+    }
+  },
+  "take_forbidden": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Forbidden"
+    }
+  },
+  "take_board_off": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "The job board is switched off in this server."
+    }
+  },
+  "take_own": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "That's your own job."
+    }
+  },
+  "take_busy": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "That request is still being handled. Try again in a moment."
+    }
+  },
+  "_take_server_error": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 500,
+    "body": {
+      "success": false,
+      "error": "Internal server error"
     }
   }
 }
