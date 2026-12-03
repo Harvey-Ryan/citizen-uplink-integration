@@ -224,7 +224,14 @@ class LoginView(QWidget):
         if not self.isVisible():
             return
         btn = self.primary_button()
-        (btn if btn.isEnabled() else self.cancel_btn).setFocus(Qt.FocusReason.OtherFocusReason)
+        target = btn if btn.isEnabled() else self.cancel_btn
+        # Keyboard-only users start here, so the ring shows (spec §7, WCAG
+        # 2.4.7). Marked directly as well: a button that already has focus
+        # gets no focus-in to read the reason from. A mouse click elsewhere
+        # still shows none.
+        target.setFocus(Qt.FocusReason.TabFocusReason)
+        target._keyboard_focus = True
+        target.update()
 
     def showEvent(self, event):  # noqa: N802
         super().showEvent(event)

@@ -126,6 +126,21 @@ def _shows_ring(widget: QWidget) -> bool:
     return changed >= widget.width() + widget.height()
 
 
+def _ring_now(widget: QWidget) -> bool:
+    """The widget, as it is now, draws its ring: its edge differs from the
+    same widget with focus taken away."""
+    with_focus = _edge_band(widget)
+    widget.clearFocus()
+    _settle()
+    without = _edge_band(widget)
+    widget.setFocus(Qt.FocusReason.OtherFocusReason)  # back, ring flag kept as it was
+    _settle()
+    changed = sum(1 for a, b in zip(without, with_focus)
+                  if max(abs(a.red() - b.red()), abs(a.green() - b.green()),
+                         abs(a.blue() - b.blue())) > 40)
+    return changed >= widget.width() + widget.height()
+
+
 def _in(widget: QWidget | None, root: QWidget) -> bool:
     return widget is not None and (widget is root or root.isAncestorOf(widget))
 
@@ -152,6 +167,33 @@ def test_signed_out_start_lands_on_login(window):
     assert window._asop_account is None
     assert window._shell.current_page() == "login"
     assert not window._shell.rail.isVisible()
+    # Keyboard-only users start on the primary button: its ring shows at
+    # once, before any Tab (spec §7, WCAG 2.4.7).
+    login = window._login_view
+    assert _focus() is login.sign_in_btn
+    assert _ring_now(login.sign_in_btn)
+
+
+def test_the_opening_ring_shows_again_after_each_state(window):
+    login = window._login_view
+    window._show_page("login")
+    fx.show_login(login, "waiting-code")
+    _settle()
+    assert _focus() is login.open_btn and _ring_now(login.open_btn)
+    fx.show_login(login, "idle")
+    login._focus_primary()
+    _settle()
+    assert _focus() is login.sign_in_btn and _ring_now(login.sign_in_btn)
+
+
+def test_a_mouse_click_shows_no_ring(window):
+    login = window._login_view
+    window._show_page("login")
+    fx.show_login(login, "idle")
+    _settle()
+    login.offline_btn.setFocus(Qt.FocusReason.MouseFocusReason)
+    _settle()
+    assert login.offline_btn.hasFocus() and not _ring_now(login.offline_btn)
 
 
 def test_login_buttons_by_tab_then_offline_tools_by_enter(window):

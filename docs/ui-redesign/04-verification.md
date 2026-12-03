@@ -143,10 +143,12 @@ widget positions, so its contrast was measured on the overlay backdrops only
 
 ### Keyboard only
 
-`tests/test_ui_keyboard_walk.py`, 9 tests. Its focus log is
+`tests/test_ui_keyboard_walk.py`, 11 tests. Its focus log is
 `reports/keyboard-walk.txt` in the evidence. It shows:
 
-- Signed out, the window opens on Login with focus on "Sign in with ASOP".
+- Signed out, the window opens on Login with focus on "Sign in with ASOP",
+  its focus ring showing before any key is pressed (and again on "Open
+  ASOP again" once a code shows); a mouse click shows no ring.
   Tab reaches "Use offline tools" and comes back round. Enter on it opens
   Tools.
 - Ctrl+1..4 open Home, Tools, Overlay (Tools on its Overlay tab) and
@@ -174,7 +176,7 @@ its diff.
 | Run | Result |
 |---|---|
 | UI tests (tokens, components, a11y, visual, permission matrix, login view and flow, shell, home view, model and feed) | 505 passed |
-| Keyboard walk | 9 passed |
+| Keyboard walk | 11 passed |
 | `tests/test_permission_matrix.py` alone | 87 passed |
 | Full suite, `ui/redesign` | 4717 passed, 349 skipped, 277 failed, 700 errors |
 | Full suite, `ui/redesign-base` | 4211 passed, 349 skipped, 277 failed, 700 errors |
@@ -198,14 +200,13 @@ All small, inside the new UI files:
   keyboard: the scroll area takes focus while nothing inside can.
 - After Ctrl+4 to a page with nothing to focus, focus sat on the page's
   unnamed frame. The current rail item now takes it (`AppShell._keep_focus_named`).
+- The focus Login puts on its primary button when it opens (and after each
+  state change) showed no ring until the first Tab. It now shows the ring
+  at once, as spec §7 and WCAG 2.4.7 ask; a mouse click still shows none
+  (`LoginView._focus_primary`).
 
 ## Known limits and open points
 
-- **The focus the Login screen gives its primary button on opening shows
-  no ring.** The ring appears for keyboard focus (Tab, Shift+Tab,
-  shortcut) by design, and the opening focus is set by code. A keyboard
-  user sees the ring from the first Tab. Showing it on opening too is a
-  design call (browsers' `:focus-visible` would show it), left to Ryan.
 - No real screen reader was run. The names are what Qt would expose; the
   Windows run should be checked once with Narrator.
 - The overlay is checked over three backdrop colours, not a running game.
