@@ -125,10 +125,34 @@ def test_arrows_stop_at_the_ends(shell, qapp):
     assert _focused_item(shell) == "help"
 
 
-def test_focus_shows_a_ring(shell):
-    """The design stylesheet draws the focus ring on rail items."""
-    sheet = shell.rail.styleSheet()
-    assert "#uiNavItem:focus" in sheet and f"{t.FOCUS_RING}px solid" in sheet
+def _accent_at_edges(widget, accent: str) -> int:
+    """Pixels close to *accent* at the widget's left and right edges, halfway
+    down (as tests/test_ui_components.py measures the painted ring)."""
+    from PyQt6.QtGui import QColor
+    img = widget.grab().toImage()
+    want = QColor(accent)
+    y = img.height() // 2
+    hits = 0
+    for x in (0, 1, 2, img.width() - 2, img.width() - 3):
+        c = img.pixelColor(x, y)
+        if max(abs(c.red() - want.red()), abs(c.green() - want.green()),
+               abs(c.blue() - want.blue())) < 40:
+            hits += 1
+    return hits
+
+
+def test_focus_shows_a_ring(shell, qapp):
+    """The design system paints the focus ring (2 px accent) on a rail item
+    that has keyboard focus, in the stylesheet's ring colour."""
+    item = shell.rail.item("tools")  # not current: no accent bar of its own
+    accent = t.palette_for_theme("dark").accent
+    shell.rail.item("home").setFocus(Qt.FocusReason.TabFocusReason)
+    qapp.processEvents()
+    assert _accent_at_edges(item, accent) == 0
+    item.setFocus(Qt.FocusReason.TabFocusReason)
+    qapp.processEvents()
+    assert item.hasFocus()
+    assert _accent_at_edges(item, accent) >= 2
 
 
 def test_login_hides_the_rail_and_its_shortcuts(shell, qapp):
