@@ -347,23 +347,22 @@ class TestPage:
         page.set_view(view(loaded("member_nothing_open")))
         assert page.panels["turn"].state.title.text() == tr("tab_loot.empty.turn")
 
-    def test_locked_draws_with_its_server(self, page):
+    def test_a_server_it_cannot_see_is_not_named(self, page):
         page.set_view(view(loaded("member_nothing_open"), access=MEMBER))
         msg = page.panels["turn"].state
-        assert msg.kind == h.LOCKED and not msg.isHidden()
-        assert msg.title.text() == tr("tabs.state.locked", server="Fleet 919",
-                                      role=tr("tabs.role.viewer"))
+        assert msg.kind == h.EMPTY and not msg.isHidden()
+        assert "Fleet 919" not in msg.title.text() and msg.action.isHidden()
 
     def test_an_outsider_draws_locked(self, page):
         page.set_view(view(loaded("member_nothing_open"), access=h.Access(())))
         msg = page.panels["turn"].state
         assert msg.kind == h.LOCKED and msg.title.text() == tr("tabs.state.outsider")
 
-    def test_module_off_everywhere_draws_empty_with_the_hidden_note(self, page):
+    def test_module_off_everywhere_draws_empty_saying_nothing_more(self, page):
         page.set_view(view(nothing(), access=LOOT_OFF))
         msg = page.panels["turn"].state
         assert msg.kind == h.EMPTY and msg.title.text() == tr("tab_loot.empty.turn")
-        assert msg.body.text() == tr("tabs.note.hidden", n=1)
+        assert msg.body.text() == ""
 
     def test_more_counts_what_asop_left_out(self, page):
         """``itemsLeftCount`` beyond ``itemsLeft`` and the last op's ``more``

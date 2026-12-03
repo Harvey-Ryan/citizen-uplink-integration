@@ -83,12 +83,11 @@ STATES = {
                         tr("home.action.sign_in_again")) for p in P},
     "outsider": {p: ("locked", tr("home.state.outsider"), tr("home.action.open_asop"))
                  for p in P},
-    "locked": {"loot": ("locked", "Fleet 919 shows loot to its viewer role",
-                        tr("home.action.open_server")),
-               "players": ("locked", "Fleet 919 shows who is in game to its viewer role",
-                           tr("home.action.open_server")),
-               "events": ("locked", "Fleet 919 shows events to its viewer role",
-                          tr("home.action.open_server"))},
+    # Servers the player can't see are left out without a word (Ryan): a
+    # panel with only those is plainly empty.
+    "locked": {"events": ("empty", "No ops in the next 7 days", tr("home.action.open_asop")),
+               "loot": ("empty", "No loot rolled this week", ""),
+               "players": ("empty", "Nobody is in game", "")},
     "empty": {"events": ("empty", "No ops in the next 7 days", tr("home.action.open_asop")),
               "loot": ("empty", "No loot rolled this week", ""),
               "players": ("empty", "Nobody is in game", tr("home.action.share"))},
@@ -181,7 +180,9 @@ def test_offline_freshness(qapp):
 def test_partial_lock_note(qapp, density):
     view = make_view(qapp, density)
     view.set_model(model("partial", density))
-    assert "1 server hidden: needs a role" in view.panels["loot"].note.text()
+    # Ryan: a server whose loot they can't see is not mentioned at all.
+    assert "hidden" not in view.panels["loot"].note.text()
+    assert "role" not in view.panels["loot"].note.text()
 
 
 @pytest.mark.parametrize("density", DENSITIES)
@@ -192,15 +193,13 @@ def test_actions_ask_with_their_keys(qapp, density):
     view.open_event.connect(lambda g, e: opened.append((g, e)))
     view.set_model(model("error", density))
     view.panels["loot"].state.action.click()
-    view.set_model(model("locked", density))
-    view.panels["players"].state.action.click()
     view.set_model(model("needs_scope", density))
     view.panels["events"].state.action.click()
     view.set_model(model("ready", density))
     view.panels["events"].footer.click()
     view.panels["players"].footer.click()
     view.panels["events"].rows[1].activated.emit()
-    assert asked == [("loot", "retry"), ("players", "open_server:111"),
+    assert asked == [("loot", "retry"),
                      ("events", "sign_in_again"), ("events", "open_asop"),
                      ("players", "share")]
     assert opened == [("111", "e2")]
@@ -370,12 +369,9 @@ def test_event_rows_show_the_date_not_a_count(qapp, density):
     drawn.close()
 
 
-def test_hidden_note_names_each_server_once():
-    """"1 server hidden: needs a role · 1 server hidden" was one server: ASOP's
-    hidden count includes the ones that need a role."""
+def test_servers_it_cannot_see_are_never_mentioned():
+    """Ryan: "If the user doesn't have the ability to see a server's events,
+    it shouldn't say anything about needing a role or being hidden." """
     view = HomeView(density="compact", in_overlay=True)
-    one = h.PanelState("events", h.READY, rows=("r",), locked=("s",), hidden=1)
-    assert view._note(one) == tr("home.note.locked_one", n=1)
-    two = h.PanelState("events", h.READY, rows=("r",), locked=("s",), hidden=2)
-    assert view._note(two) == " · ".join(
-        [tr("home.note.locked_one", n=1), tr("home.note.hidden_one", n=1)])
+    state = h.PanelState("events", h.READY, rows=("r",), locked=("s",), hidden=2)
+    assert view._note(state) == ""

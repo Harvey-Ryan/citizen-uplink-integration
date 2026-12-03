@@ -247,14 +247,8 @@ class HomeView(QWidget):
 
     def _note(self, state: h.PanelState) -> str:
         parts = []
-        if state.note_locked:
-            parts.append(_count("note.locked", state.note_locked))
-        # ASOP's hidden count includes the servers that need a role, which
-        # the note above already names: only the rest are "hidden" (it said
-        # the same server twice: "1 server hidden: needs a role · 1 server hidden").
-        others = state.hidden - state.note_locked
-        if others > 0 and state.rows:
-            parts.append(_count("note.hidden", others))
+        # Servers whose events (or loot, or players) the person can't see are
+        # left out without a word (Ryan): no "needs a role", no "hidden".
         if state.more:
             parts.append(tr("home.note.more", n=state.more))
         if state.servers_unavailable and not state.discord_busy:
@@ -292,14 +286,7 @@ class HomeView(QWidget):
             if state.outsider or not state.locked:
                 return ("locked", tr("home.state.outsider"), tr("home.state.outsider_body"),
                         tr("home.action.open_asop"), ACT_OPEN_ASOP)
-            first = state.locked[0]
-            role = tr(f"home.role.{h.UNLOCKED_BY[name]}")
-            title = tr(f"home.{name}.locked", server=first.name, role=role)
-            others = len(state.locked) - 1
-            body = (_count("state.locked_more", others) if others
-                    else tr("home.state.locked_body"))
-            return ("locked", title, body, tr("home.action.open_server"),
-                    ACT_OPEN_SERVER + first.guild_id)
+            # Only servers it can't see: shown as empty, saying nothing of them.
         if k == h.ERROR and state.discord_busy:
             return ("error", tr("home.state.discord_busy"), tr("home.state.discord_busy_body"),
                     tr("home.action.retry"), ACT_RETRY)
@@ -311,7 +298,7 @@ class HomeView(QWidget):
             return ("stale", tr(f"home.{name}.empty"), fresh, tr("home.action.refresh"),
                     ACT_REFRESH)
         # EMPTY
-        body = _count("note.hidden", state.hidden) if state.hidden else ""
+        body = ""
         if name == "events":
             return ("empty", tr("home.events.empty"), body, tr("home.action.open_asop"),
                     ACT_OPEN_ASOP)
