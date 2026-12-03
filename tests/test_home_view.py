@@ -335,7 +335,6 @@ def test_account_view_discord_busy(qapp):
     assert [r.primary.text() for r in view.server_rows[:-1]] == ["Fleet 919", "Night Owls"]
 
 
-
 @pytest.mark.parametrize("density", DENSITIES)
 def test_event_start_and_fill_never_read_as_dates(qapp, density):
     """Ryan's test build: an op two days out said only "in 2 d", the
