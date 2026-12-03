@@ -294,15 +294,17 @@ made, each inside the design system's tokens:
 - Loot: a pick refused as `not_enabled` drops Pick until the next `/me`
   read or a new sign-in and says "Picking from the overlay is switched off
   on ASOP" (not "Sign in again"), as Jobs already did.
+Fixed after the verification pass (`f1a6a86`): translations and the
+Windows font were wider than the drawer in some states (Russian up to
+47 px). Rows, buttons and badges now cut their text with "…" and a tooltip
+instead of widening the drawer; every state fits with type 35% larger
+(`test_every_tab_state_fits_the_drawer_in_a_wider_font`), and no state
+overflows in German, Russian, Turkish, French or Japanese.
 Open findings for Ryan (not changed: each needs a design call):
 - The tab hotkey boxes (`HotkeyEdit`, shared with the drawer hotkey since
   #523) take a bare Tab as a key, so Tab cannot leave them (WCAG 2.1.2).
   A bare Tab is never a valid hotkey; letting it move focus changes #523's
   behaviour, so it is a strict xfail in `tests/test_tabs_a11y.py`.
-- Some translations are still wider than the drawer in some states:
-  Russian up to 47 px (Events, Trades), Turkish 36, German 33 (Loot),
-  French, Italian, Spanish, Japanese and Korean 3–8 px; Chinese,
-  Portuguese and English fit. Shorter strings or a wider drawer.
 - The new Overlay tabs box in Tools > Overlay keeps the Tools tabs' style
   (23 px controls, 12 px text), under the redesign's 24/32 px targets, as
   does the drawer hotkey box beside it.
