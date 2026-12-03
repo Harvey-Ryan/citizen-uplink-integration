@@ -4,6 +4,11 @@ Used ONLY by the UI audit harness so the app can be rendered headless on Linux.
 On Windows the real winreg is imported and this file is never on sys.path.
 """
 HKEY_CURRENT_USER = "HKCU"
+# Other roots exist so the standard library can look in them (mimetypes
+# reads HKEY_CLASSES_ROOT when winreg imports); they hold nothing.
+HKEY_CLASSES_ROOT = "HKCR"
+HKEY_LOCAL_MACHINE = "HKLM"
+_ROOTS = {HKEY_CURRENT_USER, HKEY_CLASSES_ROOT, HKEY_LOCAL_MACHINE}
 KEY_READ = 1
 KEY_ALL_ACCESS = 2
 KEY_WRITE = 4
@@ -42,7 +47,7 @@ CreateKeyEx = lambda root, sub, reserved=0, access=0: CreateKey(root, sub)
 
 def OpenKey(root, sub, reserved=0, access=KEY_READ):
     p = _p(root, sub)
-    if p not in _store:
+    if p not in _store and not (not sub and root in _ROOTS):
         raise FileNotFoundError(p)
     return _Key(p)
 

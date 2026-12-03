@@ -63,6 +63,8 @@ jobs:
           fc-match Inter
 
       - name: Install dependencies
+        env:
+          PYTHONPATH: ""  # pip must see the real standard library, not the winreg shim
         run: pip install -r requirements-dev.txt numpy pillow
 
       - name: UI tests
