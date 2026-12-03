@@ -270,7 +270,7 @@
       "success": true,
       "data": {
         "serverNow": "2026-12-03T20:00:05.000Z",
-        "auditRef": "7KQ2",
+        "auditRef": "LP-20261203-7KQ2M9XA4B3T7",
         "draft": null
       }
     }
@@ -281,7 +281,7 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "It is not your turn",
+      "error": "It isn't your turn to pick.",
       "code": "not_your_turn"
     }
   }

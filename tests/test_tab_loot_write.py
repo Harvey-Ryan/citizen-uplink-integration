@@ -30,6 +30,8 @@ NOW = datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc)
 CAN = {"token": "asopd_test", "username": "ryan", "scopes": ["loot:read", "loot:write"]}
 CANNOT = {"token": "asopd_test", "username": "ryan", "scopes": ["loot:read"]}
 KEY_RE = re.compile(r"[A-Za-z0-9-]{8,64}")
+# The contract example's auditRef, at a real length.
+REF = "LP-20261203-7KQ2M9XA4B3T7"
 
 
 def tab(name="my_turn"):
@@ -70,7 +72,7 @@ class TestTheClient:
         result = asop_tabs.loot_pick("tok", asop, turn_draft(), "it1", "key-12345678")
         assert asop.calls == [("POST", "/guilds/g919/loot/sessions/ls1/pick", {"itemId": "it1"},
                                {"Idempotency-Key": "key-12345678"})]
-        assert result == LootPickResult(True, audit_ref="7KQ2")
+        assert result == LootPickResult(True, audit_ref=REF)
 
     def test_the_route_is_built_from_the_ids_never_from_pick_path(self):
         assert asop_tabs.loot_pick_path(turn_draft()) == "/guilds/g919/loot/sessions/ls1/pick"
@@ -102,7 +104,16 @@ class TestTheClient:
             asop_tabs.loot_pick("tok", FakeAsop(exc), turn_draft(), "it1", "k" * 10)
 
     def test_no_answer_says_so(self):
-        assert tab_loot.pick_result_text(LootPickResult(False, status=0)) == tr("tab_loot.not_sent")
+        text = tab_loot.pick_result_text(LootPickResult(False, status=0))
+        assert text == tr("tab_loot.not_sent")
+
+    def test_a_401_says_the_session_ended(self):
+        text = tab_loot.pick_result_text(LootPickResult(False, message="gone", status=401))
+        assert text.startswith(tr("tabs.state.expired"))
+        assert "refused" not in text
+
+    def test_the_contract_refusal_wording(self):
+        assert FIX["pick_not_your_turn"]["body"]["error"] == "It isn't your turn to pick."
 
 
 class TestTheWorker:
@@ -121,7 +132,7 @@ class TestTheWorker:
         outcome, loaded, result = self.run(asop)
         assert [c[0] for c in asop.calls] == ["POST", "GET"]
         assert outcome == asop_tabs.OK and isinstance(loaded, asop_tabs.LootTab)
-        assert result.ok and result.audit_ref == "7KQ2"
+        assert result.ok and result.audit_ref == REF
 
     def test_a_refusal_still_reads_the_tab(self, qapp):
         asop = FakeAsop("pick_not_your_turn")
@@ -132,6 +143,21 @@ class TestTheWorker:
     def test_signed_out_during_the_pick(self, qapp):
         outcome, loaded, result = self.run(FakeAsop(AsopSignedOut(401, "gone")))
         assert outcome == asop_tabs.SIGNED_OUT_OUTCOME and loaded is None and not result.ok
+
+    def test_the_pick_result_comes_before_the_read(self, qapp):
+        from src.gui.workers import AsopLootWorker
+        asop, order = FakeAsop(), []
+        worker = AsopLootWorker("tok", (turn_draft(), "it1", "k" * 10), request=asop)
+        worker.picked.connect(lambda r: order.append(("picked", len(asop.calls), r.ok)))
+        worker.finished.connect(lambda *a: order.append(("finished", len(asop.calls))))
+        worker.run()
+        assert order == [("picked", 1, True), ("finished", 2)]
+
+    def test_no_answer_still_reads_straight_away(self, qapp):
+        asop = FakeAsop(AsopError(0, "timed out"))
+        outcome, loaded, result = self.run(asop)
+        assert [c[0] for c in asop.calls] == ["POST", "GET"]
+        assert result.status == 0 and outcome == asop_tabs.OK
 
     def test_a_plain_read_sends_nothing(self, qapp):
         asop = FakeAsop()
@@ -232,9 +258,26 @@ class TestScope:
 
 
 class TestResult:
+    def test_picking_stays_until_the_answer(self, page):
+        show(page)
+        click_pick(page).confirm.click()
+        assert page.result_row.primary.text() == tr("tab_loot.sending", item="P4-AR Rifle")
+        assert not page._result_timer.isActive()
+        page.show_pick_result(LootPickResult(True, audit_ref=REF))
+        assert page.result_row.primary.text() == tr("tab_loot.picked", ref=REF)
+        assert page._result_timer.isActive()
+
+    def test_a_real_ref_fits_a_compact_row(self, page):
+        from src.gui.sco_overlay import DRAWER_PANEL_WIDTH
+        page.show_pick_result(LootPickResult(True, audit_ref=REF))
+        label = page.result_row.primary
+        assert REF in label.text() and len(REF) == 25
+        width = label.fontMetrics().horizontalAdvance(label.text())
+        assert width < DRAWER_PANEL_WIDTH - 60   # room for the glyph and margins
+
     def test_success_shows_the_audit_ref(self, page):
-        page.show_pick_result(LootPickResult(True, audit_ref="7KQ2"))
-        assert page.result_row.primary.text() == tr("tab_loot.picked", ref="7KQ2")
+        page.show_pick_result(LootPickResult(True, audit_ref=REF))
+        assert page.result_row.primary.text() == tr("tab_loot.picked", ref=REF)
         assert page.result_row.glyph.text() == tab_loot.GLYPH["ok"]
 
     def test_a_refusal_shows_its_words_with_a_glyph(self, page):
@@ -308,7 +351,7 @@ class TestFeed:
         assert (m1, path, body) == ("POST", pick_path, {"itemId": "it1"})
         assert KEY_RE.fullmatch(headers["Idempotency-Key"])
         assert (m2, path2) == ("GET", "/loot")
-        assert page.result_row.primary.text() == tr("tab_loot.picked", ref="7KQ2")
+        assert page.result_row.primary.text() == tr("tab_loot.picked", ref=REF)
 
     def test_a_refusal_is_shown_then_the_tab_is_read_again(self, qapp, sync_worker):
         feed, page, asop, _ = feed_for(qapp, pick="pick_not_your_turn")
@@ -349,6 +392,38 @@ class TestFeed:
         page.confirm_row.confirm.click()
         assert window.signed_out == 1 and feed.fetch.expired
 
+    def test_a_401_during_a_pick_shows_the_expired_words(self, qapp, sync_worker):
+        feed, page, asop, window = feed_for(qapp)
+        asop.pick = AsopSignedOut(401, "gone")
+        feed.refresh()
+        page.panels["turn"].rows[1].activated.emit()
+        page.confirm_row.confirm.click()
+        assert page.result_row.primary.text().startswith(tr("tabs.state.expired"))
+        assert [c[0] for c in asop.calls].count("GET") == 1  # no read after the 401
+
+    def test_the_usage_log_counts_picks_by_kind(self, qapp, sync_worker):
+        feed, page, asop, window = feed_for(qapp)
+        written = []
+        window._sco_overlay = type("O", (), {"usage": type("U", (), {
+            "write": lambda self, a, r: written.append((a, r))})(), "drawer": None})()
+        feed.refresh()
+        for pick in ("pick_ok", "pick_not_your_turn", AsopError(0, "timed out")):
+            asop.pick = pick
+            feed.unsure = None
+            feed.refresh(fetch=True)
+            page.panels["turn"].rows[1].activated.emit()
+            page.confirm_row.confirm.click()
+        assert written == [("loot_pick", "ok"), ("loot_pick", "not_your_turn"),
+                           ("loot_pick", "no_answer")]
+
+    def test_no_usage_log_when_it_is_off(self, qapp, sync_worker):
+        feed, page, asop, window = feed_for(qapp)
+        window._sco_overlay = type("O", (), {"usage": None, "drawer": None})()
+        feed.refresh()
+        page.panels["turn"].rows[1].activated.emit()
+        page.confirm_row.confirm.click()   # nothing to write to, nothing breaks
+        assert page.result_row.primary.text() == tr("tab_loot.picked", ref=REF)
+
     def test_polls_only_while_shown(self, qapp, sync_worker):
         feed, page, _, _ = feed_for(qapp)
         feed.refresh()
@@ -363,16 +438,22 @@ class TestFeed:
     def test_not_enabled_hides_the_section_until_asop_says_otherwise(self, qapp, sync_worker):
         feed, page, asop, window = feed_for(qapp)
 
-        class Drawer:
+        class Drawer:   # BlueprintDrawer's switch for tabs ASOP turned off
             sections = ["home", "events", "loot", "blueprints"]
+            off: set = set()
 
-            def shown_sections(self):
-                return list(self.sections)
+            def tab_server_off(self, tab):
+                return tab in self.off
 
-            def set_sections(self, shown):
-                self.sections = list(shown)
+            def set_tab_server_off(self, tab, off):
+                self.off = (self.off | {tab}) if off else (self.off - {tab})
+                self.sections = [s for s in ["home", "events", "loot", "blueprints"]
+                                 if s not in self.off]
 
-        window._sco_overlay = type("O", (), {"drawer": Drawer()})()
+            def set_sections(self, shown):   # never called by the feed
+                raise AssertionError("the feed hides the tab only through set_tab_server_off")
+
+        window._sco_overlay = type("O", (), {"drawer": Drawer(), "usage": None})()
         off = FIX["not_enabled"]["body"]
 
         def not_enabled(*a, **k):
@@ -385,6 +466,58 @@ class TestFeed:
         feed._request = asop
         feed._read()
         assert "loot" in window._sco_overlay.drawer.sections
+
+
+class TestNoAnswer:
+    """A pick ASOP did not answer may have landed (spec §3, W2)."""
+
+    def unanswered(self, qapp, offline_read=True):
+        feed, page, asop, window = feed_for(qapp, pick=AsopError(0, "timed out"))
+        real = asop
+
+        def request(method, path, **kw):
+            if method == "GET" and offline_read:
+                real.calls.append((method, path, None, {}))
+                raise AsopError(0, "offline")
+            return real(method, path, **kw)
+
+        feed.refresh()
+        feed._request = request
+        asop.calls.clear()
+        page.panels["turn"].rows[1].activated.emit()
+        page.confirm_row.confirm.click()
+        return feed, page, asop
+
+    def pick_rows(self, page):
+        return [r for r in page.panels["turn"].rows
+                if any(b.text() == tab_loot.badge("pick") for b in r.badges)]
+
+    def test_says_so_reads_at_once_and_holds_picks(self, qapp, sync_worker):
+        feed, page, asop = self.unanswered(qapp)
+        assert [c[0] for c in asop.calls] == ["POST", "GET"]
+        assert page.result_row.primary.text() == tr("tab_loot.not_sent")
+        assert feed.busy() and self.pick_rows(page) == []
+        first = page.panels["turn"].rows[0]
+        assert first.primary.text() == tr("tab_loot.again", item="P4-AR Rifle")
+
+    def test_try_again_reuses_the_key(self, qapp, sync_worker):
+        feed, page, asop = self.unanswered(qapp)
+        key = asop.calls[0][3]["Idempotency-Key"]
+        asop.calls.clear()
+        page.panels["turn"].rows[0].activated.emit()
+        question = tr("tab_loot.confirm_again", item="P4-AR Rifle")
+        assert page.confirm_row.question.primary.text() == question
+        page.confirm_row.confirm.click()
+        method, path, body, headers = asop.calls[0]
+        assert (method, body) == ("POST", {"itemId": "it1"})
+        assert headers["Idempotency-Key"] == key
+
+    def test_a_successful_read_brings_picks_back(self, qapp, sync_worker):
+        feed, page, asop = self.unanswered(qapp, offline_read=False)
+        # The follow-up read worked: the tab is what ASOP says now.
+        assert feed.unsure is None and not feed.busy()
+        assert self.pick_rows(page)
+        assert page.result_row.primary.text() == tr("tab_loot.not_sent")
 
 
 # ── No write from a hotkey ───────────────────────────────────────────────────

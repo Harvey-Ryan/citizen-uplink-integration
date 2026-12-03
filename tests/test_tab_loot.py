@@ -228,6 +228,15 @@ class TestStates:
         s = state("turn", access=member, fetch=loaded("member_nothing_open"))
         assert s.kind == h.LOCKED and s.locked[0].guild_id == "g919"
 
+    def test_locked_for_an_outsider(self):
+        """T1: none of the player's servers use ASOP."""
+        s = state("turn", access=h.Access(()), fetch=loaded("member_nothing_open"))
+        assert s.kind == h.LOCKED and s.outsider
+
+    def test_module_off_everywhere_is_empty_with_the_hidden_note(self):
+        s = state("turn", access=LOOT_OFF, fetch=nothing())
+        assert s.kind == h.EMPTY and s.hidden == 1
+
     def test_signed_out(self):
         assert state("turn", account=None).kind == h.SIGNED_OUT
 
@@ -249,8 +258,22 @@ def page(qapp):
     p.deleteLater()
 
 
-def view(fetch=None, account=ACCOUNT, can_pick=True, busy=False):
-    return LootView(account, ACCESS, fetch or loaded("my_turn"), NOW, can_pick, busy)
+def view(fetch=None, account=ACCOUNT, can_pick=True, busy=False, access=ACCESS):
+    return LootView(account, access, fetch or loaded("my_turn"), NOW, can_pick, busy)
+
+
+# Loot switched off in the only server (module off everywhere).
+LOOT_OFF = h.Access((h.ServerAccess("g919", "Fleet 919", "F919", h.T3_VIEWER, True, False),),
+                    tuple(SCOPES))
+
+
+def nothing() -> TabFetch:
+    """What ASOP answers a player whose servers all have Loot off: nothing."""
+    raw = dict(data("member_nothing_open"), serversUnavailable=False)
+    return TabFetch(data=asop_tabs.parse_loot_tab(raw), loaded_at=NOW)
+
+
+MEMBER = h.Access((h.ServerAccess("g919", "Fleet 919", "F919", h.T2_MEMBER, True, True),))
 
 
 def all_badges(page):
@@ -282,7 +305,7 @@ class TestPage:
         urls = []
         page.open_url.connect(urls.append)
         turn.footer_action.emit()
-        assert urls == [tab_loot.server_url("g919")]
+        assert urls == [tab_loot.dashboard_url() + "/servers/g919/events/ev1/loot"]
 
     def test_the_last_op_is_named(self, page):
         page.set_view(view())
@@ -323,6 +346,45 @@ class TestPage:
                 assert turn.state.kind == kind and not turn.state.isHidden(), kind
         page.set_view(view(loaded("member_nothing_open")))
         assert page.panels["turn"].state.title.text() == tr("tab_loot.empty.turn")
+
+    def test_locked_draws_with_its_server(self, page):
+        page.set_view(view(loaded("member_nothing_open"), access=MEMBER))
+        msg = page.panels["turn"].state
+        assert msg.kind == h.LOCKED and not msg.isHidden()
+        assert msg.title.text() == tr("tabs.state.locked", server="Fleet 919",
+                                      role=tr("tabs.role.viewer"))
+
+    def test_an_outsider_draws_locked(self, page):
+        page.set_view(view(loaded("member_nothing_open"), access=h.Access(())))
+        msg = page.panels["turn"].state
+        assert msg.kind == h.LOCKED and msg.title.text() == tr("tabs.state.outsider")
+
+    def test_module_off_everywhere_draws_empty_with_the_hidden_note(self, page):
+        page.set_view(view(nothing(), access=LOOT_OFF))
+        msg = page.panels["turn"].state
+        assert msg.kind == h.EMPTY and msg.title.text() == tr("tab_loot.empty.turn")
+        assert msg.body.text() == tr("tabs.note.hidden", n=1)
+
+    def test_more_counts_what_asop_left_out(self, page):
+        """``itemsLeftCount`` beyond ``itemsLeft`` and the last op's ``more``
+        join the page's own overflow."""
+        raw = json.loads(json.dumps(data("my_turn")))
+        raw["drafts"][0]["itemsLeftCount"] = len(raw["drafts"][0]["itemsLeft"]) + 4
+        raw["lastOp"]["more"] = 6
+        tab = asop_tabs.parse_loot_tab(raw)
+        page.set_view(view(TabFetch(data=tab, loaded_at=NOW)))
+        assert page.panels["turn"].footer.text() == tr("tabs.more", n=3 + 4)
+        own = max(0, len(tab.last_op.rows) - 3)
+        assert page.panels["last_op"].footer.text() == tr("tabs.more", n=own + 6)
+
+    def test_more_opens_the_loot_page_built_from_ids(self, page):
+        raw = json.loads(json.dumps(data("my_turn")))
+        raw["lastOp"].update(more=2, eventId=None, sessionId="ls 9/x", guildId="g/9")
+        page.set_view(view(TabFetch(data=asop_tabs.parse_loot_tab(raw), loaded_at=NOW)))
+        urls = []
+        page.open_url.connect(urls.append)
+        page.panels["last_op"].footer_action.emit()
+        assert urls == [tab_loot.dashboard_url() + "/servers/g%2F9/loot/sessions/ls%209%2Fx"]
 
     def test_needs_scope_names_loot(self, page):
         page.set_view(view(TabFetch(missing_scope=True)))

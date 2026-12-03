@@ -765,7 +765,9 @@ def test_a_tab_asop_switched_off_stays_hidden(qapp):
     overlay.set_options({"drawer_minerals": False})
     assert "events" not in drawer._handle.sections
     drawer.set_tab_server_off("events", False)
-    assert drawer._handle.sections == ["home", "events", "blueprints", "crafting"]
+    # Back in its place, whichever other tabs are built.
+    assert drawer._handle.sections[:2] == ["home", "events"]
+    assert drawer._handle.sections[-2:] == ["blueprints", "crafting"]
 
 
 def test_no_sections_hides_the_drawer(qapp):

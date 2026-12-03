@@ -538,6 +538,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         is_running=lambda: False)
     MainWindow._apply_sco_options(SimpleNamespace(_sco_overlay=overlay,
                                                   _sync_tab_usage=lambda: None,
+                                                  _refresh_loot_tab=lambda: None,
                                                   _sync_asop_signatures=lambda: None,
                                                   _schedule_asop_sync=lambda: None,
                                                   _sync_asop_alerts=lambda: None,
