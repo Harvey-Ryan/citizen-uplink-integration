@@ -66,6 +66,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
+from src.gui.home_view import HomeView
 from src.gui.sco_events_page import EventsPage
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
@@ -888,8 +889,28 @@ def _events_icon() -> QPainterPath:
     return path
 
 
+def _home_icon() -> QPainterPath:
+    """A house: roof, walls and a door."""
+    path = QPainterPath()
+    _polyline(path, (3, 11), (12, 3), (21, 11))
+    _polyline(path, (6, 9), (6, 21), (18, 21), (18, 9))
+    _polyline(path, (10, 21), (10, 15), (14, 15), (14, 21))
+    return path
+
+
 # Drawer sections in handle order, each with its icon on a 24-unit grid.
+#
+# Sections are data (docs/ui-redesign/03-spec.md §9). To add one (Loot,
+# Marketplace, Jobs next):
+#   1. an icon function above and its entry here, in handle order;
+#   2. its page in BlueprintDrawer's ``pages`` dict, built from the
+#      src/gui/ui components with ``in_overlay=True`` (never takes focus);
+#   3. its switch ``SCO_DRAWER_SECTION_PREFIX + name`` in
+#      AppSettings.SCO_OPTION_SETTING (the Overlay tab shows it by itself);
+#   4. the texts ``sco.section_<name>``, ``overlay.drawer_<name>`` and
+#      ``overlay.drawer_<name>_hint`` in languages/english/ui.json.
 SECTION_ICONS = {
+    "home": _home_icon,
     "blueprints": _blueprints_icon,
     "minerals": _minerals_icon,
     "crafting": _crafting_icon,
@@ -1176,11 +1197,15 @@ class BlueprintDrawer(QWidget):
 
         # Events: the next op, the list and signing up (ASOP, sco_events_page.py).
         self.events_page = EventsPage()
+        # Home: next op, loot rolls and who is in game, compact (home_view.py).
+        # MainWindow registers it with _register_home_view, which feeds it.
+        self.home_page = HomeView(density="compact", in_overlay=True)
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
-        self._section_pages = dict(zip(
-            SECTION_ICONS, (bp_page, mineral_page, crafting_page, self.events_page)))
+        pages = {"home": self.home_page, "blueprints": bp_page, "minerals": mineral_page,
+                 "crafting": crafting_page, "events": self.events_page}
+        self._section_pages = {name: pages[name] for name in SECTION_ICONS}
         for page in self._section_pages.values():
             self._sections.addWidget(page)
         self._current: Optional[str] = None
@@ -1227,6 +1252,7 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
         self.events_page.retranslate_ui()
+        self.home_page.retranslate_ui()
         self._render()
         self._render_minerals()
         self._render_crafting()
@@ -1236,6 +1262,12 @@ class BlueprintDrawer(QWidget):
         self._handle.colors = colors
         self._handle.update()
         self._summary.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
+        # Home is built from the design system (spec §9): its own sheet, the
+        # overlay variant (surface at OVERLAY_ALPHA), in the app's palette.
+        from src.gui.ui import qss
+        from src.gui.ui import tokens as ui_tokens
+        self.home_page.setStyleSheet(qss.stylesheet(
+            ui_tokens.palette_for_theme(AppSettings.get_theme()), overlay=True))
         self._panel.setStyleSheet(f"""
             QFrame#scoDrawerPanel {{
                 background: {_rgba(colors.background)};

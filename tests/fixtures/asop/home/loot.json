@@ -1,0 +1,109 @@
+{
+  "_note": "GET /api/desktop/loot/recent data, a superset: rolls of both servers, delivered sent for all.",
+  "serverNow": "2026-12-03T20:00:00.000Z",
+  "hiddenGuilds": 0,
+  "serversUnavailable": false,
+  "rolls": [
+    {
+      "id": "r1",
+      "guildId": "111",
+      "guildTag": "F919",
+      "sessionId": "s2",
+      "eventName": "Mining op",
+      "itemName": "Quantanium",
+      "quantity": 1,
+      "method": "roll",
+      "winner": {
+        "discordId": "200",
+        "username": "Ava"
+      },
+      "rollValue": 87,
+      "dkpSpent": null,
+      "assignedAt": "2026-12-03T19:30:00.000Z",
+      "delivered": false,
+      "mine": false
+    },
+    {
+      "id": "r2",
+      "guildId": "111",
+      "guildTag": "F919",
+      "sessionId": "s2",
+      "eventName": "Mining op",
+      "itemName": "Laranite",
+      "quantity": 1,
+      "method": "roll",
+      "winner": {
+        "discordId": "100",
+        "username": "Rook"
+      },
+      "rollValue": 92,
+      "dkpSpent": null,
+      "assignedAt": "2026-12-03T19:20:00.000Z",
+      "delivered": true,
+      "mine": true
+    },
+    {
+      "id": "r3",
+      "guildId": "111",
+      "guildTag": "F919",
+      "sessionId": "s1",
+      "eventName": "Mining op",
+      "itemName": "Agricium",
+      "quantity": 1,
+      "method": "roll",
+      "winner": {
+        "discordId": "200",
+        "username": "Ava"
+      },
+      "rollValue": 40,
+      "dkpSpent": null,
+      "assignedAt": "2026-12-01T18:00:00.000Z",
+      "delivered": true,
+      "mine": false
+    },
+    {
+      "id": "r4",
+      "guildId": "222",
+      "guildTag": "NOWL",
+      "sessionId": "s3",
+      "eventName": "Mining op",
+      "itemName": "Gold",
+      "quantity": 1,
+      "method": "roll",
+      "winner": {
+        "discordId": "200",
+        "username": "Ava"
+      },
+      "rollValue": 12,
+      "dkpSpent": null,
+      "assignedAt": "2026-12-03T19:40:00.000Z",
+      "delivered": false,
+      "mine": false
+    },
+    {
+      "id": "r5",
+      "guildId": "111",
+      "guildTag": "F919",
+      "sessionId": "s0",
+      "eventName": "Mining op",
+      "itemName": "Old thing",
+      "quantity": 1,
+      "method": "roll",
+      "winner": {
+        "discordId": "200",
+        "username": "Ava"
+      },
+      "rollValue": 1,
+      "dkpSpent": null,
+      "assignedAt": "2026-11-20T18:00:00.000Z",
+      "delivered": true,
+      "mine": false
+    },
+    {
+      "id": "bad",
+      "guildId": "111",
+      "itemName": "No winner",
+      "assignedAt": "2026-12-03T19:00:00.000Z"
+    }
+  ]
+}

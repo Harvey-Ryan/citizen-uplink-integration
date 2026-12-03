@@ -175,6 +175,10 @@ def test_a_tab_opens_its_own_section(qapp):
     assert not drawer._panel.isVisibleTo(drawer) and drawer._handle.current is None
 
 
+# The tabs by position: the bar's geometry is about places, not sections.
+TAB = list(SECTION_ICONS)
+
+
 def _tab_centre(bar, index):
     from PyQt6.QtCore import QPointF
 
@@ -193,9 +197,9 @@ def test_tabs_overlap_and_the_open_one_is_in_front(qapp):
     # Along the edge, where Blueprints' and Minerals' tall sides overlap, the
     # later tab is in front until Blueprints opens.
     overlap = QPointF(DRAWER_HANDLE_WIDTH - 1, DRAWER_HANDLE_HEIGHT - DRAWER_HANDLE_OVERLAP / 2)
-    assert bar.tab_at(overlap) == "minerals"
-    bar.set_current("blueprints")
-    assert bar.tab_at(overlap) == "blueprints"
+    assert bar.tab_at(overlap) == TAB[1]
+    bar.set_current(TAB[0])
+    assert bar.tab_at(overlap) == TAB[0]
     # The slanted gap beside the overlap belongs to no tab.
     assert bar.tab_at(QPointF(1, DRAWER_HANDLE_HEIGHT - DRAWER_HANDLE_OVERLAP / 2)) is None
 
@@ -210,7 +214,7 @@ def test_a_click_on_a_tab_opens_its_section(qapp):
     press = QMouseEvent(QEvent.Type.MouseButtonPress, centre, centre, Qt.MouseButton.LeftButton,
                         Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     bar.mousePressEvent(press)
-    assert drawer._handle.current == "crafting" and drawer._panel.isVisibleTo(drawer)
+    assert drawer._handle.current == TAB[2] and drawer._panel.isVisibleTo(drawer)
 
 
 @pytest.mark.parametrize("edge", ["left", "right", "top", "bottom"])
@@ -228,7 +232,7 @@ def test_tabs_run_along_each_edge(qapp, edge):
     mid, near = DRAWER_HANDLE_WIDTH / 2, DRAWER_HANDLE_HEIGHT / 2
     far = length - DRAWER_HANDLE_HEIGHT / 2
     at = (lambda along: QPointF(mid, along)) if sideways else (lambda along: QPointF(along, mid))
-    assert bar.tab_at(at(near)) == "blueprints" and bar.tab_at(at(far)) == "events"
+    assert bar.tab_at(at(near)) == TAB[0] and bar.tab_at(at(far)) == TAB[-1]
 
 
 def test_tab_bar_paints(qapp):
@@ -292,20 +296,21 @@ def test_the_outline_pixel_in_the_corner_opens_the_first_tab(qapp):
     corner = (bar.width() - 1, 0)
     assert corner in painted
     assert not bar._tab_shape(0).contains(QPointF(*corner))
-    assert bar.tab_at(QPointF(*corner)) == "blueprints"
+    assert bar.tab_at(QPointF(*corner)) == TAB[0]
 
 
 @pytest.mark.parametrize("current, point, section", [
     # Closed at 125%: device pixel (10, 55), painted by Blueprints' outline
     # alone, 0.77 px from it and 1.72 px from Minerals, which is in front.
-    (None, (8.0, 44.0), "blueprints"),
+    # (By position since Home became the first tab: TAB[0] was Blueprints.)
+    (None, (8.0, 44.0), TAB[0]),
     # Closed at 200%: the last column beside Blueprints' lower corner.
-    (None, (21.5, 39.5), "blueprints"),
-    (None, (21.5, 41.0), "blueprints"),
+    (None, (21.5, 39.5), TAB[0]),
+    (None, (21.5, 41.0), TAB[0]),
     # Minerals open at 100%: (8, 86) is painted by Crafting's outline alone.
     # The open tab, tested first, used to take it and close the drawer.
-    ("minerals", (8.0, 86.0), "crafting"),
-    ("minerals", (21.6, 39.2), "blueprints"),
+    (TAB[1], (8.0, 86.0), TAB[2]),
+    (TAB[1], (21.6, 39.2), TAB[0]),
 ])
 def test_an_outline_pixel_opens_the_nearest_tab(qapp, current, point, section):
     """A press on no tab but on an outline opens the tab whose outline is
@@ -372,12 +377,12 @@ def test_a_click_on_the_open_drawers_bar_edge_switches_section(docked_drawer, sl
     from PyQt6.QtCore import QPointF
 
     drawer = docked_drawer
-    drawer.open_section("blueprints")
+    drawer.open_section(TAB[0])
     bar = drawer._handle.geometry()
     assert bar.top() > 0                                       # the bar is set in the drawer
-    assert drawer._handle.tab_at(QPointF(21.5, 65.0)) == "minerals"
+    assert drawer._handle.tab_at(QPointF(21.5, 65.0)) == TAB[1]
     _click_through_qt(drawer, bar.left() + 21.5, bar.top() + 65.0)
-    assert drawer.is_open() and drawer._current == "minerals"
+    assert drawer.is_open() and drawer._current == TAB[1]
     assert not slot_errors
 
 
@@ -743,7 +748,7 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "events"]
+    assert overlay.drawer._handle.sections == ["home", "blueprints", "crafting", "events"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()
@@ -753,8 +758,7 @@ def test_no_sections_hides_the_drawer(qapp):
     overlay = ScoOverlay()
     overlay.start()
     try:
-        overlay.set_options({"drawer_blueprints": False, "drawer_minerals": False,
-                             "drawer_crafting": False, "drawer_events": False})
+        overlay.set_options({f"drawer_{name}": False for name in SECTION_ICONS})
         assert not overlay.drawer.has_sections() and not overlay.drawer.isVisible()
     finally:
         overlay.stop()
@@ -2091,7 +2095,7 @@ def test_the_hotkey_opens_the_drawer_on_its_last_section_and_hands_focus_back(qa
     monkeypatch.setattr(drawer, "isActiveWindow", lambda: True)
     try:
         overlay._hotkey.activated.emit()                        # as Windows delivers it
-        assert drawer.is_open() and drawer._current == "blueprints" and activated == [True]
+        assert drawer.is_open() and drawer._current == TAB[0] and activated == [True]
         overlay._hotkey.activated.emit()
         assert not drawer.is_open() and handed == [4242]
         drawer.open_section("crafting")                         # no hotkey, no activating click

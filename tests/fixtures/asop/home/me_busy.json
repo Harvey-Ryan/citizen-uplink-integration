@@ -1,0 +1,19 @@
+{
+  "_note": "GET /api/desktop/me data when Discord would not list the player's servers (spec \u00a76, ASOP v1.69.0 serversUnavailable): no access, not an outsider.",
+  "serverNow": "2026-12-03T20:00:00.000Z",
+  "discordId": "100",
+  "username": "Rook",
+  "deviceId": "dev1",
+  "scopes": [
+    "blueprints:read",
+    "blueprints:write",
+    "alerts:read",
+    "events:read",
+    "events:write",
+    "loot:read",
+    "presence:read",
+    "presence:write"
+  ],
+  "access": [],
+  "serversUnavailable": true
+}

@@ -72,6 +72,7 @@ def window(qapp, tmp_path_factory):
     with pytest.MonkeyPatch.context() as patch:
         win = build_main_window(tmp, patch, AppSettings.UI_MODE_SIMPLE)
         win.show()
+        win._show_page("tools")  # the shell opens on Login; these labels live on Tools
         win.resize(1200, 1000)
         for _ in range(8):
             qapp.processEvents()

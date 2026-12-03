@@ -3769,6 +3769,10 @@
     "signatures_builtin": {
       "ht": "",
       "at": "Tarama imzaları: ASOP'un listesine ulaşılamıyor, yerleşik liste kullanılıyor."
+    },
+    "section_home": {
+      "ht": "",
+      "at": "Ana sayfa"
     }
   },
   "overlay": {
@@ -4099,6 +4103,14 @@
     "asop_alerts_hint": {
       "ht": "",
       "at": "Overlay çalışırken, kaydolduğun bir etkinlik başlamak üzereyken, biri takas istediğinde ya da bir ganimet oturumu açıldığında bir bant seni uyarır. Dakikada bir kontrol edilir."
+    },
+    "drawer_home": {
+      "ht": "",
+      "at": "Ana sayfa"
+    },
+    "drawer_home_hint": {
+      "ht": "",
+      "at": "Sıradaki operasyonun, son ganimet zarları ve oyunda kimlerin olduğu. ASOP girişi gerekir."
     }
   },
   "shader_cache": {
@@ -4203,6 +4215,498 @@
     "blueprints_sent": {
       "ht": "",
       "at": "{count} plan değişikliği ASOP'a gönderildi."
+    }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "",
+      "at": "Yükleniyor"
+    },
+    "updated_now": {
+      "ht": "",
+      "at": "Az önce güncellendi"
+    },
+    "updated_min": {
+      "ht": "",
+      "at": "{n} dk önce güncellendi"
+    },
+    "updated_hour": {
+      "ht": "",
+      "at": "{n} sa önce güncellendi"
+    },
+    "stale_now": {
+      "ht": "",
+      "at": "Eski: az önce güncellendi"
+    },
+    "stale_min": {
+      "ht": "",
+      "at": "Eski: {n} dk önce güncellendi"
+    },
+    "stale_hour": {
+      "ht": "",
+      "at": "Eski: {n} sa önce güncellendi"
+    },
+    "offline_showing": {
+      "ht": "",
+      "at": "Çevrimdışı: {time} verisi gösteriliyor"
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "",
+      "at": "Ana gezinme"
+    },
+    "home": {
+      "ht": "",
+      "at": "Ana sayfa"
+    },
+    "tools": {
+      "ht": "",
+      "at": "Araçlar"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Overlay"
+    },
+    "account": {
+      "ht": "",
+      "at": "Hesap"
+    },
+    "help": {
+      "ht": "",
+      "at": "Yardım"
+    },
+    "overlay_running": {
+      "ht": "",
+      "at": "Overlay çalışıyor"
+    }
+  },
+  "login": {
+    "title": {
+      "ht": "",
+      "at": "ASOP'ta oturum aç"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Sıradaki operasyonunu, ganimet zarlarını ve oyunda kimlerin olduğunu burada ve overlay'de gör."
+    },
+    "sign_in": {
+      "ht": "",
+      "at": "ASOP ile oturum aç"
+    },
+    "offline": {
+      "ht": "",
+      "at": "Çevrimdışı araçları kullan"
+    },
+    "not_now": {
+      "ht": "",
+      "at": "Şimdi değil"
+    },
+    "code_caption": {
+      "ht": "",
+      "at": "Kodun"
+    },
+    "waiting": {
+      "ht": "",
+      "at": "Tarayıcında onaylamanı bekliyor"
+    },
+    "waiting_hint": {
+      "ht": "",
+      "at": "ASOP'un bu kodu gösterdiğini kontrol et, sonra onayla. Kod 10 dakika geçerlidir."
+    },
+    "getting_code": {
+      "ht": "",
+      "at": "ASOP'tan kod alınıyor..."
+    },
+    "open_again": {
+      "ht": "",
+      "at": "ASOP'u yeniden aç"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "İptal"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Oturum açma reddedildi"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "ASOP'un web sitesinde reddedildi. Yeniden denemek için oturum aç."
+    },
+    "code_expired_title": {
+      "ht": "",
+      "at": "Kodun süresi doldu"
+    },
+    "code_expired_body": {
+      "ht": "",
+      "at": "Kodlar 10 dakika geçerlidir. Yeni bir kod almak için oturum aç."
+    },
+    "unreachable_title": {
+      "ht": "",
+      "at": "ASOP'a ulaşılamıyor"
+    },
+    "unreachable_body": {
+      "ht": "",
+      "at": "Bağlantını kontrol et ve yeniden dene."
+    },
+    "expired_title": {
+      "ht": "",
+      "at": "Oturumun sona erdi. Yeniden oturum aç."
+    },
+    "needs_scope_title": {
+      "ht": "",
+      "at": "Yeni Ana sayfa panellerine izin vermek için yeniden oturum aç"
+    },
+    "needs_scope_body": {
+      "ht": "",
+      "at": "Oturumun hâlâ çalışıyor. Yeniden oturum açarsan Ana sayfa ganimet zarlarını ve oyunda kimlerin olduğunu gösterebilir."
+    }
+  },
+  "home": {
+    "events": {
+      "title": {
+        "ht": "",
+        "at": "Etkinlikler"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Önümüzdeki 7 günde operasyon yok"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Etkinlikleri görmek için yeniden oturum aç"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} etkinlikleri yalnızca {role} sahiplerine gösterir"
+      },
+      "mine_yes": {
+        "ht": "",
+        "at": "Katılıyorum"
+      },
+      "mine_maybe": {
+        "ht": "",
+        "at": "Belki"
+      },
+      "mine_waitlist": {
+        "ht": "",
+        "at": "Bekleme listesi"
+      }
+    },
+    "loot": {
+      "title": {
+        "ht": "",
+        "at": "Ganimet zarları"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Bu hafta ganimet zarı atılmadı"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Ganimet zarlarını görmek için yeniden oturum aç"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} ganimeti yalnızca {role} sahiplerine gösterir"
+      },
+      "quantity": {
+        "ht": "",
+        "at": "{item} ×{n}"
+      },
+      "roll": {
+        "ht": "",
+        "at": "Zar {value}"
+      }
+    },
+    "players": {
+      "title": {
+        "ht": "",
+        "at": "Şu an oyunda"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Oyunda kimse yok"
+      },
+      "empty_share_body": {
+        "ht": "",
+        "at": "Org'unun seni burada görmesi için \"Beni oyunda göster\"i aç."
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Oyunda kimlerin olduğunu görmek için yeniden oturum aç"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} oyunda kimlerin olduğunu yalnızca {role} sahiplerine gösterir"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "izleyici rolü"
+      }
+    },
+    "tier": {
+      "member": {
+        "ht": "",
+        "at": "Üye"
+      },
+      "viewer": {
+        "ht": "",
+        "at": "İzleyici"
+      },
+      "creator": {
+        "ht": "",
+        "at": "Organizatör"
+      },
+      "manager": {
+        "ht": "",
+        "at": "Subay"
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "Org'unu görmek için oturum aç"
+      },
+      "signed_out_body": {
+        "ht": "",
+        "at": "Etkinliklerin, ganimet zarların ve oyunda kimlerin olduğu burada görünür."
+      },
+      "expired": {
+        "ht": "",
+        "at": "Oturumun sona erdi"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "Org'unu görmek için yeniden oturum aç."
+      },
+      "outsider": {
+        "ht": "",
+        "at": "Discord sunucularının hiçbiri henüz ASOP kullanmıyor."
+      },
+      "outsider_body": {
+        "ht": "",
+        "at": "Org'undan ASOP'u Discord sunucusuna eklemesini iste."
+      },
+      "locked_body": {
+        "ht": "",
+        "at": "Rolü oradaki bir subaydan iste."
+      },
+      "locked_more_one": {
+        "ht": "",
+        "at": "{n} sunucu daha da rol gerektiriyor."
+      },
+      "locked_more_many": {
+        "ht": "",
+        "at": "{n} sunucu daha da rol gerektiriyor."
+      },
+      "error": {
+        "ht": "",
+        "at": "ASOP'a ulaşılamıyor"
+      },
+      "error_body": {
+        "ht": "",
+        "at": "Bağlantını kontrol et."
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord meşgul"
+      },
+      "discord_busy_body": {
+        "ht": "",
+        "at": "ASOP sunucularını Discord'dan alamadı. Birazdan yeniden dene."
+      }
+    },
+    "note": {
+      "locked_one": {
+        "ht": "",
+        "at": "{n} sunucu gizli: rol gerekiyor"
+      },
+      "locked_many": {
+        "ht": "",
+        "at": "{n} sunucu gizli: rol gerekiyor"
+      },
+      "hidden_one": {
+        "ht": "",
+        "at": "{n} sunucu gizli"
+      },
+      "hidden_many": {
+        "ht": "",
+        "at": "{n} sunucu gizli"
+      },
+      "more": {
+        "ht": "",
+        "at": "+{n} daha"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord meşgul: bazı sunucular eksik olabilir"
+      }
+    },
+    "fresh": {
+      "updated": {
+        "ht": "",
+        "at": "Güncellendi: {ago}"
+      },
+      "stale": {
+        "ht": "",
+        "at": "Eski: güncellendi {ago}"
+      },
+      "offline": {
+        "ht": "",
+        "at": "Çevrimdışı: {time} verisi gösteriliyor"
+      }
+    },
+    "time": {
+      "now": {
+        "ht": "",
+        "at": "şimdi"
+      },
+      "in_min": {
+        "ht": "",
+        "at": "{n} dk sonra"
+      },
+      "in_h": {
+        "ht": "",
+        "at": "{h} sa {m} sonra"
+      },
+      "in_d": {
+        "ht": "",
+        "at": "{n} gün sonra"
+      },
+      "just_now": {
+        "ht": "",
+        "at": "az önce"
+      },
+      "min_ago": {
+        "ht": "",
+        "at": "{n} dk önce"
+      },
+      "h_ago": {
+        "ht": "",
+        "at": "{n} sa önce"
+      },
+      "d_ago": {
+        "ht": "",
+        "at": "{n} gün önce"
+      },
+      "for_min": {
+        "ht": "",
+        "at": "{n} dk'dır"
+      },
+      "for_h": {
+        "ht": "",
+        "at": "{h} sa {m}'dır"
+      }
+    },
+    "badge": {
+      "live": {
+        "ht": "",
+        "at": "Canlı"
+      },
+      "you": {
+        "ht": "",
+        "at": "Sen"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "Teslim edilmedi"
+      },
+      "your_op": {
+        "ht": "",
+        "at": "Senin operasyonun"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "Oturum aç"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "Yeniden oturum aç"
+      },
+      "retry": {
+        "ht": "",
+        "at": "Yeniden dene"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "Yenile"
+      },
+      "open_loot": {
+        "ht": "",
+        "at": "Ganimeti ASOP'ta aç"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "ASOP'u aç"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "Sunucuyu ASOP'ta aç"
+      },
+      "share": {
+        "ht": "",
+        "at": "Beni oyunda göster"
+      }
+    },
+    "account": {
+      "title": {
+        "ht": "",
+        "at": "Hesap"
+      },
+      "signed_in_as": {
+        "ht": "",
+        "at": "ASOP'ta {name} olarak oturum açıldı"
+      },
+      "signed_out": {
+        "ht": "",
+        "at": "ASOP'ta oturum açık değil."
+      },
+      "servers": {
+        "ht": "",
+        "at": "ASOP sunucuların"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord meşgul, bu yüzden sunucuların şu an gösterilemiyor. Birazdan yeniden dene."
+      },
+      "share": {
+        "ht": "",
+        "at": "Beni oyunda göster"
+      },
+      "share_hint": {
+        "ht": "",
+        "at": "Star Citizen çalışırken org'un seni Şu an oyunda altında görür. Varsayılan olarak kapalı."
+      },
+      "share_needs_scope": {
+        "ht": "",
+        "at": "Oyunda olduğunu paylaşmak için yeniden oturum aç."
+      },
+      "sign_out": {
+        "ht": "",
+        "at": "Oturumu kapat"
+      },
+      "events_on": {
+        "ht": "",
+        "at": "Etkinlikler açık"
+      },
+      "events_off": {
+        "ht": "",
+        "at": "Etkinlikler kapalı"
+      },
+      "loot_on": {
+        "ht": "",
+        "at": "Ganimet açık"
+      },
+      "loot_off": {
+        "ht": "",
+        "at": "Ganimet kapalı"
+      }
     }
   }
 }

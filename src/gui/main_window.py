@@ -1157,7 +1157,10 @@ class MainWindow(QMainWindow):
         scroll_area.setWidget(central_widget)
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.Shape.NoFrame)
-        self.setCentralWidget(scroll_area)
+        # Redesign (docs/ui-redesign/03-spec.md §8): the tabbed app becomes
+        # the shell's Tools page. _tools_scroll keeps the scroll area itself.
+        self._tools_scroll = scroll_area
+        self.setCentralWidget(self._build_shell(scroll_area))
         # Kept for _size_window_for_mode: the scroll area's own
         # minimumSizeHint() is a small generic value unrelated to its
         # child's real content, so the mode-driven default-size calculation
@@ -1424,8 +1427,18 @@ class MainWindow(QMainWindow):
         # isn't shown yet (isVisible() is False) — showEvent applies the
         # initial size once instead. isVisible() also lets the unit-test stub
         # exercise the swap without the sizing helper.
-        if self.isVisible():
+        # Only while Tools shows: Login, Home and Account keep the window's
+        # size (a page switch never resizes it).
+        if self.isVisible() and self._tools_showing():
             self._size_window_for_mode(mode)
+
+    def _tools_showing(self) -> bool:
+        """Whether the shell shows Tools (or is about to land on it). True
+        with no shell, so the old sizing stays as it was."""
+        shell = self.__dict__.get("_shell")
+        if shell is None:
+            return True
+        return (shell.current_page() or self._landing_page()) == "tools"
 
     def _size_window_for_mode(self, mode: str) -> None:
         """Size the window to suit the active view (#180 follow-up).
@@ -1524,7 +1537,7 @@ class MainWindow(QMainWindow):
         deliberately generous margin against that, at the cost of a few
         pixels of window size nobody will notice.
         """
-        central = self.centralWidget()
+        central = self._tools_scroll if hasattr(self, "_tools_scroll") else self.centralWidget()
         chrome_w = self.width() - central.width()
         chrome_h = self.height() - central.height()
         pad = 2 * central.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent)
@@ -3762,6 +3775,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "_shell"):
+            self._shell.apply_theme(AppSettings.get_theme())
         self._render_document_browsers()
         self._apply_editor_dock_canvas_tint()
 
@@ -5261,7 +5276,12 @@ class MainWindow(QMainWindow):
             # immediately maximize (Advanced) or shrink (Simple) over it and
             # persisting geometry would have no visible effect.
             if not getattr(self, "_geometry_restored", False):
-                self._size_window_for_mode(AppSettings.get_ui_mode())
+                if self._tools_showing():
+                    self._size_window_for_mode(AppSettings.get_ui_mode())
+                else:
+                    # Login or Home first: one windowed size, whatever the
+                    # Simple/Advanced mode (that sizing is for Tools).
+                    self.resize(self._default_advanced_windowed_size())
         self._maybe_start_first_run_tutorial()
 
     def _default_advanced_windowed_size(self) -> QSize:
@@ -5546,6 +5566,8 @@ class MainWindow(QMainWindow):
         self.tabs.setTabText(self._about_tab_index, tr("tabs.about"))
         self.tabs.setTabText(self._faq_tab_index, tr("tabs.faq"))
         self.tabs.setTabText(self._legal_tab_index, tr("tabs.legal"))
+        if hasattr(self, "_shell"):
+            self._shell.retranslate_ui()
 
         # Toolbar buttons
         self.apply_btn.setText(tr("toolbar.apply_btn"))
@@ -8527,12 +8549,15 @@ class MainWindow(QMainWindow):
             events_page.refresh_requested.connect(lambda: self._fetch_asop_events())
             events_page.sign_in_requested.connect(self._on_asop_sign_in)
             self._sco_overlay.drawer.section_opened.connect(self._on_sco_section_opened)
+            # The drawer's Home section (spec §2), fed like the window's Home.
+            self._register_home_view(self._sco_overlay.drawer.home_page)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
         self._sco_overlay.start()
         self._apply_sco_options()
         self.overlay_tab.set_running(True)
+        self._shell.set_overlay_running(True)
 
     def _refresh_sco_catalog(self):
         """Feed the drawer's Minerals and Crafting searches.
@@ -8579,6 +8604,9 @@ class MainWindow(QMainWindow):
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(False)
+        shell = getattr(self, "_shell", None)
+        if shell is not None:
+            shell.set_overlay_running(False)
 
     def _apply_sco_options(self):
         """Push the Overlay tab's switches to a running overlay (and the
@@ -8676,6 +8704,140 @@ class MainWindow(QMainWindow):
         account = self._asop_account
         self.overlay_tab.set_asop_account(
             None if account is None else str(account.get("username") or ""), busy=busy)
+        self._on_session_changed("busy" if busy else "")
+        self._refresh_home(fetch=not busy)
+
+    # ── Redesign seams (docs/ui-redesign/03-spec.md §8). One owner each. ──
+
+    def _build_shell(self, tools_page):
+        """Navigation branch: wrap the tabbed app (*tools_page*) in the
+        shell (rail + pages) and return the central widget. A page another
+        branch has not built yet is an empty placeholder."""
+        from src.gui.app_shell import AppShell
+        # Build each page first: _build_home_page makes _account_view, so the
+        # dict never leans on the order its entries are worked out in.
+        login = self._build_login_page()
+        home = self._build_home_page()
+        account = getattr(self, "_account_view", None)
+        pages = {"login": login, "home": home, "tools": tools_page, "account": account}
+        self._shell = AppShell(pages, router=self._show_page, landing=self._landing_page,
+                               theme=AppSettings.get_theme())
+        return self._shell
+
+    def _landing_page(self) -> str:
+        """Login with no saved ASOP account, else Home (spec §2): the same
+        rule as every other page change, asop_session.decide."""
+        from src.utils import asop_session
+        return asop_session.decide(
+            getattr(self, "_asop_account", None),
+            signing_in=self.__dict__.get("_asop_link_worker") is not None).page
+
+    def _show_page(self, key: str) -> None:
+        """Navigation branch: show a shell page ("login", "home", "tools",
+        "account") or jump to a Tools tab ("overlay", "help"). Showing the
+        page already showing changes nothing."""
+        shell = getattr(self, "_shell", None)
+        if shell is None:
+            return
+        jump_tab = {"overlay": "_overlay_tab_index", "help": "_about_tab_index"}.get(key)
+        if jump_tab is None:
+            shell.set_page(key)
+            return
+        shell.set_page("tools", rail_key=key)
+        index = getattr(self, jump_tab, None)
+        if index is not None:
+            self.tabs.setCurrentIndex(index)
+
+    def _build_login_page(self):
+        """Login/auth branch: the Login screen widget, or None.
+
+        Once it is built, the sign-in shows its code and its failures on it
+        instead of in AsopSignInDialog and a message box."""
+        from src.gui.login_view import LoginView
+        view = LoginView(AppSettings.get_theme())
+        view.sign_in_requested.connect(self._on_asop_sign_in)
+        view.cancel_requested.connect(self._on_login_cancel)
+        view.open_page_requested.connect(self._on_login_open_page)
+        view.offline_requested.connect(lambda: self._show_page("tools"))
+        # "Not now", while a sign-in still works (needs-scope, or a failed
+        # "Sign in again"): back to Home.
+        view.home_requested.connect(lambda: self._show_page("home"))
+        self._login_view = view
+        return view
+
+    def _on_session_changed(self, reason: str = "") -> None:
+        """Login/auth branch: the ASOP account changed (signed in, signed
+        out, busy, expired). Called from _show_asop_account.
+
+        *reason* is an ``asop_session`` REASON_*; with none, the one left in
+        ``_session_reason`` (by a 401 or a failed sign-in) is used once.
+        Home's "Sign in again" calls this with ``REASON_NEEDS_SCOPE``."""
+        from src.utils import asop_session
+        left = self.__dict__.pop("_session_reason", "")
+        if reason == "busy":  # _show_asop_account's word for "signing in"
+            reason = ""
+        decision = asop_session.decide(
+            self._asop_account, reason or left,
+            signing_in=self.__dict__.get("_asop_link_worker") is not None)
+        view = self.__dict__.get("_login_view")
+        if view is not None:
+            view.set_signed_in(self._asop_account is not None)
+            if not (decision.login_state == asop_session.LOGIN_WAITING
+                    and view.state == asop_session.LOGIN_WAITING):
+                view.set_state(decision.login_state)  # a code on screen stays
+        self._show_page(decision.page)
+
+    def _on_login_cancel(self):
+        """The Login screen's Cancel (or Esc) while waiting."""
+        worker = self._asop_link_worker
+        if worker is not None:
+            self._cancel_asop_sign_in(worker)
+
+    def _on_login_open_page(self):
+        view = self.__dict__.get("_login_view")
+        if view is not None and view.url:
+            QDesktopServices.openUrl(QUrl(view.url))
+
+    def _build_home_page(self):
+        """Home branch: the Home screen widget, or None. Also builds the
+        Account page's widget as ``self._account_view`` for Navigation."""
+        from src.gui.account_view import AccountView
+        from src.gui.home_view import HomeView
+        view = HomeView("comfortable", in_overlay=False)
+        self._register_home_view(view)
+        self._account_view = AccountView()
+        self._account_view.sign_out_requested.connect(self._on_asop_sign_out)
+        self._home_feed().set_account_view(self._account_view)
+        return view
+
+    def _home_feed(self):
+        """Home's polling and state (home_workers.HomeFeed), made on first use:
+        _show_asop_account can call _refresh_home while the window is built."""
+        feed = self.__dict__.get("_home_feed_obj")
+        if feed is None:
+            from src.gui.home_workers import HomeFeed
+            feed = self.__dict__["_home_feed_obj"] = HomeFeed(self)
+        return feed
+
+    def _refresh_home(self, fetch: bool = False) -> None:
+        """Home branch: redraw Home from what is known; fetch when asked.
+        A new or forgotten sign-in resets Home and its heartbeat."""
+        if getattr(self, "_close_committed", False):
+            return
+        self._home_feed().refresh(fetch)
+
+    def _register_home_view(self, view) -> None:
+        """Home branch: keep *view* (a home_view.HomeView, the window's or
+        the overlay drawer's) fed by _refresh_home."""
+        self.__dict__.setdefault("_home_views", []).append(view)
+        self._home_feed().register(view)
+
+    def _stop_home_for_close(self) -> None:
+        """At close: stop Home's polling, send the heartbeat's final
+        inGame:false and wait for Home's reads (see HomeFeed.stop_for_close)."""
+        feed = self.__dict__.get("_home_feed_obj")
+        if feed is not None:
+            feed.stop_for_close()
 
     def _asop_wanted(self, switch: str) -> bool:
         return (self._asop_account is not None and not self._close_committed
@@ -8698,6 +8860,12 @@ class MainWindow(QMainWindow):
 
     def _on_asop_code_ready(self, worker, user_code: str, url: str):
         if worker is not self._asop_link_worker or self._close_committed:
+            return
+        view = self.__dict__.get("_login_view")
+        if view is not None:  # the Login screen shows the code
+            view.show_code(user_code, url)
+            self._show_page("login")
+            self._on_login_open_page()
             return
         from src.gui.asop_sign_in_dialog import AsopSignInDialog
         dialog = AsopSignInDialog(user_code, url, self)
@@ -8743,6 +8911,12 @@ class MainWindow(QMainWindow):
             self._schedule_asop_sync()
             self._sync_asop_alerts()
             self._sync_asop_events(fetch=True)
+            return
+        if self.__dict__.get("_login_view") is not None:
+            # The Login screen says why, in place of the box below.
+            from src.utils import asop_session
+            self._session_reason = asop_session.reason_for_link_outcome(outcome)
+            self._show_asop_account()
             return
         self._show_asop_account()
         if outcome == "cancelled":
@@ -8793,6 +8967,11 @@ class MainWindow(QMainWindow):
         if self._asop_account is None:
             return
         logger.info("ASOP: this device is no longer signed in")
+        from src.utils import asop_session
+        # Both before the account is forgotten, which redraws Home and Login:
+        # Home says the session ended, Login shows the expired note.
+        self._home_feed().note_expired()
+        self._session_reason = asop_session.REASON_EXPIRED
         self._forget_asop_account()
         self.statusBar().showMessage(tr("asop.signed_out_remote"), 15000)
 
@@ -9017,6 +9196,7 @@ class MainWindow(QMainWindow):
 
     def _push_asop_events_view(self):
         """Hand the Events section what is known now."""
+        self._refresh_home()
         if self._sco_overlay is None:
             return
         from src.gui.sco_events_page import EventsView
@@ -9101,6 +9281,7 @@ class MainWindow(QMainWindow):
         """At close: stop the timers and the sign-in, hide the banner, and let
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
+        self._stop_home_for_close()
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

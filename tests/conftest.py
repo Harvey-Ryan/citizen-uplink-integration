@@ -16,6 +16,15 @@ import sys
 # GUI tests run headless. Set here, before any test module is imported, so no
 # module needs its own copy.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# Linux text rendering (hinting, subpixel colour) comes from fontconfig and
+# differs by machine; this pins it before Qt first reads it, so pictures the
+# tests draw (tests/test_ui_visual.py's baselines) match everywhere. The file
+# includes the system configuration, so the usual fonts stay available.
+if sys.platform.startswith("linux"):
+    os.environ.setdefault(
+        "FONTCONFIG_FILE",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "fonts", "fonts.conf"),
+    )
 
 
 @pytest.fixture(scope="session", autouse=True)

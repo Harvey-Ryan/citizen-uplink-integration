@@ -3769,6 +3769,10 @@
     "signatures_builtin": {
       "ht": "",
       "at": "Firmas de escaneo: la lista de ASOP no está disponible, se usa la lista integrada."
+    },
+    "section_home": {
+      "ht": "",
+      "at": "Inicio"
     }
   },
   "overlay": {
@@ -4099,6 +4103,14 @@
     "asop_alerts_hint": {
       "ht": "",
       "at": "Mientras el overlay está activo, un aviso te indica cuándo va a empezar un evento al que te apuntaste, alguien te pide un intercambio o se abre una sesión de botín. Se comprueba una vez por minuto."
+    },
+    "drawer_home": {
+      "ht": "",
+      "at": "Inicio"
+    },
+    "drawer_home_hint": {
+      "ht": "",
+      "at": "Tu próxima operación, los últimos sorteos de botín y quién está en el juego. Requiere iniciar sesión en ASOP."
     }
   },
   "shader_cache": {
@@ -4203,6 +4215,498 @@
     "blueprints_sent": {
       "ht": "",
       "at": "{count} cambio(s) de planos enviados a ASOP."
+    }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "",
+      "at": "Cargando"
+    },
+    "updated_now": {
+      "ht": "",
+      "at": "Actualizado ahora mismo"
+    },
+    "updated_min": {
+      "ht": "",
+      "at": "Actualizado hace {n} min"
+    },
+    "updated_hour": {
+      "ht": "",
+      "at": "Actualizado hace {n} h"
+    },
+    "stale_now": {
+      "ht": "",
+      "at": "Desactualizado: actualizado ahora mismo"
+    },
+    "stale_min": {
+      "ht": "",
+      "at": "Desactualizado: actualizado hace {n} min"
+    },
+    "stale_hour": {
+      "ht": "",
+      "at": "Desactualizado: actualizado hace {n} h"
+    },
+    "offline_showing": {
+      "ht": "",
+      "at": "Sin conexión: datos de las {time}"
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "",
+      "at": "Navegación principal"
+    },
+    "home": {
+      "ht": "",
+      "at": "Inicio"
+    },
+    "tools": {
+      "ht": "",
+      "at": "Herramientas"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Overlay"
+    },
+    "account": {
+      "ht": "",
+      "at": "Cuenta"
+    },
+    "help": {
+      "ht": "",
+      "at": "Ayuda"
+    },
+    "overlay_running": {
+      "ht": "",
+      "at": "El overlay está en marcha"
+    }
+  },
+  "login": {
+    "title": {
+      "ht": "",
+      "at": "Inicia sesión en ASOP"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Mira tu próxima operación, tus sorteos de botín y quién está en el juego, aquí y en el overlay."
+    },
+    "sign_in": {
+      "ht": "",
+      "at": "Iniciar sesión con ASOP"
+    },
+    "offline": {
+      "ht": "",
+      "at": "Usar las herramientas sin conexión"
+    },
+    "not_now": {
+      "ht": "",
+      "at": "Ahora no"
+    },
+    "code_caption": {
+      "ht": "",
+      "at": "Tu código"
+    },
+    "waiting": {
+      "ht": "",
+      "at": "Esperando a que lo apruebes en tu navegador"
+    },
+    "waiting_hint": {
+      "ht": "",
+      "at": "Comprueba que ASOP muestra este código y apruébalo. El código vale 10 minutos."
+    },
+    "getting_code": {
+      "ht": "",
+      "at": "Obteniendo un código de ASOP..."
+    },
+    "open_again": {
+      "ht": "",
+      "at": "Abrir ASOP de nuevo"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "Cancelar"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Se rechazó el inicio de sesión"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "Se rechazó en la web de ASOP. Inicia sesión para intentarlo de nuevo."
+    },
+    "code_expired_title": {
+      "ht": "",
+      "at": "El código caducó"
+    },
+    "code_expired_body": {
+      "ht": "",
+      "at": "Los códigos valen 10 minutos. Inicia sesión para obtener uno nuevo."
+    },
+    "unreachable_title": {
+      "ht": "",
+      "at": "No se puede conectar con ASOP"
+    },
+    "unreachable_body": {
+      "ht": "",
+      "at": "Comprueba tu conexión y vuelve a intentarlo."
+    },
+    "expired_title": {
+      "ht": "",
+      "at": "Tu sesión terminó. Vuelve a iniciar sesión."
+    },
+    "needs_scope_title": {
+      "ht": "",
+      "at": "Vuelve a iniciar sesión para permitir los nuevos paneles de Inicio"
+    },
+    "needs_scope_body": {
+      "ht": "",
+      "at": "Tu sesión sigue funcionando. Si vuelves a iniciar sesión, Inicio podrá mostrar los sorteos de botín y quién está en el juego."
+    }
+  },
+  "home": {
+    "events": {
+      "title": {
+        "ht": "",
+        "at": "Eventos"
+      },
+      "empty": {
+        "ht": "",
+        "at": "No hay operaciones en los próximos 7 días"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Vuelve a iniciar sesión para ver los eventos"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} muestra los eventos a su {role}"
+      },
+      "mine_yes": {
+        "ht": "",
+        "at": "Voy"
+      },
+      "mine_maybe": {
+        "ht": "",
+        "at": "Quizá"
+      },
+      "mine_waitlist": {
+        "ht": "",
+        "at": "Lista de espera"
+      }
+    },
+    "loot": {
+      "title": {
+        "ht": "",
+        "at": "Sorteos de botín"
+      },
+      "empty": {
+        "ht": "",
+        "at": "No se sorteó botín esta semana"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Vuelve a iniciar sesión para ver los sorteos de botín"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} muestra el botín a su {role}"
+      },
+      "quantity": {
+        "ht": "",
+        "at": "{item} ×{n}"
+      },
+      "roll": {
+        "ht": "",
+        "at": "Tirada {value}"
+      }
+    },
+    "players": {
+      "title": {
+        "ht": "",
+        "at": "En el juego ahora"
+      },
+      "empty": {
+        "ht": "",
+        "at": "No hay nadie en el juego"
+      },
+      "empty_share_body": {
+        "ht": "",
+        "at": "Activa \"Mostrarme en el juego\" para que tu org te vea aquí."
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Vuelve a iniciar sesión para ver quién está en el juego"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} muestra quién está en el juego a su {role}"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "rol de espectador"
+      }
+    },
+    "tier": {
+      "member": {
+        "ht": "",
+        "at": "Miembro"
+      },
+      "viewer": {
+        "ht": "",
+        "at": "Espectador"
+      },
+      "creator": {
+        "ht": "",
+        "at": "Organizador"
+      },
+      "manager": {
+        "ht": "",
+        "at": "Oficial"
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "Inicia sesión para ver tu org"
+      },
+      "signed_out_body": {
+        "ht": "",
+        "at": "Aquí aparecen tus eventos, tus sorteos de botín y quién está en el juego."
+      },
+      "expired": {
+        "ht": "",
+        "at": "Tu sesión terminó"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "Vuelve a iniciar sesión para ver tu org."
+      },
+      "outsider": {
+        "ht": "",
+        "at": "Ninguno de tus servidores de Discord usa ASOP todavía."
+      },
+      "outsider_body": {
+        "ht": "",
+        "at": "Pide a tu org que añada ASOP a su servidor de Discord."
+      },
+      "locked_body": {
+        "ht": "",
+        "at": "Pide el rol a un oficial de ese servidor."
+      },
+      "locked_more_one": {
+        "ht": "",
+        "at": "{n} servidor más también necesita un rol."
+      },
+      "locked_more_many": {
+        "ht": "",
+        "at": "{n} servidores más también necesitan un rol."
+      },
+      "error": {
+        "ht": "",
+        "at": "No se puede conectar con ASOP"
+      },
+      "error_body": {
+        "ht": "",
+        "at": "Comprueba tu conexión."
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord está ocupado"
+      },
+      "discord_busy_body": {
+        "ht": "",
+        "at": "ASOP no pudo obtener tus servidores de Discord. Vuelve a intentarlo en un momento."
+      }
+    },
+    "note": {
+      "locked_one": {
+        "ht": "",
+        "at": "{n} servidor oculto: necesita un rol"
+      },
+      "locked_many": {
+        "ht": "",
+        "at": "{n} servidores ocultos: necesitan un rol"
+      },
+      "hidden_one": {
+        "ht": "",
+        "at": "{n} servidor oculto"
+      },
+      "hidden_many": {
+        "ht": "",
+        "at": "{n} servidores ocultos"
+      },
+      "more": {
+        "ht": "",
+        "at": "+{n} más"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord está ocupado: puede que falten servidores"
+      }
+    },
+    "fresh": {
+      "updated": {
+        "ht": "",
+        "at": "Actualizado {ago}"
+      },
+      "stale": {
+        "ht": "",
+        "at": "Desactualizado: actualizado {ago}"
+      },
+      "offline": {
+        "ht": "",
+        "at": "Sin conexión: datos de las {time}"
+      }
+    },
+    "time": {
+      "now": {
+        "ht": "",
+        "at": "ahora"
+      },
+      "in_min": {
+        "ht": "",
+        "at": "en {n} min"
+      },
+      "in_h": {
+        "ht": "",
+        "at": "en {h} h {m}"
+      },
+      "in_d": {
+        "ht": "",
+        "at": "en {n} d"
+      },
+      "just_now": {
+        "ht": "",
+        "at": "ahora mismo"
+      },
+      "min_ago": {
+        "ht": "",
+        "at": "hace {n} min"
+      },
+      "h_ago": {
+        "ht": "",
+        "at": "hace {n} h"
+      },
+      "d_ago": {
+        "ht": "",
+        "at": "hace {n} d"
+      },
+      "for_min": {
+        "ht": "",
+        "at": "desde hace {n} min"
+      },
+      "for_h": {
+        "ht": "",
+        "at": "desde hace {h} h {m}"
+      }
+    },
+    "badge": {
+      "live": {
+        "ht": "",
+        "at": "En curso"
+      },
+      "you": {
+        "ht": "",
+        "at": "Tú"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "Sin entregar"
+      },
+      "your_op": {
+        "ht": "",
+        "at": "Tu operación"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "Iniciar sesión"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "Volver a iniciar sesión"
+      },
+      "retry": {
+        "ht": "",
+        "at": "Reintentar"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "Actualizar"
+      },
+      "open_loot": {
+        "ht": "",
+        "at": "Abrir el botín en ASOP"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "Abrir ASOP"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "Abrir el servidor en ASOP"
+      },
+      "share": {
+        "ht": "",
+        "at": "Mostrarme en el juego"
+      }
+    },
+    "account": {
+      "title": {
+        "ht": "",
+        "at": "Cuenta"
+      },
+      "signed_in_as": {
+        "ht": "",
+        "at": "Sesión iniciada en ASOP como {name}"
+      },
+      "signed_out": {
+        "ht": "",
+        "at": "Sin sesión iniciada en ASOP."
+      },
+      "servers": {
+        "ht": "",
+        "at": "Tus servidores de ASOP"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord está ocupado, así que tus servidores no se pueden mostrar ahora. Vuelve a intentarlo en un momento."
+      },
+      "share": {
+        "ht": "",
+        "at": "Mostrarme en el juego"
+      },
+      "share_hint": {
+        "ht": "",
+        "at": "Mientras Star Citizen está abierto, tu org te ve en En el juego ahora. Desactivado por defecto."
+      },
+      "share_needs_scope": {
+        "ht": "",
+        "at": "Vuelve a iniciar sesión para compartir que estás en el juego."
+      },
+      "sign_out": {
+        "ht": "",
+        "at": "Cerrar sesión"
+      },
+      "events_on": {
+        "ht": "",
+        "at": "Eventos activados"
+      },
+      "events_off": {
+        "ht": "",
+        "at": "Eventos desactivados"
+      },
+      "loot_on": {
+        "ht": "",
+        "at": "Botín activado"
+      },
+      "loot_off": {
+        "ht": "",
+        "at": "Botín desactivado"
+      }
     }
   }
 }

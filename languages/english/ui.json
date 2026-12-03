@@ -3547,6 +3547,10 @@
     "signatures_builtin": {
       "ht": "Scan signatures: ASOP's list is unavailable, using the built-in list.",
       "at": ""
+    },
+    "section_home": {
+      "ht": "Home",
+      "at": ""
     }
   },
   "overlay": {
@@ -3877,6 +3881,14 @@
     "asop_alerts_hint": {
       "ht": "While the overlay runs, a banner tells you when an event you signed up for is about to start, someone asks you to trade, or a loot session opens. Checked once a minute.",
       "at": ""
+    },
+    "drawer_home": {
+      "ht": "Home",
+      "at": ""
+    },
+    "drawer_home_hint": {
+      "ht": "Your next op, recent loot rolls and who is in game. Needs an ASOP sign-in.",
+      "at": ""
     }
   },
   "shader_cache": {
@@ -3981,6 +3993,498 @@
     "blueprints_sent": {
       "ht": "Sent {count} blueprint change(s) to ASOP.",
       "at": ""
+    }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "Loading",
+      "at": ""
+    },
+    "updated_now": {
+      "ht": "Updated just now",
+      "at": ""
+    },
+    "updated_min": {
+      "ht": "Updated {n} min ago",
+      "at": ""
+    },
+    "updated_hour": {
+      "ht": "Updated {n} h ago",
+      "at": ""
+    },
+    "stale_now": {
+      "ht": "Stale: updated just now",
+      "at": ""
+    },
+    "stale_min": {
+      "ht": "Stale: updated {n} min ago",
+      "at": ""
+    },
+    "stale_hour": {
+      "ht": "Stale: updated {n} h ago",
+      "at": ""
+    },
+    "offline_showing": {
+      "ht": "Offline: showing {time}",
+      "at": ""
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "Main navigation",
+      "at": ""
+    },
+    "home": {
+      "ht": "Home",
+      "at": ""
+    },
+    "tools": {
+      "ht": "Tools",
+      "at": ""
+    },
+    "overlay": {
+      "ht": "Overlay",
+      "at": ""
+    },
+    "account": {
+      "ht": "Account",
+      "at": ""
+    },
+    "help": {
+      "ht": "Help",
+      "at": ""
+    },
+    "overlay_running": {
+      "ht": "Overlay is running",
+      "at": ""
+    }
+  },
+  "login": {
+    "title": {
+      "ht": "Sign in to ASOP",
+      "at": ""
+    },
+    "intro": {
+      "ht": "See your next op, your loot rolls and who is in game, here and in the overlay.",
+      "at": ""
+    },
+    "sign_in": {
+      "ht": "Sign in with ASOP",
+      "at": ""
+    },
+    "offline": {
+      "ht": "Use offline tools",
+      "at": ""
+    },
+    "not_now": {
+      "ht": "Not now",
+      "at": ""
+    },
+    "code_caption": {
+      "ht": "Your code",
+      "at": ""
+    },
+    "waiting": {
+      "ht": "Waiting for you to approve in your browser",
+      "at": ""
+    },
+    "waiting_hint": {
+      "ht": "Check that ASOP shows this code, then approve it. The code works for 10 minutes.",
+      "at": ""
+    },
+    "getting_code": {
+      "ht": "Getting a code from ASOP...",
+      "at": ""
+    },
+    "open_again": {
+      "ht": "Open ASOP again",
+      "at": ""
+    },
+    "cancel": {
+      "ht": "Cancel",
+      "at": ""
+    },
+    "refused_title": {
+      "ht": "The sign-in was refused",
+      "at": ""
+    },
+    "refused_body": {
+      "ht": "It was refused on ASOP's website. Sign in to try again.",
+      "at": ""
+    },
+    "code_expired_title": {
+      "ht": "The code expired",
+      "at": ""
+    },
+    "code_expired_body": {
+      "ht": "Codes work for 10 minutes. Sign in to get a new one.",
+      "at": ""
+    },
+    "unreachable_title": {
+      "ht": "Can't reach ASOP",
+      "at": ""
+    },
+    "unreachable_body": {
+      "ht": "Check your connection and try again.",
+      "at": ""
+    },
+    "expired_title": {
+      "ht": "Your session ended. Sign in again.",
+      "at": ""
+    },
+    "needs_scope_title": {
+      "ht": "Sign in again to allow the new Home panels",
+      "at": ""
+    },
+    "needs_scope_body": {
+      "ht": "Your sign-in still works. Signing in again lets Home show loot rolls and who is in game.",
+      "at": ""
+    }
+  },
+  "home": {
+    "events": {
+      "title": {
+        "ht": "Events",
+        "at": ""
+      },
+      "empty": {
+        "ht": "No ops in the next 7 days",
+        "at": ""
+      },
+      "needs_scope": {
+        "ht": "Sign in again to show events",
+        "at": ""
+      },
+      "locked": {
+        "ht": "{server} shows events to its {role}",
+        "at": ""
+      },
+      "mine_yes": {
+        "ht": "Going",
+        "at": ""
+      },
+      "mine_maybe": {
+        "ht": "Maybe",
+        "at": ""
+      },
+      "mine_waitlist": {
+        "ht": "Waitlist",
+        "at": ""
+      }
+    },
+    "loot": {
+      "title": {
+        "ht": "Loot rolls",
+        "at": ""
+      },
+      "empty": {
+        "ht": "No loot rolled this week",
+        "at": ""
+      },
+      "needs_scope": {
+        "ht": "Sign in again to show loot rolls",
+        "at": ""
+      },
+      "locked": {
+        "ht": "{server} shows loot to its {role}",
+        "at": ""
+      },
+      "quantity": {
+        "ht": "{item} ×{n}",
+        "at": ""
+      },
+      "roll": {
+        "ht": "Roll {value}",
+        "at": ""
+      }
+    },
+    "players": {
+      "title": {
+        "ht": "In game now",
+        "at": ""
+      },
+      "empty": {
+        "ht": "Nobody is in game",
+        "at": ""
+      },
+      "empty_share_body": {
+        "ht": "Turn on \"Show me as in game\" so your org sees you here.",
+        "at": ""
+      },
+      "needs_scope": {
+        "ht": "Sign in again to show who is in game",
+        "at": ""
+      },
+      "locked": {
+        "ht": "{server} shows who is in game to its {role}",
+        "at": ""
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "viewer role",
+        "at": ""
+      }
+    },
+    "tier": {
+      "member": {
+        "ht": "Member",
+        "at": ""
+      },
+      "viewer": {
+        "ht": "Viewer",
+        "at": ""
+      },
+      "creator": {
+        "ht": "Organizer",
+        "at": ""
+      },
+      "manager": {
+        "ht": "Officer",
+        "at": ""
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "Sign in to see your org",
+        "at": ""
+      },
+      "signed_out_body": {
+        "ht": "Your events, loot rolls and who is in game show here.",
+        "at": ""
+      },
+      "expired": {
+        "ht": "Your session ended",
+        "at": ""
+      },
+      "expired_body": {
+        "ht": "Sign in again to see your org.",
+        "at": ""
+      },
+      "outsider": {
+        "ht": "None of your Discord servers use ASOP yet.",
+        "at": ""
+      },
+      "outsider_body": {
+        "ht": "Ask your org to add ASOP to its Discord server.",
+        "at": ""
+      },
+      "locked_body": {
+        "ht": "Ask an officer there for the role.",
+        "at": ""
+      },
+      "locked_more_one": {
+        "ht": "{n} more server needs a role too.",
+        "at": ""
+      },
+      "locked_more_many": {
+        "ht": "{n} more servers need a role too.",
+        "at": ""
+      },
+      "error": {
+        "ht": "Can't reach ASOP",
+        "at": ""
+      },
+      "error_body": {
+        "ht": "Check your connection.",
+        "at": ""
+      },
+      "discord_busy": {
+        "ht": "Discord is busy",
+        "at": ""
+      },
+      "discord_busy_body": {
+        "ht": "ASOP couldn't get your servers from Discord. Try again shortly.",
+        "at": ""
+      }
+    },
+    "note": {
+      "locked_one": {
+        "ht": "{n} server hidden: needs a role",
+        "at": ""
+      },
+      "locked_many": {
+        "ht": "{n} servers hidden: need a role",
+        "at": ""
+      },
+      "hidden_one": {
+        "ht": "{n} server hidden",
+        "at": ""
+      },
+      "hidden_many": {
+        "ht": "{n} servers hidden",
+        "at": ""
+      },
+      "more": {
+        "ht": "+{n} more",
+        "at": ""
+      },
+      "servers_unavailable": {
+        "ht": "Discord is busy: some servers may be missing",
+        "at": ""
+      }
+    },
+    "fresh": {
+      "updated": {
+        "ht": "Updated {ago}",
+        "at": ""
+      },
+      "stale": {
+        "ht": "Stale: updated {ago}",
+        "at": ""
+      },
+      "offline": {
+        "ht": "Offline: showing {time}",
+        "at": ""
+      }
+    },
+    "time": {
+      "now": {
+        "ht": "now",
+        "at": ""
+      },
+      "in_min": {
+        "ht": "in {n} min",
+        "at": ""
+      },
+      "in_h": {
+        "ht": "in {h} h {m}",
+        "at": ""
+      },
+      "in_d": {
+        "ht": "in {n} d",
+        "at": ""
+      },
+      "just_now": {
+        "ht": "just now",
+        "at": ""
+      },
+      "min_ago": {
+        "ht": "{n} min ago",
+        "at": ""
+      },
+      "h_ago": {
+        "ht": "{n} h ago",
+        "at": ""
+      },
+      "d_ago": {
+        "ht": "{n} d ago",
+        "at": ""
+      },
+      "for_min": {
+        "ht": "for {n} min",
+        "at": ""
+      },
+      "for_h": {
+        "ht": "for {h} h {m}",
+        "at": ""
+      }
+    },
+    "badge": {
+      "live": {
+        "ht": "Live",
+        "at": ""
+      },
+      "you": {
+        "ht": "You",
+        "at": ""
+      },
+      "not_delivered": {
+        "ht": "Not delivered",
+        "at": ""
+      },
+      "your_op": {
+        "ht": "Your op",
+        "at": ""
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "Sign in",
+        "at": ""
+      },
+      "sign_in_again": {
+        "ht": "Sign in again",
+        "at": ""
+      },
+      "retry": {
+        "ht": "Try again",
+        "at": ""
+      },
+      "refresh": {
+        "ht": "Refresh",
+        "at": ""
+      },
+      "open_loot": {
+        "ht": "Open loot on ASOP",
+        "at": ""
+      },
+      "open_asop": {
+        "ht": "Open ASOP",
+        "at": ""
+      },
+      "open_server": {
+        "ht": "Open server on ASOP",
+        "at": ""
+      },
+      "share": {
+        "ht": "Show me as in game",
+        "at": ""
+      }
+    },
+    "account": {
+      "title": {
+        "ht": "Account",
+        "at": ""
+      },
+      "signed_in_as": {
+        "ht": "Signed in to ASOP as {name}",
+        "at": ""
+      },
+      "signed_out": {
+        "ht": "Not signed in to ASOP.",
+        "at": ""
+      },
+      "servers": {
+        "ht": "Your ASOP servers",
+        "at": ""
+      },
+      "discord_busy": {
+        "ht": "Discord is busy, so your servers can't show right now. Try again shortly.",
+        "at": ""
+      },
+      "share": {
+        "ht": "Show me as in game",
+        "at": ""
+      },
+      "share_hint": {
+        "ht": "While Star Citizen runs, your org sees you under In game now. Off by default.",
+        "at": ""
+      },
+      "share_needs_scope": {
+        "ht": "Sign in again to share that you are in game.",
+        "at": ""
+      },
+      "sign_out": {
+        "ht": "Sign out",
+        "at": ""
+      },
+      "events_on": {
+        "ht": "Events on",
+        "at": ""
+      },
+      "events_off": {
+        "ht": "Events off",
+        "at": ""
+      },
+      "loot_on": {
+        "ht": "Loot on",
+        "at": ""
+      },
+      "loot_off": {
+        "ht": "Loot off",
+        "at": ""
+      }
     }
   }
 }
