@@ -100,3 +100,15 @@ class TestDiscordBusy:
         feed.on_action("loot", "retry")
         assert feed.started == ["loot"]
 
+
+
+class TestSignInAgain:
+    def test_sign_in_again_goes_through_the_session_change(self, feed):
+        """Home's "Sign in again" shows Login with the needs-scope note
+        (asop_session), not the bare sign-in."""
+        feed.on_action("loot", "sign_in_again")
+        assert feed.window.calls == [("session", asop_session.REASON_NEEDS_SCOPE)]
+
+    def test_sign_in_starts_the_sign_in(self, feed):
+        feed.on_action("loot", "sign_in")
+        assert feed.window.calls == ["sign_in"]

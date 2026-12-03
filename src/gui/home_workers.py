@@ -101,7 +101,8 @@ class HomeFeed(QObject):
 
     *window* is the MainWindow: the feed reads its account and events list
     and calls ``_fetch_asop_events``, ``_asop_signed_out_remotely``,
-    ``_on_asop_sign_in``, ``_show_page`` and ``_reap_worker``."""
+    ``_on_asop_sign_in``, ``_on_session_changed``, ``_show_page`` and
+    ``_reap_worker``."""
 
     def __init__(self, window):
         super().__init__(window)
@@ -372,7 +373,11 @@ class HomeFeed(QObject):
             if self.access is not None and self.access.servers_unavailable:
                 self._start("me")  # Discord was busy: ask for the servers again
             self.fetch_now(panel)
-        elif key in ("sign_in", "sign_in_again"):
+        elif key == "sign_in_again":
+            # Login with the needs-scope note; its button starts the sign-in.
+            from src.utils import asop_session
+            self._w._on_session_changed(asop_session.REASON_NEEDS_SCOPE)
+        elif key == "sign_in":
             self._w._on_asop_sign_in()
         elif key in ("open_calendar", "open_loot", "open_asop"):
             QDesktopServices.openUrl(QUrl(DASHBOARD_URL))
