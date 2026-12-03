@@ -3769,6 +3769,10 @@
     "signatures_builtin": {
       "ht": "",
       "at": "掃描訊號：無法取得 ASOP 列表，正在使用內建列表。"
+    },
+    "section_home": {
+      "ht": "",
+      "at": "首頁"
     }
   },
   "overlay": {
@@ -4099,6 +4103,14 @@
     "asop_alerts_hint": {
       "ht": "",
       "at": "覆蓋層執行時，當你報名的活動即將開始、有人向你提出交易或戰利品分配開始時，會顯示橫幅提醒。每分鐘檢查一次。"
+    },
+    "drawer_home": {
+      "ht": "",
+      "at": "首頁"
+    },
+    "drawer_home_hint": {
+      "ht": "",
+      "at": "你的下一次行動、最近的戰利品擲骰和誰在遊戲中。需要登入 ASOP。"
     }
   },
   "shader_cache": {
@@ -4203,6 +4215,498 @@
     "blueprints_sent": {
       "ht": "",
       "at": "已向 ASOP 傳送 {count} 項藍圖變更。"
+    }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "",
+      "at": "正在載入"
+    },
+    "updated_now": {
+      "ht": "",
+      "at": "剛剛更新"
+    },
+    "updated_min": {
+      "ht": "",
+      "at": "{n} 分鐘前更新"
+    },
+    "updated_hour": {
+      "ht": "",
+      "at": "{n} 小時前更新"
+    },
+    "stale_now": {
+      "ht": "",
+      "at": "已過時：剛剛更新"
+    },
+    "stale_min": {
+      "ht": "",
+      "at": "已過時：{n} 分鐘前更新"
+    },
+    "stale_hour": {
+      "ht": "",
+      "at": "已過時：{n} 小時前更新"
+    },
+    "offline_showing": {
+      "ht": "",
+      "at": "離線：顯示 {time} 的資料"
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "",
+      "at": "主導覽"
+    },
+    "home": {
+      "ht": "",
+      "at": "首頁"
+    },
+    "tools": {
+      "ht": "",
+      "at": "工具"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "覆蓋層"
+    },
+    "account": {
+      "ht": "",
+      "at": "帳戶"
+    },
+    "help": {
+      "ht": "",
+      "at": "幫助"
+    },
+    "overlay_running": {
+      "ht": "",
+      "at": "覆蓋層正在執行"
+    }
+  },
+  "login": {
+    "title": {
+      "ht": "",
+      "at": "登入 ASOP"
+    },
+    "intro": {
+      "ht": "",
+      "at": "在這裡和覆蓋層中查看你的下一次行動、戰利品擲骰和誰在遊戲中。"
+    },
+    "sign_in": {
+      "ht": "",
+      "at": "使用 ASOP 登入"
+    },
+    "offline": {
+      "ht": "",
+      "at": "使用離線工具"
+    },
+    "not_now": {
+      "ht": "",
+      "at": "暫不"
+    },
+    "code_caption": {
+      "ht": "",
+      "at": "你的代碼"
+    },
+    "waiting": {
+      "ht": "",
+      "at": "正在等待你在瀏覽器中核准"
+    },
+    "waiting_hint": {
+      "ht": "",
+      "at": "確認 ASOP 顯示的是這個代碼，然後核准。代碼 10 分鐘內有效。"
+    },
+    "getting_code": {
+      "ht": "",
+      "at": "正在從 ASOP 取得代碼..."
+    },
+    "open_again": {
+      "ht": "",
+      "at": "再次開啟 ASOP"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "登入被拒絕"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "在 ASOP 網站上被拒絕了。請登入後重試。"
+    },
+    "code_expired_title": {
+      "ht": "",
+      "at": "代碼已過期"
+    },
+    "code_expired_body": {
+      "ht": "",
+      "at": "代碼 10 分鐘內有效。請登入以取得新代碼。"
+    },
+    "unreachable_title": {
+      "ht": "",
+      "at": "無法連線到 ASOP"
+    },
+    "unreachable_body": {
+      "ht": "",
+      "at": "請檢查網路連線後重試。"
+    },
+    "expired_title": {
+      "ht": "",
+      "at": "你的工作階段已結束。請重新登入。"
+    },
+    "needs_scope_title": {
+      "ht": "",
+      "at": "重新登入以允許新的首頁面板"
+    },
+    "needs_scope_body": {
+      "ht": "",
+      "at": "你的登入仍然有效。重新登入後，首頁可以顯示戰利品擲骰和誰在遊戲中。"
+    }
+  },
+  "home": {
+    "events": {
+      "title": {
+        "ht": "",
+        "at": "活動"
+      },
+      "empty": {
+        "ht": "",
+        "at": "未來 7 天沒有行動"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "重新登入以顯示活動"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} 只向其{role}顯示活動"
+      },
+      "mine_yes": {
+        "ht": "",
+        "at": "參加"
+      },
+      "mine_maybe": {
+        "ht": "",
+        "at": "待定"
+      },
+      "mine_waitlist": {
+        "ht": "",
+        "at": "候補"
+      }
+    },
+    "loot": {
+      "title": {
+        "ht": "",
+        "at": "戰利品擲骰"
+      },
+      "empty": {
+        "ht": "",
+        "at": "本週沒有戰利品擲骰"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "重新登入以顯示戰利品擲骰"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} 只向其{role}顯示戰利品"
+      },
+      "quantity": {
+        "ht": "",
+        "at": "{item} ×{n}"
+      },
+      "roll": {
+        "ht": "",
+        "at": "擲骰 {value}"
+      }
+    },
+    "players": {
+      "title": {
+        "ht": "",
+        "at": "正在遊戲中"
+      },
+      "empty": {
+        "ht": "",
+        "at": "沒有人在遊戲中"
+      },
+      "empty_share_body": {
+        "ht": "",
+        "at": "開啟「顯示我在遊戲中」，讓你的組織在這裡看到你。"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "重新登入以顯示誰在遊戲中"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} 只向其{role}顯示誰在遊戲中"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "檢視者身分組"
+      }
+    },
+    "tier": {
+      "member": {
+        "ht": "",
+        "at": "成員"
+      },
+      "viewer": {
+        "ht": "",
+        "at": "檢視者"
+      },
+      "creator": {
+        "ht": "",
+        "at": "組織者"
+      },
+      "manager": {
+        "ht": "",
+        "at": "軍官"
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "登入以查看你的組織"
+      },
+      "signed_out_body": {
+        "ht": "",
+        "at": "你的活動、戰利品擲骰和誰在遊戲中會顯示在這裡。"
+      },
+      "expired": {
+        "ht": "",
+        "at": "你的工作階段已結束"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "重新登入以查看你的組織。"
+      },
+      "outsider": {
+        "ht": "",
+        "at": "你的 Discord 伺服器都還沒有使用 ASOP。"
+      },
+      "outsider_body": {
+        "ht": "",
+        "at": "請你的組織把 ASOP 加入其 Discord 伺服器。"
+      },
+      "locked_body": {
+        "ht": "",
+        "at": "向該伺服器的軍官申請這個身分組。"
+      },
+      "locked_more_one": {
+        "ht": "",
+        "at": "還有 {n} 個伺服器也需要身分組。"
+      },
+      "locked_more_many": {
+        "ht": "",
+        "at": "還有 {n} 個伺服器也需要身分組。"
+      },
+      "error": {
+        "ht": "",
+        "at": "無法連線到 ASOP"
+      },
+      "error_body": {
+        "ht": "",
+        "at": "請檢查網路連線。"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord 忙碌中"
+      },
+      "discord_busy_body": {
+        "ht": "",
+        "at": "ASOP 無法從 Discord 取得你的伺服器。請稍後重試。"
+      }
+    },
+    "note": {
+      "locked_one": {
+        "ht": "",
+        "at": "{n} 個伺服器已隱藏：需要身分組"
+      },
+      "locked_many": {
+        "ht": "",
+        "at": "{n} 個伺服器已隱藏：需要身分組"
+      },
+      "hidden_one": {
+        "ht": "",
+        "at": "{n} 個伺服器已隱藏"
+      },
+      "hidden_many": {
+        "ht": "",
+        "at": "{n} 個伺服器已隱藏"
+      },
+      "more": {
+        "ht": "",
+        "at": "還有 {n} 個"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord 忙碌中：可能缺少部分伺服器"
+      }
+    },
+    "fresh": {
+      "updated": {
+        "ht": "",
+        "at": "{ago}更新"
+      },
+      "stale": {
+        "ht": "",
+        "at": "已過時：{ago}更新"
+      },
+      "offline": {
+        "ht": "",
+        "at": "離線：顯示 {time} 的資料"
+      }
+    },
+    "time": {
+      "now": {
+        "ht": "",
+        "at": "現在"
+      },
+      "in_min": {
+        "ht": "",
+        "at": "{n} 分鐘後"
+      },
+      "in_h": {
+        "ht": "",
+        "at": "{h} 小時 {m} 分後"
+      },
+      "in_d": {
+        "ht": "",
+        "at": "{n} 天後"
+      },
+      "just_now": {
+        "ht": "",
+        "at": "剛剛"
+      },
+      "min_ago": {
+        "ht": "",
+        "at": "{n} 分鐘前"
+      },
+      "h_ago": {
+        "ht": "",
+        "at": "{n} 小時前"
+      },
+      "d_ago": {
+        "ht": "",
+        "at": "{n} 天前"
+      },
+      "for_min": {
+        "ht": "",
+        "at": "已 {n} 分鐘"
+      },
+      "for_h": {
+        "ht": "",
+        "at": "已 {h} 小時 {m} 分"
+      }
+    },
+    "badge": {
+      "live": {
+        "ht": "",
+        "at": "進行中"
+      },
+      "you": {
+        "ht": "",
+        "at": "你"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "未交付"
+      },
+      "your_op": {
+        "ht": "",
+        "at": "你的行動"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "登入"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "重新登入"
+      },
+      "retry": {
+        "ht": "",
+        "at": "重試"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "重新整理"
+      },
+      "open_loot": {
+        "ht": "",
+        "at": "在 ASOP 上開啟戰利品"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "開啟 ASOP"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "在 ASOP 上開啟伺服器"
+      },
+      "share": {
+        "ht": "",
+        "at": "顯示我在遊戲中"
+      }
+    },
+    "account": {
+      "title": {
+        "ht": "",
+        "at": "帳戶"
+      },
+      "signed_in_as": {
+        "ht": "",
+        "at": "已以 {name} 身分登入 ASOP"
+      },
+      "signed_out": {
+        "ht": "",
+        "at": "未登入 ASOP。"
+      },
+      "servers": {
+        "ht": "",
+        "at": "你的 ASOP 伺服器"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord 忙碌中，暫時無法顯示你的伺服器。請稍後重試。"
+      },
+      "share": {
+        "ht": "",
+        "at": "顯示我在遊戲中"
+      },
+      "share_hint": {
+        "ht": "",
+        "at": "Star Citizen 執行時，你的組織會在「正在遊戲中」看到你。預設關閉。"
+      },
+      "share_needs_scope": {
+        "ht": "",
+        "at": "重新登入以分享你在遊戲中。"
+      },
+      "sign_out": {
+        "ht": "",
+        "at": "登出"
+      },
+      "events_on": {
+        "ht": "",
+        "at": "活動已開啟"
+      },
+      "events_off": {
+        "ht": "",
+        "at": "活動已關閉"
+      },
+      "loot_on": {
+        "ht": "",
+        "at": "戰利品已開啟"
+      },
+      "loot_off": {
+        "ht": "",
+        "at": "戰利品已關閉"
+      }
     }
   }
 }

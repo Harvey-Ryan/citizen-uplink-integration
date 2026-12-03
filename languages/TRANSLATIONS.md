@@ -82,6 +82,24 @@ them against the new source.
 
 ## Backfill log
 
+- **3.1.0 cycle (2026-12-03, Claude Opus 5.5):** the ASOP Overlay redesign
+  (docs/ui-redesign/03-spec.md). 118 new `ui.json` keys: `sco.section_home`
+  after `sco.signatures_builtin`, `overlay.drawer_home`(`_hint`) after
+  `overlay.asop_alerts_hint`, and four new top-level blocks at the end, in
+  English's order: `ui_kit` (loading and freshness lines), `shell` (the left
+  rail: Home, Tools, Overlay, Account, Help), `login` (the Login screen and its
+  states, "Not now") and `home` (the Events, Loot rolls and In game now panels,
+  their states and times, including "Discord is busy" for ASOP's
+  `serversUnavailable`, and the Account page). English in `ht`; in all 11
+  other languages `at`-only (`ht` empty), in the same block positions, styled
+  on each file's own strings: its words for signing in and out, the overlay,
+  events, servers, roles and the op (opération, Op, operazione, operación,
+  operação, operasyon, операция, オペ, 작전, 行动, 行動), its form of address and
+  quote marks, and chinese_traditional in Taiwan terms (登入, 伺服器, 身分組,
+  資料, 覆蓋層). Every `{placeholder}` is kept as in the English. Each string
+  was back-translated and compared with the English in the same pass, not by
+  a separate checker: no meaning errors, and the Korean sentence-spacing rule
+  holds. No `ht` changed, so nothing needs human re-review.
 - **3.1.0 cycle (2026-12-02, Claude Opus 5.5):** the ASOP account link.
   New `ui.json` keys `overlay.asop_group`, `asop_signed_out`, `asop_signed_in`,
   `asop_signing_in`, `asop_sign_in`, `asop_sign_out`, `asop_blueprint_sync`(`_hint`),

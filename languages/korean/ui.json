@@ -3769,6 +3769,10 @@
     "signatures_builtin": {
       "ht": "",
       "at": "스캔 시그니처: ASOP 목록을 사용할 수 없어 내장 목록을 사용합니다."
+    },
+    "section_home": {
+      "ht": "",
+      "at": "홈"
     }
   },
   "overlay": {
@@ -4099,6 +4103,14 @@
     "asop_alerts_hint": {
       "ht": "",
       "at": "오버레이가 실행되는 동안, 신청한 이벤트가 곧 시작되거나 누군가 거래를 요청하거나 전리품 세션이 열리면 배너로 알려 줍니다. 1분마다 확인합니다."
+    },
+    "drawer_home": {
+      "ht": "",
+      "at": "홈"
+    },
+    "drawer_home_hint": {
+      "ht": "",
+      "at": "다음 작전, 최근 전리품 굴림, 지금 게임 중인 사람. ASOP 로그인이 필요합니다."
     }
   },
   "shader_cache": {
@@ -4203,6 +4215,498 @@
     "blueprints_sent": {
       "ht": "",
       "at": "청사진 변경 {count}건을 ASOP에 보냈습니다."
+    }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "",
+      "at": "불러오는 중"
+    },
+    "updated_now": {
+      "ht": "",
+      "at": "방금 업데이트됨"
+    },
+    "updated_min": {
+      "ht": "",
+      "at": "{n}분 전 업데이트됨"
+    },
+    "updated_hour": {
+      "ht": "",
+      "at": "{n}시간 전 업데이트됨"
+    },
+    "stale_now": {
+      "ht": "",
+      "at": "오래된 정보: 방금 업데이트됨"
+    },
+    "stale_min": {
+      "ht": "",
+      "at": "오래된 정보: {n}분 전 업데이트됨"
+    },
+    "stale_hour": {
+      "ht": "",
+      "at": "오래된 정보: {n}시간 전 업데이트됨"
+    },
+    "offline_showing": {
+      "ht": "",
+      "at": "오프라인: {time} 기준 정보"
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "",
+      "at": "주 탐색"
+    },
+    "home": {
+      "ht": "",
+      "at": "홈"
+    },
+    "tools": {
+      "ht": "",
+      "at": "도구"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "오버레이"
+    },
+    "account": {
+      "ht": "",
+      "at": "계정"
+    },
+    "help": {
+      "ht": "",
+      "at": "도움말"
+    },
+    "overlay_running": {
+      "ht": "",
+      "at": "오버레이 실행 중"
+    }
+  },
+  "login": {
+    "title": {
+      "ht": "",
+      "at": "ASOP에 로그인"
+    },
+    "intro": {
+      "ht": "",
+      "at": "다음 작전, 전리품 굴림, 지금 게임 중인 사람을 여기와 오버레이에서 확인하세요."
+    },
+    "sign_in": {
+      "ht": "",
+      "at": "ASOP로 로그인"
+    },
+    "offline": {
+      "ht": "",
+      "at": "오프라인 도구 사용"
+    },
+    "not_now": {
+      "ht": "",
+      "at": "나중에"
+    },
+    "code_caption": {
+      "ht": "",
+      "at": "내 코드"
+    },
+    "waiting": {
+      "ht": "",
+      "at": "브라우저에서 승인하기를 기다리는 중"
+    },
+    "waiting_hint": {
+      "ht": "",
+      "at": "ASOP에 이 코드가 표시되는지 확인한 뒤 승인하세요. 코드는 10분 동안 유효합니다."
+    },
+    "getting_code": {
+      "ht": "",
+      "at": "ASOP에서 코드를 받는 중..."
+    },
+    "open_again": {
+      "ht": "",
+      "at": "ASOP 다시 열기"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "취소"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "로그인이 거부되었습니다"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "ASOP 웹사이트에서 거부되었습니다. 다시 시도하려면 로그인하세요."
+    },
+    "code_expired_title": {
+      "ht": "",
+      "at": "코드가 만료되었습니다"
+    },
+    "code_expired_body": {
+      "ht": "",
+      "at": "코드는 10분 동안 유효합니다. 새 코드를 받으려면 로그인하세요."
+    },
+    "unreachable_title": {
+      "ht": "",
+      "at": "ASOP에 연결할 수 없습니다"
+    },
+    "unreachable_body": {
+      "ht": "",
+      "at": "연결을 확인하고 다시 시도하세요."
+    },
+    "expired_title": {
+      "ht": "",
+      "at": "세션이 끝났습니다. 다시 로그인하세요."
+    },
+    "needs_scope_title": {
+      "ht": "",
+      "at": "새 홈 패널을 허용하려면 다시 로그인하세요"
+    },
+    "needs_scope_body": {
+      "ht": "",
+      "at": "지금 로그인은 계속 작동합니다. 다시 로그인하면 홈에 전리품 굴림과 게임 중인 사람이 표시됩니다."
+    }
+  },
+  "home": {
+    "events": {
+      "title": {
+        "ht": "",
+        "at": "이벤트"
+      },
+      "empty": {
+        "ht": "",
+        "at": "앞으로 7일 동안 작전이 없습니다"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "이벤트를 보려면 다시 로그인하세요"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server}은(는) {role}에게만 이벤트를 보여 줍니다"
+      },
+      "mine_yes": {
+        "ht": "",
+        "at": "참가"
+      },
+      "mine_maybe": {
+        "ht": "",
+        "at": "미정"
+      },
+      "mine_waitlist": {
+        "ht": "",
+        "at": "대기 명단"
+      }
+    },
+    "loot": {
+      "title": {
+        "ht": "",
+        "at": "전리품 굴림"
+      },
+      "empty": {
+        "ht": "",
+        "at": "이번 주에는 전리품 굴림이 없습니다"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "전리품 굴림을 보려면 다시 로그인하세요"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server}은(는) {role}에게만 전리품을 보여 줍니다"
+      },
+      "quantity": {
+        "ht": "",
+        "at": "{item} ×{n}"
+      },
+      "roll": {
+        "ht": "",
+        "at": "굴림 {value}"
+      }
+    },
+    "players": {
+      "title": {
+        "ht": "",
+        "at": "지금 게임 중"
+      },
+      "empty": {
+        "ht": "",
+        "at": "게임 중인 사람이 없습니다"
+      },
+      "empty_share_body": {
+        "ht": "",
+        "at": "조직이 여기서 나를 볼 수 있도록 \"게임 중으로 표시\"를 켜세요."
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "게임 중인 사람을 보려면 다시 로그인하세요"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server}은(는) {role}에게만 게임 중인 사람을 보여 줍니다"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "열람자 역할"
+      }
+    },
+    "tier": {
+      "member": {
+        "ht": "",
+        "at": "멤버"
+      },
+      "viewer": {
+        "ht": "",
+        "at": "열람자"
+      },
+      "creator": {
+        "ht": "",
+        "at": "주최자"
+      },
+      "manager": {
+        "ht": "",
+        "at": "장교"
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "조직을 보려면 로그인하세요"
+      },
+      "signed_out_body": {
+        "ht": "",
+        "at": "내 이벤트, 전리품 굴림, 게임 중인 사람이 여기에 표시됩니다."
+      },
+      "expired": {
+        "ht": "",
+        "at": "세션이 끝났습니다"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "조직을 보려면 다시 로그인하세요."
+      },
+      "outsider": {
+        "ht": "",
+        "at": "내 Discord 서버 중 아직 ASOP를 쓰는 곳이 없습니다."
+      },
+      "outsider_body": {
+        "ht": "",
+        "at": "조직에 Discord 서버에 ASOP를 추가해 달라고 요청하세요."
+      },
+      "locked_body": {
+        "ht": "",
+        "at": "그 서버의 장교에게 역할을 요청하세요."
+      },
+      "locked_more_one": {
+        "ht": "",
+        "at": "다른 서버 {n}곳도 역할이 필요합니다."
+      },
+      "locked_more_many": {
+        "ht": "",
+        "at": "다른 서버 {n}곳도 역할이 필요합니다."
+      },
+      "error": {
+        "ht": "",
+        "at": "ASOP에 연결할 수 없습니다"
+      },
+      "error_body": {
+        "ht": "",
+        "at": "연결을 확인하세요."
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord가 혼잡합니다"
+      },
+      "discord_busy_body": {
+        "ht": "",
+        "at": "ASOP가 Discord에서 서버 목록을 받지 못했습니다. 잠시 후 다시 시도하세요."
+      }
+    },
+    "note": {
+      "locked_one": {
+        "ht": "",
+        "at": "서버 {n}곳 숨김: 역할 필요"
+      },
+      "locked_many": {
+        "ht": "",
+        "at": "서버 {n}곳 숨김: 역할 필요"
+      },
+      "hidden_one": {
+        "ht": "",
+        "at": "서버 {n}곳 숨김"
+      },
+      "hidden_many": {
+        "ht": "",
+        "at": "서버 {n}곳 숨김"
+      },
+      "more": {
+        "ht": "",
+        "at": "+{n}개 더"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord가 혼잡합니다: 일부 서버가 빠졌을 수 있습니다"
+      }
+    },
+    "fresh": {
+      "updated": {
+        "ht": "",
+        "at": "{ago} 업데이트됨"
+      },
+      "stale": {
+        "ht": "",
+        "at": "오래된 정보: {ago} 업데이트됨"
+      },
+      "offline": {
+        "ht": "",
+        "at": "오프라인: {time} 기준 정보"
+      }
+    },
+    "time": {
+      "now": {
+        "ht": "",
+        "at": "진행 중"
+      },
+      "in_min": {
+        "ht": "",
+        "at": "{n}분 후"
+      },
+      "in_h": {
+        "ht": "",
+        "at": "{h}시간 {m}분 후"
+      },
+      "in_d": {
+        "ht": "",
+        "at": "{n}일 후"
+      },
+      "just_now": {
+        "ht": "",
+        "at": "방금"
+      },
+      "min_ago": {
+        "ht": "",
+        "at": "{n}분 전"
+      },
+      "h_ago": {
+        "ht": "",
+        "at": "{n}시간 전"
+      },
+      "d_ago": {
+        "ht": "",
+        "at": "{n}일 전"
+      },
+      "for_min": {
+        "ht": "",
+        "at": "{n}분째"
+      },
+      "for_h": {
+        "ht": "",
+        "at": "{h}시간 {m}분째"
+      }
+    },
+    "badge": {
+      "live": {
+        "ht": "",
+        "at": "진행 중"
+      },
+      "you": {
+        "ht": "",
+        "at": "나"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "미전달"
+      },
+      "your_op": {
+        "ht": "",
+        "at": "내 작전"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "로그인"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "다시 로그인"
+      },
+      "retry": {
+        "ht": "",
+        "at": "다시 시도"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "새로 고침"
+      },
+      "open_loot": {
+        "ht": "",
+        "at": "ASOP에서 전리품 열기"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "ASOP 열기"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "ASOP에서 서버 열기"
+      },
+      "share": {
+        "ht": "",
+        "at": "게임 중으로 표시"
+      }
+    },
+    "account": {
+      "title": {
+        "ht": "",
+        "at": "계정"
+      },
+      "signed_in_as": {
+        "ht": "",
+        "at": "{name}(으)로 ASOP에 로그인됨"
+      },
+      "signed_out": {
+        "ht": "",
+        "at": "ASOP에 로그인되어 있지 않습니다."
+      },
+      "servers": {
+        "ht": "",
+        "at": "내 ASOP 서버"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord가 혼잡해서 지금은 서버를 표시할 수 없습니다. 잠시 후 다시 시도하세요."
+      },
+      "share": {
+        "ht": "",
+        "at": "게임 중으로 표시"
+      },
+      "share_hint": {
+        "ht": "",
+        "at": "Star Citizen이 실행되는 동안 조직이 지금 게임 중에서 나를 볼 수 있습니다. 기본값은 꺼짐입니다."
+      },
+      "share_needs_scope": {
+        "ht": "",
+        "at": "게임 중임을 공유하려면 다시 로그인하세요."
+      },
+      "sign_out": {
+        "ht": "",
+        "at": "로그아웃"
+      },
+      "events_on": {
+        "ht": "",
+        "at": "이벤트 켜짐"
+      },
+      "events_off": {
+        "ht": "",
+        "at": "이벤트 꺼짐"
+      },
+      "loot_on": {
+        "ht": "",
+        "at": "전리품 켜짐"
+      },
+      "loot_off": {
+        "ht": "",
+        "at": "전리품 꺼짐"
+      }
     }
   }
 }

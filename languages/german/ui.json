@@ -3769,6 +3769,10 @@
     "signatures_builtin": {
       "ht": "",
       "at": "Scan-Signaturen: ASOPs Liste ist nicht erreichbar, die eingebaute Liste wird verwendet."
+    },
+    "section_home": {
+      "ht": "",
+      "at": "Start"
     }
   },
   "overlay": {
@@ -4099,6 +4103,14 @@
     "asop_alerts_hint": {
       "ht": "",
       "at": "Während das Overlay läuft, zeigt ein Banner, wenn ein Event, für das du dich angemeldet hast, gleich beginnt, jemand dir einen Handel anbietet oder eine Beuteverteilung startet. Einmal pro Minute geprüft."
+    },
+    "drawer_home": {
+      "ht": "",
+      "at": "Start"
+    },
+    "drawer_home_hint": {
+      "ht": "",
+      "at": "Deine nächste Op, die letzten Loot-Würfe und wer im Spiel ist. Erfordert eine ASOP-Anmeldung."
     }
   },
   "shader_cache": {
@@ -4203,6 +4215,498 @@
     "blueprints_sent": {
       "ht": "",
       "at": "{count} Blaupausen-Änderung(en) an ASOP gesendet."
+    }
+  },
+  "ui_kit": {
+    "loading": {
+      "ht": "",
+      "at": "Wird geladen"
+    },
+    "updated_now": {
+      "ht": "",
+      "at": "Gerade aktualisiert"
+    },
+    "updated_min": {
+      "ht": "",
+      "at": "Vor {n} Min. aktualisiert"
+    },
+    "updated_hour": {
+      "ht": "",
+      "at": "Vor {n} Std. aktualisiert"
+    },
+    "stale_now": {
+      "ht": "",
+      "at": "Veraltet: gerade aktualisiert"
+    },
+    "stale_min": {
+      "ht": "",
+      "at": "Veraltet: vor {n} Min. aktualisiert"
+    },
+    "stale_hour": {
+      "ht": "",
+      "at": "Veraltet: vor {n} Std. aktualisiert"
+    },
+    "offline_showing": {
+      "ht": "",
+      "at": "Offline: Stand {time}"
+    }
+  },
+  "shell": {
+    "rail_name": {
+      "ht": "",
+      "at": "Hauptnavigation"
+    },
+    "home": {
+      "ht": "",
+      "at": "Start"
+    },
+    "tools": {
+      "ht": "",
+      "at": "Werkzeuge"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Overlay"
+    },
+    "account": {
+      "ht": "",
+      "at": "Konto"
+    },
+    "help": {
+      "ht": "",
+      "at": "Hilfe"
+    },
+    "overlay_running": {
+      "ht": "",
+      "at": "Overlay läuft"
+    }
+  },
+  "login": {
+    "title": {
+      "ht": "",
+      "at": "Bei ASOP anmelden"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Sieh deine nächste Op, deine Loot-Würfe und wer im Spiel ist, hier und im Overlay."
+    },
+    "sign_in": {
+      "ht": "",
+      "at": "Mit ASOP anmelden"
+    },
+    "offline": {
+      "ht": "",
+      "at": "Offline-Werkzeuge nutzen"
+    },
+    "not_now": {
+      "ht": "",
+      "at": "Jetzt nicht"
+    },
+    "code_caption": {
+      "ht": "",
+      "at": "Dein Code"
+    },
+    "waiting": {
+      "ht": "",
+      "at": "Warte darauf, dass du im Browser zustimmst"
+    },
+    "waiting_hint": {
+      "ht": "",
+      "at": "Prüfe, dass ASOP diesen Code zeigt, und stimme dann zu. Der Code gilt 10 Minuten."
+    },
+    "getting_code": {
+      "ht": "",
+      "at": "Code wird von ASOP geholt..."
+    },
+    "open_again": {
+      "ht": "",
+      "at": "ASOP erneut öffnen"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "Abbrechen"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Die Anmeldung wurde abgelehnt"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "Sie wurde auf der ASOP-Website abgelehnt. Melde dich an, um es erneut zu versuchen."
+    },
+    "code_expired_title": {
+      "ht": "",
+      "at": "Der Code ist abgelaufen"
+    },
+    "code_expired_body": {
+      "ht": "",
+      "at": "Codes gelten 10 Minuten. Melde dich an, um einen neuen zu bekommen."
+    },
+    "unreachable_title": {
+      "ht": "",
+      "at": "ASOP ist nicht erreichbar"
+    },
+    "unreachable_body": {
+      "ht": "",
+      "at": "Prüfe deine Verbindung und versuche es erneut."
+    },
+    "expired_title": {
+      "ht": "",
+      "at": "Deine Sitzung ist abgelaufen. Melde dich erneut an."
+    },
+    "needs_scope_title": {
+      "ht": "",
+      "at": "Melde dich erneut an, um die neuen Start-Bereiche zu erlauben"
+    },
+    "needs_scope_body": {
+      "ht": "",
+      "at": "Deine Anmeldung funktioniert weiter. Mit einer neuen Anmeldung zeigt Start auch Loot-Würfe und wer im Spiel ist."
+    }
+  },
+  "home": {
+    "events": {
+      "title": {
+        "ht": "",
+        "at": "Events"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Keine Ops in den nächsten 7 Tagen"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Melde dich erneut an, um Events zu sehen"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} zeigt Events nur seiner {role}"
+      },
+      "mine_yes": {
+        "ht": "",
+        "at": "Dabei"
+      },
+      "mine_maybe": {
+        "ht": "",
+        "at": "Vielleicht"
+      },
+      "mine_waitlist": {
+        "ht": "",
+        "at": "Warteliste"
+      }
+    },
+    "loot": {
+      "title": {
+        "ht": "",
+        "at": "Loot-Würfe"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Diese Woche wurde kein Loot gewürfelt"
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Melde dich erneut an, um Loot-Würfe zu sehen"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} zeigt Loot nur seiner {role}"
+      },
+      "quantity": {
+        "ht": "",
+        "at": "{item} ×{n}"
+      },
+      "roll": {
+        "ht": "",
+        "at": "Wurf {value}"
+      }
+    },
+    "players": {
+      "title": {
+        "ht": "",
+        "at": "Jetzt im Spiel"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Niemand ist im Spiel"
+      },
+      "empty_share_body": {
+        "ht": "",
+        "at": "Schalte „Mich als im Spiel zeigen“ ein, damit deine Org dich hier sieht."
+      },
+      "needs_scope": {
+        "ht": "",
+        "at": "Melde dich erneut an, um zu sehen, wer im Spiel ist"
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} zeigt nur seiner {role}, wer im Spiel ist"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "Zuschauer-Rolle"
+      }
+    },
+    "tier": {
+      "member": {
+        "ht": "",
+        "at": "Mitglied"
+      },
+      "viewer": {
+        "ht": "",
+        "at": "Zuschauer"
+      },
+      "creator": {
+        "ht": "",
+        "at": "Organisator"
+      },
+      "manager": {
+        "ht": "",
+        "at": "Offizier"
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "Melde dich an, um deine Org zu sehen"
+      },
+      "signed_out_body": {
+        "ht": "",
+        "at": "Hier erscheinen deine Events, Loot-Würfe und wer im Spiel ist."
+      },
+      "expired": {
+        "ht": "",
+        "at": "Deine Sitzung ist abgelaufen"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "Melde dich erneut an, um deine Org zu sehen."
+      },
+      "outsider": {
+        "ht": "",
+        "at": "Noch keiner deiner Discord-Server nutzt ASOP."
+      },
+      "outsider_body": {
+        "ht": "",
+        "at": "Bitte deine Org, ASOP zu ihrem Discord-Server hinzuzufügen."
+      },
+      "locked_body": {
+        "ht": "",
+        "at": "Frag dort einen Offizier nach der Rolle."
+      },
+      "locked_more_one": {
+        "ht": "",
+        "at": "{n} weiterer Server braucht auch eine Rolle."
+      },
+      "locked_more_many": {
+        "ht": "",
+        "at": "{n} weitere Server brauchen auch eine Rolle."
+      },
+      "error": {
+        "ht": "",
+        "at": "ASOP ist nicht erreichbar"
+      },
+      "error_body": {
+        "ht": "",
+        "at": "Prüfe deine Verbindung."
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord ist ausgelastet"
+      },
+      "discord_busy_body": {
+        "ht": "",
+        "at": "ASOP konnte deine Server nicht von Discord holen. Versuche es gleich noch einmal."
+      }
+    },
+    "note": {
+      "locked_one": {
+        "ht": "",
+        "at": "{n} Server ausgeblendet: braucht eine Rolle"
+      },
+      "locked_many": {
+        "ht": "",
+        "at": "{n} Server ausgeblendet: brauchen eine Rolle"
+      },
+      "hidden_one": {
+        "ht": "",
+        "at": "{n} Server ausgeblendet"
+      },
+      "hidden_many": {
+        "ht": "",
+        "at": "{n} Server ausgeblendet"
+      },
+      "more": {
+        "ht": "",
+        "at": "+{n} weitere"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord ist ausgelastet: Es können Server fehlen"
+      }
+    },
+    "fresh": {
+      "updated": {
+        "ht": "",
+        "at": "Aktualisiert {ago}"
+      },
+      "stale": {
+        "ht": "",
+        "at": "Veraltet: aktualisiert {ago}"
+      },
+      "offline": {
+        "ht": "",
+        "at": "Offline: Stand {time}"
+      }
+    },
+    "time": {
+      "now": {
+        "ht": "",
+        "at": "jetzt"
+      },
+      "in_min": {
+        "ht": "",
+        "at": "in {n} Min."
+      },
+      "in_h": {
+        "ht": "",
+        "at": "in {h} Std. {m}"
+      },
+      "in_d": {
+        "ht": "",
+        "at": "in {n} T."
+      },
+      "just_now": {
+        "ht": "",
+        "at": "gerade eben"
+      },
+      "min_ago": {
+        "ht": "",
+        "at": "vor {n} Min."
+      },
+      "h_ago": {
+        "ht": "",
+        "at": "vor {n} Std."
+      },
+      "d_ago": {
+        "ht": "",
+        "at": "vor {n} T."
+      },
+      "for_min": {
+        "ht": "",
+        "at": "seit {n} Min."
+      },
+      "for_h": {
+        "ht": "",
+        "at": "seit {h} Std. {m}"
+      }
+    },
+    "badge": {
+      "live": {
+        "ht": "",
+        "at": "Live"
+      },
+      "you": {
+        "ht": "",
+        "at": "Du"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "Nicht übergeben"
+      },
+      "your_op": {
+        "ht": "",
+        "at": "Deine Op"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "Anmelden"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "Erneut anmelden"
+      },
+      "retry": {
+        "ht": "",
+        "at": "Erneut versuchen"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "Aktualisieren"
+      },
+      "open_loot": {
+        "ht": "",
+        "at": "Loot auf ASOP öffnen"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "ASOP öffnen"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "Server auf ASOP öffnen"
+      },
+      "share": {
+        "ht": "",
+        "at": "Mich als im Spiel zeigen"
+      }
+    },
+    "account": {
+      "title": {
+        "ht": "",
+        "at": "Konto"
+      },
+      "signed_in_as": {
+        "ht": "",
+        "at": "Bei ASOP angemeldet als {name}"
+      },
+      "signed_out": {
+        "ht": "",
+        "at": "Nicht bei ASOP angemeldet."
+      },
+      "servers": {
+        "ht": "",
+        "at": "Deine ASOP-Server"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord ist ausgelastet, deshalb können deine Server gerade nicht angezeigt werden. Versuche es gleich noch einmal."
+      },
+      "share": {
+        "ht": "",
+        "at": "Mich als im Spiel zeigen"
+      },
+      "share_hint": {
+        "ht": "",
+        "at": "Solange Star Citizen läuft, sieht deine Org dich unter Jetzt im Spiel. Standardmäßig aus."
+      },
+      "share_needs_scope": {
+        "ht": "",
+        "at": "Melde dich erneut an, um zu zeigen, dass du im Spiel bist."
+      },
+      "sign_out": {
+        "ht": "",
+        "at": "Abmelden"
+      },
+      "events_on": {
+        "ht": "",
+        "at": "Events an"
+      },
+      "events_off": {
+        "ht": "",
+        "at": "Events aus"
+      },
+      "loot_on": {
+        "ht": "",
+        "at": "Loot an"
+      },
+      "loot_off": {
+        "ht": "",
+        "at": "Loot aus"
+      }
     }
   }
 }
