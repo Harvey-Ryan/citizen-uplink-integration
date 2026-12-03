@@ -96,7 +96,7 @@ STATE_TEXT = {
 
 def _rows(density: str, in_overlay: bool) -> list[ListRow]:
     return [
-        ListRow("Ironclad escort", "Fleet 919", "now", glyph=t.GLYPH["live"], badges=("Live",),
+        ListRow("Ironclad escort", "Fleet 919", "now", glyph=t.GLYPH["live"], badges=(("Live", "accent"),),
                 actionable=True, density=density, in_overlay=in_overlay),
         ListRow("Pyro salvage run with a long name that must cut", "Fleet 919 · Lorville gate 3",
                 "in 20 min", badges=("3/4",), actionable=True, density=density, in_overlay=in_overlay),

@@ -402,7 +402,8 @@ class StateMessage(QFrame):
 
 # 5 ─────────────────────────────────────────────────────────────────────────
 class Badge(QLabel):
-    """Small status word. ``tone``: "neutral" | "accent" (accent only for Live)."""
+    """Small status word. ``tone``: "neutral" | "accent" (accent only for Live;
+    ListRow takes it as a ``(text, "accent")`` badge)."""
 
     def __init__(self, text: str = "", tone: str = "neutral", parent=None):
         super().__init__(text, parent)
@@ -421,6 +422,7 @@ class Badge(QLabel):
 # 4 ─────────────────────────────────────────────────────────────────────────
 class ListRow(QFrame):
     """primary / secondary / trailing meta / leading glyph / badges.
+    Each badge is a str (neutral) or a ``(text, tone)`` tuple.
     ``activated`` when clicked (or Enter while focused) if ``actionable``.
 
     Comfortable rows put the secondary text under the primary; compact rows
@@ -430,7 +432,7 @@ class ListRow(QFrame):
     ringColor = _colour_property("_ring")
 
     def __init__(self, primary: str, secondary: str = "", meta: str = "", glyph: str = "",
-                 badges: tuple[str, ...] = (), actionable: bool = False,
+                 badges: tuple = (), actionable: bool = False,
                  density: str = "comfortable", in_overlay: bool = False, parent=None):
         super().__init__(parent)
         self.setObjectName("uiRow")
@@ -466,7 +468,10 @@ class ListRow(QFrame):
         col.addWidget(self.primary, 0 if compact else 1)
         col.addWidget(self.secondary, 1)
         lay.addLayout(col, 1)
-        self.badges = [Badge(b, "accent" if b == "Live" else "neutral", self) for b in badges]
+        # A badge is its text (neutral) or (text, tone); the caller says
+        # which one is Live, so the accent never hangs on an English word.
+        pairs = [(b, "neutral") if isinstance(b, str) else (b[0], b[1]) for b in badges]
+        self.badges = [Badge(text, tone, self) for text, tone in pairs]
         for b in self.badges:
             lay.addWidget(b, 0, Qt.AlignmentFlag.AlignVCenter)
         self.meta = _label(meta, "caption", self)
@@ -475,7 +480,8 @@ class ListRow(QFrame):
         self.meta.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.meta.setVisible(bool(meta))
         lay.addWidget(self.meta)
-        self.setAccessibleName(", ".join(x for x in (primary, secondary, *badges, meta) if x))
+        self.setAccessibleName(", ".join(
+            x for x in (primary, secondary, *(text for text, _ in pairs), meta) if x))
 
     def focusInEvent(self, event):  # noqa: N802
         _note_focus_in(self, event)

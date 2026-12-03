@@ -144,6 +144,7 @@ def test_names_follow_text_changes():
     s.show_state("empty", "Nobody is in game", "Share yours from Account.")
     assert s.accessibleName() == "Nobody is in game. Share yours from Account."
     assert ListRow("Op", "Fleet 919", "now", badges=("Live",)).accessibleName() == "Op, Fleet 919, Live, now"
+    assert ListRow("Op", badges=(("Live", "accent"), "3/4")).accessibleName() == "Op, Live, 3/4"
     assert Skeleton().accessibleName() == "Loading"
     assert Badge("You").accessibleName() == "You"
 
@@ -517,3 +518,10 @@ def test_rendered_overlay_text_is_readable_over_the_game(backdrop):
         want = ratio(fg, surface)
         got = _measured(panel, label)
         assert got >= want * 0.9 and got >= 4.5, (backdrop, label.text(), got, want)
+
+
+def test_badge_tone_comes_from_the_caller():
+    """A plain str badge is neutral, whatever it says; (text, tone) sets it."""
+    row = ListRow("Op", badges=("Live", ("En direct", "accent"), ("3/4", "neutral")))
+    assert [(b.text(), b.property("tone")) for b in row.badges] == [
+        ("Live", "neutral"), ("En direct", "accent"), ("3/4", "neutral")]

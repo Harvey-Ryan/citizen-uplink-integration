@@ -289,7 +289,7 @@ class HomeView(QWidget):
             status = _status(e)
             badges = []
             if row.live:
-                badges.append(tr("home.badge.live"))
+                badges.append((tr("home.badge.live"), "accent"))
             if row.fill:
                 badges.append(row.fill)
             when = tr("home.time.now") if row.live else _in(row.minutes)

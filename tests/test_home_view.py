@@ -132,6 +132,9 @@ def test_ready_rows_freshness_and_footers(qapp, density):
     assert [r.primary.text() for r in ev.rows] == ["Mining op", "Cargo run", "Owl patrol",
                                                    "Owl raid"][:limit]
     assert [b.text() for b in ev.rows[0].badges] == ["Live", "3/4"]
+    # The Home view says which badge is Live; only that one takes the accent.
+    assert [b.property("tone") for b in ev.rows[0].badges] == ["accent", "neutral"]
+    assert {b.property("tone") for r in loot.rows for b in r.badges} <= {"neutral"}
     assert ev.rows[1].glyph.text() == "✓" and ev.rows[1].meta.text() == "Going"
     assert ev.rows[1].secondary.text() == "in 1 h 00 · F919"
     assert loot.rows[1].badges[0].text() == "Not delivered"
