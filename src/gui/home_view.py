@@ -33,14 +33,14 @@ ACT_SIGN_IN = "sign_in"
 ACT_SIGN_IN_AGAIN = "sign_in_again"
 ACT_RETRY = "retry"
 ACT_REFRESH = "refresh"
-ACT_OPEN_CALENDAR = "open_calendar"
 ACT_OPEN_LOOT = "open_loot"
 ACT_OPEN_ASOP = "open_asop"
 ACT_OPEN_SERVER = "open_server:"  # + guild id
 ACT_SHARE = "share"
 
-# Comfortable Home puts the panels side by side from this window width (spec §2).
-COLUMNS_MIN_W = 1200
+# Comfortable Home puts the panels side by side from this window width (spec §2),
+# the same width the rail shows its labels from.
+COLUMNS_MIN_W = t.RAIL_LABEL_MIN_WINDOW
 
 # Status glyph and word for the player's own sign-up (glyph + word, spec §3.1).
 _MINE_GLYPH = {"yes": "✓", "maybe": "?", "waitlist": "…"}
@@ -199,6 +199,10 @@ class HomeView(QWidget):
             return
         self._drawn[name] = signature
         focused = next((i for i, r in enumerate(panel.rows) if r.hasFocus()), None)
+        # Focus the keyboard put on a row keeps its ring on the new row.
+        reason = (Qt.FocusReason.TabFocusReason
+                  if focused is not None and getattr(panel.rows[focused], "_keyboard_focus", False)
+                  else Qt.FocusReason.OtherFocusReason)
         self._footer_key[name] = footer_key
         panel.set_footer(footer)
         if state.kind == h.LOADING:
@@ -211,7 +215,7 @@ class HomeView(QWidget):
                 widgets.append(self._make_row(name, spec, dim=state.kind == h.STALE))
             panel.show_rows(widgets, self._note(state))
             if focused is not None and widgets:
-                widgets[min(focused, len(widgets) - 1)].setFocus()
+                widgets[min(focused, len(widgets) - 1)].setFocus(reason)
             self._state_key[name] = ""
             return
         kind, title, body, action, key = self._message(name, state)
@@ -239,7 +243,8 @@ class HomeView(QWidget):
         if state.kind != h.READY:
             return "", ""
         if name == "events":
-            return tr("home.action.open_calendar"), ACT_OPEN_CALENDAR
+            # ASOP's website has no calendar page: its dashboard lists the ops.
+            return tr("home.action.open_asop"), ACT_OPEN_ASOP
         if name == "loot":
             return tr("home.action.open_loot"), ACT_OPEN_LOOT
         if state.offer_sharing:
@@ -283,15 +288,17 @@ class HomeView(QWidget):
         # EMPTY
         body = _count("note.hidden", state.hidden) if state.hidden else ""
         if name == "events":
-            return ("empty", tr("home.events.empty"), body, tr("home.action.open_calendar"),
-                    ACT_OPEN_CALENDAR)
+            return ("empty", tr("home.events.empty"), body, tr("home.action.open_asop"),
+                    ACT_OPEN_ASOP)
         if name == "players" and state.offer_sharing:
             return ("empty", tr("home.players.empty"), tr("home.players.empty_share_body"),
                     tr("home.action.share"), ACT_SHARE)
         return ("empty", tr(f"home.{name}.empty"), body, "", "")
 
     def _row_spec(self, name: str, row, now: datetime) -> tuple:
-        """(primary, secondary, meta, glyph, badges, event ids or None)."""
+        """(primary, secondary, meta, glyph, badges, event ids or None). Events
+        always have a glyph column ("" when not signed up) so their rows line
+        up; loot and players have none (None)."""
         if name == "events":
             e = row.event
             status = _status(e)
@@ -319,11 +326,11 @@ class HomeView(QWidget):
                 badges.append(tr("home.badge.you"))
             if row.not_delivered:
                 badges.append(tr("home.badge.not_delivered"))
-            return (item, " · ".join(bits), _ago(row.age_minutes), "", tuple(badges), None)
+            return (item, " · ".join(bits), _ago(row.age_minutes), None, tuple(badges), None)
         p = row.player
         secondary = " · ".join(x for x in (row.tag, p.rsi_handle) if x)
         badges = (tr("home.badge.your_op"),) if row.in_my_op else ()
-        return (p.username, secondary, _for(row.minutes), "", badges, None)
+        return (p.username, secondary, _for(row.minutes), None, badges, None)
 
     def _make_row(self, name: str, spec: tuple, dim: bool) -> ListRow:
         primary, secondary, meta, glyph, badges, ids = spec

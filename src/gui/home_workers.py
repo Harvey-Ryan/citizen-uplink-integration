@@ -379,7 +379,7 @@ class HomeFeed(QObject):
             self._w._on_session_changed(asop_session.REASON_NEEDS_SCOPE)
         elif key == "sign_in":
             self._w._on_asop_sign_in()
-        elif key in ("open_calendar", "open_loot", "open_asop"):
+        elif key in ("open_loot", "open_asop"):
             QDesktopServices.openUrl(QUrl(DASHBOARD_URL))
         elif key.startswith("open_server:"):
             QDesktopServices.openUrl(QUrl(server_url(key.split(":", 1)[1])))

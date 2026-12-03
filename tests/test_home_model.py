@@ -411,3 +411,27 @@ def test_a_player_with_no_since_is_kept():
     data["players"][2]["lastSeen"] = None
     assert "Cy" not in [p.username for p in h.parse_presence(data).players]
 
+
+
+def test_long_server_tags_are_kept_whole_and_still_match():
+    """A tag is ASOP's "ally tag, else the name": it may be long. /me,
+    loot and presence keep it whole (NAME_MAX), so they match each other;
+    the event's host tag (cut at 12 by asop_events) still finds the op."""
+    long = "Night Owls Squadron"
+    me = load("me_t5.json")
+    me["access"][1]["tag"] = long
+    acc = h.parse_me(me)
+    assert acc.servers[1].tag == long
+    data = load("presence.json")
+    for p in data["players"]:
+        p["guildTags"] = [long if t == "NOWL" else t for t in p["guildTags"]]
+    pres = h.parse_presence(data)
+    ev = load("events.json")
+    for e in ev["events"]:
+        if e.get("hostTag") == "NOWL":
+            e["hostTag"] = long
+    events = asop_events.parse_events(ev)
+    op = next(e for e in events.events if e.host_tag == long[:h.EVENT_TAG_MAX])
+    rows = h.player_rows(pres.players, acc, "100", op, NOW)
+    bo = next(r for r in rows if r.player.username == "Bo")
+    assert bo.tag == long and bo.in_my_op and rows[0].in_my_op

@@ -62,8 +62,11 @@ LOADING, EMPTY, ERROR, STALE, EXPIRED = "loading", "empty", "error", "stale", "e
 LOCKED, NEEDS_SCOPE, READY, SIGNED_OUT = "locked", "needs_scope", "ready", "signed_out"
 STATES = (LOADING, EMPTY, ERROR, STALE, EXPIRED, LOCKED, NEEDS_SCOPE, READY, SIGNED_OUT)
 
+# Server names and tags share one limit: a tag is ASOP's "ally tag, else the
+# name", and /me, loot and presence tags are matched with each other.
 NAME_MAX = 100
-TAG_MAX = 12
+# asop_events.parse_events cuts an event's hostTag to this many characters.
+EVENT_TAG_MAX = 12
 
 
 def _id(value, limit: int = 100) -> str | None:
@@ -128,7 +131,7 @@ def _server(s) -> ServerAccess | None:
     return ServerAccess(
         guild_id=gid,
         name=_text(s.get("name"), NAME_MAX) or gid,
-        tag=_text(s.get("tag"), TAG_MAX),
+        tag=_text(s.get("tag"), NAME_MAX),
         tier=tier,
         # A missing switch reads as on: ASOP's default for both modules.
         events=modules.get("events") is not False,
@@ -235,7 +238,7 @@ def _roll(r) -> LootRoll | None:
     return LootRoll(
         id=rid,
         guild_id=gid,
-        guild_tag=_text(r.get("guildTag"), TAG_MAX),
+        guild_tag=_text(r.get("guildTag"), NAME_MAX),
         session_id=_id(r.get("sessionId")) or "",
         event_name=_text(r.get("eventName"), asop_events.NAME_MAX),
         item_name=_text(item, asop_events.NAME_MAX),
@@ -303,7 +306,7 @@ def _player(p) -> Player | None:
         discord_id=pid,
         username=_text(name, NAME_MAX),
         rsi_handle=_text(p.get("rsiHandle"), 60),
-        guild_tags=tuple(_text(t, TAG_MAX) for t in tags if isinstance(t, str) and t.strip())[:10]
+        guild_tags=tuple(_text(t, NAME_MAX) for t in tags if isinstance(t, str) and t.strip())[:10]
         if isinstance(tags, list) else (),
         since=since,
         last_seen=seen,
@@ -465,6 +468,11 @@ def player_rows(players, access: Access | None, my_id: str, next_op: OverlayEven
     server that hosts my next op" (its tag)."""
     op_tag = next_op.host_tag if next_op is not None else ""
     out = []
+
+    def is_op(tag: str) -> bool:
+        # asop_events cuts hostTag at EVENT_TAG_MAX; compare that much.
+        return bool(op_tag) and tag[:EVENT_TAG_MAX] == op_tag[:EVENT_TAG_MAX]
+
     for p in players:
         if p.discord_id == my_id:
             continue
@@ -474,8 +482,9 @@ def player_rows(players, access: Access | None, my_id: str, next_op: OverlayEven
             if not seen:
                 continue
             tags = tuple(seen)
-        tag = op_tag if op_tag and op_tag in tags else (tags[0] if tags else "")
-        out.append(PlayerRow(p, tag, bool(op_tag) and op_tag in tags, _minutes(now - p.since)))
+        mine = next((t for t in tags if is_op(t)), "")
+        tag = mine or (tags[0] if tags else "")
+        out.append(PlayerRow(p, tag, bool(mine), _minutes(now - p.since)))
     out.sort(key=lambda r: (not r.in_my_op, r.player.since, r.player.username.lower()))
     return out
 

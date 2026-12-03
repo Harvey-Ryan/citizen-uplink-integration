@@ -146,7 +146,7 @@ Every interactive one: focusable in the main window (`StrongFocus`),
 | State | Trigger | Glyph | Title (EN) | Action |
 |---|---|---|---|---|
 | loading | first fetch in flight, nothing cached | — | Skeleton rows | none |
-| empty | ok, zero rows | ○ | "No ops in the next 7 days" / "No loot rolled this week" / "Nobody is in game" | Events: "Open calendar" (web); Players: opt-in switch if off |
+| empty | ok, zero rows | ○ | "No ops in the next 7 days" / "No loot rolled this week" / "Nobody is in game" | Events: "Open ASOP" (web; ASOP's website has no calendar page); Players: opt-in switch if off |
 | error | fetch failed, nothing cached | ! | "Can't reach ASOP" | "Try again" |
 | stale | data older than 5 min (events, loot) / 2 min (players), or last fetch failed with data cached | ⏱ | FreshnessLine stale form; rows dimmed to `text_muted` | "Refresh" |
 | expired | any 401 | ⏻ | "Your session ended" — the whole app returns to Login with this note | "Sign in" |

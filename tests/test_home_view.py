@@ -89,7 +89,7 @@ STATES = {
                            tr("home.action.open_server")),
                "events": ("locked", "Fleet 919 shows events to its viewer role",
                           tr("home.action.open_server"))},
-    "empty": {"events": ("empty", "No ops in the next 7 days", tr("home.action.open_calendar")),
+    "empty": {"events": ("empty", "No ops in the next 7 days", tr("home.action.open_asop")),
               "loot": ("empty", "No loot rolled this week", ""),
               "players": ("empty", "Nobody is in game", tr("home.action.share"))},
     "stale_empty": {"events": ("stale", "No ops in the next 7 days", tr("home.action.refresh")),
@@ -143,7 +143,7 @@ def test_ready_rows_freshness_and_footers(qapp, density):
     for p in (ev, loot, pl):
         assert p.freshness.text() == "Updated 1 min ago"
         assert p.freshness.property("stale") is False
-    assert ev.footer.text() == "Open calendar" and loot.footer.text() == "Open loot on ASOP"
+    assert ev.footer.text() == "Open ASOP" and loot.footer.text() == "Open loot on ASOP"
     assert pl.footer.text() == "Show me as in game"
     if density == "compact":
         assert ev.note.text() == "+1 more"
@@ -194,7 +194,7 @@ def test_actions_ask_with_their_keys(qapp, density):
     view.panels["players"].footer.click()
     view.panels["events"].rows[1].activated.emit()
     assert asked == [("loot", "retry"), ("players", "open_server:111"),
-                     ("events", "sign_in_again"), ("events", "open_calendar"),
+                     ("events", "sign_in_again"), ("events", "open_asop"),
                      ("players", "share")]
     assert opened == [("111", "e2")]
 
