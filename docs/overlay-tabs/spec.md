@@ -280,3 +280,29 @@ deviations, now part of this spec:
   the Take/Leave actions like a missing write scope.
 - Refusals with no `code` show ASOP's own words (4xx); a timeout says it is
   checking again, since the write may have landed.
+
+Verification pass, 2026-12-03 (§8; evidence pack `overlay-tabs/`). Changes
+made, each inside the design system's tokens:
+- Compact rows with two or more badges fold their meta text into the start
+  of the secondary line (`TabPage.FOLD_META`), so a row fits the 320 px
+  drawer in English (Loot, Trades and Jobs rows were up to 87 px wider).
+  Events keeps its meta (the countdown) where it was.
+- The result line and the quiet "Open on ASOP" footer sit outside the
+  panels, straight on the see-through drawer; they now take the panel
+  surface and border (`qss.py`), since in the Light theme their text fell
+  to 1.05–2.39:1 and the Dark accent over snow to 3.47:1.
+- Loot: a pick refused as `not_enabled` drops Pick until the next `/me`
+  read or a new sign-in and says "Picking from the overlay is switched off
+  on ASOP" (not "Sign in again"), as Jobs already did.
+Open findings for Ryan (not changed: each needs a design call):
+- The tab hotkey boxes (`HotkeyEdit`, shared with the drawer hotkey since
+  #523) take a bare Tab as a key, so Tab cannot leave them (WCAG 2.1.2).
+  A bare Tab is never a valid hotkey; letting it move focus changes #523's
+  behaviour, so it is a strict xfail in `tests/test_tabs_a11y.py`.
+- Some translations are still wider than the drawer in some states:
+  Russian up to 47 px (Events, Trades), Turkish 36, German 33 (Loot),
+  French, Italian, Spanish, Japanese and Korean 3–8 px; Chinese,
+  Portuguese and English fit. Shorter strings or a wider drawer.
+- The new Overlay tabs box in Tools > Overlay keeps the Tools tabs' style
+  (23 px controls, 12 px text), under the redesign's 24/32 px targets, as
+  does the drawer hotkey box beside it.
