@@ -185,13 +185,19 @@ class TestOrder:
         rows = h.loot_rows(LOOT.rolls, access("t3"), NOW)
         # Newest session is s2 (r1 19:30, r2 19:20): my win r2 first, then r1, then r3.
         assert [r.roll.id for r in rows] == ["r2", "r1", "r3"]
-        assert rows[0].you and not any(r.not_delivered for r in rows)
+        assert rows[0].you
+        # The superset fixture sends delivered to everyone; the app shows what came.
+        assert [r.roll.id for r in rows if r.not_delivered] == ["r1"]
+        nulled = [r if r.delivered is not False else
+                  h.LootRoll(**{**r.__dict__, "delivered": None}) for r in LOOT.rolls]
+        assert not any(r.not_delivered for r in h.loot_rows(nulled, access("t3"), NOW))
         assert rows[1].age_minutes == 30
 
-    def test_loot_officer_sees_not_delivered(self):
+    def test_loot_not_delivered_from_the_answer(self):
         rows = h.loot_rows(LOOT.rolls, access("t5"), NOW)
         assert [r.roll.id for r in rows] == ["r4", "r1", "r2", "r3"]
-        assert [r.roll.id for r in rows if r.not_delivered] == ["r1"]
+        # Every false the answer holds (the matrix test sends it per tier).
+        assert [r.roll.id for r in rows if r.not_delivered] == ["r4", "r1"]
 
     def test_loot_older_than_seven_days_dropped(self):
         assert "r5" not in [r.roll.id for r in h.loot_rows(LOOT.rolls, None, NOW)]

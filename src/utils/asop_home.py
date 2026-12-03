@@ -386,7 +386,7 @@ class EventRow:
 class LootRow:
     roll: LootRoll
     you: bool
-    not_delivered: bool  # officers only
+    not_delivered: bool  # delivered is false (ASOP sends it to creators and managers)
     age_minutes: int
 
 
@@ -432,7 +432,8 @@ def event_rows(events, access: Access | None, now: datetime) -> list[EventRow]:
 def loot_rows(rolls, access: Access | None, now: datetime) -> list[LootRow]:
     """Newest first, last LOOT_DAYS days, from servers where the player has
     the viewer role and loot is on. Within the newest session the player's
-    own wins come first. "Not delivered" for officers only."""
+    own wins come first. "Not delivered" wherever ASOP sent delivered false
+    (it sends it only to the host's event creators and managers)."""
     since = now - timedelta(days=LOOT_DAYS)
     keep = []
     for r in rolls:
@@ -442,9 +443,9 @@ def loot_rows(rolls, access: Access | None, now: datetime) -> list[LootRow]:
         # ASOP's rule (viewer role and loot on), whatever the server sent.
         if access is not None and (server is None or not server.loot or server.tier < T3_VIEWER):
             continue
-        officer = server is not None and server.tier >= T5_OFFICER
-        keep.append(LootRow(r, r.mine, officer and r.delivered is False,
-                            _minutes(now - r.assigned_at)))
+        # ASOP sends delivered only to the host server's event creators and
+        # managers (null for everyone else), so a false is shown as it comes.
+        keep.append(LootRow(r, r.mine, r.delivered is False, _minutes(now - r.assigned_at)))
     keep.sort(key=lambda x: x.roll.assigned_at, reverse=True)
     if keep:
         newest = keep[0].roll.session_id

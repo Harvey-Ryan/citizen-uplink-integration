@@ -29,6 +29,8 @@ ASOP decides access **per Discord server**, from Discord, not from
 | T4 Organizer | event-creator role | As T3, plus their hosted ops show fill (`3/4`) and gaps first |
 | T5 Officer | `MANAGE_GUILD` | As T4, plus loot rows show undelivered items |
 
+"Not delivered" shows on every loot row whose `delivered` is `false`: ASOP sends it only to the host server's event creators and managers (T4 and T5 there), `null` to everyone else.
+
 A module switched off on a server hides that server from the panel and is
 counted in "N servers hidden" (same as the Events tab's `hiddenGuilds`).
 A token missing a scope the panel needs (`loot:read`, `presence:read`) is the

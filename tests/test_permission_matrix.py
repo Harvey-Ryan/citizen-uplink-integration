@@ -68,6 +68,17 @@ def _me(tier: str, module: str):
     return me
 
 
+def _loot_as_asop_sends(me) -> dict:
+    """loot.json as ASOP sends it to this person: ``delivered`` only on rolls
+    of servers where they are an event creator or manager, else null."""
+    data = copy.deepcopy(_load("loot.json"))
+    tiers = {s["guildId"]: s["tier"] for s in me.get("access", [])}
+    for r in data["rolls"]:
+        if isinstance(r, dict) and tiers.get(r.get("guildId")) not in ("creator", "manager"):
+            r["delivered"] = None
+    return data
+
+
 def _model(tier: str, module: str, scope: str):
     me = _me(tier, module)
     scopes = list(me["scopes"])
@@ -83,7 +94,7 @@ def _model(tier: str, module: str, scope: str):
     return h.build_home(
         account=account, access=access,
         events=fetched(asop_events.parse_events(_load("events.json"))),
-        loot=fetched(h.parse_loot(_load("loot.json"))),
+        loot=fetched(h.parse_loot(_loot_as_asop_sends(me))),
         players=fetched(h.parse_presence(_load("presence.json"))), now=NOW)
 
 
@@ -148,11 +159,16 @@ def test_organizer_fill_only_for_t4_and_up():
     assert fills["T5"] == {"e1": "3/4", "e2": "2/6", "e3": "", "e4": ""}
 
 
-def test_not_delivered_only_for_officers():
-    for tier in ("T3", "T4"):
-        assert not any(r.not_delivered for r in _model(tier, "on", "present").loot.rows)
-    rows = _model("T5", "on", "present").loot.rows
-    assert [r.roll.id for r in rows if r.not_delivered] == ["r1"]
+def test_not_delivered_where_asop_sends_delivered():
+    """ASOP sends delivered to the host's event creators and managers only;
+    the app shows "Not delivered" on every row where it is false."""
+    assert not any(r.not_delivered for r in _model("T3", "on", "present").loot.rows)
+    for tier in ("T4", "T5"):
+        rows = _model(tier, "on", "present").loot.rows
+        assert [r.roll.id for r in rows if r.not_delivered] == ["r1"], tier
+    # T5 is only a viewer on Night Owls: r4 (delivered false there) comes as null.
+    assert not next(r for r in _model("T5", "on", "present").loot.rows
+                    if r.roll.id == "r4").not_delivered
 
 
 def test_module_off_counts_hidden_servers():
