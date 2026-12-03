@@ -434,3 +434,60 @@ def test_the_drawer_home_gets_the_overlay_sheet_and_retranslates(qapp, monkeypat
     drawer.retranslate_ui()
     assert called == [1]
     drawer.deleteLater()
+
+
+# -- window size: Simple/Advanced sizing is for Tools only -----------------------
+
+def _record_sizing(window, monkeypatch):
+    calls = []
+    monkeypatch.setattr(window, "_size_window_for_mode", lambda mode: calls.append(("mode", mode)))
+    monkeypatch.setattr(window, "resize", lambda *a: calls.append(("resize", a)))
+    monkeypatch.setattr(window, "_maybe_start_first_run_tutorial", lambda: None)
+    return calls
+
+
+@pytest.mark.parametrize("page", ["login", "home"])
+def test_first_show_on_login_or_home_uses_the_windowed_default(window, monkeypatch, page):
+    from PyQt6.QtGui import QShowEvent
+    calls = _record_sizing(window, monkeypatch)
+    window._show_page(page)
+    monkeypatch.setattr(window, "_initial_size_applied", False, raising=False)
+    monkeypatch.setattr(window, "_geometry_restored", False, raising=False)
+    window.showEvent(QShowEvent())
+    assert calls == [("resize", (window._default_advanced_windowed_size(),))]
+
+
+def test_first_show_on_tools_sizes_for_the_mode(window, monkeypatch):
+    from PyQt6.QtGui import QShowEvent
+    calls = _record_sizing(window, monkeypatch)
+    window._show_page("tools")
+    monkeypatch.setattr(window, "_initial_size_applied", False, raising=False)
+    monkeypatch.setattr(window, "_geometry_restored", False, raising=False)
+    window.showEvent(QShowEvent())
+    assert calls == [("mode", AppSettings.get_ui_mode())]
+
+
+def test_mode_switch_resizes_only_while_tools_shows(window, qapp, monkeypatch):
+    window.show()
+    qapp.processEvents()
+    calls = _record_sizing(window, monkeypatch)
+    mode = AppSettings.get_ui_mode()
+    try:
+        window._show_page("home")
+        window._apply_ui_mode(AppSettings.UI_MODE_SIMPLE)
+        assert calls == []
+        window._show_page("tools")
+        window._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        assert calls == [("mode", AppSettings.UI_MODE_ADVANCED)]
+    finally:
+        window._apply_ui_mode(mode)
+
+
+def test_page_switches_never_resize(window, qapp, monkeypatch):
+    window.show()
+    qapp.processEvents()
+    calls = _record_sizing(window, monkeypatch)
+    for key in ("home", "tools", "account", "login", "overlay", "help", "home"):
+        window._show_page(key)
+        qapp.processEvents()
+    assert calls == []

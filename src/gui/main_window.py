@@ -1427,8 +1427,18 @@ class MainWindow(QMainWindow):
         # isn't shown yet (isVisible() is False) — showEvent applies the
         # initial size once instead. isVisible() also lets the unit-test stub
         # exercise the swap without the sizing helper.
-        if self.isVisible():
+        # Only while Tools shows: Login, Home and Account keep the window's
+        # size (a page switch never resizes it).
+        if self.isVisible() and self._tools_showing():
             self._size_window_for_mode(mode)
+
+    def _tools_showing(self) -> bool:
+        """Whether the shell shows Tools (or is about to land on it). True
+        with no shell, so the old sizing stays as it was."""
+        shell = self.__dict__.get("_shell")
+        if shell is None:
+            return True
+        return (shell.current_page() or self._landing_page()) == "tools"
 
     def _size_window_for_mode(self, mode: str) -> None:
         """Size the window to suit the active view (#180 follow-up).
@@ -5266,7 +5276,12 @@ class MainWindow(QMainWindow):
             # immediately maximize (Advanced) or shrink (Simple) over it and
             # persisting geometry would have no visible effect.
             if not getattr(self, "_geometry_restored", False):
-                self._size_window_for_mode(AppSettings.get_ui_mode())
+                if self._tools_showing():
+                    self._size_window_for_mode(AppSettings.get_ui_mode())
+                else:
+                    # Login or Home first: one windowed size, whatever the
+                    # Simple/Advanced mode (that sizing is for Tools).
+                    self.resize(self._default_advanced_windowed_size())
         self._maybe_start_first_run_tutorial()
 
     def _default_advanced_windowed_size(self) -> QSize:
