@@ -1157,7 +1157,10 @@ class MainWindow(QMainWindow):
         scroll_area.setWidget(central_widget)
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.Shape.NoFrame)
-        self.setCentralWidget(scroll_area)
+        # Redesign (docs/ui-redesign/03-spec.md §8): the tabbed app becomes
+        # the shell's Tools page. _tools_scroll keeps the scroll area itself.
+        self._tools_scroll = scroll_area
+        self.setCentralWidget(self._build_shell(scroll_area))
         # Kept for _size_window_for_mode: the scroll area's own
         # minimumSizeHint() is a small generic value unrelated to its
         # child's real content, so the mode-driven default-size calculation
@@ -1524,7 +1527,7 @@ class MainWindow(QMainWindow):
         deliberately generous margin against that, at the cost of a few
         pixels of window size nobody will notice.
         """
-        central = self.centralWidget()
+        central = self._tools_scroll if hasattr(self, "_tools_scroll") else self.centralWidget()
         chrome_w = self.width() - central.width()
         chrome_h = self.height() - central.height()
         pad = 2 * central.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent)
@@ -8676,6 +8679,29 @@ class MainWindow(QMainWindow):
         account = self._asop_account
         self.overlay_tab.set_asop_account(
             None if account is None else str(account.get("username") or ""), busy=busy)
+        self._on_session_changed("busy" if busy else "")
+
+    # ── Redesign seams (docs/ui-redesign/03-spec.md §8). One owner each. ──
+
+    def _build_shell(self, tools_page):
+        """Navigation branch: wrap the tabbed app (*tools_page*) in the
+        shell (rail + pages) and return the central widget."""
+        return tools_page
+
+    def _build_login_page(self):
+        """Login/auth branch: the Login screen widget, or None."""
+        return None
+
+    def _on_session_changed(self, reason: str = "") -> None:
+        """Login/auth branch: the ASOP account changed (signed in, signed
+        out, busy, expired). Called from _show_asop_account."""
+
+    def _build_home_page(self):
+        """Home branch: the Home screen widget, or None."""
+        return None
+
+    def _refresh_home(self, fetch: bool = False) -> None:
+        """Home branch: redraw Home from what is known; fetch when asked."""
 
     def _asop_wanted(self, switch: str) -> bool:
         return (self._asop_account is not None and not self._close_committed
