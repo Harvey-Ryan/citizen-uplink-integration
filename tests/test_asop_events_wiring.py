@@ -914,3 +914,72 @@ def test_every_text_in_every_language():
             text = leaf["ht"] or leaf["at"]
             want = set(re.findall(r"\{[a-z_]+\}", english[sec][name]["ht"]))
             assert set(re.findall(r"\{[a-z_]+\}", text)) == want, (lang, key)
+
+
+# The overlay tabs' blocks (docs/overlay-tabs/spec.md §6): tab_* whole, and
+# the keys the tabs added to the older "tabs" block (the main window's tab
+# names before them are human-translated in some languages).
+TAB_BLOCKS = ("tab_loot", "tab_trades", "tab_jobs", "tab_events")
+TABS_SUBBLOCKS = ("section", "drawer", "state", "needs_scope", "role", "action", "more", "note",
+                  "confirm", "result_name", "hotkeys", "usage")
+_SENTENCE_RUN_TOGETHER = re.compile(r"[.?!][가-힣]")
+
+
+def _tab_leaves(d):
+    def walk(node, path):
+        for k, v in node.items():
+            p = f"{path}.{k}"
+            if isinstance(v, dict) and set(v) == {"ht", "at"}:
+                yield p, v
+            elif isinstance(v, dict):
+                yield from walk(v, p)
+    for block in TAB_BLOCKS:
+        yield from walk(d.get(block, {}), block)
+    for sub in TABS_SUBBLOCKS:
+        node = d.get("tabs", {}).get(sub)
+        if node is None:
+            continue
+        if set(node) == {"ht", "at"}:
+            yield f"tabs.{sub}", node
+        else:
+            yield from walk(node, f"tabs.{sub}")
+
+
+def test_every_tab_text_in_every_language():
+    english = dict(_tab_leaves(dict(_languages())["english"]))
+    # Base, Loot, Trades, Jobs and Events together: a much smaller count
+    # means a block went missing.
+    assert len(english) >= 160
+    assert all(leaf["ht"] for leaf in english.values())
+    for lang, d in _languages():
+        if lang == "english":
+            continue
+        theirs = dict(_tab_leaves(d))
+        assert sorted(theirs) == sorted(english), (lang, sorted(set(english) ^ set(theirs))[:5])
+        for key, leaf in theirs.items():
+            # AI-written so far: at filled, ht left for a human translator.
+            assert leaf["ht"] == "" and leaf["at"], (lang, key)
+            want = sorted(re.findall(r"\{[a-z_]+\}", english[key]["ht"]))
+            assert sorted(re.findall(r"\{[a-z_]+\}", leaf["at"])) == want, (lang, key)
+            if lang == "korean":
+                assert not _SENTENCE_RUN_TOGETHER.search(leaf["at"]), key
+
+
+def test_every_tab_key_the_code_names_exists():
+    """Each literal tab_* / tabs.* key in the tab code is in English."""
+    root = Path(__file__).parent.parent / "src" / "gui"
+    sources = ["tab_page.py", "tab_loot.py", "tab_trades.py", "tab_jobs.py", "sco_events_page.py",
+               "overlay_tab.py", "sco_overlay.py"]
+    used = set()
+    for name in sources:
+        text = (root / name).read_text("utf-8")
+        used |= set(re.findall(r'"((?:tab_(?:loot|trades|jobs|events)|tabs)\.[a-z_.]+[a-z_])"',
+                               text))
+    english = dict(_languages())["english"]
+    assert len(used) >= 60
+    for key in sorted(used):
+        node = english
+        for part in key.split("."):
+            assert part in node, key
+            node = node[part]
+        assert set(node) == {"ht", "at"}, key

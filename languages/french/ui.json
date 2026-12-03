@@ -105,6 +105,234 @@
     "overlay": {
       "ht": "",
       "at": "Superposition"
+    },
+    "section": {
+      "events": {
+        "ht": "",
+        "at": "Événements"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Butin"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Échanges"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Jobs"
+      }
+    },
+    "drawer": {
+      "loot": {
+        "ht": "",
+        "at": "Butin"
+      },
+      "loot_hint": {
+        "ht": "",
+        "at": "Votre tour de choisir, vos gains et le butin de la dernière opération, depuis ASOP."
+      },
+      "trades": {
+        "ht": "",
+        "at": "Échanges"
+      },
+      "trades_hint": {
+        "ht": "",
+        "at": "Les demandes sur vos annonces et les échanges que vous avez demandés, depuis ASOP."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Jobs"
+      },
+      "jobs_hint": {
+        "ht": "",
+        "at": "Les jobs ouverts que vous pouvez prendre, vos jobs et ceux où vous êtes d'équipage, depuis ASOP."
+      }
+    },
+    "state": {
+      "signed_out": {
+        "ht": "",
+        "at": "Connectez-vous à ASOP pour voir ceci"
+      },
+      "expired": {
+        "ht": "",
+        "at": "Votre session a pris fin"
+      },
+      "expired_body": {
+        "ht": "",
+        "at": "Reconnectez-vous pour continuer."
+      },
+      "outsider": {
+        "ht": "",
+        "at": "Aucun de vos serveurs Discord n'utilise encore ASOP."
+      },
+      "locked": {
+        "ht": "",
+        "at": "{server} montre ceci à son rôle {role}"
+      },
+      "discord_busy": {
+        "ht": "",
+        "at": "Discord est occupé : vos serveurs n'ont pas pu être listés"
+      },
+      "error": {
+        "ht": "",
+        "at": "Impossible de joindre ASOP"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Rien pour le moment"
+      }
+    },
+    "needs_scope": {
+      "events": {
+        "ht": "",
+        "at": "Reconnectez-vous pour afficher les événements"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Reconnectez-vous pour afficher le butin"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Reconnectez-vous pour afficher les échanges"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Reconnectez-vous pour afficher les jobs"
+      }
+    },
+    "role": {
+      "viewer": {
+        "ht": "",
+        "at": "lecteur"
+      }
+    },
+    "action": {
+      "sign_in": {
+        "ht": "",
+        "at": "Se connecter"
+      },
+      "sign_in_again": {
+        "ht": "",
+        "at": "Se reconnecter"
+      },
+      "retry": {
+        "ht": "",
+        "at": "Réessayer"
+      },
+      "refresh": {
+        "ht": "",
+        "at": "Actualiser"
+      },
+      "open_asop": {
+        "ht": "",
+        "at": "Ouvrir sur ASOP"
+      },
+      "open_server": {
+        "ht": "",
+        "at": "Ouvrir le serveur sur ASOP"
+      }
+    },
+    "more": {
+      "ht": "",
+      "at": "+{n} de plus"
+    },
+    "note": {
+      "locked": {
+        "ht": "",
+        "at": "Serveurs masqués, un rôle est requis : {n}"
+      },
+      "hidden": {
+        "ht": "",
+        "at": "Serveurs masqués : {n}"
+      },
+      "servers_unavailable": {
+        "ht": "",
+        "at": "Discord n'a pas listé tous vos serveurs"
+      }
+    },
+    "confirm": {
+      "confirm": {
+        "ht": "",
+        "at": "Confirmer"
+      },
+      "cancel": {
+        "ht": "",
+        "at": "Annuler"
+      }
+    },
+    "result_name": {
+      "ht": "",
+      "at": "Résultat"
+    },
+    "hotkeys": {
+      "group": {
+        "ht": "",
+        "at": "Onglets de l'overlay"
+      },
+      "title": {
+        "ht": "",
+        "at": "Raccourcis des onglets"
+      },
+      "hint": {
+        "ht": "",
+        "at": "Chaque onglet peut avoir son propre raccourci : il ouvre le tiroir sur cet onglet, et le ferme quand cet onglet est ouvert. Choisissez une combinaison sans touche F, comme Ctrl+Shift+L. Ctrl+Alt avec un chiffre tape @ ou # sur beaucoup de claviers, évitez-le."
+      },
+      "set": {
+        "ht": "",
+        "at": "Définir"
+      },
+      "clear": {
+        "ht": "",
+        "at": "Effacer"
+      },
+      "box_name": {
+        "ht": "",
+        "at": "Raccourci de l'onglet {tab}"
+      },
+      "set_name": {
+        "ht": "",
+        "at": "Définir le raccourci de l'onglet {tab}"
+      },
+      "clear_name": {
+        "ht": "",
+        "at": "Effacer le raccourci de l'onglet {tab}"
+      },
+      "clash_drawer": {
+        "ht": "",
+        "at": "Le raccourci du tiroir l'utilise déjà. Choisissez-en un autre."
+      },
+      "clash_tab": {
+        "ht": "",
+        "at": "L'onglet {tab} l'utilise déjà. Choisissez-en un autre."
+      },
+      "clash": {
+        "ht": "",
+        "at": "Un autre raccourci l'utilise, il n'est donc pas actif."
+      }
+    },
+    "usage": {
+      "switch": {
+        "ht": "",
+        "at": "Compter comment j'utilise les onglets de l'overlay (reste sur ce PC)"
+      },
+      "hint": {
+        "ht": "",
+        "at": "Écrit les onglets que vous ouvrez et comment, et quand vous quittez le jeu, dans tab_usage.jsonl du dossier des journaux. Aucun nom ni identifiant, et rien n'est envoyé."
+      },
+      "export": {
+        "ht": "",
+        "at": "Exporter le résumé d'utilisation"
+      },
+      "exported": {
+        "ht": "",
+        "at": "{n} jours enregistrés dans {path}"
+      },
+      "export_failed": {
+        "ht": "",
+        "at": "Impossible d'enregistrer le résumé. Consultez le journal."
+      }
     }
   },
   "toolbar": {
@@ -4695,6 +4923,496 @@
         "ht": "",
         "at": "Butin désactivé"
       }
+    }
+  },
+  "tab_loot": {
+    "panel": {
+      "turn": {
+        "ht": "",
+        "at": "Votre tour"
+      },
+      "wins": {
+        "ht": "",
+        "at": "Vos gains (7 jours)"
+      },
+      "last_op": {
+        "ht": "",
+        "at": "Dernière opération"
+      },
+      "last_op_named": {
+        "ht": "",
+        "at": "Dernière opération : {event}"
+      },
+      "undelivered": {
+        "ht": "",
+        "at": "Non livré"
+      }
+    },
+    "empty": {
+      "turn": {
+        "ht": "",
+        "at": "Aucun draft ne vous attend"
+      },
+      "wins": {
+        "ht": "",
+        "at": "Vous n'avez rien gagné cette semaine"
+      },
+      "last_op": {
+        "ht": "",
+        "at": "Aucune opération avec du butin cette semaine"
+      },
+      "undelivered": {
+        "ht": "",
+        "at": "Tout est livré"
+      }
+    },
+    "badge": {
+      "your_turn": {
+        "ht": "",
+        "at": "Votre tour"
+      },
+      "picks_before": {
+        "ht": "",
+        "at": "{n} avant vous"
+      },
+      "waiting": {
+        "ht": "",
+        "at": "En attente"
+      },
+      "pick": {
+        "ht": "",
+        "at": "Choisir"
+      },
+      "you": {
+        "ht": "",
+        "at": "Vous"
+      },
+      "delivered": {
+        "ht": "",
+        "at": "Livré"
+      },
+      "not_delivered": {
+        "ht": "",
+        "at": "Non livré"
+      },
+      "again": {
+        "ht": "",
+        "at": "Réessayer"
+      }
+    },
+    "draft_line": {
+      "ht": "",
+      "at": "{tag} · tour {round}/{total} · {n} restants"
+    },
+    "quantity": {
+      "ht": "",
+      "at": "×{n}"
+    },
+    "quality": {
+      "ht": "",
+      "at": "Q{q}"
+    },
+    "not_picked": {
+      "ht": "",
+      "at": "Pas encore choisi"
+    },
+    "unnamed": {
+      "ht": "",
+      "at": "Session de butin"
+    },
+    "write_scope": {
+      "ht": "",
+      "at": "Reconnectez-vous pour choisir du butin depuis l'overlay"
+    },
+    "confirm": {
+      "ht": "",
+      "at": "Choisir {item} ?"
+    },
+    "confirm_button": {
+      "ht": "",
+      "at": "Choisir"
+    },
+    "sending": {
+      "ht": "",
+      "at": "Choix de {item}…"
+    },
+    "picked": {
+      "ht": "",
+      "at": "Choisi. Réf. {ref}"
+    },
+    "picked_no_ref": {
+      "ht": "",
+      "at": "Choisi."
+    },
+    "refused": {
+      "missing_scope": {
+        "ht": "",
+        "at": "Reconnectez-vous pour choisir du butin depuis l'overlay."
+      },
+      "not_enabled": {
+        "ht": "",
+        "at": "Le choix depuis l'overlay est désactivé sur ASOP pour le moment."
+      },
+      "not_your_turn": {
+        "ht": "",
+        "at": "Ce n'est plus votre tour."
+      },
+      "already_taken": {
+        "ht": "",
+        "at": "Quelqu'un a déjà cet objet."
+      },
+      "gone": {
+        "ht": "",
+        "at": "Ce draft ou cet objet n'existe plus."
+      },
+      "rate_limited": {
+        "ht": "",
+        "at": "Trop de choix en une minute. Patientez un instant."
+      },
+      "bad_request": {
+        "ht": "",
+        "at": "ASOP n'a pas pu lire ce choix."
+      },
+      "other": {
+        "ht": "",
+        "at": "ASOP a refusé le choix : {message}"
+      }
+    },
+    "not_sent": {
+      "ht": "",
+      "at": "ASOP n'a pas répondu, le choix est peut-être passé. Les choix restent bloqués jusqu'à ce que l'onglet relise ASOP."
+    },
+    "result_name": {
+      "ht": "",
+      "at": "Résultat du choix"
+    },
+    "again": {
+      "ht": "",
+      "at": "Réessayer : {item}"
+    },
+    "again_body": {
+      "ht": "",
+      "at": "Envoie le même choix. ASOP ne le fait jamais deux fois."
+    },
+    "confirm_again": {
+      "ht": "",
+      "at": "Renvoyer le choix de {item} ?"
+    }
+  },
+  "tab_trades": {
+    "incoming": {
+      "title": {
+        "ht": "",
+        "at": "Demandes sur vos annonces"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Aucune demande sur vos annonces cette semaine"
+      }
+    },
+    "outgoing": {
+      "title": {
+        "ht": "",
+        "at": "Vos demandes"
+      },
+      "empty": {
+        "ht": "",
+        "at": "Aucun échange demandé cette semaine"
+      }
+    },
+    "status": {
+      "pending": {
+        "ht": "",
+        "at": "En attente"
+      },
+      "accepted": {
+        "ht": "",
+        "at": "Acceptée"
+      },
+      "declined": {
+        "ht": "",
+        "at": "Refusée"
+      },
+      "cancelled": {
+        "ht": "",
+        "at": "Annulée"
+      }
+    },
+    "badge": {
+      "unread": {
+        "ht": "",
+        "at": "{n} non lus"
+      }
+    },
+    "row": {
+      "detail": {
+        "ht": "",
+        "at": "×{qty} · {name}"
+      }
+    },
+    "open": {
+      "ht": "",
+      "at": "Ouvrir les échanges sur ASOP"
+    },
+    "note": {
+      "unread_more": {
+        "ht": "",
+        "at": "{n} autres non lus sur ASOP"
+      },
+      "pending_more": {
+        "ht": "",
+        "at": "{n} autres en attente sur ASOP"
+      }
+    }
+  },
+  "tab_jobs": {
+    "panel": {
+      "open": {
+        "ht": "",
+        "at": "Jobs ouverts à prendre"
+      },
+      "posted": {
+        "ht": "",
+        "at": "Vos jobs"
+      },
+      "crewing": {
+        "ht": "",
+        "at": "En équipage"
+      }
+    },
+    "empty": {
+      "open": {
+        "ht": "",
+        "at": "Aucun job ouvert à prendre"
+      },
+      "posted": {
+        "ht": "",
+        "at": "Vous n'avez publié aucun job"
+      },
+      "crewing": {
+        "ht": "",
+        "at": "Vous n'êtes d'équipage sur aucun job"
+      }
+    },
+    "status": {
+      "open": {
+        "ht": "",
+        "at": "Ouvert"
+      },
+      "full": {
+        "ht": "",
+        "at": "Complet"
+      },
+      "done": {
+        "ht": "",
+        "at": "Terminé"
+      },
+      "cancelled": {
+        "ht": "",
+        "at": "Annulé"
+      },
+      "expired": {
+        "ht": "",
+        "at": "Expiré"
+      }
+    },
+    "badge": {
+      "take": {
+        "ht": "",
+        "at": "Prendre"
+      },
+      "leave": {
+        "ht": "",
+        "at": "Quitter"
+      }
+    },
+    "crew": {
+      "ht": "",
+      "at": "Équipage : {names}"
+    },
+    "no_crew": {
+      "ht": "",
+      "at": "Pas encore d'équipage"
+    },
+    "posted_by": {
+      "ht": "",
+      "at": "par {name}"
+    },
+    "confirm": {
+      "take": {
+        "ht": "",
+        "at": "Prendre « {title} » pour {server} ?"
+      },
+      "leave": {
+        "ht": "",
+        "at": "Quitter « {title} » dans {server} ?"
+      },
+      "take_button": {
+        "ht": "",
+        "at": "Prendre"
+      },
+      "leave_button": {
+        "ht": "",
+        "at": "Quitter"
+      }
+    },
+    "sending": {
+      "ht": "",
+      "at": "Envoi…"
+    },
+    "done": {
+      "take": {
+        "ht": "",
+        "at": "Pris. Réf. {ref}"
+      },
+      "leave": {
+        "ht": "",
+        "at": "Quitté. Réf. {ref}"
+      }
+    },
+    "needs_write_scope": {
+      "ht": "",
+      "at": "Reconnectez-vous pour prendre des jobs depuis l'overlay"
+    },
+    "refused": {
+      "job_full": {
+        "ht": "",
+        "at": "Ce job est complet."
+      },
+      "already_taken": {
+        "ht": "",
+        "at": "Vous êtes déjà dans l'équipage de ce job."
+      },
+      "not_on_crew": {
+        "ht": "",
+        "at": "Vous n'êtes pas dans l'équipage de ce job."
+      },
+      "gone": {
+        "ht": "",
+        "at": "Ce job est fermé ou n'existe plus."
+      },
+      "rate_limited": {
+        "ht": "",
+        "at": "Trop de changements à la fois. Patientez une minute et réessayez."
+      },
+      "missing_scope": {
+        "ht": "",
+        "at": "Reconnectez-vous pour prendre des jobs depuis l'overlay"
+      },
+      "not_enabled": {
+        "ht": "",
+        "at": "La prise de jobs depuis l'overlay est désactivée sur ASOP pour l'instant."
+      },
+      "bad_request": {
+        "ht": "",
+        "at": "ASOP n'a pas pu lire cette demande."
+      },
+      "offline": {
+        "ht": "",
+        "at": "Impossible de joindre ASOP. Nouvelle vérification…"
+      },
+      "expired": {
+        "ht": "",
+        "at": "Votre session a pris fin. Reconnectez-vous pour continuer."
+      },
+      "failed": {
+        "ht": "",
+        "at": "Ça n'a pas abouti. Réessayez sur ASOP."
+      }
+    }
+  },
+  "tab_events": {
+    "next_op": {
+      "ht": "",
+      "at": "Prochaine opération"
+    },
+    "op_of": {
+      "ht": "",
+      "at": "Opération {n} sur {total}"
+    },
+    "roles": {
+      "ht": "",
+      "at": "Rôles avec de la place"
+    },
+    "actions": {
+      "ht": "",
+      "at": "Inscription"
+    },
+    "earlier": {
+      "ht": "",
+      "at": "Précédente"
+    },
+    "later": {
+      "ht": "",
+      "at": "Suivante"
+    },
+    "earlier_name": {
+      "ht": "",
+      "at": "Afficher l'opération précédente"
+    },
+    "later_name": {
+      "ht": "",
+      "at": "Afficher l'opération suivante"
+    },
+    "objective": {
+      "ht": "",
+      "at": "Objectif : {text}"
+    },
+    "status_yes": {
+      "ht": "",
+      "at": "Inscrit : {role}"
+    },
+    "status_maybe": {
+      "ht": "",
+      "at": "Peut-être"
+    },
+    "status_waitlist": {
+      "ht": "",
+      "at": "Liste d'attente n° {place}"
+    },
+    "status_none": {
+      "ht": "",
+      "at": "Pas inscrit"
+    },
+    "role_you": {
+      "ht": "",
+      "at": "Vous"
+    },
+    "role_full": {
+      "ht": "",
+      "at": "Complet"
+    },
+    "role_open": {
+      "ht": "",
+      "at": "{n} libres"
+    },
+    "role_other_server": {
+      "ht": "",
+      "at": "Rôle d'un autre serveur"
+    },
+    "role_join_waitlist": {
+      "ht": "",
+      "at": "Cliquez pour rejoindre la liste d'attente"
+    },
+    "roles_range": {
+      "ht": "",
+      "at": "Rôles {first}–{last} sur {total}"
+    },
+    "earlier_roles": {
+      "ht": "",
+      "at": "Rôles précédents"
+    },
+    "later_roles": {
+      "ht": "",
+      "at": "Rôles suivants"
+    },
+    "earlier_roles_name": {
+      "ht": "",
+      "at": "Afficher les rôles précédents"
+    },
+    "later_roles_name": {
+      "ht": "",
+      "at": "Afficher les rôles suivants"
     }
   }
 }
