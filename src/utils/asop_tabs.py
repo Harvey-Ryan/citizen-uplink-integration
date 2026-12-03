@@ -73,12 +73,123 @@ def parse_loot_tab(data):
     raise NotImplementedError("parse_loot_tab belongs to the tabs/loot branch")
 
 
-def parse_trades_tab(data):
-    """``GET /api/desktop/trades``'s ``data`` (schema ``TradesTab``), or None.
+# ── Trades (tabs/trades): read only, buyer or seller, no locked state ──────
 
-    Owned by the ``tabs/trades`` branch (docs/overlay-tabs/spec.md §6), which
-    replaces this stub. The parsed answer must carry ``server_now``."""
-    raise NotImplementedError("parse_trades_tab belongs to the tabs/trades branch")
+TRADE_PENDING = "PENDING"
+TRADE_STATUSES = (TRADE_PENDING, "ACCEPTED", "DECLINED", "CANCELLED")
+TRADES_LIST_MAX = 20     # the contract's maxItems per list
+
+
+@dataclass(frozen=True)
+class Trade:
+    """One ``TradeRow``: a request on the reader's listing (incoming) or one
+    the reader made (outgoing). Message text is never sent, only counts."""
+
+    trade_id: str
+    guild_id: str
+    item_name: str
+    quantity: float
+    other_id: str
+    other_name: str          # the buyer (incoming) or the seller (outgoing)
+    status: str              # TRADE_STATUSES
+    updated_at: datetime
+    unread: int              # messages the reader has not read
+    last_message_at: Optional[datetime]
+    web_url: Optional[str]   # only an ASOP or Discord link, else None (never opened)
+
+    @property
+    def pending(self) -> bool:
+        return self.status == TRADE_PENDING
+
+
+@dataclass(frozen=True)
+class TradesTab:
+    server_now: datetime
+    incoming: tuple[Trade, ...]
+    outgoing: tuple[Trade, ...]
+    pending_incoming: int
+    unread_total: int
+    hidden_guilds: int = 0
+    servers_unavailable: bool = False
+
+
+def _trade(r) -> Optional[Trade]:
+    if not isinstance(r, dict):
+        return None
+    tid, gid = asop_home._id(r.get("tradeId")), asop_home._id(r.get("guildId"), 32)
+    item, status = r.get("itemName"), r.get("status")
+    updated = asop_events._when(r.get("updatedAt"))
+    other = r.get("other") if isinstance(r.get("other"), dict) else {}
+    qty = asop_home._number(r.get("quantityRequested"))
+    if not (tid and gid and isinstance(item, str) and item.strip() and updated
+            and status in TRADE_STATUSES):
+        return None
+    return Trade(
+        trade_id=tid,
+        guild_id=gid,
+        item_name=asop_events._text(item, asop_events.NAME_MAX),
+        quantity=qty if qty is not None and qty > 0 else 0.0,
+        other_id=asop_home._id(other.get("discordId"), 32) or "",
+        other_name=asop_events._text(other.get("username"), asop_home.NAME_MAX) or "?",
+        status=status,
+        updated_at=updated,
+        unread=asop_events._int(r.get("unread")),
+        last_message_at=asop_events._when(r.get("lastMessageAt")),
+        web_url=asop_events._url(r.get("webUrl")),
+    )
+
+
+def _trades(raw) -> tuple[Trade, ...]:
+    if not isinstance(raw, list):
+        return ()
+    return tuple(x for x in map(_trade, raw[:TRADES_LIST_MAX]) if x is not None)
+
+
+def parse_trades_tab(data) -> Optional[TradesTab]:
+    """``GET /api/desktop/trades``'s ``data`` (schema ``TradesTab``) as a
+    ``TradesTab``, or None when it is not one (no ``serverNow``, or
+    ``incoming``/``outgoing`` not lists). Malformed rows are left out."""
+    if not isinstance(data, dict):
+        return None
+    server_now = asop_events._when(data.get("serverNow"))
+    if server_now is None or not isinstance(data.get("incoming"), list) \
+            or not isinstance(data.get("outgoing"), list):
+        return None
+    return TradesTab(
+        server_now=server_now,
+        incoming=_trades(data.get("incoming")),
+        outgoing=_trades(data.get("outgoing")),
+        pending_incoming=asop_events._int(data.get("pendingIncoming")),
+        unread_total=asop_events._int(data.get("unreadTotal")),
+        hidden_guilds=asop_home._hidden(data.get("hiddenGuilds")),
+        servers_unavailable=data.get("serversUnavailable") is True,
+    )
+
+
+def trades_incoming(tab: Optional[TradesTab]) -> list[Trade]:
+    """Requests on the reader's listings (spec §1 question 1): Pending first,
+    then newest, whatever order ASOP sent."""
+    if tab is None:
+        return []
+    rows = sorted(tab.incoming, key=lambda x: x.updated_at, reverse=True)
+    return sorted(rows, key=lambda x: not x.pending)  # stable: newest kept within each half
+
+
+def trades_outgoing(tab: Optional[TradesTab]) -> list[Trade]:
+    """The reader's own requests (question 3), newest first."""
+    if tab is None:
+        return []
+    return sorted(tab.outgoing, key=lambda x: x.updated_at, reverse=True)
+
+
+def trades_web_url(tab: Optional[TradesTab], fallback: str) -> str:
+    """Where "Open trades on ASOP" and "+N more" go. The contract has no
+    tab-wide link, so: the first row's own link (the listing's server
+    Marketplace), Pending requests first, else *fallback* (the dashboard)."""
+    for trade in trades_incoming(tab) + trades_outgoing(tab):
+        if trade.web_url:
+            return trade.web_url
+    return fallback
 
 
 def parse_jobs_tab(data):
@@ -123,7 +234,7 @@ TABS: dict[str, TabSpec] = {
     "loot": TabSpec("loot", "/loot", "loot:read", 120, 300, "parse_loot_tab",
                     "loot", True, False),
     "trades": TabSpec("trades", "/trades", "market:read", 60, 300, "parse_trades_tab",
-                      None, False, False),
+                      None, False, True),
     "jobs": TabSpec("jobs", "/jobs", "jobs:read", 120, 600, "parse_jobs_tab",
                     "jobs", True, False),
 }
@@ -377,4 +488,6 @@ __all__ = [
     "built_tabs", "drafts_need_me", "fetch_tab", "hotkey_clash", "is_built", "is_not_enabled",
     "new_idempotency_key", "outcome_of", "parse_jobs_tab", "parse_loot_tab", "parse_trades_tab",
     "poll_s", "record", "tab_due", "tab_panel_state", "tab_visible",
+    "TRADE_PENDING", "TRADE_STATUSES", "Trade", "TradesTab", "trades_incoming",
+    "trades_outgoing", "trades_web_url",
 ]

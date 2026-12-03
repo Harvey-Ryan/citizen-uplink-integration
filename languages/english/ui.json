@@ -4710,5 +4710,61 @@
         "at": ""
       }
     }
+  },
+  "tab_trades": {
+    "incoming": {
+      "title": {
+        "ht": "Requests on your listings",
+        "at": ""
+      },
+      "empty": {
+        "ht": "No requests on your listings this week",
+        "at": ""
+      }
+    },
+    "outgoing": {
+      "title": {
+        "ht": "Your requests",
+        "at": ""
+      },
+      "empty": {
+        "ht": "No trades you asked for this week",
+        "at": ""
+      }
+    },
+    "status": {
+      "pending": {
+        "ht": "Pending",
+        "at": ""
+      },
+      "accepted": {
+        "ht": "Accepted",
+        "at": ""
+      },
+      "declined": {
+        "ht": "Declined",
+        "at": ""
+      },
+      "cancelled": {
+        "ht": "Cancelled",
+        "at": ""
+      }
+    },
+    "badge": {
+      "unread": {
+        "ht": "{n} unread",
+        "at": ""
+      }
+    },
+    "row": {
+      "detail": {
+        "ht": "×{qty} · {name}",
+        "at": ""
+      }
+    },
+    "open": {
+      "ht": "Open trades on ASOP",
+      "at": ""
+    }
   }
 }
