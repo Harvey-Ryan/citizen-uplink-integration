@@ -1861,7 +1861,7 @@ class AsopJobWriteWorker(QThread):
     ``Idempotency-Key`` made when the player confirmed. ``finished(ok,
     detail, extra)`` fires once: (True, ASOP's ``auditRef``, the job as it now
     is or None), or (False, the refusal word from ``asop_tabs.jobs_refusal``,
-    ASOP's own words from ``jobs_refusal_text``). A 401 is the word
+    ASOP's own words from ``refusal_words``). A 401 is the word
     "expired"."""
 
     finished = pyqtSignal(bool, str, object)
@@ -1882,7 +1882,7 @@ class AsopJobWriteWorker(QThread):
         except Exception as exc:  # noqa: BLE001 - a refusal is normal
             word = asop_tabs.jobs_refusal(exc)
             logger.info("ASOP: job %s refused (%s): %s", self.action, word, exc)
-            self.finished.emit(False, word, asop_tabs.jobs_refusal_text(exc))
+            self.finished.emit(False, word, asop_tabs.refusal_words(exc))
             return
         logger.info("ASOP: job %s done, ref %s", self.action, ref)
         self.finished.emit(True, ref, job)

@@ -576,7 +576,7 @@ JOB_TAKE, JOB_LEAVE = "take", "leave"
 JOB_WRITES = (JOB_TAKE, JOB_LEAVE)
 # ASOP's refusal codes for W1 (contract ErrorEnvelope) -> the words shown
 # (``tab_jobs.refused.<word>`` in ui.json). A 4xx with no code ASOP knows
-# shows ASOP's own words (``JOB_REFUSED_SERVER``, ``jobs_refusal_text``); a
+# shows ASOP's own words (``JOB_REFUSED_SERVER``, ``refusal_words``); a
 # 401 says the session ended (``JOB_REFUSED_EXPIRED``); a 5xx or an answer
 # the app can't read says "failed".
 JOB_REFUSED_SERVER, JOB_REFUSED_EXPIRED = "server", "expired"
@@ -776,7 +776,7 @@ def jobs_refusal(exc) -> str:
     """The word (``tab_jobs.refused.<word>``) for a write that raised *exc*:
     ASOP's code mapped by ``JOB_REFUSALS``; "offline" when ASOP was not
     reached (a timeout too: the write may have landed); "expired" for a 401;
-    "server" for any other 4xx, whose words ``jobs_refusal_text`` gives;
+    "server" for any other 4xx, whose words ``refusal_words`` gives;
     else "failed" (a 5xx, an answer the app can't read)."""
     status = getattr(exc, "status", None)
     code = getattr(exc, "code", "") or ""
@@ -786,14 +786,15 @@ def jobs_refusal(exc) -> str:
         return JOB_REFUSALS[code]
     if status == 0:
         return "offline"
-    if isinstance(status, int) and 400 <= status < 500 and jobs_refusal_text(exc):
+    if isinstance(status, int) and 400 <= status < 500 and refusal_words(exc):
         return JOB_REFUSED_SERVER
     return "failed"
 
 
-def jobs_refusal_text(exc) -> str:
-    """ASOP's own words for a refusal, redacted (``asop_link.redact``), on one
-    line and at most ``JOB_TEXT_MAX`` characters ("" when it sent none)."""
+def refusal_words(exc) -> str:
+    """ASOP's own words for a refusal (*exc*, or its text), redacted
+    (``asop_link.redact``), on one line and at most ``JOB_TEXT_MAX``
+    characters ("" when it sent none). Loot and Jobs both show them."""
     from src.utils.asop_link import redact
     text = " ".join(redact(str(exc)).split())
     if re.fullmatch(r"HTTP \d+", text):

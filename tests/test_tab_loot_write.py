@@ -79,13 +79,36 @@ class TestTheClient:
         odd = asop_tabs.LootDraft("s/../x", "g 1", "T", "", "", True, 0, 1, 2, 0, ())
         assert asop_tabs.loot_pick_path(odd) == "/guilds/g%201/loot/sessions/s%2F..%2Fx/pick"
 
-    @pytest.mark.parametrize("code", asop_tabs.LOOT_REFUSAL_CODES)
+    @pytest.mark.parametrize("code", [c for c in asop_tabs.LOOT_REFUSAL_CODES
+                                      if c != "bad_request"])
     def test_each_refusal_code_is_its_own_words(self, code):
         asop = FakeAsop(AsopError(409, "server words", code))
         result = asop_tabs.loot_pick("tok", asop, turn_draft(), "it1", "k" * 10)
         assert not result.ok and result.code == code
         text = tab_loot.pick_result_text(result)
         assert text == tr(f"tab_loot.refused.{code}") and "server words" not in text
+
+    def test_bad_request_shows_asops_words(self):
+        # ASOP PR #139: an Idempotency-Key reused for another change is 400
+        # bad_request, and its words say so.
+        words = "That Idempotency-Key was used for a different change."
+        result = asop_tabs.loot_pick("tok", FakeAsop(AsopError(400, words, "bad_request")),
+                                     turn_draft(), "it1", "k" * 10)
+        assert result.code == "bad_request" and result.status == 400
+        assert tab_loot.pick_result_text(result) == words
+
+    def test_bad_request_without_words_has_its_own_line(self):
+        result = asop_tabs.loot_pick("tok", FakeAsop(AsopError(400, "HTTP 400", "bad_request")),
+                                     turn_draft(), "it1", "k" * 10)
+        assert tab_loot.pick_result_text(result) == tr("tab_loot.refused.bad_request")
+
+    def test_a_409_without_a_code_shows_asops_words(self):
+        # The same key still being handled: 409 with no code (PR #139).
+        words = "Still working on that request. Try again."
+        result = asop_tabs.loot_pick("tok", FakeAsop(AsopError(409, words, "")),
+                                     turn_draft(), "it1", "k" * 10)
+        assert result.code == "" and tab_loot.pick_result_text(result) == tr(
+            "tab_loot.refused.other", message=words)
 
     def test_the_contract_refusal_example(self):
         result = asop_tabs.loot_pick("tok", FakeAsop("pick_not_your_turn"), turn_draft(), "it1",
@@ -370,6 +393,18 @@ class TestFeed:
         page.confirm_row.confirm.click()
         assert feed.write_missing and not feed.can_pick()
         assert page.panels["turn"].rows[1].primary.text() == tr("tab_loot.write_scope")
+
+    def test_a_not_enabled_pick_keeps_the_tab(self, qapp, sync_worker):
+        # Writes need DESKTOP_TABS and DESKTOP_WRITES (ASOP PR #139): a pick
+        # refused 404 not_enabled says so and never hides the tab, whose
+        # read still works.
+        feed, page, asop, _ = feed_for(qapp)
+        asop.pick = AsopError(404, "Not enabled", "not_enabled")
+        feed.refresh()
+        page.panels["turn"].rows[1].activated.emit()
+        page.confirm_row.confirm.click()
+        assert page.result_row.primary.text() == tr("tab_loot.refused.not_enabled")
+        assert not feed.fetch.not_enabled
 
     def test_the_feed_never_sends_without_the_scope(self, qapp, sync_worker):
         feed, page, asop, _ = feed_for(qapp, account=CANNOT)

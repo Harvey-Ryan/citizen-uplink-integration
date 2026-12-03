@@ -219,7 +219,8 @@ class JobsPage(tp.TabPage):
     def write_done(self, action: str, ok: bool, detail: str, text: str = "") -> None:
         """A write ended: *detail* is ASOP's ``auditRef`` on success, else the
         refusal word (``asop_tabs.jobs_refusal``); *text* is ASOP's own words
-        for the word "server"."""
+        (``asop_tabs.refusal_words``), shown for the word "server" and for
+        "bad_request" (e.g. an Idempotency-Key reused for another change)."""
         self.busy = False
         if ok:
             self.show_result("ok", tr(f"tab_jobs.done.{action}", ref=detail))
@@ -232,7 +233,7 @@ class JobsPage(tp.TabPage):
         if detail == at.JOB_REFUSED_EXPIRED:
             self.show_result("refused", tr("tab_jobs.refused.expired"), tp.ACT_SIGN_IN)
             return
-        if detail == at.JOB_REFUSED_SERVER and text:
+        if detail in (at.JOB_REFUSED_SERVER, "bad_request") and text:
             self.show_result("refused", text)
             return
         word = detail if detail in at.JOB_REFUSALS.values() or detail == "offline" else "failed"

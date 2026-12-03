@@ -344,6 +344,14 @@ class TestWrites:
         page.write_done("take", False, "offline")
         assert page.result_row.primary.text() == "Can't reach ASOP. Checking again…"
 
+    def test_bad_request_shows_asops_words(self, page):
+        # ASOP PR #139: an Idempotency-Key reused for another change.
+        words = "That Idempotency-Key was used for a different change."
+        page.write_done("take", False, "bad_request", words)
+        assert page.result_row.primary.text() == words
+        page.write_done("take", False, "bad_request", "")
+        assert page.result_row.primary.text() == tr("tab_jobs.refused.bad_request")
+
     def test_a_4xx_without_a_code_shows_asops_words(self, page):
         page.write_done("take", False, t.JOB_REFUSED_SERVER, "That's your own job.")
         assert page.result_row.primary.text() == "That's your own job."

@@ -40,7 +40,7 @@ from src.gui.tab_page import (
 from src.gui.ui import tokens as t
 from src.gui.ui.components import ListRow
 from src.utils import asop_events, asop_home, asop_tabs
-from src.utils.asop_tabs import LootDraft, LootItem, LootPickResult, LootTab, TabFetch
+from src.utils.asop_tabs import LootDraft, LootItem, LootPickResult, LootTab, TabFetch, refusal_words
 from src.utils.i18n import tr
 
 logger = logging.getLogger(__name__)
@@ -378,13 +378,16 @@ def usage_result(result: LootPickResult) -> str:
 
 def pick_result_text(result: LootPickResult) -> str:
     """"Picked. Ref 7KQ2", or why ASOP refused, in words: each contract code
-    its own line, anything else ASOP's message; no answer at all says so,
-    and a 401 says the session ended."""
+    its own line, anything else ASOP's message; 400 ``bad_request`` (e.g. an
+    Idempotency-Key reused for another change) ASOP's own words when it sent
+    some; no answer at all says so, and a 401 says the session ended."""
     if result.ok:
         return (tr("tab_loot.picked", ref=result.audit_ref) if result.audit_ref
                 else tr("tab_loot.picked_no_ref"))
     if result.status == 401:
         return f"{tr('tabs.state.expired')}. {tr('tabs.state.expired_body')}"
+    if result.code == "bad_request" and refusal_words(result.message):
+        return refusal_words(result.message)
     if result.code:
         return tr(f"tab_loot.refused.{result.code}")
     if result.status == 0:

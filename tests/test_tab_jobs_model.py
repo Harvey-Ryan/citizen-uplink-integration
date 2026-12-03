@@ -313,7 +313,7 @@ class TestWrite:
         assert "code" not in body and 400 <= JOBS[example]["status"] < 500
         exc = AsopError(JOBS[example]["status"], body["error"], body.get("code", ""))
         assert t.jobs_refusal(exc) == t.JOB_REFUSED_SERVER
-        assert t.jobs_refusal_text(exc) == words
+        assert t.refusal_words(exc) == words
 
     def test_a_5xx_says_failed(self):
         body = JOBS["_take_server_error"]["body"]
@@ -322,7 +322,7 @@ class TestWrite:
 
     def test_asops_words_are_redacted_and_trimmed(self):
         exc = AsopError(409, "Token asopd_" + "a" * 40 + " is\n bad " + "x" * 200)
-        text = t.jobs_refusal_text(exc)
+        text = t.refusal_words(exc)
         assert "asopd_[hidden]" in text and "a" * 40 not in text
         assert "\n" not in text and len(text) <= t.JOB_TEXT_MAX and text.endswith("…")
 
