@@ -1,0 +1,59 @@
+{
+  "_note": "GET /api/desktop/presence data, a superset: players of both servers.",
+  "serverNow": "2026-12-03T20:00:00.000Z",
+  "hiddenGuilds": 0,
+  "me": {
+    "sharing": false,
+    "inGame": false
+  },
+  "players": [
+    {
+      "discordId": "201",
+      "username": "Ava",
+      "rsiHandle": "Ava_RSI",
+      "guildTags": [
+        "F919"
+      ],
+      "since": "2026-12-03T18:40:00.000Z",
+      "lastSeen": "2026-12-03T19:59:30.000Z"
+    },
+    {
+      "discordId": "202",
+      "username": "Bo",
+      "rsiHandle": "Bo_RSI",
+      "guildTags": [
+        "NOWL"
+      ],
+      "since": "2026-12-03T19:00:00.000Z",
+      "lastSeen": "2026-12-03T19:59:30.000Z"
+    },
+    {
+      "discordId": "203",
+      "username": "Cy",
+      "rsiHandle": "Cy_RSI",
+      "guildTags": [
+        "F919",
+        "NOWL"
+      ],
+      "since": "2026-12-03T19:30:00.000Z",
+      "lastSeen": "2026-12-03T19:59:30.000Z"
+    },
+    {
+      "discordId": "100",
+      "username": "Rook",
+      "rsiHandle": "Rook_RSI",
+      "guildTags": [
+        "F919"
+      ],
+      "since": "2026-12-03T19:10:00.000Z",
+      "lastSeen": "2026-12-03T19:59:30.000Z"
+    },
+    {
+      "discordId": "204",
+      "username": "No since",
+      "guildTags": [
+        "F919"
+      ]
+    }
+  ]
+}

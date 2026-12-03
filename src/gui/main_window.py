@@ -8690,6 +8690,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.set_asop_account(
             None if account is None else str(account.get("username") or ""), busy=busy)
         self._on_session_changed("busy" if busy else "")
+        self._refresh_home(fetch=not busy)
 
     # ── Redesign seams (docs/ui-redesign/03-spec.md §8). One owner each. ──
 
@@ -8771,16 +8772,45 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl(view.url))
 
     def _build_home_page(self):
-        """Home branch: the Home screen widget, or None."""
-        return None
+        """Home branch: the Home screen widget, or None. Also builds the
+        Account page's widget as ``self._account_view`` for Navigation."""
+        from src.gui.account_view import AccountView
+        from src.gui.home_view import HomeView
+        view = HomeView("comfortable", in_overlay=False)
+        self._register_home_view(view)
+        self._account_view = AccountView()
+        self._account_view.sign_out_requested.connect(self._on_asop_sign_out)
+        self._home_feed().set_account_view(self._account_view)
+        return view
+
+    def _home_feed(self):
+        """Home's polling and state (home_workers.HomeFeed), made on first use:
+        _show_asop_account can call _refresh_home while the window is built."""
+        feed = self.__dict__.get("_home_feed_obj")
+        if feed is None:
+            from src.gui.home_workers import HomeFeed
+            feed = self.__dict__["_home_feed_obj"] = HomeFeed(self)
+        return feed
 
     def _refresh_home(self, fetch: bool = False) -> None:
-        """Home branch: redraw Home from what is known; fetch when asked."""
+        """Home branch: redraw Home from what is known; fetch when asked.
+        A new or forgotten sign-in resets Home and its heartbeat."""
+        if getattr(self, "_close_committed", False):
+            return
+        self._home_feed().refresh(fetch)
 
     def _register_home_view(self, view) -> None:
         """Home branch: keep *view* (a home_view.HomeView, the window's or
         the overlay drawer's) fed by _refresh_home."""
         self.__dict__.setdefault("_home_views", []).append(view)
+        self._home_feed().register(view)
+
+    def _stop_home_for_close(self) -> None:
+        """At close: stop Home's polling, send the heartbeat's final
+        inGame:false and wait for Home's reads (see HomeFeed.stop_for_close)."""
+        feed = self.__dict__.get("_home_feed_obj")
+        if feed is not None:
+            feed.stop_for_close()
 
     def _asop_wanted(self, switch: str) -> bool:
         return (self._asop_account is not None and not self._close_committed
@@ -8911,6 +8941,7 @@ class MainWindow(QMainWindow):
             return
         logger.info("ASOP: this device is no longer signed in")
         self._session_reason = "expired"  # asop_session.REASON_EXPIRED: Login says so
+        self._home_feed().note_expired()
         self._forget_asop_account()
         self.statusBar().showMessage(tr("asop.signed_out_remote"), 15000)
 
@@ -9135,6 +9166,7 @@ class MainWindow(QMainWindow):
 
     def _push_asop_events_view(self):
         """Hand the Events section what is known now."""
+        self._refresh_home()
         if self._sco_overlay is None:
             return
         from src.gui.sco_events_page import EventsView
@@ -9219,6 +9251,7 @@ class MainWindow(QMainWindow):
         """At close: stop the timers and the sign-in, hide the banner, and let
         each ASOP call still running end (its own timeouts bound it). One
         still running after that is kept, so Qt never destroys a live thread."""
+        self._stop_home_for_close()
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

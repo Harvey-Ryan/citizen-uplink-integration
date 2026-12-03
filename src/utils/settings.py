@@ -818,6 +818,10 @@ class AppSettings:
     # shown — one-shot, never lingers.
     POST_IMPORT_APPLY_PENDING = "post_import/apply_pending"
 
+    # "Show me as in game" (asop_presence.py, spec §6): off by default, never
+    # in a settings backup (PROFILE_EXCLUDE_KEYS).
+    ASOP_PRESENCE_SHARING = "asop/presence_sharing"
+
     # Keys that never travel in an Export Settings backup: the data-root and
     # cache overrides (pointing them at a drive that doesn't exist on the
     # target machine would strand every path derived from them), window
@@ -852,6 +856,9 @@ class AppSettings:
         "vehicles_path",
         "last_overrides_path",
         POST_IMPORT_APPLY_PENDING,
+        # "Show me as in game" (asop_presence.py) is consent to share, given
+        # on this PC: a backup must not turn it on somewhere else.
+        ASOP_PRESENCE_SHARING,
     })
 
     # Keys that have a default but are deliberately NOT materialised into a
@@ -1791,6 +1798,16 @@ class AppSettings:
         """One of the Overlay tab's switches (``SCO_OPTION_SETTING``)."""
         key, default = AppSettings.SCO_OPTION_SETTING[name]
         return bool(AppSettings.settings().value(key, default, type=bool))
+
+    @staticmethod
+    def get_asop_presence_sharing() -> bool:
+        return bool(AppSettings.settings().value(
+            AppSettings.ASOP_PRESENCE_SHARING, False, type=bool))
+
+    @staticmethod
+    def set_asop_presence_sharing(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.ASOP_PRESENCE_SHARING, bool(enabled))
+        AppSettings.settings().sync()
 
     @staticmethod
     def set_sco_option(name: str, enabled: bool) -> None:
