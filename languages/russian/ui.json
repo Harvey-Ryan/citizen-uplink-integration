@@ -3376,18 +3376,6 @@
       "ht": "",
       "at": "Отменено"
     },
-    "events_mine_yes": {
-      "ht": "",
-      "at": "Вы участвуете: {role}"
-    },
-    "events_mine_maybe": {
-      "ht": "",
-      "at": "Вы ответили «может быть»"
-    },
-    "events_mine_waiting": {
-      "ht": "",
-      "at": "Очередь на {role}: №{place}"
-    },
     "events_unassigned": {
       "ht": "",
       "at": "Без роли"

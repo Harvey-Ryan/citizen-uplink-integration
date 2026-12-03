@@ -120,6 +120,29 @@ class TestStates:
         panel.footer.click()
         assert refresh == [1]
 
+    def test_stale_with_more_and_many_roles_still_offers_one_refresh(self, page):
+        refresh = []
+        page.refresh_requested.connect(lambda: refresh.append(1))
+        data = _data("next_op")
+        data["events"] = [_with_roles(data["events"][0], 4)]
+        data["more"] = 4
+        page.set_view(_view(data, age=timedelta(minutes=5)))
+        assert page.panels["next"].footer.text() == tr("tabs.more", n=4)
+        assert page.panels["roles"].footer.isHidden()
+        assert _refresh_buttons(page) == [page._refresh_btn]
+        page._refresh_btn.click()
+        assert refresh == [1]
+
+    def test_stale_with_few_roles_shows_exactly_one_refresh(self, page):
+        page.set_view(_view(age=timedelta(minutes=5)))
+        assert len(page.panels["roles"].rows) <= 3
+        assert _refresh_buttons(page) == [page.panels["next"].footer]
+        assert not page._refresh_btn.isVisibleTo(page)
+
+    def test_fresh_has_no_refresh(self, page):
+        page.set_view(_view())
+        assert _refresh_buttons(page) == []
+
     def test_offline_shows_the_cached_answer(self, page):
         page.set_view(_view(age=timedelta(minutes=1), failed=True))
         panel = page.panels["next"]
@@ -220,24 +243,43 @@ class TestLayout:
         assert "Ops 1" in p.panels["next"].note.text()  # voice, starting within 30 min
         p.deleteLater()
 
-    def test_rows_cap_at_three_and_more_opens_asop(self, page):
+    def test_roles_page_with_steppers_three_rows_at_a_time(self, page):
+        asked = _asked(page)
         data = _data("next_op")
-        e1 = data["events"][0]
-        e1["roles"] = [{"key": f"r{i}", "name": f"Role {i}", "count": 2, "taken": i % 3,
-                        "waiting": 0, "forMe": True} for i in range(5)]
-        data["events"] = [e1]
+        data["events"] = [_with_roles(data["events"][0], 7)]  # Pilot (mine) + 7 open
         page.set_view(_view(data))
         roles = page.panels["roles"]
-        assert len(roles.rows) == 3
-        assert roles.footer.text() == tr("tabs.more", n=2)
-        roles.footer.click()
-        assert page.opened == ["https://asop.f919.org/events/e1"]
+        assert roles.title.text() == tr("tab_events.roles_range", first=1, last=3, total=8)
+        assert [r.primary.text() for r in roles.rows] == ["Pilot", "Role 0", "Role 1"]
+        assert roles.footer.isHidden()  # no "+N more": every role is here
+        assert page._role_stepper.isVisibleTo(page)
+        assert not page._roles_prev_btn.isEnabled() and page._roles_next_btn.isEnabled()
+        page._roles_next_btn.click()
+        assert roles.title.text() == tr("tab_events.roles_range", first=4, last=6, total=8)
+        assert len(roles.rows) == 3 and page._roles_prev_btn.isEnabled()
+        page._roles_next_btn.click()
+        assert roles.title.text() == tr("tab_events.roles_range", first=7, last=8, total=8)
+        assert [r.primary.text() for r in roles.rows] == ["Role 5", "Role 6"]
+        assert not page._roles_next_btn.isEnabled()
+        roles.rows[1].activated.emit()  # a role past the third is still pickable
+        assert asked == [("g919", "e1", ev.YES, "r6")]
+        page._roles_prev_btn.click()
+        assert roles.title.text() == tr("tab_events.roles_range", first=4, last=6, total=8)
 
-    def test_open_roles_come_first(self, page):
+    def test_a_short_role_list_has_no_stepper(self, page):
+        page.set_view(_view())
+        roles = page.panels["roles"]
+        assert roles.title.text() == tr("tab_events.roles")
+        assert not page._role_stepper.isVisibleTo(page)
+
+    def test_my_role_comes_first_then_open_roles(self, page):
         data = _data("next_op")
         data["events"] = [data["events"][0]]  # e1: Pilot full and mine, Gunner other server
         e = _loaded(data).events[0]
         assert [r.key for r in sp.roles_by_room(e)] == ["pilot", "gunner"]
+        open_role = ev.EventRole("open", "Open", 2, 0, 0, True)
+        e1 = type(e)(**{**e.__dict__, "roles": (open_role, *e.roles)})
+        assert [r.key for r in sp.roles_by_room(e1)] == ["pilot", "open", "gunner"]
         roles = [
             ev.EventRole("full", "Full", 1, 1, 0, True),
             ev.EventRole("open", "Open", 2, 0, 0, True),
@@ -246,6 +288,9 @@ class TestLayout:
         e2 = type(e)(**{**e.__dict__, "roles": tuple(roles),
                         "mine": ev.Mine("none", None, None, None, None, None)})
         assert [r.key for r in sp.roles_by_room(e2)] == ["open", "full", "other"]
+        e3 = type(e)(**{**e.__dict__, "roles": tuple(roles),
+                        "mine": ev.Mine("none", None, None, "full", "Full", 2)})
+        assert [r.key for r in sp.roles_by_room(e3)] == ["full", "open", "other"]
 
     def test_more_events_than_listed_opens_asop(self, page):
         data = _data("next_op")
@@ -280,6 +325,49 @@ class TestLayout:
         page._prev_btn.click()
         assert panel.title.text() == tr("tab_events.next_op")
         assert panel.rows[0].primary.text() == "Op e1 [F919]"
+
+    def test_next_op_never_names_an_op_i_am_not_in(self, page):
+        data = _data("next_op")
+        e = data["events"][0]
+        e["mine"] = {"status": "none", "role": None, "roleName": None, "waitlistRole": None,
+                     "waitlistRoleName": None, "waitlistPlace": None}
+        data["events"] = [e]
+        page.set_view(_view(data))
+        assert page.panels["next"].title.text() == tr("tab_events.op_of", n=1, total=1)
+
+    def test_hiding_the_page_goes_back_to_the_next_op(self, page):
+        data = _data("next_op")
+        data["events"][0] = _with_roles(data["events"][0], 4)
+        page.show()
+        page.set_view(_view(data))
+        page._roles_next_btn.click()
+        page._next_btn.click()
+        assert page.panels["next"].rows[0].primary.text() == "Op e2 [F919]"
+        page.hide()
+        assert page._selected is None
+        page.show()
+        panel = page.panels["next"]
+        assert panel.title.text() == tr("tab_events.next_op")
+        assert panel.rows[0].primary.text() == "Op e1 [F919]"
+        roles = page.panels["roles"]
+        assert roles.title.text() == tr("tab_events.roles_range", first=1, last=3, total=5)
+        page.hide()
+
+
+def _with_roles(event: dict, extra: int) -> dict:
+    """*event* (e1) with its own Pilot role and *extra* open roles r0…"""
+    event = copy.deepcopy(event)
+    pilot = next(r for r in event["roles"] if r["key"] == "pilot")
+    event["roles"] = [pilot] + [
+        {"key": f"r{i}", "name": f"Role {i}", "count": 2, "taken": 0, "waiting": 0,
+         "forMe": True} for i in range(extra)]
+    return event
+
+
+def _refresh_buttons(page) -> list:
+    """The Refresh controls a player can see on the page."""
+    return [b for b in page.findChildren(Button)
+            if b.isVisibleTo(page) and b.text() == tr("tabs.action.refresh")]
 
 
 def h_live() -> str:

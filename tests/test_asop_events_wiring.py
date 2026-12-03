@@ -641,7 +641,11 @@ class TestThePage:
     def test_empty_and_more(self, qapp):
         page = _page(qapp)
         page.set_view(_view(listed={"more": 3}))
+        # No "+N more" here: with no events there are no rows, so the panel
+        # shows its empty message, and show_panel only draws the "+N more"
+        # footer beside rows (ASOP counts "more" only past the events it sent).
         assert page.panels["next"].state.kind == "empty"
+        assert not page.panels["next"].footer.isVisibleTo(page)
         assert page.panels["actions"].isHidden()
 
 
@@ -668,6 +672,7 @@ def _window(signed_in=True, running=True, section="events"):
     win._fetch_asop_events = lambda change=None: MainWindow._fetch_asop_events(win, change)
     win._push_asop_events_view = lambda: MainWindow._push_asop_events_view(win)
     win._asop_wanted = lambda switch: MainWindow._asop_wanted(win, switch)
+    win._home_feed_if_made = lambda: MainWindow._home_feed_if_made(win)
     return win
 
 
@@ -893,7 +898,8 @@ def _keys(source):
 def test_every_text_in_every_language():
     root = Path(__file__).parent.parent / "src" / "gui"
     used = _keys((root / "sco_events_page.py").read_text("utf-8"))
-    assert len(used) > 20  # the pattern reads the page
+    # The page names 24 keys; a much smaller count means the pattern broke.
+    assert len(used) >= 22
     used |= {"sco.events_ended", "sco.events_cancelled"}  # built from the phase
     used |= {"sco.section_events", "overlay.drawer_events", "overlay.drawer_events_hint"}
     english = dict(_languages())["english"]

@@ -7,10 +7,12 @@ Three panels, in the order of the questions they answer:
 1. **Next op**: when it is and whether it started (countdown), my place on
    it (a badge, glyph and word), the muster point and the objective. ‹ and ›
    step through the other events, so any of them can be signed up for.
-2. **Roles with room**: the picked event's roles, open ones first, each
-   with its fill ("2/4") and a glyph-and-word badge; a click asks for the
-   role (``role_change``: a free role signs up, a full one joins its
-   waitlist, another server's role is off).
+2. **Roles with room**: the picked event's roles, the player's own first,
+   then open ones, each with its fill ("2/4") and a glyph-and-word badge,
+   three at a time with earlier/later steppers ("Roles 4–6 of 8") so every
+   role stays pickable; a click asks for the role (``role_change``: a free
+   role signs up, a full one joins its waitlist, another server's role is
+   off).
 3. **Sign-up actions**: Sign up, Maybe, Leave, Leave waitlist and the
    thread and briefing links, as before.
 
@@ -20,7 +22,9 @@ MainWindow sends to ASOP and answers with a fresh list. The panel states are
 ``asop_tabs.tab_panel_state("events", ...)`` (the redesign §5 vocabulary),
 with the one FreshnessLine under the first panel's title. Times are worked
 out on ASOP's corrected clock (``asop_events.CLOCK``) and shown in the
-player's own time zone. Like the rest of the drawer, nothing here takes the
+player's own time zone. Only the first panel offers Refresh: in its footer,
+or beside the steppers when the footer holds "+N more". Hiding the page
+forgets the pick, so it reopens on the next op. Like the rest of the drawer, nothing here takes the
 keyboard: every control is ``NoFocus`` and works with a click (#523).
 """
 
@@ -29,6 +33,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Callable, Optional
+from urllib.parse import quote
 
 from PyQt6.QtCore import QDateTime, QLocale, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices
@@ -129,25 +134,6 @@ def format_countdown(start: datetime, now: datetime) -> str:
     return tr("sco.events_in_minutes", minutes=minutes)
 
 
-def mine_text(e: ev.OverlayEvent) -> str:
-    """The player's own place on the roster, or ""."""
-    parts = []
-    m = e.mine
-    if m.status == "yes":
-        parts.append(tr("sco.events_mine_yes", role=m.role_name or tr("sco.events_unassigned")))
-    elif m.status == "maybe":
-        parts.append(tr("sco.events_mine_maybe"))
-    if m.waitlist_role:
-        parts.append(
-            tr(
-                "sco.events_mine_waiting",
-                role=m.waitlist_role_name or "?",
-                place=m.waitlist_place or "?",
-            )
-        )
-    return " · ".join(parts)
-
-
 def mine_badges(e: ev.OverlayEvent) -> tuple[str, ...]:
     """The player's place as glyph-and-word badges: "✓ In: Pilot",
     "? Maybe", "◔ Waitlist #2", or "– Not signed up"."""
@@ -165,13 +151,6 @@ def mine_badges(e: ev.OverlayEvent) -> tuple[str, ...]:
     return tuple(out)
 
 
-def role_text(r: ev.EventRole) -> str:
-    text = f"{r.name} {r.taken}/{r.count}"
-    if r.waiting:
-        text += " · " + tr("sco.events_role_waiting", count=r.waiting)
-    return text
-
-
 def role_change(e: ev.OverlayEvent, r: ev.EventRole) -> Optional[str]:
     """What a click on role *r* asks for, or None when it can't change anything."""
     if not e.can_change or not r.for_me or e.mine.role == r.key and e.mine.status == "yes":
@@ -186,14 +165,14 @@ def _is_mine(e: ev.OverlayEvent, r: ev.EventRole) -> bool:
 
 
 def roles_by_room(e: ev.OverlayEvent) -> list[ev.EventRole]:
-    """The roles in the order the panel shows them: open ones the player can
-    take, then the player's own (role or waitlist), then full ones they can
+    """The roles in the order the panel shows them: the player's own (role or
+    waitlist) first, then open ones they can take, then full ones they can
     wait for, then other servers' roles. Stable within each group."""
 
     def rank(r: ev.EventRole) -> int:
-        if r.for_me and not r.full and not _is_mine(e, r):
-            return 0
         if _is_mine(e, r):
+            return 0
+        if r.for_me and not r.full:
             return 1
         return 2 if r.for_me else 3
 
@@ -232,10 +211,16 @@ class EventsPage(TabPage):
         self._open_url = open_url or (lambda url: QDesktopServices.openUrl(QUrl(url)))
         self._view = EventsView()
         self._selected: Optional[str] = None
+        # The roles panel shows ROWS_PER_PAGE roles from _role_start on, for
+        # the event _role_event (a new pick starts at the top again).
+        self._role_start = 0
+        self._role_event: Optional[str] = None
         self.open_url.connect(self._open_url)
         self.action_requested.connect(self._on_action)
 
         # ‹ and › under the next-op card: step through the other events.
+        # Refresh sits beside them when the list is stale and the footer is
+        # taken by "+N more" (the first panel always offers Refresh then).
         next_panel = self.panels[PANEL_NEXT]
         self._stepper = QWidget(next_panel)
         step = QHBoxLayout(self._stepper)
@@ -245,11 +230,30 @@ class EventsPage(TabPage):
         self._next_btn = Button("", "quiet", True, self._stepper)
         self._prev_btn.clicked.connect(lambda: self._step(-1))
         self._next_btn.clicked.connect(lambda: self._step(1))
+        self._refresh_btn = Button("", "quiet", True, self._stepper)
+        self._refresh_btn.clicked.connect(self.refresh_requested)
         step.addWidget(self._prev_btn)
         step.addWidget(self._next_btn)
         step.addStretch(1)
+        step.addWidget(self._refresh_btn)
         lay = next_panel.layout()
         lay.insertWidget(lay.indexOf(next_panel.note), self._stepper)
+
+        # Earlier/later roles: every role stays pickable with 3 rows a page.
+        roles_panel = self.panels[PANEL_ROLES]
+        self._role_stepper = QWidget(roles_panel)
+        rstep = QHBoxLayout(self._role_stepper)
+        rstep.setContentsMargins(t.MD, 0, t.MD, 0)
+        rstep.setSpacing(t.SM)
+        self._roles_prev_btn = Button("", "quiet", True, self._role_stepper)
+        self._roles_next_btn = Button("", "quiet", True, self._role_stepper)
+        self._roles_prev_btn.clicked.connect(lambda: self._step_roles(-1))
+        self._roles_next_btn.clicked.connect(lambda: self._step_roles(1))
+        rstep.addWidget(self._roles_prev_btn)
+        rstep.addWidget(self._roles_next_btn)
+        rstep.addStretch(1)
+        lay = roles_panel.layout()
+        lay.insertWidget(lay.indexOf(roles_panel.note), self._role_stepper)
 
         # The sign-up actions and the event's links.
         actions_panel = self.panels[PANEL_ACTIONS]
@@ -296,7 +300,6 @@ class EventsPage(TabPage):
 
     def retranslate_ui(self) -> None:
         super().retranslate_ui()
-        self.panels[PANEL_ROLES].title.setText(tr("tab_events.roles"))
         self.panels[PANEL_ACTIONS].title.setText(tr("tab_events.actions"))
         self._signup_btn.setText(tr("sco.events_sign_up"))
         self._maybe_btn.setText(tr("sco.events_maybe"))
@@ -306,6 +309,9 @@ class EventsPage(TabPage):
         self._briefing_btn.setText(tr("sco.events_open_briefing"))
         self._prev_btn.setText("‹ " + tr("tab_events.earlier"))
         self._next_btn.setText(tr("tab_events.later") + " ›")
+        self._refresh_btn.setText(tr("tabs.action.refresh"))
+        self._roles_prev_btn.setText("‹ " + tr("tab_events.earlier_roles"))
+        self._roles_next_btn.setText(tr("tab_events.later_roles") + " ›")
         self.render()
 
     def showEvent(self, event):  # noqa: N802 (Qt's name)
@@ -316,6 +322,10 @@ class EventsPage(TabPage):
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         super().hideEvent(event)
         self._tick.stop()
+        # Reopened, the page starts on the next op and its first roles again.
+        self._selected = None
+        self._role_start = 0
+        self._role_event = None
 
     # ── State ────────────────────────────────────────────────────────────
 
@@ -366,7 +376,8 @@ class EventsPage(TabPage):
         v, panel = self._view, self.panels[PANEL_NEXT]
         events = self._events()
         nxt = ev.next_op(events, now)
-        if e is None or e is nxt or len(events) <= 1:
+        # "Next op" only ever names an op the player is in (next_op).
+        if e is None or e is nxt:
             panel.title.setText(tr("tab_events.next_op"))
         else:
             panel.title.setText(tr("tab_events.op_of", n=events.index(e) + 1, total=len(events)))
@@ -378,7 +389,15 @@ class EventsPage(TabPage):
         self.show_panel(PANEL_NEXT, state, state.rows, empty=tr("sco.events_none"),
                         more_url=DASHBOARD_URL)
         showing = bool(panel.rows)
-        self._stepper.setVisible(showing and len(events) > 1)
+        stepping = showing and len(events) > 1
+        # Stale with "+N more" in the footer: Refresh moves up beside the steppers.
+        refresh = (showing and state.kind == h.STALE
+                   and self._footer_key.get(PANEL_NEXT) != ACT_REFRESH)
+        self._prev_btn.setVisible(stepping)
+        self._next_btn.setVisible(stepping)
+        self._refresh_btn.setVisible(refresh)
+        self._refresh_btn.setAccessibleName(tr("tabs.action.refresh"))
+        self._stepper.setVisible(stepping or refresh)
         if showing:
             i = events.index(e)
             self._prev_btn.setEnabled(i > 0)
@@ -434,8 +453,20 @@ class EventsPage(TabPage):
             panel.hide()
             return
         busy = self._view.busy
+        roles = roles_by_room(e)
+        total, per = len(roles), self.row_limit()
+        if e.id != self._role_event:
+            self._role_event, self._role_start = e.id, 0
+        self._role_start = max(0, min(self._role_start, (total - 1) // per * per))
+        start = self._role_start
+        page = roles[start:start + per]
+        if total > per:
+            panel.title.setText(tr("tab_events.roles_range", first=start + 1,
+                                   last=start + len(page), total=total))
+        else:
+            panel.title.setText(tr("tab_events.roles"))
         rows = []
-        for r in roles_by_room(e):
+        for r in page:
             change = role_change(e, r)
             hint = []
             if not r.for_me:
@@ -451,6 +482,16 @@ class EventsPage(TabPage):
                                 role_badges(e, r), action))
         state = self.panel_state(PANEL_ROLES, rows, now)
         self.show_panel(PANEL_ROLES, state, state.rows, more_url=e.web_url or DASHBOARD_URL)
+        # Only the first panel offers Refresh.
+        if self._footer_key.get(PANEL_ROLES) == ACT_REFRESH:
+            self._footer_key[PANEL_ROLES] = ""
+            panel.set_footer("")
+        paging = total > per and bool(panel.rows)
+        self._role_stepper.setVisible(paging)
+        self._roles_prev_btn.setEnabled(start > 0)
+        self._roles_next_btn.setEnabled(start + per < total)
+        self._roles_prev_btn.setAccessibleName(tr("tab_events.earlier_roles_name"))
+        self._roles_next_btn.setAccessibleName(tr("tab_events.later_roles_name"))
         panel.show()
 
     def _render_actions(self, e: Optional[ev.OverlayEvent], now: datetime) -> None:
@@ -494,6 +535,10 @@ class EventsPage(TabPage):
             self._selected = events[i].id
             self.render()
 
+    def _step_roles(self, by: int) -> None:
+        self._role_start = max(0, self._role_start + by * self.row_limit())
+        self.render()
+
     def _on_action(self, panel: str, key: str) -> None:
         if key in (ACT_SIGN_IN, ACT_SIGN_IN_AGAIN):
             self.sign_in_requested.emit()
@@ -502,8 +547,6 @@ class EventsPage(TabPage):
         elif key == ACT_OPEN_ASOP:
             self._open_url(DASHBOARD_URL)
         elif key.startswith(ACT_OPEN_SERVER):
-            from urllib.parse import quote
-
             guild = key[len(ACT_OPEN_SERVER):]
             self._open_url(f"{DASHBOARD_URL}/servers/{quote(guild, safe='')}")
         elif key.startswith(ROLE_ACTION):
@@ -531,9 +574,7 @@ __all__ = [
     "format_countdown",
     "format_day_time",
     "mine_badges",
-    "mine_text",
     "role_badges",
     "role_change",
-    "role_text",
     "roles_by_room",
 ]

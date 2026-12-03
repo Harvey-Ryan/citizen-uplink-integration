@@ -3600,18 +3600,6 @@
       "ht": "Cancelled",
       "at": ""
     },
-    "events_mine_yes": {
-      "ht": "You're in: {role}",
-      "at": ""
-    },
-    "events_mine_maybe": {
-      "ht": "You said maybe",
-      "at": ""
-    },
-    "events_mine_waiting": {
-      "ht": "Waitlist for {role}: #{place}",
-      "at": ""
-    },
     "events_unassigned": {
       "ht": "Unassigned",
       "at": ""
@@ -4782,6 +4770,26 @@
     },
     "role_join_waitlist": {
       "ht": "Click to join the waitlist",
+      "at": ""
+    },
+    "roles_range": {
+      "ht": "Roles {first}–{last} of {total}",
+      "at": ""
+    },
+    "earlier_roles": {
+      "ht": "Earlier roles",
+      "at": ""
+    },
+    "later_roles": {
+      "ht": "Later roles",
+      "at": ""
+    },
+    "earlier_roles_name": {
+      "ht": "Show the earlier roles",
+      "at": ""
+    },
+    "later_roles_name": {
+      "ht": "Show the later roles",
       "at": ""
     }
   }
