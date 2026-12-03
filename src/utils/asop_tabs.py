@@ -82,11 +82,228 @@ def parse_trades_tab(data):
 
 
 def parse_jobs_tab(data):
-    """``GET /api/desktop/jobs``'s ``data`` (schema ``JobsTab``), or None.
+    """``GET /api/desktop/jobs``'s ``data`` (schema ``JobsTab``) as a
+    ``JobsTab``, or None when it is not one (no ``serverNow``). Malformed
+    rows are left out, as ``asop_events.parse_events`` does."""
+    if not isinstance(data, dict):
+        return None
+    server_now = asop_events._when(data.get("serverNow"))
+    if server_now is None:
+        return None
 
-    Owned by the ``tabs/jobs`` branch (docs/overlay-tabs/spec.md §6), which
-    replaces this stub. The parsed answer must carry ``server_now``."""
-    raise NotImplementedError("parse_jobs_tab belongs to the tabs/jobs branch")
+    def rows(key: str) -> tuple:
+        raw = data.get(key)
+        if not isinstance(raw, list):
+            return ()
+        return tuple(j for j in map(_job, raw) if j is not None)
+
+    return JobsTab(server_now=server_now, open=rows("open"), posted=rows("posted"),
+                   crewing=rows("crewing"),
+                   hidden_guilds=asop_home._hidden(data.get("hiddenGuilds")),
+                   servers_unavailable=data.get("serversUnavailable") is True)
+
+
+# ── Jobs (spec §1 Jobs, §3 W1, §4; owned by ``tabs/jobs``) ───────────────────
+
+# The Jobs tab's panels, in spec §1's order: 1 open jobs I can take, 2 my
+# posted jobs (who took them, full?), 3 the jobs I crew.
+JOBS_PANELS = ("open", "posted", "crewing")
+JOB_KINDS = ("HAULING", "ESCORT", "MINING", "SALVAGE", "CRAFTING", "BOUNTY", "MEDICAL", "OTHER")
+JOB_STATUSES = ("OPEN", "DONE", "CANCELLED", "EXPIRED")
+JOB_MINE = ("poster", "crew", "none")
+# Each kind's glyph: plain text shapes (never emoji fonts, redesign §5).
+JOB_KIND_GLYPH = {
+    "HAULING": "▤", "ESCORT": "◈", "MINING": "◆", "SALVAGE": "◍",
+    "CRAFTING": "◫", "BOUNTY": "◎", "MEDICAL": "✚", "OTHER": "•",
+}
+# W1 (spec §3): the two writes, by the path's last part.
+JOB_TAKE, JOB_LEAVE = "take", "leave"
+JOB_WRITES = (JOB_TAKE, JOB_LEAVE)
+# ASOP's refusal codes for W1 (contract ErrorEnvelope) -> the words shown
+# (``tab_jobs.refused.<word>`` in ui.json). Any other refusal says "failed".
+JOB_REFUSALS = {
+    "job_full": "job_full", "already_taken": "already_taken", "not_on_crew": "not_on_crew",
+    "gone": "gone", "rate_limited": "rate_limited", "missing_scope": "missing_scope",
+    "not_enabled": "not_enabled", "bad_request": "bad_request",
+}
+JOB_TEXT_MAX = 120
+
+
+@dataclass(frozen=True)
+class JobPerson:
+    discord_id: str
+    username: str
+
+
+@dataclass(frozen=True)
+class Job:
+    """One ``JobRow``."""
+
+    id: str
+    guild_id: str
+    guild_tag: str
+    kind: str
+    title: str
+    reward: str
+    location: str
+    when_text: str
+    slots: int
+    taken: int
+    poster: JobPerson
+    status: str
+    expires_at: Optional[datetime]
+    created_at: Optional[datetime]
+    crew: tuple[JobPerson, ...]
+    mine: str
+    can_take: bool
+    web_url: str
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == "OPEN"
+
+    @property
+    def full(self) -> bool:
+        return self.taken >= self.slots
+
+
+@dataclass(frozen=True)
+class JobsTab:
+    server_now: datetime
+    open: tuple[Job, ...] = ()
+    posted: tuple[Job, ...] = ()
+    crewing: tuple[Job, ...] = ()
+    hidden_guilds: int = 0
+    servers_unavailable: bool = False
+
+
+def _person(p) -> Optional[JobPerson]:
+    if not isinstance(p, dict):
+        return None
+    pid, name = asop_home._id(p.get("discordId"), 32), p.get("username")
+    if not pid or not isinstance(name, str) or not name.strip():
+        return None
+    return JobPerson(pid, asop_events._text(name, asop_home.NAME_MAX))
+
+
+def _job(r) -> Optional[Job]:
+    if not isinstance(r, dict):
+        return None
+    jid, gid = asop_home._id(r.get("id")), asop_home._id(r.get("guildId"), 32)
+    title = asop_events._text(r.get("title"), JOB_TEXT_MAX)
+    slots = r.get("slots")
+    poster = _person(r.get("poster"))
+    status = r.get("status")
+    if not (jid and gid and title and poster and status in JOB_STATUSES
+            and isinstance(slots, int) and not isinstance(slots, bool) and slots >= 1):
+        return None
+    crew = r.get("crew")
+    kind = r.get("kind") if r.get("kind") in JOB_KINDS else "OTHER"
+    mine = r.get("mine") if r.get("mine") in JOB_MINE else "none"
+    url = asop_events._url(r.get("webUrl")) or ""
+    return Job(
+        id=jid, guild_id=gid,
+        guild_tag=asop_events._text(r.get("guildTag"), asop_home.EVENT_TAG_MAX),
+        kind=kind, title=title,
+        reward=asop_events._text(r.get("reward"), JOB_TEXT_MAX),
+        location=asop_events._text(r.get("location"), JOB_TEXT_MAX),
+        when_text=asop_events._text(r.get("whenText"), JOB_TEXT_MAX),
+        slots=slots, taken=asop_events._int(r.get("taken")),
+        poster=poster, status=status,
+        expires_at=asop_events._when(r.get("expiresAt")),
+        created_at=asop_events._when(r.get("createdAt")),
+        crew=(tuple(p for p in map(_person, crew) if p is not None)
+              if isinstance(crew, list) else ()),
+        mine=mine,
+        # Take only an OPEN job ASOP says the reader can take (spec §3).
+        can_take=r.get("canTake") is True and status == "OPEN",
+        web_url=url,
+    )
+
+
+def jobs_fill(job: Job) -> str:
+    """The fill as ASOP's website writes it: "1/3" (a word, never colour)."""
+    return f"{min(job.taken, job.slots)}/{job.slots}"
+
+
+def jobs_status_key(job: Job) -> str:
+    """The status word's key under ``tab_jobs.status``: "full" for an OPEN
+    job with every slot taken, "open", or the closed status ("done",
+    "cancelled", "expired")."""
+    if job.is_open:
+        return "full" if job.full else "open"
+    return job.status.lower()
+
+
+def _job_visible(job: Job, access) -> bool:
+    """The app filters again by the tiers ``/me`` gave (redesign §1.2): an
+    open job seen through a server where the reader lacks the viewer role
+    or the Job Board is off never shows. Unknown access, or a server Discord
+    did not list, keeps the row (ASOP already filtered it)."""
+    if access is None:
+        return True
+    server = access.server(job.guild_id)
+    if server is None:
+        return bool(access.servers_unavailable)
+    return server.module_on("jobs") and server.tier >= T3_VIEWER
+
+
+def jobs_rows(tab: Optional[JobsTab], panel: str, access=None) -> list[Job]:
+    """*panel*'s jobs (``JOBS_PANELS``) in the order shown. Open jobs: those
+    the reader can take first, newest first as ASOP sent them, filtered by
+    the tiers. Posted and crewing are the reader's own rows: OPEN first,
+    then closed, as ASOP sent them."""
+    if tab is None:
+        return []
+    assert panel in JOBS_PANELS, panel
+    rows = list(getattr(tab, panel))
+    if panel == "open":
+        rows = [j for j in rows if j.is_open and _job_visible(j, access)]
+        return sorted(rows, key=lambda j: not j.can_take)  # stable
+    return sorted(rows, key=lambda j: not j.is_open)
+
+
+def jobs_can_leave(job: Job) -> bool:
+    """Leave is offered on an OPEN job the reader crews."""
+    return job.is_open and job.mine == "crew"
+
+
+def jobs_write_path(action: str, guild_id: str, job_id: str) -> str:
+    """W1's path under ``/api/desktop`` (``takeJob`` / ``leaveJob``)."""
+    from urllib.parse import quote
+    assert action in JOB_WRITES, action
+    return f"/guilds/{quote(guild_id, safe='')}/jobs/{quote(job_id, safe='')}/{action}"
+
+
+def jobs_write(action: str, guild_id: str, job_id: str, token: str, key: str, request):
+    """Send W1 with *key* as its ``Idempotency-Key``; ASOP's ``auditRef`` and
+    the job as it now is (``Job`` or None). Raises as *request* does
+    (``asop_link.AsopError`` with ASOP's ``code``) and ``ValueError`` for an
+    answer without an ``auditRef``."""
+    data = request("POST", jobs_write_path(action, guild_id, job_id), token=token,
+                   headers={"Idempotency-Key": key})
+    ref = data.get("auditRef") if isinstance(data, dict) else None
+    if not isinstance(ref, str) or not ref.strip():
+        raise ValueError("ASOP answered a job write without an auditRef")
+    return asop_events._text(ref, 64), _job(data.get("job"))
+
+
+def jobs_refusal(exc) -> str:
+    """The word (``tab_jobs.refused.<word>``) for a write that raised *exc*:
+    ASOP's code mapped by ``JOB_REFUSALS``, "offline" when ASOP was not
+    reached, else "failed"."""
+    code = getattr(exc, "code", "") or ""
+    if code in JOB_REFUSALS:
+        return JOB_REFUSALS[code]
+    if getattr(exc, "status", None) == 0:
+        return "offline"
+    return "failed"
+
+
+def jobs_can_write(account) -> bool:
+    """Whether the sign-in holds ``jobs:write`` (a sign-in saved without a
+    scope list is let through; ASOP's 403 then says it)."""
+    return asop_home.has_scope(account, WRITE_SCOPE["jobs"])
 
 
 # ── The registry (spec §2, §4) ───────────────────────────────────────────────

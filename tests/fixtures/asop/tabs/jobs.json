@@ -292,5 +292,90 @@
       "error": "That job is full",
       "code": "job_full"
     }
+  },
+  "leave_ok": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/leave",
+    "method": "post",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serverNow": "2026-12-03T20:00:00.000Z",
+        "auditRef": "9QX4",
+        "job": {
+          "id": "j6",
+          "guildId": "g919",
+          "guildTag": "F919",
+          "kind": "MEDICAL",
+          "title": "Rescue beacon",
+          "reward": "25k aUEC",
+          "location": "Area18",
+          "whenText": "Tonight 20:00",
+          "slots": 2,
+          "taken": 0,
+          "poster": {
+            "discordId": "100000000000000002",
+            "username": "Ava"
+          },
+          "status": "OPEN",
+          "expiresAt": "2026-12-05T20:00:00.000Z",
+          "createdAt": "2026-12-03T12:00:00.000Z",
+          "crew": [],
+          "mine": "none",
+          "canTake": true,
+          "webUrl": "https://asop.f919.org/dashboard/jobs/j6"
+        }
+      }
+    }
+  },
+  "take_already_taken": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "You already took that job",
+      "code": "already_taken"
+    }
+  },
+  "take_gone": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 404,
+    "body": {
+      "success": false,
+      "error": "That job is closed",
+      "code": "gone"
+    }
+  },
+  "take_rate_limited": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 429,
+    "body": {
+      "success": false,
+      "error": "Too many writes",
+      "code": "rate_limited"
+    }
+  },
+  "take_missing_scope": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/take",
+    "method": "post",
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "This token lacks jobs:write",
+      "code": "missing_scope"
+    }
+  },
+  "leave_not_on_crew": {
+    "path": "/desktop/guilds/{guildId}/jobs/{jobId}/leave",
+    "method": "post",
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "You are not on that crew",
+      "code": "not_on_crew"
+    }
   }
 }

@@ -45,8 +45,7 @@ class TestRegistry:
         assert not t.is_built("loot")
 
     @pytest.mark.parametrize("name, branch", [
-        ("parse_loot_tab", "tabs/loot"), ("parse_trades_tab", "tabs/trades"),
-        ("parse_jobs_tab", "tabs/jobs")])
+        ("parse_loot_tab", "tabs/loot"), ("parse_trades_tab", "tabs/trades")])
     def test_parser_stubs_name_their_branch(self, name, branch):
         with pytest.raises(NotImplementedError, match=branch):
             getattr(t, name)({})
