@@ -223,8 +223,25 @@ existing suite (`pytest tests/`, CI on windows-latest).
 - `_build_shell(tools_page)` → Navigation
 - `_build_login_page()`, `_on_session_changed(reason)` → Login/auth
 - `_build_home_page()`, `_refresh_home(fetch)` → Home
+- `_show_page(key)` (keys `login`, `home`, `tools`, `account`, and jumps
+  `overlay`, `help`) → Navigation
+- `_register_home_view(view)` → Home
+
 `setup_ui` and `_show_asop_account` call them; branches change only their own
 methods and their own new files, plus additive edits elsewhere.
+
+File ownership:
+| Branch | Owns |
+|---|---|
+| Design system | `src/gui/ui/*`, `tools/ui_audit/gallery.py`, `tests/test_ui_components.py`, `tests/test_ui_tokens.py` |
+| Login/auth | `src/gui/login_view.py`, `src/utils/asop_session.py`, 401/expired/needs-scope routing, sign-out → Login, "Use offline tools", `tests/test_login_*.py` |
+| Home | `src/utils/asop_home.py` (loot, presence, `/me` access, tiers, panel states), `src/utils/asop_presence.py` (heartbeat), `src/gui/home_view.py`, `src/gui/account_view.py` (name, servers and tiers, presence switch, sign out button that calls `_on_asop_sign_out`), Home workers, `tests/test_home_*.py`, `tests/test_permission_matrix.py` |
+| Navigation | `src/gui/app_shell.py` (rail + page stack), `_show_page`, Ctrl+1..4, drawer Home section in `sco_overlay.py` via `SECTION_ICONS`, `tests/test_shell_*.py` |
+| ASOP server | ASOP_Terminal: `/api/desktop/loot/recent`, `/presence` GET/PUT, `/me` access, scopes, `DesktopPresence` model, Your-data coverage, tests, feature note |
+
+UI strings: each branch adds ONE top-level block at the end of
+`languages/english/ui.json`: `login`, `home`, `shell`, `ui_kit`. The
+integration merge joins them.
 
 ## 9. Next phase: overlay tabs for Loot, Marketplace, Jobs, Events (not built now)
 Ryan, 2026-12-03: after this redesign, the overlay gets tabs to browse Loot,
