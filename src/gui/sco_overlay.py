@@ -1274,10 +1274,7 @@ class BlueprintDrawer(QWidget):
         pages = {"home": self.home_page, "blueprints": bp_page, "minerals": mineral_page,
                  "crafting": crafting_page, "events": self.events_page,
                  "loot": self.loot_page, "trades": self.trades_page, "jobs": self.jobs_page}
-        # An overlay tab's page (docs/overlay-tabs/spec.md §6) goes in
-        # ``pages`` with its TabSpec turned built; until then an empty
-        # stand-in, which never shows (section_available).
-        self._section_pages = {name: pages.get(name) or QWidget() for name in SECTION_ICONS}
+        self._section_pages = {name: pages[name] for name in SECTION_ICONS}
         for page in self._section_pages.values():
             self._sections.addWidget(page)
         self._current: Optional[str] = None

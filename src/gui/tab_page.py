@@ -177,7 +177,6 @@ class TabPage(QWidget):
         self.setAccessibleName(tr(f"tabs.section.{tab}"))
         self.web_url = ""
         self.confirm_row: Optional[ConfirmRow] = None
-        self._confirm_panel = ""
         self._state_key: dict[str, str] = {}
         self._footer_key: dict[str, str] = {}
 
@@ -399,7 +398,7 @@ class TabPage(QWidget):
         lay.insertWidget(lay.indexOf(panel.note), row)
         row.confirmed.connect(lambda: self._confirm_done(row, key, payload, True))
         row.cancelled.connect(lambda: self._confirm_done(row, key, payload, False))
-        self.confirm_row, self._confirm_panel = row, key
+        self.confirm_row = row
         row.show()
         return row
 
