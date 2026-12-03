@@ -46,13 +46,34 @@ LIGHT = Palette(
     on_accent="#FFFFFF",
 )
 
+# The ASOP website's charcoal and gold (asop.f919.org: #181818, #212121,
+# #B98A13), with text, outlines and the accent lifted to meet the same contrast rules.
+ASOP = Palette(
+    bg="#181818",
+    surface="#212121",
+    surface_raised="#2A2A2A",
+    border="#333333",
+    border_strong="#7A7A7A",
+    text="#E8E6E1",
+    text_muted="#ADA9A0",
+    # The website's #B98A13 lifted a little: over a snow scene the
+    # overlay needs 4.5:1, which #B98A13 misses (3.9).
+    accent="#CC9C22",
+    on_accent="#141414",
+)
+
 # Overlay surfaces are `surface` at this opacity over the game (spec §3.1).
 OVERLAY_ALPHA = 0.90
 
+# Each app theme (src/gui/theme.py) to its palette. A theme with no palette
+# of its own (SCLE, ODW, Dark) draws the new screens in Dark. A new theme
+# with its own palette adds one line here.
+THEME_PALETTES = {"light": LIGHT, "dark": DARK, "asop": ASOP}
+
 
 def palette_for_theme(theme: str) -> Palette:
-    """The app's four themes map onto two palettes: Light, and Dark for the rest."""
-    return LIGHT if theme == "light" else DARK
+    """The palette the new screens and the overlay use for an app theme."""
+    return THEME_PALETTES.get(theme, DARK)
 
 
 # ── Type (px, logical) ──────────────────────────────────────────────────────

@@ -401,8 +401,13 @@ def _stand_out(button) -> tuple:
 
 
 def _dimmed_but_red(lit: QColor, locked: QColor) -> bool:
+    """Still red, but faded toward the button behind it. Read as a loss of
+    saturation, not of red: the dimmed colour is see-through, so over a light
+    button (the test window has no theme palette) it comes out paler, with
+    more red than a lit red short of 255 (the ASOP theme's #E5534B gave
+    #EFB0AC), and over a dark one darker."""
     return (locked.isValid() and locked.red() > max(locked.green(), locked.blue())
-            and locked.red() < lit.red())
+            and locked.hsvSaturationF() < lit.hsvSaturationF())
 
 
 class TestLitButtonsDimWhileLocked:

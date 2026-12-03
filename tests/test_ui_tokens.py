@@ -9,7 +9,9 @@ from tools.ui_audit.contrast import GAME_BACKDROPS, over, ratio
 
 pytestmark = pytest.mark.unit
 
-PALETTES = {"dark": t.DARK, "light": t.LIGHT}
+PALETTES = {"dark": t.DARK, "light": t.LIGHT, "asop": t.ASOP}
+# The palettes the overlay can be drawn in over the game: every dark one.
+OVERLAY_PALETTES = {name: p for name, p in PALETTES.items() if name != "light"}
 SURFACES = ("bg", "surface", "surface_raised")
 
 
@@ -35,11 +37,18 @@ def test_control_outlines_and_focus_ring_meet_non_text_contrast(name, surface):
     assert ratio(p.accent, getattr(p, surface)) >= 3.0
 
 
+@pytest.mark.parametrize("name", OVERLAY_PALETTES)
 @pytest.mark.parametrize("backdrop", GAME_BACKDROPS)
 @pytest.mark.parametrize("fg", ("text", "text_muted", "accent"))
-def test_overlay_text_meets_aa_over_the_game(backdrop, fg):
-    bg = over(t.DARK.surface, t.OVERLAY_ALPHA, GAME_BACKDROPS[backdrop])
-    assert ratio(getattr(t.DARK, fg), bg) >= 4.5
+def test_overlay_text_meets_aa_over_the_game(name, backdrop, fg):
+    p = OVERLAY_PALETTES[name]
+    bg = over(p.surface, t.OVERLAY_ALPHA, GAME_BACKDROPS[backdrop])
+    assert ratio(getattr(p, fg), bg) >= 4.5
+
+
+def test_every_palette_is_checked():
+    """A palette a theme can pick is in the contrast checks above."""
+    assert set(t.THEME_PALETTES.values()) <= set(PALETTES.values())
 
 
 def test_no_text_below_the_minimum():
