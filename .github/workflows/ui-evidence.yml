@@ -1,0 +1,131 @@
+name: UI evidence
+
+# The redesign's verification (docs/ui-redesign/04-verification.md) on every
+# pull request that touches the UI:
+#
+# - ubuntu: the UI tests (tokens, components, a11y, keyboard walk, visual
+#   regression, permission matrix, login, shell, home) under Qt's offscreen
+#   platform with Inter installed, then the redesign capture with its a11y
+#   and contrast reports. The visual baselines in tests/fixtures/ui_baselines/
+#   are Linux-rendered, so they are compared here only. Diffs, the focus log,
+#   the captures and the reports are uploaded as one artifact.
+# - windows: the redesign capture at each screen profile, for people to look
+#   at how Windows draws it (no baseline comparison: Windows text rendering
+#   differs from the baselines').
+#
+# Nothing here builds, signs or releases anything.
+
+on:
+  pull_request:
+    paths:
+      - "src/gui/**"
+      - "languages/**"
+      - "tools/ui_audit/**"
+      - "tests/test_ui_*"
+      - "tests/fixtures/ui_baselines/**"
+      - ".github/workflows/ui-evidence.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ui-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: UI tests + capture (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QT_QPA_PLATFORM: offscreen
+      # src/utils/settings.py imports winreg; the audit tools' shim stands in.
+      PYTHONPATH: tools/ui_audit/shims
+      UI_DIFF_DIR: ${{ github.workspace }}/ui-evidence/visual-diffs
+      UI_FOCUS_LOG: ${{ github.workspace }}/ui-evidence/reports/keyboard-walk.txt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install fonts and Qt's system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-inter fontconfig \
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libglib2.0-0
+          fc-match Inter
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt numpy pillow
+
+      - name: UI tests
+        run: |
+          mkdir -p ui-evidence/reports
+          status=0
+          python -m pytest -q -p no:cacheprovider -rfE \
+            tests/test_ui_tokens.py tests/test_ui_components.py tests/test_ui_a11y.py \
+            tests/test_ui_visual.py tests/test_permission_matrix.py \
+            tests/test_login_view.py tests/test_login_flow.py tests/test_shell_navigation.py \
+            tests/test_home_view.py tests/test_home_model.py tests/test_home_feed.py \
+            2>&1 | tee ui-evidence/reports/ui-tests.txt || status=1
+          # The keyboard walk on its own, so one process writes the whole focus log.
+          python -m pytest -q -p no:cacheprovider -rfE tests/test_ui_keyboard_walk.py \
+            2>&1 | tee ui-evidence/reports/keyboard-walk-tests.txt || status=1
+          exit $status
+        shell: bash
+
+      - name: Capture and audit the redesign
+        if: always()
+        run: |
+          python tools/ui_audit/run_capture.py ui-evidence/after capture_redesign.py
+          python tools/ui_audit/a11y_audit.py ui-evidence/after ui-evidence/reports --label after
+          python tools/ui_audit/contrast_audit.py ui-evidence/after ui-evidence/reports --label after
+        shell: bash
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-evidence-linux-${{ github.sha }}
+          path: ui-evidence/
+          retention-days: 14
+
+  windows:
+    name: Capture (windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt numpy pillow
+
+      - name: Capture the redesign at each profile
+        run: |
+          python tools/ui_audit/run_capture.py ui-evidence-windows/after capture_redesign.py
+          python tools/ui_audit/contrast_audit.py ui-evidence-windows/after ui-evidence-windows/reports --label windows
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-evidence-windows-${{ github.sha }}
+          path: ui-evidence-windows/
+          retention-days: 14
