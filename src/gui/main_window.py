@@ -8688,6 +8688,10 @@ class MainWindow(QMainWindow):
         shell (rail + pages) and return the central widget."""
         return tools_page
 
+    def _show_page(self, key: str) -> None:
+        """Navigation branch: show a shell page ("login", "home", "tools",
+        "account") or jump to a Tools tab ("overlay", "help")."""
+
     def _build_login_page(self):
         """Login/auth branch: the Login screen widget, or None."""
         return None
@@ -8702,6 +8706,11 @@ class MainWindow(QMainWindow):
 
     def _refresh_home(self, fetch: bool = False) -> None:
         """Home branch: redraw Home from what is known; fetch when asked."""
+
+    def _register_home_view(self, view) -> None:
+        """Home branch: keep *view* (a home_view.HomeView, the window's or
+        the overlay drawer's) fed by _refresh_home."""
+        self.__dict__.setdefault("_home_views", []).append(view)
 
     def _asop_wanted(self, switch: str) -> bool:
         return (self._asop_account is not None and not self._close_committed
