@@ -9340,7 +9340,8 @@ class MainWindow(QMainWindow):
         self._stop_home_for_close()
         feed = self.__dict__.get("_trades_feed")
         if feed is not None:
-            feed.stop_for_close()
+            # A read still running is kept here, like the other ASOP workers.
+            self._asop_trades_worker = feed.stop_for_close(ASOP_FETCH_CLOSE_WAIT_MS)
         self._asop_sync_timer.stop()
         self._asop_alerts_timer.stop()
         self._asop_events_timer.stop()

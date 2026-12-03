@@ -22,7 +22,7 @@ from typing import Optional
 from PyQt6.QtCore import QEvent, QObject, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices
 
-from src.gui.home_view import _ago
+from src.gui.home_view import ago
 from src.gui.tab_page import (
     ACT_OPEN_ASOP, ACT_REFRESH, ACT_RETRY, ACT_SIGN_IN, ACT_SIGN_IN_AGAIN, RowSpec, TabPage,
 )
@@ -42,8 +42,6 @@ ACT_TRADE = "trade:"
 # Status glyph beside the status word (never colour alone, spec §4).
 STATUS_GLYPH = {"PENDING": "…", "ACCEPTED": "✓", "DECLINED": "✕", "CANCELLED": "–"}
 TICK_MS = 5_000
-# Closing waits this long for a running read.
-CLOSE_WAIT_MS = 22_000
 
 
 def _qty(quantity: float) -> str:
@@ -66,7 +64,7 @@ def trade_row(trade: asop_tabs.Trade, now: datetime) -> RowSpec:
     return RowSpec(
         primary=trade.item_name,
         secondary=tr("tab_trades.row.detail", qty=_qty(trade.quantity), name=trade.other_name),
-        meta=_ago(minutes),
+        meta=ago(minutes),
         glyph=STATUS_GLYPH.get(trade.status, ""),
         badges=tuple(badges),
         action=ACT_TRADE + trade.trade_id,
@@ -83,6 +81,18 @@ class TradesModel:
     outgoing_rows: tuple[RowSpec, ...]
     web_url: str
     urls: dict  # trade id -> its link (or the tab's)
+    more_urls: dict  # panel -> where its "+N more" goes (its own server's page)
+    note: str = ""  # unread or Pending trades no row on screen shows
+
+
+def hidden_note(unread: int, pending: int) -> str:
+    """The note for trades past the rows on screen ("2 more unread on ASOP")."""
+    parts = []
+    if pending:
+        parts.append(tr("tab_trades.note.pending_more", n=pending))
+    if unread:
+        parts.append(tr("tab_trades.note.unread_more", n=unread))
+    return " · ".join(parts)
 
 
 def build_model(account, fetch: asop_tabs.TabFetch, now: datetime) -> TradesModel:
@@ -90,9 +100,10 @@ def build_model(account, fetch: asop_tabs.TabFetch, now: datetime) -> TradesMode
     tab: Optional[asop_tabs.TradesTab] = fetch.data
     unavailable = bool(tab is not None and tab.servers_unavailable)
     web_url = asop_tabs.trades_web_url(tab, DASHBOARD_URL)
-    out = {}
+    out, more_urls = {}, {}
     for panel, trades in ((INCOMING, asop_tabs.trades_incoming(tab)),
                           (OUTGOING, asop_tabs.trades_outgoing(tab))):
+        more_urls[panel] = asop_tabs.trades_panel_url(trades, web_url)
         rows = [trade_row(x, now) for x in trades]
         state = asop_tabs.tab_panel_state(
             TAB, account=account, access=None, fetch=fetch, rows=rows, now=now, panel=panel,
@@ -103,8 +114,10 @@ def build_model(account, fetch: asop_tabs.TabFetch, now: datetime) -> TradesMode
         out[panel] = (state, tuple(state.rows))
     urls = {x.trade_id: x.web_url or web_url
             for x in (tab.incoming + tab.outgoing if tab is not None else ())}
+    unread, pending = asop_tabs.trades_hidden_counts(
+        tab, len(out[INCOMING][1]), len(out[OUTGOING][1]))
     return TradesModel(out[INCOMING][0], out[INCOMING][1], out[OUTGOING][0], out[OUTGOING][1],
-                       web_url, urls)
+                       web_url, urls, more_urls, hidden_note(unread, pending))
 
 
 class TradesPage(TabPage):
@@ -125,9 +138,23 @@ class TradesPage(TabPage):
         self._urls = dict(model.urls)
         self.set_web_url(model.web_url)
         self.show_panel(INCOMING, model.incoming, model.incoming_rows,
-                        empty=tr("tab_trades.incoming.empty"))
+                        empty=tr("tab_trades.incoming.empty"),
+                        more_url=model.more_urls.get(INCOMING, ""))
         self.show_panel(OUTGOING, model.outgoing, model.outgoing_rows,
-                        empty=tr("tab_trades.outgoing.empty"))
+                        empty=tr("tab_trades.outgoing.empty"),
+                        more_url=model.more_urls.get(OUTGOING, ""))
+        self._add_note(model.note)
+
+    def _add_note(self, note: str) -> None:
+        """Put *note* under the first panel showing rows, after its own note."""
+        if not note:
+            return
+        panel = next((self.panels[k] for k in PANELS if self.panels[k].rows), None)
+        if panel is None:
+            return
+        text = " · ".join(x for x in (panel.note.text(), note) if x)
+        panel.note.setText(text)
+        panel.note.setVisible(True)
 
     def _on_row(self, _panel: str, key: str) -> None:
         if key.startswith(ACT_TRADE):
@@ -292,17 +319,19 @@ class TradesFeed(QObject):
 
     # ── Close ────────────────────────────────────────────────────────────
 
-    def stop_for_close(self) -> None:
-        """Stop polling and let a read still running end (its own timeout
-        bounds it). One still running after that is kept, so Qt never
-        destroys a live thread."""
+    def stop_for_close(self, wait_ms: int):
+        """Stop polling and wait up to *wait_ms* (MainWindow's
+        ``ASOP_FETCH_CLOSE_WAIT_MS``) for a read still running (its own
+        timeout bounds it). Returns a read still running after that, for
+        the caller (MainWindow) to keep, so Qt never destroys a live thread
+        whatever happens to the page; None when there is none."""
         self._timer.stop()
         self._closed = True
-        worker = self._worker
-        if worker is not None and worker.wait(CLOSE_WAIT_MS):
-            self._worker = None
-        elif worker is not None:
-            logger.warning("ASOP: the trades read still running at exit")
+        worker, self._worker = self._worker, None
+        if worker is None or worker.wait(wait_ms):
+            return None
+        logger.warning("ASOP: the trades read still running at exit")
+        return worker
 
 
 __all__ = ["ACT_TRADE", "DASHBOARD_URL", "INCOMING", "OUTGOING", "PANELS", "STATUS_GLYPH",

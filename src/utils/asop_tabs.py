@@ -167,29 +167,44 @@ def parse_trades_tab(data) -> Optional[TradesTab]:
 
 
 def trades_incoming(tab: Optional[TradesTab]) -> list[Trade]:
-    """Requests on the reader's listings (spec §1 question 1): Pending first,
-    then newest, whatever order ASOP sent."""
+    """Requests on the reader's listings (spec §1 question 1): Pending
+    first, otherwise in ASOP's order (newest first, as the contract sends
+    them). Only Pending moves; nothing is re-sorted by time here."""
     if tab is None:
         return []
-    rows = sorted(tab.incoming, key=lambda x: x.updated_at, reverse=True)
-    return sorted(rows, key=lambda x: not x.pending)  # stable: newest kept within each half
+    return sorted(tab.incoming, key=lambda x: not x.pending)  # stable: ASOP's order kept
 
 
 def trades_outgoing(tab: Optional[TradesTab]) -> list[Trade]:
-    """The reader's own requests (question 3), newest first."""
+    """The reader's own requests (question 3), in ASOP's order (newest first)."""
+    return [] if tab is None else list(tab.outgoing)
+
+
+def trades_hidden_counts(tab: Optional[TradesTab], shown_incoming: int,
+                         shown_outgoing: int) -> tuple[int, int]:
+    """(unread messages, Pending requests) the rows on screen do not show:
+    *shown_incoming* and *shown_outgoing* rows of each panel are drawn, while
+    ``unreadTotal`` and ``pendingIncoming`` count every trade, including those
+    past the row cap or past the list's 20."""
     if tab is None:
-        return []
-    return sorted(tab.outgoing, key=lambda x: x.updated_at, reverse=True)
+        return 0, 0
+    incoming = trades_incoming(tab)[:shown_incoming]
+    rows = incoming + trades_outgoing(tab)[:shown_outgoing]
+    unread = tab.unread_total - sum(x.unread for x in rows)
+    pending = tab.pending_incoming - sum(1 for x in incoming if x.pending)
+    return max(0, unread), max(0, pending)
+
+
+def trades_panel_url(trades: list[Trade], fallback: str) -> str:
+    """Where a panel's "+N more" goes: its first row's own link, else *fallback*."""
+    return next((x.web_url for x in trades if x.web_url), fallback)
 
 
 def trades_web_url(tab: Optional[TradesTab], fallback: str) -> str:
     """Where "Open trades on ASOP" and "+N more" go. The contract has no
     tab-wide link, so: the first row's own link (the listing's server
     Marketplace), Pending requests first, else *fallback* (the dashboard)."""
-    for trade in trades_incoming(tab) + trades_outgoing(tab):
-        if trade.web_url:
-            return trade.web_url
-    return fallback
+    return trades_panel_url(trades_incoming(tab) + trades_outgoing(tab), fallback)
 
 
 def parse_jobs_tab(data):
@@ -488,6 +503,6 @@ __all__ = [
     "built_tabs", "drafts_need_me", "fetch_tab", "hotkey_clash", "is_built", "is_not_enabled",
     "new_idempotency_key", "outcome_of", "parse_jobs_tab", "parse_loot_tab", "parse_trades_tab",
     "poll_s", "record", "tab_due", "tab_panel_state", "tab_visible",
-    "TRADE_PENDING", "TRADE_STATUSES", "Trade", "TradesTab", "trades_incoming",
-    "trades_outgoing", "trades_web_url",
+    "TRADE_PENDING", "TRADE_STATUSES", "Trade", "TradesTab", "trades_hidden_counts",
+    "trades_incoming", "trades_outgoing", "trades_panel_url", "trades_web_url",
 ]

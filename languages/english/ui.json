@@ -4765,6 +4765,16 @@
     "open": {
       "ht": "Open trades on ASOP",
       "at": ""
+    },
+    "note": {
+      "unread_more": {
+        "ht": "{n} more unread on ASOP",
+        "at": ""
+      },
+      "pending_more": {
+        "ht": "{n} more pending on ASOP",
+        "at": ""
+      }
     }
   }
 }

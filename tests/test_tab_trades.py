@@ -27,6 +27,7 @@ FIX = Path(__file__).parent / "fixtures" / "asop" / "tabs"
 EXAMPLES = json.loads((FIX / "trades.json").read_text(encoding="utf-8"))
 SERVER = json.loads((FIX / "server" / "trades.json").read_text(encoding="utf-8"))
 NOW = datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc)
+G919 = "https://asop.f919.org/dashboard/servers/g919/marketplace"
 ACCOUNT = {"token": "asopd_x", "username": "Rook", "discordId": "100",
            "scopes": ["events:read", "market:read"]}
 
@@ -70,7 +71,7 @@ class TestParser:
 
     def test_asop_links_are_kept(self):
         tab = t.parse_trades_tab(data("pending_unread"))
-        assert tab.incoming[0].web_url == "https://asop.f919.org/dashboard/marketplace/trades/t1"
+        assert tab.incoming[0].web_url == G919
 
     def test_not_a_trades_answer(self):
         for bad in (None, [], {}, {"serverNow": "nope", "incoming": [], "outgoing": []},
@@ -108,16 +109,17 @@ def _trade(tid, status, minutes_ago):
 
 
 class TestOrder:
-    def test_incoming_pending_first_then_newest(self):
+    def test_incoming_moves_only_pending_up_keeping_asops_order(self):
+        # ASOP sends newest by createdAt; updatedAt says nothing about that.
         tab = t.TradesTab(NOW, (_trade("a", "ACCEPTED", 1), _trade("b", "PENDING", 90),
                                 _trade("c", "DECLINED", 5), _trade("d", "PENDING", 10)),
                           (), 2, 0)
-        assert [x.trade_id for x in t.trades_incoming(tab)] == ["d", "b", "a", "c"]
+        assert [x.trade_id for x in t.trades_incoming(tab)] == ["b", "d", "a", "c"]
 
-    def test_outgoing_newest_first(self):
+    def test_outgoing_keeps_asops_order(self):
         tab = t.TradesTab(NOW, (), (_trade("a", "PENDING", 30), _trade("b", "DECLINED", 2)),
                           0, 0)
-        assert [x.trade_id for x in t.trades_outgoing(tab)] == ["b", "a"]
+        assert [x.trade_id for x in t.trades_outgoing(tab)] == ["a", "b"]
 
     def test_the_fixtures_top_row_answers_question_one(self):
         rows = t.trades_incoming(t.parse_trades_tab(data("pending_unread")))
@@ -125,7 +127,7 @@ class TestOrder:
 
     def test_web_url_prefers_a_pending_rows_link_else_the_dashboard(self):
         tab = t.parse_trades_tab(data("pending_unread"))
-        assert t.trades_web_url(tab, "fallback").endswith("/trades/t1")
+        assert t.trades_web_url(tab, "fallback") == G919
         assert t.trades_web_url(t.parse_trades_tab(SERVER["data"]), "fallback") == "fallback"
         assert t.trades_web_url(None, "fallback") == "fallback"
 
@@ -278,7 +280,7 @@ class TestPage:
         assert panel.footer.text() == tr("tabs.more", n=4) and not panel.footer.isHidden()
         urls = capture(page.open_url)
         panel.footer_action.emit()
-        assert urls == [("https://asop.f919.org/dashboard/marketplace/trades/t1",)]
+        assert urls == [(G919,)]
 
     def test_footer_link_is_open_trades_on_asop(self, page):
         page.set_model(model(loaded()))
@@ -293,7 +295,7 @@ class TestPage:
         page.set_model(model(loaded()))
         urls = capture(page.open_url)
         page.panels["outgoing"].rows[0].activated.emit()
-        assert urls[0][0].startswith("https://asop.f919.org/dashboard/marketplace/trades/")
+        assert urls == [(G919,)]
 
     def test_empty_lines(self, page):
         page.set_model(model(loaded("empty")))
@@ -475,12 +477,100 @@ class TestFeed:
 
     def test_close_stops_reading(self, page, clock):
         feed, _w, request = make_feed(page, data("empty"))
-        feed.stop_for_close()
+        assert feed.stop_for_close(1000) is None
         page.show()
         feed.sync(True)
         feed.read()
         assert request.calls == []
         page.hide()
+
+
+class TestPastTheRows:
+    """Unread and Pending trades past the rows on screen get a note, and each
+    panel's "+N more" goes to its own server's page."""
+
+    G777 = "https://asop.f919.org/dashboard/servers/g777/marketplace"
+
+    def raw(self):
+        raw = json.loads(json.dumps(data("pending_unread")))
+        for row in raw["outgoing"]:
+            row["webUrl"] = self.G777
+        return raw
+
+    def fetch(self, raw):
+        return t.TabFetch(data=t.parse_trades_tab(raw), loaded_at=NOW, tried_at=NOW)
+
+    def test_hidden_counts(self):
+        raw = self.raw()
+        raw["unreadTotal"], raw["pendingIncoming"] = 7, 5
+        tab = t.parse_trades_tab(raw)
+        # Shown: t1 (2 unread, Pending), t2 (Pending), t3; t4 (1 unread), t5, t6.
+        assert t.trades_hidden_counts(tab, 3, 3) == (7 - 3, 5 - 2)
+        assert t.trades_hidden_counts(tab, 1, 0) == (7 - 2, 5 - 1)
+        assert t.trades_hidden_counts(t.parse_trades_tab(data("pending_unread")), 3, 3) == (0, 0)
+        assert t.trades_hidden_counts(None, 3, 3) == (0, 0)
+
+    def test_the_note_under_the_first_panel_with_rows(self, page):
+        raw = self.raw()
+        raw["unreadTotal"], raw["pendingIncoming"] = 7, 5
+        page.set_model(model(self.fetch(raw)))
+        note = page.panels["incoming"].note
+        assert not note.isHidden()
+        assert note.text() == "3 more pending on ASOP · 4 more unread on ASOP"
+        assert page.panels["outgoing"].note.isHidden()
+
+    def test_unread_alone(self, page):
+        raw = self.raw()
+        raw["unreadTotal"] = 5
+        page.set_model(model(self.fetch(raw)))
+        assert page.panels["incoming"].note.text() == tr("tab_trades.note.unread_more", n=2)
+
+    def test_the_note_goes_under_outgoing_when_incoming_is_empty(self, page):
+        raw = self.raw()
+        raw["incoming"], raw["pendingIncoming"], raw["unreadTotal"] = [], 2, 1
+        page.set_model(model(self.fetch(raw)))
+        assert page.panels["incoming"].note.isHidden()
+        assert page.panels["outgoing"].note.text() == tr("tab_trades.note.pending_more", n=2)
+
+    def test_no_note_when_everything_shows(self, page):
+        page.set_model(model(loaded()))
+        assert all(page.panels[k].note.isHidden() for k in tt.PANELS)
+
+    def test_more_goes_to_each_panels_own_server(self, page):
+        raw = self.raw()
+        row = raw["outgoing"][0]
+        raw["outgoing"] = [dict(row, tradeId=f"o{i}") for i in range(5)]
+        raw["incoming"] = [dict(raw["incoming"][0], tradeId=f"i{i}") for i in range(5)]
+        page.set_model(model(self.fetch(raw)))
+        urls = capture(page.open_url)
+        page.panels["incoming"].footer_action.emit()
+        page.panels["outgoing"].footer_action.emit()
+        assert urls == [(G919,), (self.G777,)]
+
+    def test_a_panel_with_no_link_falls_back_to_the_tab_link(self):
+        raw = self.raw()
+        for r in raw["outgoing"]:
+            r["webUrl"] = "https://elsewhere.example/x"
+        m = model(self.fetch(raw))
+        assert m.more_urls == {"incoming": G919, "outgoing": G919}
+
+
+class TestClose:
+    def test_a_read_still_running_is_handed_back(self, page, clock):
+        import threading
+        gate = threading.Event()
+
+        def slow(method, path, token=None, **kw):
+            gate.wait(5)
+            return data("empty")
+
+        feed = tt.TradesFeed(FakeWindow(), page, request=slow)
+        feed.sync(False)
+        feed.read()
+        worker = feed._worker
+        assert feed.stop_for_close(10) is worker and feed._worker is None
+        gate.set()
+        assert worker.wait(5000)
 
 
 # ── The drawer ───────────────────────────────────────────────────────────────
