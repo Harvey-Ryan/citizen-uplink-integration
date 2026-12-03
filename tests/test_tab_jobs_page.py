@@ -111,7 +111,9 @@ class TestLayout:
     def test_status_is_a_word_never_colour_alone(self, page):
         full = row_of(page, "posted", "Escort my Hull C")
         assert badges(full) == ["2/2", tr("tab_jobs.status.full")]
-        assert tr("tab_jobs.crew", names="Ava, Cy") == full.secondary.text()
+        # Two badges: the time leads the secondary text (TabPage.FOLD_META).
+        assert full.secondary.text().endswith(tr("tab_jobs.crew", names="Ava, Cy"))
+        assert full.meta.isHidden() and full.secondary.text().startswith("Tonight")
         assert badges(row_of(page, "posted", "Wreck at CRU-L1")) == [
             "0/4", tr("tab_jobs.status.expired")]
         crewing = row_of(page, "crewing", "Rescue beacon")

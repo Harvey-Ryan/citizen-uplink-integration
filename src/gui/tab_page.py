@@ -57,6 +57,11 @@ ACT_OPEN_ASOP = "open_asop"
 ACT_OPEN_SERVER = "open_server:"  # + guild id
 
 
+# A compact row with this many badges shows its time in the secondary text
+# (``TabPage._make_row``).
+FOLD_META_BADGES = 2
+
+
 @dataclass(frozen=True)
 class RowSpec:
     """One row a tab draws: ListRow's texts, its glyph and badges (a str or
@@ -166,6 +171,10 @@ class TabPage(QWidget):
     WRITES = False
     # The result line's accessible name, before its text.
     RESULT_NAME_KEY = "tabs.result_name"
+    # A compact row with FOLD_META_BADGES badges or more shows its time in
+    # the secondary text (``_make_row``). Events keeps the next op's
+    # countdown on its own: it is the answer to the tab's first question.
+    FOLD_META = True
 
     def __init__(self, tab: str, panels: Sequence[tuple[str, str]], density: str = "compact",
                  in_overlay: bool = True, parent=None):
@@ -334,7 +343,15 @@ class TabPage(QWidget):
         panel.freshness.set_age(state.age_s, state.kind == h.STALE, offline_at)
 
     def _make_row(self, key: str, spec: RowSpec, dim: bool) -> ListRow:
-        row = ListRow(spec.primary, spec.secondary, spec.meta, spec.glyph, tuple(spec.badges),
+        secondary, meta = spec.secondary, spec.meta
+        if (self.FOLD_META and self.density == "compact" and meta
+                and len(spec.badges) >= FOLD_META_BADGES):
+            # A compact row with two badges or more has no room left for its
+            # time beside them in the drawer: the time joins the secondary
+            # text, which ends in "…" when short of room, so the row never
+            # grows past the drawer's width and cuts off its right side.
+            secondary, meta = " · ".join(x for x in (meta, secondary) if x), ""
+        row = ListRow(spec.primary, secondary, meta, spec.glyph, tuple(spec.badges),
                       actionable=bool(spec.action), density=self.density,
                       in_overlay=self.in_overlay)
         if dim:

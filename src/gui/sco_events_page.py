@@ -199,6 +199,7 @@ class EventsPage(TabPage):
     change_requested = pyqtSignal(object)
     refresh_requested = pyqtSignal()
     sign_in_requested = pyqtSignal()
+    FOLD_META = False  # the countdown stays beside the badges (TabPage.FOLD_META)
 
     def __init__(
         self,
