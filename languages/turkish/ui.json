@@ -4328,6 +4328,14 @@
       "ht": "",
       "at": "Overlay çalışırken, kaydolduğun bir etkinlik başlamak üzereyken, biri takas istediğinde ya da bir ganimet oturumu açıldığında bir bant seni uyarır. Dakikada bir kontrol edilir."
     },
+    "asop_error_reports": {
+      "ht": "",
+      "at": "Hata raporlarını ASOP'a gönder"
+    },
+    "asop_error_reports_hint": {
+      "ht": "",
+      "at": "Smart Citizen bir hatayla karşılaştığında, hata mesajını ve uygulamada nerede olduğunu ASOP hesabına gönderir; böylece günlük dosyası olmadan düzeltilebilir. Windows kullanıcı adın dosya yollarından çıkarılır. Dosyaların, ayarların ya da günlüğün asla gönderilmez."
+    },
     "drawer_home": {
       "ht": "",
       "at": "Ana sayfa"

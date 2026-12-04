@@ -67,6 +67,7 @@ ASOP (`asop.f919.org`) is a separate service for Star Citizen organisations. Sma
 - **Sign-in** — you approve a code on ASOP's website. Smart Citizen then keeps a sign-in token, encrypted for your Windows user (Windows DPAPI), in the `asop` folder of your data folder. It is never written to your settings, a settings export or the log. **Sign out** deletes it here and on ASOP; you can also sign the device out on ASOP's Desktop apps page.
 - **Share my owned blueprints with ASOP** — sends the names of your Owned blueprints, and when each changed, to your ASOP account. Members of your servers who can see your events can see them; you can hide them from any server on ASOP.
 - **Show ASOP alerts on the overlay** — while the overlay runs, asks ASOP once a minute for your alerts and tells it which ones were shown.
+- **Send error reports to ASOP** — when Smart Citizen hits an error or crashes, sends the error message, where in the app it happened (the Python traceback, with your Windows user name taken out of file paths) and the app's version to your ASOP account, so it can be fixed. Never your files, settings or the log file. ASOP keeps it for 90 days, and its *Your data* page lists and deletes it.
 
 Nothing else goes to ASOP: not your edits, settings, game files or logs.
 

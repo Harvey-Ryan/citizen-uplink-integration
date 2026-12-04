@@ -186,6 +186,7 @@ Wenn der Scan-Decoder auf einen Fehler stößt, hält er an, und die Statusleist
 
 - **Meine Blaupausen mit ASOP teilen** sendet deine Besitzliste wenige Sekunden nach jeder Änderung an ASOP, damit Mitglieder deiner Server sehen, wer eine Blaupause besitzt. Auf ASOPs Seite „Desktop-Apps“ kannst du sie für jeden Server ausblenden.
 - **ASOP-Hinweise im Overlay anzeigen** zeigt oben am Bildschirm ein Banner, während das Overlay läuft, wenn ein Event, für das du dich angemeldet hast, gleich beginnt, jemand dir einen Handel anbietet oder eine Beuteverteilung startet. Jeder Hinweis erscheint einmal für 8 Sekunden.
+- **Fehlerberichte an ASOP senden**: Wenn in Smart Citizen ein Fehler auftritt, gehen die Fehlermeldung und die Stelle in der App, an der er passiert ist, an dein ASOP-Konto, damit er ohne Protokolldatei behoben werden kann. Dein Windows-Benutzername wird aus Dateipfaden entfernt. Nie deine Dateien, Einstellungen oder dein Protokoll.
 - **ASOPs aktuelle Signaturliste verwenden** (unter dem Scan-Decoder) braucht keine Anmeldung: Der Decoder nutzt die von ASOP veröffentlichten Vorkommen-Signaturen mit den Korrekturen seiner Mitglieder und seine eingebaute Liste, wenn ASOP nicht erreichbar ist.
 
 ## Konfiguration-Tab

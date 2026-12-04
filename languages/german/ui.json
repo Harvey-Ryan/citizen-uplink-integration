@@ -4328,6 +4328,14 @@
       "ht": "",
       "at": "Während das Overlay läuft, zeigt ein Banner, wenn ein Event, für das du dich angemeldet hast, gleich beginnt, jemand dir einen Handel anbietet oder eine Beuteverteilung startet. Einmal pro Minute geprüft."
     },
+    "asop_error_reports": {
+      "ht": "",
+      "at": "Fehlerberichte an ASOP senden"
+    },
+    "asop_error_reports_hint": {
+      "ht": "",
+      "at": "Wenn in Smart Citizen ein Fehler auftritt, gehen die Fehlermeldung und die Stelle in der App, an der er passiert ist, an dein ASOP-Konto, damit er ohne Protokolldatei behoben werden kann. Dein Windows-Benutzername wird aus Dateipfaden entfernt. Nie deine Dateien, Einstellungen oder dein Protokoll."
+    },
     "drawer_home": {
       "ht": "",
       "at": "Start"

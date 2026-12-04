@@ -188,6 +188,7 @@ Se o decodificador de escaneamento encontrar um erro, ele para, e a barra de sta
 
 - **Compartilhar meus projetos com a ASOP** envia sua lista de Possuídos à ASOP alguns segundos depois de cada mudança, para que os membros dos seus servidores vejam quem tem um projeto. Oculte-a de qualquer servidor na página Apps para desktop da ASOP.
 - **Mostrar alertas da ASOP no overlay** mostra um aviso no topo da tela enquanto o overlay está ativo, quando um evento em que você se inscreveu vai começar, alguém propõe uma troca ou uma sessão de saque é aberta. Cada alerta aparece uma vez, por 8 segundos.
+- **Enviar relatórios de erro para a ASOP**: Quando o Smart Citizen encontra um erro, ele envia a mensagem de erro e o ponto do app onde ele aconteceu para sua conta ASOP, para que possa ser corrigido sem um arquivo de log. Seu nome de usuário do Windows é removido dos caminhos de arquivo. Nunca seus arquivos, configurações ou log.
 - **Usar a lista de assinaturas ao vivo da ASOP** (abaixo do decodificador de varredura) não precisa de login: o decodificador usa as assinaturas de depósitos que a ASOP publica, com as correções dos seus membros, e sua lista embutida quando a ASOP não responde.
 
 ## Aba Config

@@ -4328,6 +4328,14 @@
       "ht": "",
       "at": "Enquanto o overlay está ativo, um aviso mostra quando um evento em que você se inscreveu vai começar, alguém propõe uma troca ou uma sessão de saque é aberta. Verificado uma vez por minuto."
     },
+    "asop_error_reports": {
+      "ht": "",
+      "at": "Enviar relatórios de erro para a ASOP"
+    },
+    "asop_error_reports_hint": {
+      "ht": "",
+      "at": "Quando o Smart Citizen encontra um erro, ele envia a mensagem de erro e o ponto do app onde ele aconteceu para sua conta ASOP, para que possa ser corrigido sem um arquivo de log. Seu nome de usuário do Windows é removido dos caminhos de arquivo. Nunca seus arquivos, configurações ou log."
+    },
     "drawer_home": {
       "ht": "",
       "at": "Início"

@@ -32,7 +32,8 @@ pytestmark = pytest.mark.unit
 
 TOKEN = "asopd_" + "x" * 43
 ACCOUNT = {"token": TOKEN, "deviceId": "d1", "discordId": "42", "username": "Ryan"}
-SWITCHES = (AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS)
+SWITCHES = (AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS,
+            AppSettings.SCO_ASOP_ERROR_REPORTS)
 
 
 @pytest.fixture
@@ -64,7 +65,7 @@ def _asop(answers, calls=None):
 
 
 class TestSettings:
-    def test_both_switches_are_off_by_default(self, json_backend):
+    def test_every_switch_is_off_by_default(self, json_backend):
         for name in SWITCHES:
             assert AppSettings.get_sco_option(name) is False
 
@@ -92,6 +93,8 @@ class TestSettings:
                 "asop_blueprint_sync_hint",
                 "asop_alerts",
                 "asop_alerts_hint",
+                "asop_error_reports",
+                "asop_error_reports_hint",
             )
         ] + [
             ("asop", k)
@@ -143,6 +146,16 @@ class TestTheAccountSwitches:
         for n in SWITCHES:
             check, label, hint = view.link_switches[n]
             assert label.text() and hint.text() and check.accessibleName()
+
+    def test_error_reports_go_only_signed_in_with_the_switch_on(self, json_backend):
+        win = MagicMock()
+        win.__dict__["_asop_account"] = None
+        AppSettings.set_sco_option(AppSettings.SCO_ASOP_ERROR_REPORTS, True)
+        assert MainWindow._asop_error_report_token(win) is None  # signed out
+        win.__dict__["_asop_account"] = ACCOUNT
+        assert MainWindow._asop_error_report_token(win) == TOKEN
+        AppSettings.set_sco_option(AppSettings.SCO_ASOP_ERROR_REPORTS, False)
+        assert MainWindow._asop_error_report_token(win) is None  # switched off
 
     def test_a_switch_is_saved_and_applied(self, qapp, json_backend):
         from src.gui.account_view import AccountView

@@ -24,7 +24,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from src.utils import asop_events, asop_link, asop_presence, asop_tabs, update_feed
+from src.utils import (asop_error_reports, asop_events, asop_link, asop_presence, asop_tabs,
+                       update_feed)
 
 pytestmark = pytest.mark.unit
 
@@ -58,6 +59,7 @@ APP_CALLS = [
     ("POST", "/guilds/{}/jobs/{}/take", "asop_tabs.jobs_write_path"),
     ("POST", "/guilds/{}/jobs/{}/leave", "asop_tabs.jobs_write_path"),
     ("POST", "/guilds/{}/loot/sessions/{}/pick", "asop_tabs.loot_pick_path"),
+    ("POST", "/errors", "asop_error_reports.ErrorReporter"),
 ]
 CALLED_PATHS = {path for _, path, _ in APP_CALLS}
 
@@ -133,6 +135,7 @@ class TestTheCodeGivesThePathsInTheTable:
     def test_constants(self):
         assert asop_link.STREAM_PATH in CALLED_PATHS
         assert asop_presence.PATH in CALLED_PATHS
+        assert asop_error_reports.PATH in CALLED_PATHS
         url = urlsplit(update_feed.feed_url())
         assert url.path == "/api/desktop/app/latest"
         assert asop_link.DESKTOP_API_URL.endswith("/api/desktop")

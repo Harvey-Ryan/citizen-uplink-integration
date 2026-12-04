@@ -69,6 +69,7 @@ ASOP (`asop.f919.org`) Star Citizen organizasyonları için ayrı bir hizmettir.
 - **Oturum açma** — ASOP web sitesinde bir kodu onaylarsın. Smart Citizen ardından, Windows kullanıcın için şifrelenmiş (Windows DPAPI) bir oturum belirtecini veri klasöründeki `asop` klasöründe saklar. Ayarlarına, bir ayar dışa aktarımına ya da günlüğe asla yazılmaz. **Oturumu kapat** onu burada ve ASOP'ta siler; cihazın oturumunu ASOP'un Masaüstü uygulamaları sayfasından da kapatabilirsin.
 - **Sahip olduğum planları ASOP ile paylaş** — sahip olduğun planların adlarını ve her birinin ne zaman değiştiğini ASOP hesabına gönderir. Etkinliklerini görebilen sunucu üyelerin bunları görebilir; ASOP'ta herhangi bir sunucu için gizleyebilirsin.
 - **Overlay'de ASOP uyarılarını göster** — overlay çalışırken ASOP'a dakikada bir uyarılarını sorar ve hangilerinin gösterildiğini bildirir.
+- **Hata raporlarını ASOP'a gönder** — Smart Citizen bir hatayla karşılaştığında ya da çöktüğünde, hata mesajını, uygulamada nerede olduğunu (Windows kullanıcı adın dosya yollarından çıkarılmış Python traceback'i) ve uygulamanın sürümünü ASOP hesabına gönderir; böylece düzeltilebilir. Dosyaların, ayarların ya da günlük dosyası asla gönderilmez. ASOP bunları 90 gün saklar; *Verilerin* sayfasında görebilir ve silebilirsin.
 
 ASOP'a başka hiçbir şey gitmez: düzenlemelerin, ayarların, oyun dosyaların ya da günlüklerin gitmez.
 

@@ -4328,6 +4328,14 @@
       "ht": "",
       "at": "Mentre l'overlay è attivo, un banner ti avvisa quando sta per iniziare un evento a cui ti sei iscritto, qualcuno ti propone uno scambio o si apre una sessione di bottino. Controllato una volta al minuto."
     },
+    "asop_error_reports": {
+      "ht": "",
+      "at": "Invia segnalazioni di errore ad ASOP"
+    },
+    "asop_error_reports_hint": {
+      "ht": "",
+      "at": "Quando Smart Citizen incontra un errore, invia il messaggio di errore e il punto dell'app in cui è avvenuto al tuo account ASOP, così può essere corretto senza un file di log. Il tuo nome utente di Windows viene tolto dai percorsi dei file. Mai i tuoi file, le impostazioni o il log."
+    },
     "drawer_home": {
       "ht": "",
       "at": "Home"
