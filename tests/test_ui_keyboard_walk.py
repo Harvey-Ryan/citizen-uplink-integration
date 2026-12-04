@@ -338,13 +338,19 @@ def test_esc_while_waiting_cancels(window):
 
 def test_signed_in_start_lands_on_home(qapp, tmp_path):
     from src.gui.main_window import MainWindow
+    from src.utils import asop_link
     from src.utils.asop_link import TokenStore
     from tests.gui_window import build_main_window, retire_main_window
+
+    def _offline_request(*_args, **_kwargs):
+        raise asop_link.AsopError(0, "ASOP could not be reached (test)")
 
     LOG.append("== Start, signed in (a second window)")
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(TokenStore, "load", lambda self: fx.account())
         patch.setattr(MainWindow, "_refresh_home", lambda self, fetch=False: None)  # no network
+        # The Events fetch a signed-in start begins reaches ASOP too: offline here.
+        patch.setattr(asop_link, "request_json", _offline_request)
         win = build_main_window(tmp_path, patch, AppSettings.UI_MODE_ADVANCED)
         try:
             win.show()

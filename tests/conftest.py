@@ -27,6 +27,118 @@ if sys.platform.startswith("linux"):
     )
 
 
+# Network calls a test made to anything but this machine, as (test, target).
+# The guard below fills it; _no_outside_network_in_this_test empties it.
+_outside_network_attempts = []
+_current_test = {"nodeid": None}
+
+
+def _is_local(host):
+    """True for this machine: loopback names and addresses, an empty host
+    (a wildcard bind lookup), and a Unix socket path."""
+    if host is None:
+        return True
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    host = str(host).strip("[]").lower()
+    if host in ("", "localhost", "localhost.localdomain"):
+        return True
+    try:
+        import ipaddress
+
+        return ipaddress.ip_address(host.split("%")[0]).is_loopback
+    except ValueError:
+        return False
+
+
+@pytest.fixture(scope="session", autouse=True)
+def no_outside_network():
+    """No test reaches anything outside this machine. A worker a test starts
+    (the Home panels, the overlay's events, the update check) calls the real
+    asop.f919.org or GitHub unless the test hands it a fake, and CI's Windows
+    runners did exactly that: every run sent a fake token to ASOP's
+    /api/desktop/me and /events and got 401s in production's logs. Name
+    lookups and connections to anything but loopback are refused here as if
+    the machine were offline (OSError, what the app already handles), and the
+    test they happened in fails (see _no_outside_network_in_this_test).
+    Proxies are switched off for the run, since one on this machine would
+    carry a request past the guard. Local servers a test starts on
+    127.0.0.1 keep working."""
+    import socket
+
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+    real_getaddrinfo = socket.getaddrinfo
+
+    def refuse(target):
+        _outside_network_attempts.append((_current_test["nodeid"], target))
+        return OSError(f"tests may not reach outside this machine (tried {target})")
+
+    def connect(self, address):
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            raise refuse(f"{address[0]}:{address[1]}")
+        return real_connect(self, address)
+
+    def connect_ex(self, address):
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            refuse(f"{address[0]}:{address[1]}")
+            return 111  # ECONNREFUSED
+        return real_connect_ex(self, address)
+
+    def getaddrinfo(host, *args, **kwargs):
+        if not _is_local(host):
+            error = refuse(host if isinstance(host, str) else repr(host))
+            raise socket.gaierror(str(error))
+        return real_getaddrinfo(host, *args, **kwargs)
+
+    import urllib.request
+
+    with pytest.MonkeyPatch.context() as patcher:
+        # A proxy on this machine would carry a request out past the guard
+        # (urllib connects to the proxy, which is local), so no proxy: not
+        # from the environment, and not from the Windows registry, which
+        # urllib reads when the environment names none.
+        for name in ("http_proxy", "https_proxy", "all_proxy", "ftp_proxy"):
+            patcher.delenv(name, raising=False)
+            patcher.delenv(name.upper(), raising=False)
+        patcher.setattr(urllib.request, "getproxies", lambda: {})
+        patcher.setattr(socket.socket, "connect", connect)
+        patcher.setattr(socket.socket, "connect_ex", connect_ex)
+        patcher.setattr(socket, "getaddrinfo", getaddrinfo)
+        yield
+
+
+@pytest.fixture
+def outside_network_attempts():
+    """The (test, target) list the network guard fills, for tests of the guard
+    itself. A test that empties it before it ends does not fail for them."""
+    return _outside_network_attempts
+
+
+@pytest.fixture(autouse=True)
+def _no_outside_network_in_this_test(request, no_outside_network):
+    """Fails the test, at teardown, when anything tried to reach outside this
+    machine while it ran. The app swallows network errors in its workers, so
+    the refusal alone would pass unnoticed. An attempt from a thread an
+    earlier test left running lands on the test running at that moment; the
+    message says which test was running when each attempt was made."""
+    _current_test["nodeid"] = request.node.nodeid
+    del _outside_network_attempts[:]
+    yield
+    attempts = list(_outside_network_attempts)
+    del _outside_network_attempts[:]
+    _current_test["nodeid"] = None
+    if attempts:
+        targets = sorted({target for _test, target in attempts})
+        pytest.fail(
+            "This test tried to reach outside this machine: "
+            + ", ".join(targets)
+            + ". Hand the code under test a fake (a request= or opener= argument, "
+            "or a monkeypatch) instead of the real network.",
+            pytrace=False,
+        )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def no_real_install_detection_inputs():
     """First-run install detection (settings._scan_common_sc_install_locations)

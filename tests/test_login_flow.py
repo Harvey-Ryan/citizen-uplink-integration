@@ -125,6 +125,10 @@ class FakeWorker:
         pass
 
 
+def _offline_request(*_args, **_kwargs):
+    raise asop_link.AsopError(0, "ASOP could not be reached (test)")
+
+
 @pytest.fixture
 def env(qapp, english_ui, tmp_path, monkeypatch):
     """Records pages, opened URLs and boxes, and fakes the token store."""
@@ -133,6 +137,10 @@ def env(qapp, english_ui, tmp_path, monkeypatch):
            "stored": None, "dialogs": []}
     monkeypatch.setattr(MainWindow, "_show_page", lambda self, key: rec["pages"].append(key))
     monkeypatch.setattr(asop_link.TokenStore, "load", lambda self: rec["stored"])
+    # A signed-in window starts its Home and Events fetches on real threads;
+    # with no fake they called the real ASOP with TOKEN (CI's Windows runners
+    # did, every run). They read as offline here instead.
+    monkeypatch.setattr(asop_link, "request_json", _offline_request)
 
     def save(self, account):
         rec["saved"].append(account)
