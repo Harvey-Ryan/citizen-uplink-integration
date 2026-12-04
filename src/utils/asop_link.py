@@ -31,6 +31,7 @@ import urllib.request
 from pathlib import Path
 from typing import Callable
 
+from src.utils import edition
 from src.utils.asop_signatures import ASOP_BASE_URL
 from src.utils.atomic_io import atomic_writer
 
@@ -38,7 +39,13 @@ logger = logging.getLogger(__name__)
 
 DESKTOP_API_URL = ASOP_BASE_URL + "/api/desktop"
 LINK_PAGE_URL = ASOP_BASE_URL + "/dashboard/link"
-USER_AGENT = "SmartCitizen"
+# The app and its version (ASOPOverlay/3.0.1-asop.1), so ASOP's logs can tell
+# releases apart. Nothing about the player.
+USER_AGENT = f"{edition.USER_AGENT_PRODUCT}/{edition.get_edition_version()}"
+# ASOP gives every request a ref (its X-Request-Id header, "Ref XXXXXX" on the
+# website), stored with any error it records. Failures carry it (AsopError.ref)
+# and are logged with it, so a support log leads to ASOP's own record.
+REQUEST_ID_HEADER = "X-Request-Id"
 REQUEST_TIMEOUT_S = 15
 TOKEN_FILE = "asop_token.bin"
 # Ties the DPAPI blob to this use, so another program's blob can't be passed off as ours.
@@ -84,11 +91,22 @@ def install_log_redaction() -> None:
 class AsopError(Exception):
     """ASOP answered with an error (``status``) or could not be reached (0)."""
 
-    def __init__(self, status: int, message: str, code: str = ""):
+    def __init__(self, status: int, message: str, code: str = "", ref: str = ""):
         super().__init__(redact(message))
         self.status = status
         # ASOP's machine-readable reason, when it sent one (e.g. "missing_scope").
         self.code = code
+        # ASOP's ref for the request (REQUEST_ID_HEADER), when it answered.
+        self.ref = ref
+
+
+def _ref_of(headers) -> str:
+    """ASOP's ref from a response's headers: short, letters and digits only."""
+    try:
+        value = (headers or {}).get(REQUEST_ID_HEADER) or ""
+    except Exception:  # noqa: BLE001 - a stand-in response without headers
+        return ""
+    return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9-]{1,40}", value) else ""
 
 
 class AsopSignedOut(AsopError):
@@ -125,6 +143,7 @@ def request_json(
     req = urllib.request.Request(DESKTOP_API_URL + path, data=data, headers=sent, method=method)
     try:
         with opener(req, timeout=timeout) as r:  # noqa: S310 - fixed https address
+            ok_ref = _ref_of(getattr(r, "headers", None))
             payload = json.loads(r.read().decode("utf-8") or "{}")
     except urllib.error.HTTPError as exc:
         message, code = f"HTTP {exc.code}", ""
@@ -134,13 +153,17 @@ def request_json(
             code = answer.get("code") if isinstance(answer.get("code"), str) else ""
         except Exception:  # noqa: BLE001 - keep the status line
             pass
+        ref = _ref_of(exc.headers)
+        logger.info("ASOP: %s %s answered %s%s%s", method, path.split("?", 1)[0], exc.code,
+                    f" ({code[:40]})" if code else "", f", Ref {ref}" if ref else "")
         raise (AsopSignedOut if exc.code == 401 else AsopError)(
-            exc.code, str(message), code[:40]) from None
+            exc.code, str(message), code[:40], ref) from None
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise AsopError(0, f"ASOP could not be reached ({exc})") from None
     if not isinstance(payload, dict) or payload.get("success") is False:
         raise AsopError(
-            200, str((payload or {}).get("error") or "ASOP sent an answer the app can't read")
+            200, str((payload or {}).get("error") or "ASOP sent an answer the app can't read"),
+            ref=ok_ref,
         )
     return payload.get("data")
 
@@ -370,7 +393,7 @@ class NoticeStream:
             response = self._opener(req, timeout=self._timeout)  # noqa: S310 - fixed https address
         except urllib.error.HTTPError as exc:
             raise (AsopSignedOut if exc.code == 401 else AsopError)(
-                exc.code, f"HTTP {exc.code}") from None
+                exc.code, f"HTTP {exc.code}", ref=_ref_of(exc.headers)) from None
         except (urllib.error.URLError, OSError, ValueError) as exc:
             raise AsopError(0, f"ASOP could not be reached ({exc})") from None
         self._response = response
