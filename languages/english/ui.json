@@ -4106,6 +4106,14 @@
       "ht": "While the overlay runs, a banner tells you when an event you signed up for is about to start, someone asks you to trade, or a loot session opens. Checked once a minute.",
       "at": ""
     },
+    "asop_error_reports": {
+      "ht": "Send error reports to ASOP",
+      "at": ""
+    },
+    "asop_error_reports_hint": {
+      "ht": "When Smart Citizen hits an error, it sends the error message and where in the app it happened to your ASOP account, so it can be fixed without a log file. Your Windows user name is taken out of file paths. Never your files, settings or log.",
+      "at": ""
+    },
     "drawer_home": {
       "ht": "Home",
       "at": ""

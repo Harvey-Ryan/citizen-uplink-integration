@@ -67,6 +67,7 @@ ASOP (`asop.f919.org`) è un servizio separato per le organizzazioni di Star Cit
 - **Accesso** — approvi un codice sul sito di ASOP. Smart Citizen conserva poi un token di accesso, cifrato per il tuo utente Windows (Windows DPAPI), nella cartella `asop` della tua cartella dati. Non viene mai scritto nelle impostazioni, in un'esportazione delle impostazioni o nel registro. **Esci** lo elimina qui e su ASOP; puoi anche disconnettere il dispositivo nella pagina App desktop di ASOP.
 - **Condividi i miei progetti con ASOP** — invia al tuo account ASOP i nomi dei progetti posseduti e quando è cambiato ciascuno. I membri dei tuoi server che vedono i tuoi eventi possono vederli; puoi nasconderli per qualsiasi server su ASOP.
 - **Mostra gli avvisi ASOP nell'overlay** — mentre l'overlay è attivo, chiede ad ASOP i tuoi avvisi una volta al minuto e gli comunica quali sono stati mostrati.
+- **Invia segnalazioni di errore ad ASOP** — quando Smart Citizen incontra un errore o si blocca, invia il messaggio di errore, il punto dell'app in cui è avvenuto (il traceback Python, con il tuo nome utente di Windows tolto dai percorsi dei file) e la versione dell'app al tuo account ASOP, così può essere corretto. Mai i tuoi file, le impostazioni o il file di log. ASOP li conserva per 90 giorni, e la sua pagina *I tuoi dati* li elenca e li elimina.
 
 Nient'altro va ad ASOP: né le tue modifiche, né impostazioni, file del gioco o registri.
 

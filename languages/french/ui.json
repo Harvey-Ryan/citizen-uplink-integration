@@ -4328,6 +4328,14 @@
       "ht": "",
       "at": "Pendant que l'overlay tourne, une bannière vous prévient quand un événement auquel vous êtes inscrit va commencer, qu'on vous propose un échange ou qu'une session de butin s'ouvre. Vérifié une fois par minute."
     },
+    "asop_error_reports": {
+      "ht": "",
+      "at": "Envoyer les rapports d'erreur à ASOP"
+    },
+    "asop_error_reports_hint": {
+      "ht": "",
+      "at": "Quand Smart Citizen rencontre une erreur, il envoie le message d'erreur et l'endroit de l'application où elle s'est produite à votre compte ASOP, pour qu'elle soit corrigée sans fichier journal. Votre nom d'utilisateur Windows est retiré des chemins de fichiers. Jamais vos fichiers, vos paramètres ni votre journal."
+    },
     "drawer_home": {
       "ht": "",
       "at": "Accueil"

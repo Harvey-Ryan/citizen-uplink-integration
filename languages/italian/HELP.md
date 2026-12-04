@@ -186,6 +186,7 @@ Se il decodificatore delle scansioni incontra un errore si ferma, e la barra di 
 
 - **Condividi i miei progetti con ASOP** invia il tuo elenco Posseduti ad ASOP pochi secondi dopo ogni modifica, così i membri dei tuoi server vedono chi possiede un progetto. Nascondilo per qualsiasi server nella pagina App desktop di ASOP.
 - **Mostra gli avvisi ASOP nell'overlay** mostra un banner in cima allo schermo mentre l'overlay è attivo, quando sta per iniziare un evento a cui ti sei iscritto, qualcuno ti propone uno scambio o si apre una sessione di bottino. Ogni avviso compare una volta, per 8 secondi.
+- **Invia segnalazioni di errore ad ASOP**: Quando Smart Citizen incontra un errore, invia il messaggio di errore e il punto dell'app in cui è avvenuto al tuo account ASOP, così può essere corretto senza un file di log. Il tuo nome utente di Windows viene tolto dai percorsi dei file. Mai i tuoi file, le impostazioni o il log.
 - **Usa l'elenco delle firme in tempo reale di ASOP** (sotto il decodificatore di scansione) non richiede l'accesso: il decodificatore usa le firme dei giacimenti pubblicate da ASOP, con le correzioni dei suoi membri, e il suo elenco integrato quando ASOP non è raggiungibile.
 
 ## Scheda Configurazione

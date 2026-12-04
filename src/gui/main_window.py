@@ -1312,6 +1312,9 @@ class MainWindow(QMainWindow):
         from src.gui.asop_web_open import AsopWebOpener, install_opener
         install_opener(AsopWebOpener(
             lambda: (self._asop_account or {}).get("token"), parent=self))
+        # Error reports to ASOP, only with the Account page's switch on.
+        from src.utils import asop_error_reports
+        asop_error_reports.install(self._asop_error_report_token)
         self._load_asop_account()
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
@@ -9027,6 +9030,14 @@ class MainWindow(QMainWindow):
         feed = self.__dict__.get("_home_feed_obj")
         if feed is not None:
             feed.stop_for_close()
+
+    def _asop_error_report_token(self) -> str | None:
+        """The token error reports go with: only while signed in with the
+        Account page's switch on. Asked from any thread (asop_error_reports)."""
+        account = self.__dict__.get("_asop_account")
+        if not account or not AppSettings.get_sco_option(AppSettings.SCO_ASOP_ERROR_REPORTS):
+            return None
+        return account.get("token")
 
     def _asop_wanted(self, switch: str) -> bool:
         return (self._asop_account is not None and not self._close_committed

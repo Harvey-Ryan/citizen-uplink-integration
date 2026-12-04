@@ -186,6 +186,7 @@ Tarama çözücüsü bir hatayla karşılaşırsa durur ve durum çubuğu bunu b
 
 - **Sahip olduğum planları ASOP ile paylaş** Sahip olunanlar listeni her değişiklikten birkaç saniye sonra ASOP'a gönderir; böylece sunucularındaki üyeler bir planın kimde olduğunu görür. ASOP'un Masaüstü uygulamaları sayfasından herhangi bir sunucu için gizleyebilirsin.
 - **Overlay'de ASOP uyarılarını göster** overlay çalışırken, kaydolduğun bir etkinlik başlamak üzereyken, biri takas istediğinde ya da bir ganimet oturumu açıldığında ekranın üstünde bir bant gösterir. Her uyarı bir kez, 8 saniye gösterilir.
+- **Hata raporlarını ASOP'a gönder**: Smart Citizen bir hatayla karşılaştığında, hata mesajını ve uygulamada nerede olduğunu ASOP hesabına gönderir; böylece günlük dosyası olmadan düzeltilebilir. Windows kullanıcı adın dosya yollarından çıkarılır. Dosyaların, ayarların ya da günlüğün asla gönderilmez.
 - **ASOP'un canlı imza listesini kullan** (tarama çözücüsünün altında) oturum açmayı gerektirmez: çözücü, ASOP'un yayımladığı yatak imzalarını üyelerinin düzeltmeleriyle kullanır; ASOP'a ulaşılamadığında yerleşik listesini kullanır.
 
 ## Yapılandırma Sekmesi

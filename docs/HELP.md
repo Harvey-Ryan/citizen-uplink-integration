@@ -186,6 +186,7 @@ If the scan decoder hits an error it stops, and the status bar says so. Stop and
 
 - **Share my owned blueprints with ASOP** sends your Owned list to ASOP a few seconds after it changes, so members of your servers can see who owns a blueprint. Hide it from any server on ASOP's Desktop apps page.
 - **Show ASOP alerts on the overlay** shows a banner at the top of the screen while the overlay runs, when an event you signed up for is about to start, someone asks you to trade, or a loot session opens. Each alert shows once, for 8 seconds.
+- **Send error reports to ASOP** (off until you turn it on) sends an error's message and where in the app it happened to your ASOP account, so it can be fixed without asking you for a log file. Your Windows user name is taken out of file paths, and your files, settings and log never leave your PC.
 - **Use ASOP's live signature list** (under the scan decoder) needs no sign-in: the decoder uses the deposit signatures ASOP publishes, with its members' corrections, and its built-in list when ASOP can't be reached.
 
 ## Config Tab

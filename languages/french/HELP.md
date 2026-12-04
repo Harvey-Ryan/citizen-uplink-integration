@@ -188,6 +188,7 @@ Si le décodeur de scan rencontre une erreur, il s'arrête et la barre d'état l
 
 - **Partager mes plans possédés avec ASOP** envoie votre liste Possédés à ASOP quelques secondes après chaque changement, pour que les membres de vos serveurs voient qui possède un plan. Masquez-la pour n'importe quel serveur sur la page Applications de bureau d'ASOP.
 - **Afficher les alertes ASOP sur l'overlay** affiche une bannière en haut de l'écran pendant que l'overlay tourne, quand un événement auquel vous êtes inscrit va commencer, qu'on vous propose un échange ou qu'une session de butin s'ouvre. Chaque alerte s'affiche une fois, 8 secondes.
+- **Envoyer les rapports d'erreur à ASOP**: Quand Smart Citizen rencontre une erreur, il envoie le message d'erreur et l'endroit de l'application où elle s'est produite à votre compte ASOP, pour qu'elle soit corrigée sans fichier journal. Votre nom d'utilisateur Windows est retiré des chemins de fichiers. Jamais vos fichiers, vos paramètres ni votre journal.
 - **Utiliser la liste de signatures en direct d'ASOP** (sous le décodeur de scan) ne demande pas de connexion : le décodeur utilise les signatures de gisements publiées par ASOP, avec les corrections de ses membres, et sa liste intégrée quand ASOP est injoignable.
 
 ## Onglet Paramètres

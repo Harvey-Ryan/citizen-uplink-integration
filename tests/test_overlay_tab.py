@@ -22,7 +22,7 @@ def test_options_default_on_but_three_alerts(json_backend):
     # ASOP's live signature list asks a server, so it starts off (D1), as do
     # the ASOP account link's blueprint sync and alerts.
     off = {"alert_color", "alert_bigger", "alert_sound", "asop_signatures",
-           "asop_blueprint_sync", "asop_alerts"}
+           "asop_blueprint_sync", "asop_alerts", "asop_error_reports"}
     for name in AppSettings.SCO_OPTION_SETTING:
         assert AppSettings.get_sco_option(name) is (name not in off), name
 
@@ -33,7 +33,8 @@ def test_a_checkbox_saves_its_option(qapp, json_backend, tmp_path):
     tab.options_changed.connect(lambda: changed.append(True))
     # The ASOP account switches moved to the Account page
     # (docs/ui-redesign/06-app-layout.md).
-    moved = {AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS}
+    moved = {AppSettings.SCO_ASOP_BLUEPRINT_SYNC, AppSettings.SCO_ASOP_ALERTS,
+             AppSettings.SCO_ASOP_ERROR_REPORTS}
     assert set(tab._checks) == set(AppSettings.SCO_OPTION_SETTING) - moved
     tab._checks["scan_decoder"].setChecked(False)
     assert AppSettings.get_sco_option("scan_decoder") is False

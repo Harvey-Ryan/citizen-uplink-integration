@@ -11,9 +11,10 @@ ASOP's website.
 
 It also holds what the link shares with ASOP, which used to sit in the
 Overlay tab's ASOP Terminal box (docs/ui-redesign/06-app-layout.md): the
-owned-blueprint upload and the overlay alerts (``AppSettings``'s
-``SCO_ASOP_BLUEPRINT_SYNC`` and ``SCO_ASOP_ALERTS``), saved by MainWindow
-when ``option_changed`` comes, both greyed while signed out.
+owned-blueprint upload, the overlay alerts and the error reports
+(``AppSettings``'s ``SCO_ASOP_BLUEPRINT_SYNC``, ``SCO_ASOP_ALERTS`` and
+``SCO_ASOP_ERROR_REPORTS``), saved by MainWindow when ``option_changed``
+comes, all greyed while signed out.
 """
 from __future__ import annotations
 
@@ -28,7 +29,8 @@ from src.utils.settings import AppSettings
 
 # The link's switches on this page, in order, each with its text key.
 LINK_SWITCHES = ((AppSettings.SCO_ASOP_BLUEPRINT_SYNC, "overlay.asop_blueprint_sync"),
-                 (AppSettings.SCO_ASOP_ALERTS, "overlay.asop_alerts"))
+                 (AppSettings.SCO_ASOP_ALERTS, "overlay.asop_alerts"),
+                 (AppSettings.SCO_ASOP_ERROR_REPORTS, "overlay.asop_error_reports"))
 
 TIER_KEY = {h.T2_MEMBER: "member", h.T3_VIEWER: "viewer", h.T4_ORGANIZER: "creator",
             h.T5_OFFICER: "manager"}

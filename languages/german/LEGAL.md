@@ -67,6 +67,7 @@ ASOP (`asop.f919.org`) ist ein eigener Dienst für Star-Citizen-Organisationen. 
 - **Anmeldung** — du bestätigst einen Code auf der ASOP-Website. Danach behält Smart Citizen ein Anmelde-Token, für deinen Windows-Benutzer verschlüsselt (Windows DPAPI), im Ordner `asop` deines Datenordners. Es landet nie in deinen Einstellungen, einem Einstellungs-Export oder dem Protokoll. **Abmelden** löscht es hier und bei ASOP; du kannst das Gerät auch auf ASOPs Seite „Desktop-Apps“ abmelden.
 - **Meine Blaupausen mit ASOP teilen** — sendet die Namen deiner besessenen Blaupausen und wann sich jede geändert hat an dein ASOP-Konto. Mitglieder deiner Server, die deine Events sehen können, sehen sie; du kannst sie bei ASOP für jeden Server ausblenden.
 - **ASOP-Hinweise im Overlay anzeigen** — fragt ASOP, während das Overlay läuft, einmal pro Minute nach deinen Hinweisen und meldet, welche angezeigt wurden.
+- **Fehlerberichte an ASOP senden** — wenn in Smart Citizen ein Fehler auftritt oder es abstürzt, gehen die Fehlermeldung, die Stelle in der App, an der er passiert ist (der Python-Traceback, mit deinem Windows-Benutzernamen aus den Dateipfaden entfernt), und die Version der App an dein ASOP-Konto, damit er behoben werden kann. Nie deine Dateien, Einstellungen oder die Protokolldatei. ASOP behält sie 90 Tage; auf seiner Seite *Deine Daten* kannst du sie sehen und löschen.
 
 Sonst geht nichts an ASOP: weder deine Änderungen noch Einstellungen, Spieldateien oder Protokolle.
 

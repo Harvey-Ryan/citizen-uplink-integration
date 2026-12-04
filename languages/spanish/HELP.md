@@ -188,6 +188,7 @@ Si el decodificador de escaneo encuentra un error, se detiene y la barra de esta
 
 - **Compartir mis planos con ASOP** envía tu lista de Poseídos a ASOP unos segundos después de cada cambio, para que los miembros de tus servidores vean quién tiene un plano. Ocúltala en cualquier servidor desde la página Aplicaciones de escritorio de ASOP.
 - **Mostrar alertas de ASOP en el overlay** muestra un aviso arriba de la pantalla mientras el overlay está activo, cuando va a empezar un evento al que te apuntaste, alguien te pide un intercambio o se abre una sesión de botín. Cada alerta se muestra una vez, 8 segundos.
+- **Enviar informes de errores a ASOP**: Cuando Smart Citizen encuentra un error, envía el mensaje de error y el punto de la app donde ocurrió a tu cuenta de ASOP, para que se pueda corregir sin un archivo de registro. Tu nombre de usuario de Windows se quita de las rutas de archivo. Nunca tus archivos, ajustes ni registro.
 - **Usar la lista de firmas en vivo de ASOP** (bajo el decodificador de escaneo) no necesita iniciar sesión: el decodificador usa las firmas de depósitos que publica ASOP, con las correcciones de sus miembros, y su lista integrada cuando no se puede conectar con ASOP.
 
 ## Pestaña Configuración

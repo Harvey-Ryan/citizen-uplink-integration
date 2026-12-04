@@ -69,6 +69,7 @@ ASOP (`asop.f919.org`) est un service distinct pour les organisations de Star Ci
 - **Connexion** — vous validez un code sur le site d'ASOP. Smart Citizen garde ensuite un jeton de connexion, chiffré pour votre utilisateur Windows (Windows DPAPI), dans le dossier `asop` de votre dossier de données. Il n'est jamais écrit dans vos paramètres, un export de paramètres ou le journal. **Se déconnecter** le supprime ici et sur ASOP ; vous pouvez aussi déconnecter l'appareil sur la page Applications de bureau d'ASOP.
 - **Partager mes plans possédés avec ASOP** — envoie à votre compte ASOP les noms de vos plans possédés et la date de chaque changement. Les membres de vos serveurs qui voient vos événements peuvent les voir ; vous pouvez les masquer pour n'importe quel serveur sur ASOP.
 - **Afficher les alertes ASOP sur l'overlay** — pendant que l'overlay tourne, demande vos alertes à ASOP une fois par minute et lui indique celles qui ont été affichées.
+- **Envoyer les rapports d'erreur à ASOP** — quand Smart Citizen rencontre une erreur ou plante, envoie le message d'erreur, l'endroit de l'application où elle s'est produite (la trace Python, avec votre nom d'utilisateur Windows retiré des chemins de fichiers) et la version de l'application à votre compte ASOP, pour qu'elle soit corrigée. Jamais vos fichiers, vos paramètres ni le fichier journal. ASOP les garde 90 jours, et sa page *Vos données* les liste et les supprime.
 
 Rien d'autre ne va à ASOP : ni vos modifications, ni vos paramètres, fichiers du jeu ou journaux.
 

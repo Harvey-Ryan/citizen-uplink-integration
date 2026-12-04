@@ -758,6 +758,9 @@ class AppSettings:
     # need the player signed in (the token is not a setting: see asop_link).
     SCO_ASOP_BLUEPRINT_SYNC = "asop_blueprint_sync"
     SCO_ASOP_ALERTS = "asop_alerts"
+    # Send the app's errors to ASOP's error log (asop_error_reports). Off until
+    # the player turns it on, like the other link switches.
+    SCO_ASOP_ERROR_REPORTS = "asop_error_reports"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
     # (the one alert there was) and the flash are on, the rest off.
@@ -784,6 +787,7 @@ class AppSettings:
         SCO_ASOP_SIGNATURES:      ("sco/asop_signatures", False),
         SCO_ASOP_BLUEPRINT_SYNC:  ("asop/blueprint_sync", False),
         SCO_ASOP_ALERTS:          ("asop/overlay_alerts", False),
+        SCO_ASOP_ERROR_REPORTS:   ("asop/error_reports", False),
     }
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.

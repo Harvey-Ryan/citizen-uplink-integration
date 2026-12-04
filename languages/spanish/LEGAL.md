@@ -69,6 +69,7 @@ ASOP (`asop.f919.org`) es un servicio aparte para organizaciones de Star Citizen
 - **Inicio de sesión** — apruebas un código en la web de ASOP. Después, Smart Citizen guarda un token de sesión, cifrado para tu usuario de Windows (Windows DPAPI), en la carpeta `asop` de tu carpeta de datos. Nunca se escribe en tus ajustes, en una exportación de ajustes ni en el registro. **Cerrar sesión** lo borra aquí y en ASOP; también puedes cerrar la sesión del dispositivo en la página Aplicaciones de escritorio de ASOP.
 - **Compartir mis planos con ASOP** — envía a tu cuenta de ASOP los nombres de tus planos poseídos y cuándo cambió cada uno. Los miembros de tus servidores que pueden ver tus eventos pueden verlos; puedes ocultarlos en cualquier servidor desde ASOP.
 - **Mostrar alertas de ASOP en el overlay** — mientras el overlay está activo, pide a ASOP tus alertas una vez por minuto y le indica cuáles se mostraron.
+- **Enviar informes de errores a ASOP** — cuando Smart Citizen encuentra un error o se cierra de golpe, envía el mensaje de error, el punto de la app donde ocurrió (el traceback de Python, con tu nombre de usuario de Windows quitado de las rutas de archivo) y la versión de la app a tu cuenta de ASOP, para que se pueda corregir. Nunca tus archivos, ajustes ni el archivo de registro. ASOP los guarda 90 días, y su página *Tus datos* los muestra y los borra.
 
 Nada más va a ASOP: ni tus cambios, ni ajustes, archivos del juego o registros.
 
