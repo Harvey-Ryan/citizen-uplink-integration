@@ -5,6 +5,7 @@ helpers a stand-in request that answers as ASOP's routes do
 (``apps/api/src/server/routes/desktop.ts``).
 """
 
+import email.message
 import io
 import json
 import logging
@@ -38,7 +39,7 @@ class _Answer(io.BytesIO):
         return False
 
 
-def _opener(status=200, body=None, error=None, seen=None):
+def _opener(status=200, body=None, error=None, seen=None, headers=None):
     def open_(req, timeout):
         if seen is not None:
             seen.append(req)
@@ -46,10 +47,22 @@ def _opener(status=200, body=None, error=None, seen=None):
             raise error
         payload = json.dumps(body if body is not None else {"success": True, "data": {}}).encode()
         if status >= 400:
-            raise urllib.error.HTTPError(req.full_url, status, "x", {}, io.BytesIO(payload))
-        return _Answer(payload)
+            raise urllib.error.HTTPError(
+                req.full_url, status, "x", email.message.Message() if headers is None
+                else _headers(headers), io.BytesIO(payload))
+        answer = _Answer(payload)
+        answer.headers = _headers(headers or {})
+        return answer
 
     return open_
+
+
+def _headers(values):
+    """Response headers as urllib gives them (case-insensitive lookups)."""
+    msg = email.message.Message()
+    for k, v in values.items():
+        msg[k] = v
+    return msg
 
 
 class TestRedaction:
@@ -126,6 +139,53 @@ class TestRequest:
         with pytest.raises(AsopError) as e:
             request_json("GET", "/me", opener=_opener(error=urllib.error.URLError("down")))
         assert e.value.status == 0
+
+    def test_the_user_agent_names_the_app_and_its_version_only(self):
+        from src.utils import edition
+        seen = []
+        request_json("GET", "/me", token=TOKEN, opener=_opener(seen=seen))
+        assert seen[0].get_header("User-agent") == f"ASOPOverlay/{edition.get_edition_version()}"
+        assert asop_link.USER_AGENT.startswith(edition.USER_AGENT_PRODUCT + "/")
+
+    def test_a_refusal_carries_and_logs_asops_ref(self, caplog):
+        with caplog.at_level(logging.INFO, logger="src.utils.asop_link"):
+            with pytest.raises(AsopError) as e:
+                request_json(
+                    "POST", "/guilds/1/jobs/2/take", token=TOKEN, body={},
+                    opener=_opener(409, {"success": False, "error": "Full", "code": "job_full"},
+                                   headers={"x-request-id": "AB12CD"}),
+                )
+        assert e.value.ref == "AB12CD" and e.value.code == "job_full"
+        assert "POST /guilds/1/jobs/2/take answered 409 (job_full), Ref AB12CD" in caplog.text
+        assert all(r.levelno < logging.WARNING for r in caplog.records)
+
+    def test_a_401_carries_the_ref_too(self):
+        with pytest.raises(AsopSignedOut) as e:
+            request_json("GET", "/me", token=TOKEN,
+                         opener=_opener(401, {"error": "no"}, headers={"X-Request-Id": "ZZ99"}))
+        assert e.value.ref == "ZZ99"
+
+    def test_a_failed_200_answer_carries_the_ref(self):
+        with pytest.raises(AsopError) as e:
+            request_json("GET", "/me", opener=_opener(body={"success": False, "error": "no"},
+                                                     headers={"X-Request-Id": "OK123"}))
+        assert e.value.ref == "OK123"
+
+    @pytest.mark.parametrize("value", ["", "has space", "x" * 41, "a;b"])
+    def test_an_odd_ref_is_left_out(self, value):
+        with pytest.raises(AsopError) as e:
+            request_json("GET", "/me", opener=_opener(500, {}, headers={"X-Request-Id": value}))
+        assert e.value.ref == ""
+
+    def test_no_ref_when_asop_sent_none_or_was_not_reached(self, caplog):
+        with caplog.at_level(logging.INFO, logger="src.utils.asop_link"):
+            with pytest.raises(AsopError) as e:
+                request_json("GET", "/loot/recent?days=7", opener=_opener(500, {}))
+        assert e.value.ref == ""
+        assert "GET /loot/recent answered 500" in caplog.text and "Ref" not in caplog.text
+        with pytest.raises(AsopError) as e:
+            request_json("GET", "/me", opener=_opener(error=urllib.error.URLError("down")))
+        assert e.value.ref == ""
 
     def test_a_failed_answer_raises(self):
         with pytest.raises(AsopError):
