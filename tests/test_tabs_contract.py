@@ -5,7 +5,7 @@ are copied byte for byte to ``tests/fixtures/asop/tabs/server/<tab>.json``, so
 both sides test the same examples: each is validated against its tab's 200
 and fed to the parser hook. Every further example in
 ``tests/fixtures/asop/tabs/*.json`` (path, status, body) is validated against the response schema the pinned
-``docs/overlay-tabs/desktop-tabs.json`` gives that path and status, with
+``docs/api/desktop-tabs.json`` gives that path and status, with
 ``$ref`` resolved inside the file. The examples cover each branch the tabs
 draw: a draft on my turn, delivered null and true and false, pending and
 unread trades, posted and crewing jobs, the 404 ``not_enabled`` body (tab
@@ -34,7 +34,7 @@ from src.utils import asop_events, asop_tabs  # noqa: E402
 pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACT = ROOT / "docs" / "overlay-tabs" / "desktop-tabs.json"
+CONTRACT = ROOT / "docs" / "api" / "desktop-tabs.json"
 FIXTURES = ROOT / "tests" / "fixtures" / "asop" / "tabs"
 SERVER = FIXTURES / "server"   # ASOP_Terminal packages/shared/openapi/examples, unchanged
 URI = "urn:asop:desktop-tabs"
