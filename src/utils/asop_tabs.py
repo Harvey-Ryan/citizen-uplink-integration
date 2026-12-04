@@ -2,7 +2,7 @@
 
 Spec: docs/overlay-tabs/spec.md (source of truth), built on
 docs/ui-redesign/03-spec.md (§5 states). The contract is the pinned
-docs/overlay-tabs/desktop-tabs.json.
+docs/api/desktop-tabs.json.
 
 BASE-BRANCH CONTRACT (``tabs/base``). The tab branches build on:
 

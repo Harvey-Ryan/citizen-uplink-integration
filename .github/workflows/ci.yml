@@ -107,3 +107,29 @@ jobs:
           path: dist/ASOPOverlay/
           retention-days: 7
           if-no-files-found: error
+
+  contract-drift:
+    # The desktop API contract is ASOP Terminal's (packages/shared/openapi/).
+    # docs/api/ pins a copy, which tests/test_desktop_api_contract.py checks
+    # every ASOP call the app makes against. This job fails when the copy and
+    # ASOP's master differ, so a contract change on ASOP is never missed: copy
+    # the two files over (byte for byte) and run the tests. Both repos are
+    # public, so no token is needed.
+    name: Desktop API contract matches ASOP
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare docs/api/ with ASOP master
+        run: |
+          base=https://raw.githubusercontent.com/Harvey-Ryan/ASOP_Terminal/master/packages/shared/openapi
+          drift=0
+          for f in desktop.json desktop-tabs.json; do
+            curl -fsSL --retry 3 "$base/$f" -o "/tmp/$f"
+            if ! cmp -s "docs/api/$f" "/tmp/$f"; then
+              echo "::error file=docs/api/$f::docs/api/$f differs from ASOP master's packages/shared/openapi/$f. Copy it over and run tests/test_desktop_api_contract.py."
+              diff -u "docs/api/$f" "/tmp/$f" | head -60 || true
+              drift=1
+            fi
+          done
+          exit $drift

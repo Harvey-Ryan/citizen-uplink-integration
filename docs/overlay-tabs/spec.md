@@ -28,7 +28,7 @@ job posting/editing, event creation/templates/shares/AAR, trade messages.
 
 Canonical file: ASOP_Terminal `packages/shared/openapi/desktop-tabs.json`
 (JSON, so neither side needs a YAML parser). A pinned copy lives here at
-`docs/overlay-tabs/desktop-tabs.json`
+`docs/api/desktop-tabs.json`
 with its examples in `tests/fixtures/asop/tabs/*.json` (copied from
 ASOP_Terminal `packages/shared/openapi/examples/`, which its own tests
 validate against the schema). `tests/test_tabs_contract.py` validates the
