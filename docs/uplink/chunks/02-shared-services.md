@@ -42,5 +42,20 @@ check shows no wake-ups from a module that is off.
   `kinds={"loot"}` so it refetches only for its own changes. A notice naming none (older
   ASOP) goes to everyone. `NoticeStream.listen` gained `on_kinds`; `notice_kinds()` reads it.
   After PR 152 merges, copy ASOP's `desktop.json` into `docs/api/` (contract-drift check).
-- Next: `game_focus`, `hotkeys` (both need checking on Windows); then move the Blueprint watch
-  (`LiveBlueprintLogWorker`, 3 s poll) onto `game_log` in chunk 3.
+- `game_focus` built: `src/uplink/services/game_focus.py`. `SetWinEventHook`
+  (`EVENT_SYSTEM_FOREGROUND`) on its own message loop (`winmsg.py`), no timer. Our own
+  windows count as "not the game", so alt-tabbing to the app is the game leaving the front.
+- `hotkeys` built: `src/uplink/services/hotkeys.py`. One `RegisterHotKey` window for every
+  module's keys. Star Citizen blocks `RegisterHotKey` while it has focus (Smart Citizen
+  #523), so while the game is in front, and only while some hotkey is registered, it checks
+  the keys every 50 ms (`GetAsyncKeyState`); the two paths never fire the same press twice.
+  It needs `game_focus` (services can now need services: `NEEDS` + `bind()` in the manager).
+- `winproc.py`: one process-list reader (toolhelp snapshot) and per-process usage, shared
+  by `game_watch` and the perf script.
+- **Windows check (Ryan's PC):** `python scripts/uplink/windows_check.py [--game-log <path>]`
+  checks how fast Game.log's folder wakes the reader while the file is held open, then
+  watches the game process, the foreground hook and Ctrl+Alt+H in and out of the game.
+  Its JSON (`uplink-windows-check.json`) sets `game_log`'s safety time and confirms the
+  hotkey fallback.
+- Next: move the Blueprint watch (`LiveBlueprintLogWorker`, 3 s poll) onto `game_log` and the
+  overlay's focus timer onto `game_focus` in chunk 3.
