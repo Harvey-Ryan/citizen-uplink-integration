@@ -22,4 +22,11 @@ a fake for tests (feed it lines/events).
 Tracker use `GameLogTail` and `GameFocus` instead of their own timers; the perf
 check shows no wake-ups from a module that is off.
 
-**Status.** Not started (needs chunk 1).
+**Status.** In progress.
+- `game_log` built: `src/uplink/services/game_log.py` (one reader thread, subscribers by
+  pattern), `linetail.py` (new lines only, rotation, split characters), `change_wait.py`
+  (Windows folder-change wait with a 5 s safety read). Tests: `tests/uplink/test_game_log.py`.
+- To check on Windows: how promptly Game.log's folder reports appends while the game holds
+  the file open; the safety time is set from that.
+- Next: `game_watch`, `game_focus`, `hotkeys`, `asop_stream`; then move the Blueprint watch
+  (`LiveBlueprintLogWorker`, 3 s poll) onto `game_log` in chunk 3.
