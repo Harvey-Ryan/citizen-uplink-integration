@@ -594,7 +594,10 @@ def test_no_module_takes_raw_input_hooks_or_other_keys():
                 elif name in _KEY_STATE_CALLS:
                     key_state.add(where)
     assert banned == []
-    assert key_state == {"src/gui/global_hotkey.py"}          # and the scan read the key check
+    # and the scan read the key checks: the drawer's, and the merged app's hotkeys service
+    # (src/uplink/services/hotkeys.py, which replaces it in chunk 3 and asks only about its
+    # registered keys and their modifiers: tests/uplink/test_focus_hotkeys.py)
+    assert key_state == {"src/gui/global_hotkey.py", "src/uplink/services/hotkeys.py"}
     # The scan sees each kind of use, and leaves prose alone.
     snippet = ("user32.RegisterRawInputDevices(x)\nRIDEV_INPUTSINK = 1\n"
                "getattr(user32, 'SetWindowsHookExW')\nuser32[b'SetWindowsHookExA']\n"

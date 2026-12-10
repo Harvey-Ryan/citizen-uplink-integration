@@ -4,7 +4,7 @@ import threading
 import time
 
 from src.uplink.services.game_focus import GameFocus
-from src.uplink.services.hotkeys import CHECK_MS, MOD_ALT, MOD_CONTROL, Hotkeys
+from src.uplink.services.hotkeys import CHECK_MS, MOD_ALT, MOD_CONTROL, MODIFIER_KEYS, Hotkeys
 from src.uplink.services.manager import ServiceManager
 from src.uplink.services.winmsg import MessageLoop
 
@@ -95,6 +95,26 @@ def test_key_check_fires_once_per_press_and_needs_the_modifiers():
     keys.down = {VK_H, VK_CTRL, VK_ALT}
     hk.check_keys()
     assert fired == [1, 1]
+
+
+def test_key_check_asks_only_about_registered_keys_and_their_modifiers():
+    """#587: the key check never asks about any other key."""
+    asked = set()
+    keys = Keys()
+
+    def key_down(vk):
+        asked.add(vk)
+        return keys(vk)
+
+    hk = Hotkeys(key_down=key_down, clock=lambda: 100.0)
+    hk.register("help", MOD_CONTROL | MOD_ALT, VK_H, lambda: None)
+    hk.focus_changed(True)
+    for down in (set(), {VK_H}, {VK_H, VK_CTRL}, {VK_H, VK_CTRL, VK_ALT}):
+        keys.down = down
+        hk.check_keys()
+    mods = MOD_CONTROL | MOD_ALT
+    allowed = {VK_H} | {vk for flag, vks in MODIFIER_KEYS if flag & mods for vk in vks}
+    assert asked and asked <= allowed
 
 
 def test_same_press_from_windows_and_key_check_fires_once():
