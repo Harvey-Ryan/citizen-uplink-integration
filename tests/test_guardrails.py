@@ -1,10 +1,13 @@
 """Locks scripts/guardrails/check_scope.py: the scope map, every rule, and CODEOWNERS in step."""
+
 import importlib.util
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("check_scope", ROOT / "scripts" / "guardrails" / "check_scope.py")
+_spec = importlib.util.spec_from_file_location(
+    "check_scope", ROOT / "scripts" / "guardrails" / "check_scope.py"
+)
 cs = importlib.util.module_from_spec(_spec)
 sys.modules["check_scope"] = cs
 _spec.loader.exec_module(cs)
@@ -65,7 +68,9 @@ def test_unknown_host_fails_known_host_passes():
 
 
 def test_hosts_in_tests_are_not_checked():
-    assert cs.check([ch("tests/test_x.py", added=['"https://example.net"'])], SCOPE, "someone") == []
+    assert (
+        cs.check([ch("tests/test_x.py", added=['"https://example.net"'])], SCOPE, "someone") == []
+    )
 
 
 def test_skips_and_deleted_tests_fail():
@@ -84,10 +89,14 @@ def test_personal_paths_and_secrets_fail():
 
 def test_codeowners_in_step():
     have = (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert have == cs.codeowners(SCOPE), "run scripts/guardrails/check_scope.py --codeowners > .github/CODEOWNERS"
+    assert have == cs.codeowners(
+        SCOPE
+    ), "run scripts/guardrails/check_scope.py --codeowners > .github/CODEOWNERS"
 
 
 def test_checker_and_its_tests_are_core_and_not_scanned():
     assert cs.section_of("tests/test_guardrails.py", SCOPE) == "core"
-    fails = cs.check([ch("tests/test_guardrails.py", added=["@pytest.mark.skip"])], SCOPE, author="Harvey-Ryan")
+    fails = cs.check(
+        [ch("tests/test_guardrails.py", added=["@pytest.mark.skip"])], SCOPE, author="Harvey-Ryan"
+    )
     assert fails == []
