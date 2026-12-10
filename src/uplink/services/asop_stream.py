@@ -13,16 +13,16 @@ This service keeps the one stream open while any ASOP module is on:
   ends the stream and tells subscribers ``signed_out``.
 * Not signed in: nothing is opened; ``token_changed()`` after sign-in starts it.
 
-ASOP's notices say only "fetch again" today, so every ASOP module refetches on
-each one. Chunk 2's doc proposes an additive ``kind`` field so only the module
-that cares refetches.
+A module can subscribe for some kinds only (``kinds={"loot"}``): since ASOP
+1.72.0 each notice names the kinds that changed, and a notice that names none
+(older ASOP) goes to everyone.
 """
 
 from __future__ import annotations
 
 import logging
 import threading
-from typing import Callable, List, Optional
+from typing import Callable, FrozenSet, Iterable, List, Optional, Set, Tuple
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +56,9 @@ class AsopStream:
         self._retry_s = retry_s
         self._refused_retry_s = refused_retry_s
         self._coalesce_s = coalesce_s
-        self._notice: List[Callable[[], None]] = []
+        self._notice: List[Tuple[Callable[[], None], Optional[FrozenSet[str]]]] = []
+        self._burst_kinds: Set[str] = set()
+        self._burst_all = False
         self._state: List[Callable[[str], None]] = []
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -69,11 +71,16 @@ class AsopStream:
     # ---- what modules call ---------------------------------------------------------------
 
     def subscribe(
-        self, on_notice: Callable[[], None], on_state: Optional[Callable[[str], None]] = None
+        self,
+        on_notice: Callable[[], None],
+        on_state: Optional[Callable[[str], None]] = None,
+        kinds: Optional[Iterable[str]] = None,
     ) -> Callable[[], None]:
-        """Hear notices (and the stream's state, at once and on every change)."""
+        """Hear notices (only those naming one of *kinds*, when given), and the
+        stream's state, at once and on every change."""
+        entry = (on_notice, frozenset(kinds) if kinds is not None else None)
         with self._lock:
-            self._notice.append(on_notice)
+            self._notice.append(entry)
             if on_state is not None:
                 self._state.append(on_state)
             now = self.state
@@ -82,8 +89,8 @@ class AsopStream:
 
         def unsubscribe() -> None:
             with self._lock:
-                if on_notice in self._notice:
-                    self._notice.remove(on_notice)
+                if entry in self._notice:
+                    self._notice.remove(entry)
                 if on_state is not None and on_state in self._state:
                     self._state.remove(on_state)
 
@@ -132,7 +139,9 @@ class AsopStream:
             delay = self._retry_s
             try:
                 if not self._stop.is_set():
-                    stream.listen(self._on_raw_notice, on_ready=self._on_up)
+                    stream.listen(
+                        self._on_raw_notice, on_ready=self._on_up, on_kinds=self._on_raw_notice
+                    )
             except AsopSignedOut:
                 log.info("ASOP: live updates stopped, the token no longer works")
                 self._set_state("signed_out")
@@ -153,10 +162,14 @@ class AsopStream:
     def _on_up(self) -> None:
         self._set_state("up")
 
-    def _on_raw_notice(self) -> None:
+    def _on_raw_notice(self, kinds: tuple = ()) -> None:
         if self.state != "up":
             self._set_state("up")  # a notice proves the stream is up
         with self._lock:
+            if kinds:
+                self._burst_kinds.update(kinds)
+            else:
+                self._burst_all = True
             if self._pending is not None:
                 return  # already one on its way for this burst
             self._pending = threading.Timer(self._coalesce_s, self._fire)
@@ -167,8 +180,11 @@ class AsopStream:
         with self._lock:
             self._pending = None
             subs = list(self._notice)
-        for cb in subs:
-            _safe(cb)
+            changed, everything = self._burst_kinds, self._burst_all
+            self._burst_kinds, self._burst_all = set(), False
+        for cb, wants in subs:
+            if wants is None or everything or wants & changed:
+                _safe(cb)
 
     def _sleep(self, seconds: Optional[float]) -> None:
         self._wake.wait(seconds)

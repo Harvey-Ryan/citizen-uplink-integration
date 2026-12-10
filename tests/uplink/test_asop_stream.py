@@ -28,16 +28,16 @@ class FakeStream:
         self._ended = threading.Event()
         FakeStream.made.append(self)
 
-    def listen(self, on_notice, on_ready=None):
+    def listen(self, on_notice, on_ready=None, on_kinds=None):
         if self.refuse is not None:
             raise self.refuse
-        self._cb = on_notice
+        self._cb = on_kinds or on_notice
         if on_ready:
             on_ready()
         self._ended.wait(5)
 
-    def notice(self):
-        self._cb()
+    def notice(self, kinds=()):
+        self._cb(kinds)
 
     def end(self):
         self._ended.set()
@@ -144,3 +144,51 @@ def test_notice_stream_says_when_asop_accepted_it():
         lambda: order.append("notice"), on_ready=lambda: order.append("ready")
     )
     assert order == ["ready", "notice"]
+
+
+def test_modules_hear_only_their_kinds_and_unnamed_notices_reach_everyone():
+    s, _ = _svc()
+    loot, events, everything = [], [], []
+    s.subscribe(lambda: loot.append(1), kinds={"loot"})
+    s.subscribe(lambda: events.append(1), kinds={"events"})
+    s.subscribe(lambda: everything.append(1))
+    s.start()
+    assert _wait_for(lambda: s.state == "up")
+    stream = FakeStream.made[0]
+    stream.notice(("loot",))
+    assert _wait_for(lambda: loot == [1] and everything == [1])
+    time.sleep(0.1)
+    assert events == []
+    stream.notice(("events",))
+    stream.notice(("loot",))  # same burst: one refetch each
+    assert _wait_for(lambda: events == [1] and loot == [1, 1] and everything == [1, 1])
+    stream.notice(())  # an older ASOP names nothing: everyone refetches
+    assert _wait_for(lambda: events == [1, 1] and loot == [1, 1, 1])
+    s.stop()
+
+
+def test_notice_kinds_read_from_asops_json():
+    assert asop_link.notice_kinds(' {"refetch":true,"kinds":["loot","events","loot"]}') == (
+        "events",
+        "loot",
+    )
+    assert asop_link.notice_kinds('{"refetch":true}') == ()
+    assert asop_link.notice_kinds("not json") == ()
+    assert asop_link.notice_kinds('{"refetch":true,"kinds":"loot"}') == ()
+
+
+def test_notice_stream_passes_kinds_when_asked():
+    class Resp:
+        def __iter__(self):
+            return iter(
+                [b'data: {"refetch":true,"kinds":["events"]}\n', b'data: {"refetch":true}\n']
+            )
+
+        def close(self):
+            pass
+
+    got, plain = [], []
+    asop_link.NoticeStream("t", lambda req, timeout: Resp()).listen(
+        lambda: plain.append(1), on_kinds=got.append
+    )
+    assert got == [("events",), ()] and plain == []
