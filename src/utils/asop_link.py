@@ -29,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional
 
 from src.utils import edition
 from src.utils.asop_signatures import ASOP_BASE_URL
@@ -383,7 +383,9 @@ class NoticeStream:
         self._response = None
         self._stopped = False
 
-    def listen(self, on_notice: Callable[[], None]) -> None:
+    def listen(self, on_notice: Callable[[], None],
+               on_ready: Optional[Callable[[], None]] = None) -> None:
+        """*on_ready*, when given, is called once ASOP has accepted the stream."""
         req = urllib.request.Request(
             DESKTOP_API_URL + STREAM_PATH,
             headers={"User-Agent": USER_AGENT, "Accept": "text/event-stream",
@@ -400,6 +402,8 @@ class NoticeStream:
         try:
             if self._stopped:
                 return
+            if on_ready is not None:
+                on_ready()
             for raw in response:
                 if self._stopped:
                     return

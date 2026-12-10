@@ -24,7 +24,7 @@ SERVICES: Dict[str, Optional[str]] = {
     "game_watch": "src.uplink.services.game_watch:GameWatch",  # is the game running
     "game_log": None,  # one Game.log reader, typed events to subscribers
     "game_focus": None,  # foreground-window changes from a Windows event hook
-    "asop_stream": None,  # one ASOP live stream for every ASOP module
+    "asop_stream": "src.uplink.services.asop_stream:AsopStream",  # one ASOP live stream
     "hotkeys": None,  # one RegisterHotKey listener
     "telemetry": None,  # the game's TelemetryStream (cockpit section, AntyChrist)
     "radio_feed": None,  # Radio's feed from AntyChrist's media server (radio section)
