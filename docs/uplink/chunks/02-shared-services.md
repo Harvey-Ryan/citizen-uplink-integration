@@ -28,5 +28,8 @@ check shows no wake-ups from a module that is off.
   (Windows folder-change wait with a 5 s safety read). Tests: `tests/uplink/test_game_log.py`.
 - To check on Windows: how promptly Game.log's folder reports appends while the game holds
   the file open; the safety time is set from that.
-- Next: `game_watch`, `game_focus`, `hotkeys`, `asop_stream`; then move the Blueprint watch
+- `game_watch` built: `src/uplink/services/game_watch.py` (one process-list look every 5 s
+  while the game is closed; once found, waits on the process handle). Tests:
+  `tests/uplink/test_game_watch.py`.
+- Next: `game_focus`, `hotkeys`, `asop_stream`; then move the Blueprint watch
   (`LiveBlueprintLogWorker`, 3 s poll) onto `game_log` in chunk 3.

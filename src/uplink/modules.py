@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 # The shared services (chunk 2). None = not built yet: a module that needs one
 # can't be switched on until it is.
 SERVICES: Dict[str, Optional[str]] = {
-    "game_watch": None,  # is the game running (waits on the process, no polling once found)
+    "game_watch": "src.uplink.services.game_watch:GameWatch",  # is the game running
     "game_log": None,  # one Game.log reader, typed events to subscribers
     "game_focus": None,  # foreground-window changes from a Windows event hook
     "asop_stream": None,  # one ASOP live stream for every ASOP module
