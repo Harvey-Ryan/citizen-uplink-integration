@@ -103,14 +103,19 @@ def _seen(me: dict, tab: str) -> set:
             if s["tier"] in VIEWER_UP and s["modules"].get(MODULE[tab], True)}
 
 
-def _as_asop_sends(tab: str, me: dict) -> dict:
+def _as_asop_sends(tab: str, me: dict, now=None) -> dict:
     data = copy.deepcopy(EXAMPLES[tab][READY_EXAMPLE[tab]]["body"]["data"])
+    now = now or ev.CLOCK.now()
     seen = _seen(me, tab)
     if tab == "loot":
         data["drafts"] = [d for d in data["drafts"] if d["guildId"] in seen]
         tags = {d["guildTag"] for d in EXAMPLES["loot"]["my_turn"]["body"]["data"]["drafts"]
                 if d["guildId"] in seen}
         data["wins"] = [w for w in data["wins"] if w.get("guildTag") in tags]
+        # The fixture's dates are fixed and the tab shows only the last LOOT_WIN_DAYS of
+        # wins, so date them from the test's clock (newest first, as ASOP sends them).
+        for i, w in enumerate(data["wins"]):
+            w["assignedAt"] = (now - timedelta(hours=i + 1)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
         if data.get("lastOp") and data["lastOp"]["guildId"] not in seen:
             data["lastOp"] = None
         if not seen:
@@ -217,7 +222,7 @@ def actual(qapp, tier, tab, scope, module, flag):
         elif scope == "read_missing":
             outcome, data = at.outcome_of(AsopError(403, "Sign in again", "missing_scope")), None
         else:
-            outcome, data = at.OK, at.TABS[tab].parse(_as_asop_sends(tab, me))
+            outcome, data = at.OK, at.TABS[tab].parse(_as_asop_sends(tab, me, now))
         fetch = at.record(fetch, outcome, data, now)
     shows = at.tab_visible(tab, fetch)
     if not shows:
