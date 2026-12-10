@@ -29,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional
 
 from src.utils import edition
 from src.utils.asop_signatures import ASOP_BASE_URL
@@ -367,6 +367,17 @@ STREAM_READ_TIMEOUT_S = 60
 STREAM_PATH = "/alerts/stream"
 
 
+def notice_kinds(data: str) -> tuple:
+    """The kinds a stream notice's JSON names, sorted; () when it names none."""
+    try:
+        kinds = json.loads(data).get("kinds")
+    except (ValueError, AttributeError):
+        return ()
+    if not isinstance(kinds, list):
+        return ()
+    return tuple(sorted({k for k in kinds if isinstance(k, str) and k}))
+
+
 class NoticeStream:
     """ASOP's "fetch again" stream: one server-sent events connection that
     says when something the overlay shows changed in the player's servers
@@ -383,7 +394,14 @@ class NoticeStream:
         self._response = None
         self._stopped = False
 
-    def listen(self, on_notice: Callable[[], None]) -> None:
+    def listen(self, on_notice: Callable[[], None],
+               on_ready: Optional[Callable[[], None]] = None,
+               on_kinds: Optional[Callable[[tuple], None]] = None) -> None:
+        """*on_ready*, when given, is called once ASOP has accepted the stream.
+
+        *on_kinds*, when given, is called instead of *on_notice* with the kinds
+        the notice names (ASOP 1.72.0: ``("events", "loot")``); an empty tuple
+        means ASOP didn't say (older ASOP), so everything is fetched again."""
         req = urllib.request.Request(
             DESKTOP_API_URL + STREAM_PATH,
             headers={"User-Agent": USER_AGENT, "Accept": "text/event-stream",
@@ -400,12 +418,17 @@ class NoticeStream:
         try:
             if self._stopped:
                 return
+            if on_ready is not None:
+                on_ready()
             for raw in response:
                 if self._stopped:
                     return
                 line = raw.decode("utf-8", "replace").strip()
                 if line.startswith("data:") and "refetch" in line:
-                    on_notice()
+                    if on_kinds is None:
+                        on_notice()
+                    else:
+                        on_kinds(notice_kinds(line[5:]))
         except (OSError, ValueError, AttributeError):
             # Dropped, timed out, or shut by stop(): the caller connects again.
             return

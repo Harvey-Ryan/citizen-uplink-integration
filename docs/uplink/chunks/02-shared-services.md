@@ -31,5 +31,16 @@ check shows no wake-ups from a module that is off.
 - `game_watch` built: `src/uplink/services/game_watch.py` (one process-list look every 5 s
   while the game is closed; once found, waits on the process handle). Tests:
   `tests/uplink/test_game_watch.py`.
-- Next: `game_focus`, `hotkeys`, `asop_stream`; then move the Blueprint watch
+- `asop_stream` built: `src/uplink/services/asop_stream.py`. One stream while any ASOP
+  module is on; bursts of notices coalesced (0.5 s) into one refetch; state (`off`,
+  `connecting`, `up`, `down`, `signed_out`) told to subscribers so each module runs its
+  60 s safety fetch only while the stream is down; no reconnect loop against a dead token.
+  `NoticeStream.listen` gained `on_ready` (called once ASOP accepted the stream).
+  Tests: `tests/uplink/test_asop_stream.py`.
+- **Notice kinds (ASOP 1.72.0, ASOP_Terminal PR 152):** each notice names the kinds that
+  changed (`{"refetch":true,"kinds":["loot"]}`), and a module subscribes with
+  `kinds={"loot"}` so it refetches only for its own changes. A notice naming none (older
+  ASOP) goes to everyone. `NoticeStream.listen` gained `on_kinds`; `notice_kinds()` reads it.
+  After PR 152 merges, copy ASOP's `desktop.json` into `docs/api/` (contract-drift check).
+- Next: `game_focus`, `hotkeys` (both need checking on Windows); then move the Blueprint watch
   (`LiveBlueprintLogWorker`, 3 s poll) onto `game_log` in chunk 3.
