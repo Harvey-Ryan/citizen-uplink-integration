@@ -1,0 +1,208 @@
+{
+  "_about": "The scope map for citizen-uplink-integration. Every file belongs to one section: the LAST rule whose pattern matches wins (like CODEOWNERS). scripts/guardrails/check_scope.py reads this on every pull request. Changing this file is a core change: only the maintainer does it. Keep .github/CODEOWNERS in step (scripts/guardrails/check_scope.py --codeowners prints it).",
+  "maintainer": "Harvey-Ryan",
+  "max_files": 30,
+  "override_label": "scope-override",
+  "sections": {
+    "app": {
+      "about": "Smart Citizen's app and the Toad Uplink port: everything not listed below.",
+      "owners": [
+        "Harvey-Ryan"
+      ]
+    },
+    "core": {
+      "about": "Rules, CI, build, release, sign-in, settings, the module registry and the pinned ASOP contract. Maintainer only.",
+      "owners": [
+        "Harvey-Ryan"
+      ]
+    },
+    "radio": {
+      "about": "Radio: the player and Lily Pad Lou's feed from Anty's media server. Anty owns its behaviour.",
+      "owners": [
+        "antychryst",
+        "Harvey-Ryan"
+      ]
+    },
+    "cockpit": {
+      "about": "Cockpit: the Telemetry reader and the Cockpit, Flight, On foot, Ground and MFD screens. Anty owns its behaviour.",
+      "owners": [
+        "antychryst",
+        "Harvey-Ryan"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "pattern": "*",
+      "section": "app"
+    },
+    {
+      "pattern": "CLAUDE.md",
+      "section": "core"
+    },
+    {
+      "pattern": "AGENTS.md",
+      "section": "core"
+    },
+    {
+      "pattern": "**/CLAUDE.md",
+      "section": "core"
+    },
+    {
+      "pattern": ".claude/**",
+      "section": "core"
+    },
+    {
+      "pattern": ".github/**",
+      "section": "core"
+    },
+    {
+      "pattern": "scripts/guardrails/**",
+      "section": "core"
+    },
+    {
+      "pattern": "tests/test_guardrails.py",
+      "section": "core"
+    },
+    {
+      "pattern": "scripts/build/**",
+      "section": "core"
+    },
+    {
+      "pattern": "scripts/sign_update_manifest.py",
+      "section": "core"
+    },
+    {
+      "pattern": "installer.iss",
+      "section": "core"
+    },
+    {
+      "pattern": "SmartCitizen.spec",
+      "section": "core"
+    },
+    {
+      "pattern": "VERSION.TXT",
+      "section": "core"
+    },
+    {
+      "pattern": "ASOP_VERSION.TXT",
+      "section": "core"
+    },
+    {
+      "pattern": "requirements*.txt",
+      "section": "core"
+    },
+    {
+      "pattern": "pytest.ini",
+      "section": "core"
+    },
+    {
+      "pattern": "LICENSE",
+      "section": "core"
+    },
+    {
+      "pattern": "NOTICE",
+      "section": "core"
+    },
+    {
+      "pattern": "SECURITY.md",
+      "section": "core"
+    },
+    {
+      "pattern": "docs/api/**",
+      "section": "core"
+    },
+    {
+      "pattern": "docs/uplink/**",
+      "section": "core"
+    },
+    {
+      "pattern": "src/utils/asop_link.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/utils/settings.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/utils/json_settings.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/utils/build_mode.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/utils/app_updater.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/main.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/uplink/modules.py",
+      "section": "core"
+    },
+    {
+      "pattern": "src/uplink/services/**",
+      "section": "core"
+    },
+    {
+      "pattern": "src/uplink/budget.json",
+      "section": "core"
+    },
+    {
+      "pattern": "src/uplink/radio/**",
+      "section": "radio"
+    },
+    {
+      "pattern": "tests/uplink/radio/**",
+      "section": "radio"
+    },
+    {
+      "pattern": "src/uplink/web/radio.*",
+      "section": "radio"
+    },
+    {
+      "pattern": "src/uplink/cockpit/**",
+      "section": "cockpit"
+    },
+    {
+      "pattern": "tests/uplink/cockpit/**",
+      "section": "cockpit"
+    },
+    {
+      "pattern": "src/uplink/web/mfd*",
+      "section": "cockpit"
+    },
+    {
+      "pattern": "src/uplink/web/flightnum.*",
+      "section": "cockpit"
+    },
+    {
+      "pattern": "src/uplink/web/vitfx.*",
+      "section": "cockpit"
+    },
+    {
+      "pattern": "src/uplink/web/hurt.*",
+      "section": "cockpit"
+    }
+  ],
+  "allowed_hosts": [
+    "github.com",
+    "api.github.com",
+    "objects.githubusercontent.com",
+    "raw.githubusercontent.com",
+    "asop.f919.org",
+    "discord.com",
+    "www.paypal.com",
+    "venmo.com",
+    "robertsspaceindustries.com",
+    "media.robertsspaceindustries.com",
+    "starcitizen.tools",
+    "localhost",
+    "127.0.0.1"
+  ],
+  "_hosts": "allowed_hosts: every http(s) host the code may name. A new host is a core change (the maintainer adds it here). Anty's media server is added here by the maintainer once its address is known."
+}

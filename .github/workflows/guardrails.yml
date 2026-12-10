@@ -1,0 +1,36 @@
+name: Guardrails
+
+# Scope and safety checks for every pull request (docs/uplink/RULES.md).
+# Linux runner: the check is plain Python and needs no Windows APIs.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardrails-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Scope check
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/guardrails/check_scope.py --base "origin/$BASE_REF" --head HEAD
+      - name: Guardrail tests
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest tests/test_guardrails.py -q -p no:cacheprovider

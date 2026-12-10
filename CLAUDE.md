@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+> **Citizen Uplink rules come first.** Read [`docs/uplink/RULES.md`](docs/uplink/RULES.md) before any change. They override everything below, including *Version & Release*: here, work goes on a feature branch with a pull request to `main` (no `release/X.Y.Z` branches yet), and only the maintainer releases.
+
+@docs/uplink/RULES.md
+
 This file guides Claude Code (claude.ai/code) when working in this repo.
 
 > **Before editing files under `src/<dir>/`, `scripts/`, or `tests/`, read that directory's `CLAUDE.md` first.** See *Per-directory guides* below for the list.
