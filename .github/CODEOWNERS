@@ -1,11 +1,41 @@
-# Code owners for Smart Citizen.
-#
-# @Osiris-DevWorks owns the entire tree, so every pull request requests their
-# review automatically. Combined with the "Protect release branches" ruleset
-# (require_code_owner_review on release/*), this is the tighter gate: a PR into
-# a release branch needs an approval from @Osiris-DevWorks specifically, not
-# just any approving review.
-#
-# GitHub reads CODEOWNERS from the PR's base branch, so this file lives on main
-# (the default branch) and every release/X.Y.Z branched off main inherits it.
-* @Osiris-DevWorks
+# Generated from .github/scope.json by scripts/guardrails/check_scope.py --codeowners.
+# Do not edit by hand: change scope.json, then regenerate. The last matching line wins.
+* @Harvey-Ryan
+CLAUDE.md @Harvey-Ryan
+AGENTS.md @Harvey-Ryan
+**/CLAUDE.md @Harvey-Ryan
+/.claude/ @Harvey-Ryan
+/.github/ @Harvey-Ryan
+/scripts/guardrails/ @Harvey-Ryan
+/tests/test_guardrails.py @Harvey-Ryan
+/scripts/build/ @Harvey-Ryan
+/scripts/sign_update_manifest.py @Harvey-Ryan
+installer.iss @Harvey-Ryan
+SmartCitizen.spec @Harvey-Ryan
+VERSION.TXT @Harvey-Ryan
+ASOP_VERSION.TXT @Harvey-Ryan
+requirements*.txt @Harvey-Ryan
+pytest.ini @Harvey-Ryan
+LICENSE @Harvey-Ryan
+NOTICE @Harvey-Ryan
+SECURITY.md @Harvey-Ryan
+/docs/api/ @Harvey-Ryan
+/docs/uplink/ @Harvey-Ryan
+/src/utils/asop_link.py @Harvey-Ryan
+/src/utils/settings.py @Harvey-Ryan
+/src/utils/json_settings.py @Harvey-Ryan
+/src/utils/build_mode.py @Harvey-Ryan
+/src/utils/app_updater.py @Harvey-Ryan
+/src/main.py @Harvey-Ryan
+/src/uplink/modules.py @Harvey-Ryan
+/src/uplink/services/ @Harvey-Ryan
+/src/uplink/budget.json @Harvey-Ryan
+/src/uplink/radio/ @antychryst @Harvey-Ryan
+/tests/uplink/radio/ @antychryst @Harvey-Ryan
+/src/uplink/web/radio.* @antychryst @Harvey-Ryan
+/src/uplink/cockpit/ @antychryst @Harvey-Ryan
+/tests/uplink/cockpit/ @antychryst @Harvey-Ryan
+/src/uplink/web/mfd* @antychryst @Harvey-Ryan
+/src/uplink/web/flightnum.* @antychryst @Harvey-Ryan
+/src/uplink/web/vitfx.* @antychryst @Harvey-Ryan
+/src/uplink/web/hurt.* @antychryst @Harvey-Ryan
