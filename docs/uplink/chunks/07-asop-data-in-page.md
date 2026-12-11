@@ -13,7 +13,7 @@ through the existing workers.
 **Done when.** A change in ASOP shows in the page within 5 s with the stream
 up and 60 s with it down (test with a fake stream); every button works.
 
-**Status.** In progress.
+**Status.** Done (Ops, Crew Board, In game now).
 - OPS (`src/uplink/page_models/ops.py`): `ops_model` turns the Events list Smart Citizen
   already reads into the page's `ops` model (the next 7 days by day, each op's row and
   card, the player's own times; the reason when signed out, missing the scope, loading or
@@ -31,4 +31,11 @@ up and 60 s with it down (test with a fake stream); every button works.
   shows with the Jobs module on), draws it, and sends the page's Join (`lfg`) as a Take
   with a fresh Idempotency-Key. No reader, timer or thread of its own. Leaving and posting
   stay on ASOP's website for now. The page's empty text comes from the model (`empty`).
-- Next: Loot, Trades, who's in game.
+- IN GAME NOW (`src/uplink/page_models/players.py`, `src/uplink/players_sink.py`): the
+  page's FRIENDS ONLINE card shows ASOP's presence (players sharing, in the reader's
+  servers, the reader left out, longest in game first; tag, RSI handle, time in game).
+  `PlayersSink` is one more view of Home's `HomeFeed`, which reads only while the Toad page
+  shows with the Presence module on. ASOP has no friends list, parties or blocking yet, so
+  the card has no Invite or player tools. The page's empty text comes from the model.
+- Loot and Trades: Toad's page has no Loot or Trades view, so they stay in the overlay
+  drawer's tabs (UI kept as-is). Chunk 7 is done for iteration 1.

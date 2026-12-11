@@ -8843,6 +8843,9 @@ class MainWindow(QMainWindow):
             from src.uplink.crew_sink import CrewSink
             self._toad_crew = CrewSink(page, self._jobs_feed(),
                                        lambda key: _module_on(self, key), parent=self)
+            from src.uplink.players_sink import PlayersSink
+            self._toad_players = PlayersSink(page, self._home_feed(),
+                                             lambda key: _module_on(self, key), parent=self)
         return True
 
     def _drop_toad_page(self):
@@ -8855,6 +8858,12 @@ class MainWindow(QMainWindow):
             feed = self.__dict__.get("_jobs_feed_obj")
             if feed is not None and sink in feed.pages:
                 feed.pages.remove(sink)
+            sink.deleteLater()
+        sink = self.__dict__.pop("_toad_players", None)
+        if sink is not None:
+            feed = self.__dict__.get("_home_feed_obj")
+            if feed is not None and sink in feed.views:
+                feed.views.remove(sink)
             sink.deleteLater()
         showing = self._shell.current_page() == "uplink"
         page.close_view()
@@ -8876,6 +8885,8 @@ class MainWindow(QMainWindow):
         self._push_toad_ops()
         if self.__dict__.get("_toad_crew") is not None:
             self._jobs_feed().refresh(fetch=True)
+        if self.__dict__.get("_toad_players") is not None:
+            self._toad_players.poke()
         self.modules_tab.set_failed(self._module_host.apply().failed)
 
     def _apply_sco_options(self):
