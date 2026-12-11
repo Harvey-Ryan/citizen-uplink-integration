@@ -602,6 +602,10 @@ class _ApplyMergeInputs:
     # place that builds these inputs without it fails instead of centring
     # every language in Blender Pro.
     sc_language_id: str
+    # Toad Uplink's extra game text (chunk 10): the switched-on parts and the
+    # folder whose generated facts they read. None or empty adds nothing.
+    uplink_text_parts: frozenset = frozenset()
+    uplink_text_folder: "Path | None" = None
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -646,6 +650,17 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # value that diverges from stock gets the stamp. Purely
     # write-time and idempotent across re-applies.
     stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
+
+    # Toad Uplink's extra game text (chunk 10), on top of Smart Citizen's own
+    # text and before the stamps, as Toad's builder added it to Smart
+    # Citizen's output. Keys the user edited are left alone.
+    if inputs.uplink_text_parts:
+        from src.uplink import text_extras
+        text_extras.apply(
+            merged_dict, stock_dict, inputs.user_overrides,
+            text_extras.read_data(inputs.uplink_text_folder), inputs.uplink_text_parts,
+        )
+
     merged_dict = _stamp_journal_entries(merged_dict, stock_dict)
 
     # Add the Play button reminder to run Smart Citizen after every patch,
@@ -3084,6 +3099,8 @@ class MainWindow(QMainWindow):
             enclosings=enclosings,
             bp_header=self._bp_header(),
             sc_language_id=AppSettings.get_sc_language_id(),
+            uplink_text_parts=frozenset(AppSettings.get_uplink_text_parts()),
+            uplink_text_folder=AppSettings.get_enhancements_dir(),
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:

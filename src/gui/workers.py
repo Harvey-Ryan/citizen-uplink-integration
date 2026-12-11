@@ -1299,6 +1299,16 @@ class EnhancementsGeneratorWorker(QThread):
                      should_cancel=self.isInterruptionRequested)
             logger.info("Enhancements generation worker: mod.main() completed successfully")
 
+            # Toad Uplink's extra game text (chunk 10) reads its facts from the
+            # same records, once per generation, so Apply only does text work.
+            # A failure leaves those parts out and the generation still counts.
+            try:
+                from src.uplink.text_extras import write_data
+                from src.utils.pak_extractor import DATAFORGE_RECORDS_SUBPATH
+                write_data(forge_dir / DATAFORGE_RECORDS_SUBPATH, enh_dir)
+            except Exception as e:
+                logger.warning(f"Uplink text extras: facts not written ({e})")
+
             # Record which Tag Builder config these INIs were generated
             # against, so a later channel switch can tell whether the Save Tag
             # Changes button actually needs to light up instead of always

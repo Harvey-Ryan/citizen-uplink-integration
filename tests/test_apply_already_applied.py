@@ -150,6 +150,30 @@ class TestMergeForApply:
     """The one merge Apply to Game and the background check both run, so the
     check can never compute different content than a real apply writes."""
 
+    def test_uplink_text_parts_change_the_merge_but_not_user_keys(self, tmp_path):
+        """Chunk 10: Toad Uplink's extra text goes in after the merge, from the
+        facts a generation wrote, and never over a key the user edited."""
+        import json
+        from src.uplink import text_extras
+
+        (tmp_path / text_extras.DATA_FILE).write_text(
+            json.dumps({"v": text_extras.DATA_VERSION, "errors": []}), encoding="utf-8",
+        )
+        haul = "Opportunity for Independent Cargo Hauler"
+        sources = {"global": {"covalex_a_title": haul, "covalex_b_title": haul}}
+        inputs = _inputs(
+            user_overrides={"covalex_b_title": haul},
+            uplink_text_parts=frozenset({text_extras.HAULING_TITLES}),
+            uplink_text_folder=tmp_path,
+        )
+        merged = _merge_for_apply(sources, ["global"], inputs)
+        assert merged["covalex_a_title"] == "Covalex Trial Haul"
+        assert merged["covalex_b_title"] == haul
+        off = _merge_for_apply(
+            {"global": {"covalex_a_title": haul}}, ["global"], _inputs(uplink_text_folder=tmp_path),
+        )
+        assert off["covalex_a_title"] == haul
+
     def test_user_overrides_win_over_every_source(self):
         sources = {"global": {"a": "stock"}, "enhancements": {"a": "enhanced"}}
         merged = _merge_for_apply(
@@ -280,7 +304,7 @@ class _InputsWindow:
 def settings(monkeypatch):
     state = {
         "include_new": True, "owned": set(), "tag_configs": {"cfg": 1}, "tag_config_reads": 0,
-        "language": "english",
+        "language": "english", "uplink_text_parts": set(), "enhancements_dir": None,
     }
 
     def get_all_tag_configs():
@@ -293,11 +317,25 @@ def settings(monkeypatch):
     monkeypatch.setattr(AppSettings, "get_include_new_lines", staticmethod(lambda: state["include_new"]))
     monkeypatch.setattr(AppSettings, "get_owned_items", staticmethod(lambda: set(state["owned"])))
     monkeypatch.setattr(AppSettings, "get_all_tag_configs", staticmethod(get_all_tag_configs))
+    monkeypatch.setattr(
+        AppSettings, "get_uplink_text_parts", staticmethod(lambda: set(state["uplink_text_parts"])),
+    )
+    monkeypatch.setattr(
+        AppSettings, "get_enhancements_dir",
+        staticmethod(lambda language=None: state["enhancements_dir"]),
+    )
     return state
 
 
 class TestApplyMergeInputs:
     """The main-thread snapshot the merge (and the worker) runs from."""
+
+    def test_uplink_text_parts_and_their_folder_are_captured(self, settings, tmp_path):
+        settings["uplink_text_parts"] = {"hauling_titles"}
+        settings["enhancements_dir"] = tmp_path
+        inputs = _InputsWindow([])._apply_merge_inputs()
+        assert inputs.uplink_text_parts == frozenset({"hauling_titles"})
+        assert inputs.uplink_text_folder == tmp_path
 
     def test_overrides_come_only_from_entries_with_a_custom_value(self, settings):
         window = _InputsWindow([_Entry("a", "x"), _Entry("b", ""), _Entry("c", "y")])
