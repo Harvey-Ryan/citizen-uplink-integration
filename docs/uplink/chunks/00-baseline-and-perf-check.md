@@ -29,4 +29,16 @@ request and a test proves it fails on a deliberate 100 ms busy loop.
 
 **Out of scope.** GPU use and in-game FPS (measured by hand once Cockpit lands).
 
-**Status.** Not started. Baseline waits for Ryan's PC.
+**Status.** `scripts/perf/measure.py` built (attaches to running programs by
+`--name` or `--pid`, counts their child processes too; CPU, private memory, working set,
+threads, handles each second; writes `docs/uplink/perf/<date>-<label>.json`). Wake-up
+and connection counts come later with the CI check. Baseline runs (Ryan's PC):
+
+| Run | Command |
+|---|---|
+| SC alone, tray | `--label "SC alone, tray" --name SmartCitizen.exe` |
+| Toad alone, tray | `--label "Toad alone, tray" --pid <PowerShell running toad-uplink.ps1>` |
+| Both, tray | `--label "both, tray" --name SmartCitizen.exe --pid <…>` |
+| Both, game open | `--label "both, game open" --name SmartCitizen.exe --pid <…>` |
+
+Budget file and the CI check: not started.

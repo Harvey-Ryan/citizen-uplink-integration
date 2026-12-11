@@ -39,6 +39,7 @@ class ServiceManager:
         self._factories = dict(factories)
         self._running: Dict[str, object] = {}
         self._owners: Dict[str, Set[str]] = {}
+        self._needs: Dict[str, tuple] = {}
 
     def known(self, name: str) -> bool:
         return name in self._factories
@@ -67,11 +68,25 @@ class ServiceManager:
             raise ServiceError(f"service {name!r} is not built yet")
         if isinstance(factory, str):
             factory = load_factory(factory)
-        service = factory()
+        # A service may need others (NEEDS): they start first, held in its name, and are
+        # handed to its bind() before it starts.
+        needs = tuple(getattr(factory, "NEEDS", ()))
+        dep_owner = f"service:{name}"
+        deps = {}
         try:
+            for dep in needs:
+                deps[dep] = self.acquire(dep, dep_owner)
+            service = factory()
+            if needs:
+                service.bind(deps)
             service.start()
         except Exception as exc:
+            for dep in deps:
+                self.release(dep, dep_owner)
+            if isinstance(exc, ServiceError):
+                raise
             raise ServiceError(f"service {name!r} failed to start: {exc}") from exc
+        self._needs[name] = needs
         self._running[name] = service
         owners.add(owner)
         log.info("service %s started (for %s)", name, owner)
@@ -93,6 +108,8 @@ class ServiceManager:
         except Exception:
             log.warning("service %s failed to stop cleanly", name, exc_info=True)
         log.info("service %s stopped (last user %s)", name, owner)
+        for dep in self._needs.pop(name, ()):
+            self.release(dep, f"service:{name}")
 
     def release_all(self, owner: str) -> None:
         for name in [n for n, o in self._owners.items() if owner in o]:

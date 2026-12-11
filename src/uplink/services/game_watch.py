@@ -20,42 +20,13 @@ GAME_EXE = "starcitizen.exe"
 Listener = Callable[[bool], None]
 
 
-def find_game_pid() -> Optional[int]:  # pragma: no cover - Windows only
+def find_game_pid() -> Optional[int]:
     """The game's process id, or None. One snapshot of the process list."""
-    if sys.platform != "win32":
-        return None
-    import ctypes
-    from ctypes import wintypes
+    from src.uplink.services.winproc import processes
 
-    class PROCESSENTRY32W(ctypes.Structure):
-        _fields_ = [
-            ("dwSize", wintypes.DWORD),
-            ("cntUsage", wintypes.DWORD),
-            ("th32ProcessID", wintypes.DWORD),
-            ("th32DefaultHeapID", ctypes.c_void_p),
-            ("th32ModuleID", wintypes.DWORD),
-            ("cntThreads", wintypes.DWORD),
-            ("th32ParentProcessID", wintypes.DWORD),
-            ("pcPriClassBase", ctypes.c_long),
-            ("dwFlags", wintypes.DWORD),
-            ("szExeFile", wintypes.WCHAR * 260),
-        ]
-
-    k = ctypes.WinDLL("kernel32", use_last_error=True)
-    k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
-    snap = k.CreateToolhelp32Snapshot(0x00000002, 0)  # TH32CS_SNAPPROCESS
-    if not snap or snap == wintypes.HANDLE(-1).value:
-        return None
-    try:
-        entry = PROCESSENTRY32W()
-        entry.dwSize = ctypes.sizeof(entry)
-        ok = k.Process32FirstW(snap, ctypes.byref(entry))
-        while ok:
-            if entry.szExeFile.lower() == GAME_EXE:
-                return int(entry.th32ProcessID)
-            ok = k.Process32NextW(snap, ctypes.byref(entry))
-    finally:
-        k.CloseHandle(snap)
+    for p in processes():
+        if p.exe == GAME_EXE:
+            return p.pid
     return None
 
 
