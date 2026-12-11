@@ -13,4 +13,4 @@ Screen files move as they are. Rendering at most 30 fps, paused when hidden.
 
 **Done when.** Side by side with pack 30, the screens show the same numbers.
 
-**Status.** Not started (needs chunks 2 and 5).
+**Status.** Socket ready (`src/uplink/plugs.py`, guide in `docs/uplink/ANTY.md`): the app looks for `src/uplink/cockpit/telemetry.py` (`Telemetry`) and `src/uplink/cockpit/module.py` (`start`). Waiting on Anty's code.

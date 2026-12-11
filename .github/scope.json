@@ -157,6 +157,10 @@
       "section": "core"
     },
     {
+      "pattern": "src/uplink/plugs.py",
+      "section": "core"
+    },
+    {
       "pattern": "src/uplink/radio/**",
       "section": "radio"
     },

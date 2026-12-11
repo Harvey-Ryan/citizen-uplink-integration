@@ -31,6 +31,7 @@ SECURITY.md @Harvey-Ryan
 /src/uplink/services/ @Harvey-Ryan
 /src/uplink/webhost/ @Harvey-Ryan
 /src/uplink/budget.json @Harvey-Ryan
+/src/uplink/plugs.py @Harvey-Ryan
 /src/uplink/radio/ @antychryst @Harvey-Ryan
 /tests/uplink/radio/ @antychryst @Harvey-Ryan
 /src/uplink/web/radio.* @antychryst @Harvey-Ryan

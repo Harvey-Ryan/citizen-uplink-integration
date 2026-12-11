@@ -74,9 +74,24 @@ def test_sections_match_the_scope_map():
 
 
 def test_built_entry_points_import():
+    """Every entry point imports, except Anty's plug-in points before his code is there."""
+    from src.uplink import plugs
+
     for m in M.MODULES:
-        if m.entry:
+        if m.entry and (m.entry not in plugs.ENTRIES.values() or plugs.installed(m.entry)):
             assert callable(M.load_factory(m.entry)), m.key
+    for name, path in M.SERVICES.items():
+        if path and (path not in plugs.FEEDS.values() or plugs.installed(path)):
+            assert callable(M.load_factory(path)), name
+
+
+def test_plug_points_match_the_registry():
+    from src.uplink import plugs
+
+    assert {k: M.BY_KEY[k].entry for k in plugs.ENTRIES} == plugs.ENTRIES
+    assert {k: M.SERVICES[k] for k in plugs.FEEDS} == plugs.FEEDS
+    sections = {k: M.BY_KEY[k].section for k in plugs.ENTRIES}
+    assert sections == {"cockpit": "cockpit", "radio": "radio"}
 
 
 def test_low_power_preset_matches_the_plan():

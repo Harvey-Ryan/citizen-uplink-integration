@@ -14,6 +14,7 @@ import sys
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
+from src.uplink.plugs import installed
 from src.uplink.services.manager import ServiceError, ServiceManager, load_factory
 
 log = logging.getLogger(__name__)
@@ -27,8 +28,10 @@ SERVICES: Dict[str, Optional[str]] = {
     "asop_stream": "src.uplink.services.asop_stream:AsopStream",  # one ASOP live stream
     "hotkeys": "src.uplink.services.hotkeys:Hotkeys",  # one RegisterHotKey listener
     "asop_calls": "src.uplink.services.asop_calls:AsopCalls",  # one thread for ASOP requests
-    "telemetry": None,  # the game's TelemetryStream (cockpit section, AntyChrist)
-    "radio_feed": None,  # Radio's feed from AntyChrist's media server (radio section)
+    # Anty's two feeds (src/uplink/plugs.py, docs/uplink/ANTY.md): "not built yet"
+    # until his file is there.
+    "telemetry": "src.uplink.cockpit.telemetry:Telemetry",  # the game's TelemetryStream (cockpit)
+    "radio_feed": "src.uplink.radio.feed:RadioFeed",  # Radio from Anty's media server (radio)
 }
 
 
@@ -114,6 +117,7 @@ MODULES: Tuple[Module, ...] = (
         False,
         "Cockpit, flight, on-foot and MFD screens, 3D holograms",
         ("game_watch", "telemetry"),
+        entry="src.uplink.cockpit.module:start",
         low_power_off=True,
         section="cockpit",
     ),
@@ -123,6 +127,7 @@ MODULES: Tuple[Module, ...] = (
         False,
         "Lily Pad Lou's lines and live calls",
         ("radio_feed",),
+        entry="src.uplink.radio.module:start",
         low_power_off=True,
         section="radio",
     ),
@@ -272,7 +277,12 @@ class ModuleHost:
             self._stop(key)
 
     def _services_missing(self, module: Module) -> List[str]:
-        return [s for s in module.services if not self._services.known(s)]
+        """Services not built yet, and the module's own code when it isn't there
+        (Anty's plug-ins before he adds them: src/uplink/plugs.py)."""
+        missing = [s for s in module.services if not self._services.available(s)]
+        if module.entry and not installed(module.entry):
+            missing.append(module.entry)
+        return missing
 
     def _start(self, module: Module) -> Optional[str]:
         held: List[str] = []

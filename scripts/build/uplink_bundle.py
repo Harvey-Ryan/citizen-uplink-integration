@@ -41,7 +41,10 @@ def hidden_imports() -> List[str]:
     modules = _registry()
     paths = [p for p in modules.SERVICES.values() if p]
     paths += [m.entry for m in modules.MODULES if m.entry]
-    return sorted({p.partition(":")[0] for p in paths})
+    # Anty's plug-in points (src/uplink/plugs.py) go in only once his code is there.
+    from src.uplink.plugs import installed
+
+    return sorted({p.partition(":")[0] for p in paths if installed(p)})
 
 
 def write_radio_env(folder, environ: Mapping[str, str] = os.environ) -> bool:

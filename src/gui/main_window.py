@@ -8910,8 +8910,13 @@ class MainWindow(QMainWindow):
             if old is not None:
                 old.close()
                 old.deleteLater()
+        from src.uplink import plugs
+        plugs.close_all(self.__dict__.pop("_toad_plugs", None))
         if page is None:
             return
+        # Radio and Cockpit (Anty's sections) join the page themselves: src/uplink/plugs.py.
+        self._toad_plugs = plugs.page_closers(
+            {key: self._module_host.handle(key) for key in plugs.ENTRIES}, page)
         from src.uplink.help_sink import HelpSink
         from src.uplink.party_sink import PartySink
         is_on = lambda key: _module_on(self, key)  # noqa: E731
@@ -8956,6 +8961,8 @@ class MainWindow(QMainWindow):
             if sink is not None:
                 sink.close()
                 sink.deleteLater()
+        from src.uplink import plugs
+        plugs.close_all(self.__dict__.pop("_toad_plugs", None))
         showing = self._shell.current_page() == "uplink"
         page.close_view()
         self._shell.replace_page("uplink", QWidget())
