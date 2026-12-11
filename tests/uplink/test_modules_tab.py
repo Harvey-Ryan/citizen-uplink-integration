@@ -73,9 +73,9 @@ def _switch(win, key, on):
 
 
 def test_window_has_the_modules_tab_and_runs_only_built_modules(window):
-    """Help calls (chunk 9) is the first module with its own entry point."""
+    """Help calls and parties (chunk 9) are the modules with their own entry point."""
     assert window.tabs.widget(window._modules_tab_index) is window.modules_tab
-    assert window._module_host.running() == ["help"]
+    assert window._module_host.running() == ["help", "party"]
 
 
 def test_events_off_turns_off_its_drawer_section_at_run_time(window):

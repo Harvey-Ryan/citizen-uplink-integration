@@ -93,7 +93,8 @@ MODULES: Tuple[Module, ...] = (
         "Party",
         True,
         "Parties, squads, leads, callouts, crew calls",
-        ("game_log", "asop_stream"),
+        ("asop_stream", "asop_calls"),
+        entry="src.uplink.party:start",
     ),
     Module(
         "blueprints", "Blueprints", True, "Blueprint Tracker, log scan, ASOP upload", ("game_log",)

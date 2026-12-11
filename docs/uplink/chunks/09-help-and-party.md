@@ -17,4 +17,11 @@ HELP CALLS (`page_models/help.py`, `help_sink.py`) and the shared service
 `asop_calls` (one thread for every module's ASOP requests; reads only on a
 live notice, a 60 s safety read only while the stream is down). Vitals wait
 for the telemetry service (chunk 12); SEND TO and POP-UPS are not ported.
-Part 2 (parties, squads, callouts, crew calls, the 10 s beat) next.
+Part 2 (parties) done: `src/uplink/party.py` (module `party`: new, join,
+leave, end, private, squads, squad leads, the lead, take out, invites and
+requests answered, callouts, emotes; the 10 s beat only while in a party),
+`utils/asop_party.py`, the page's SOCIAL models (`page_models/party.py`,
+`party_sink.py`). Members reach the page as an opaque `ref`, never their
+Discord id. Not ported: friends and inviting from a list, blocking and
+reporting, the game's own party, ship states, places per member (ASOP's
+party doesn't hold them); crew calls have a client call but no page key.
