@@ -5,6 +5,7 @@ under ``libs/foundry/records/``, so it never builds or writes them, and the
 DataForge cache keeps everything else it writes. On LIVE's game build of
 23 Oct 2026 (62,623 records) they are every record outside
 ``pak_extractor.DATAFORGE_KEEP_SUBPATHS``: 274 folders and 264 loose files
+(272 folders since chunk 10 keeps ``lawsystem`` and ``entities/commodities``)
 beside the kept subtrees and beside the folders above them, 31,424 records
 in all, so unforge writes the 31,199 the generator reads.
 
@@ -21,7 +22,7 @@ list, splitting the entry that holds it when that holds more. Entries
 are lower case (unforge compares them ignoring case), relative to
 ``libs/foundry/records/``, one record folder or ``.xml`` file each, and one
 holds a space (``entities/restricted areas``). unforge gets them in a file,
-one per line, rather than as ``--exclude`` arguments, which these 538
+one per line, rather than as ``--exclude`` arguments, which these 536
 entries would take past 20,000 characters of command line.
 """
 
@@ -137,7 +138,6 @@ DATAFORGE_EXCLUDE_SUBPATHS: tuple[str, ...] = (
     "journalentrytype",
     "jumppoints",
     "landingpadsize",
-    "lawsystem",
     "leangraph",
     "level",
     "loadoutkits",
@@ -252,7 +252,6 @@ DATAFORGE_EXCLUDE_SUBPATHS: tuple[str, ...] = (
     "entities/basebuilding",
     "entities/buildingblocksscreens",
     "entities/charactercustomizer",
-    "entities/commodities",
     "entities/decorations",
     "entities/destruction",
     "entities/dev",
