@@ -2,7 +2,8 @@
 
 - ``DATA_DIRS``: the Toad Uplink page (``src/uplink/web``: HTML, CSS, JS and
   pictures) and ``third_party`` (three.js and the title font), bundled as data
-  under the same paths, where ``get_resource_path`` finds them.
+  under the same paths, where ``get_resource_path`` finds them, and
+  ``src/uplink/words`` (Game words, chunk 10).
 - ``hidden_imports()``: every module and service entry point named in
   ``src/uplink/modules.py``. They are loaded by name when switched on, so
   PyInstaller's import walk never sees them.
@@ -21,7 +22,11 @@ from pathlib import Path
 from typing import List, Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIRS = (("src/uplink/web", "src/uplink/web"), ("third_party", "third_party"))
+DATA_DIRS = (
+    ("src/uplink/web", "src/uplink/web"),
+    ("src/uplink/words", "src/uplink/words"),
+    ("third_party", "third_party"),
+)
 
 
 def _registry():

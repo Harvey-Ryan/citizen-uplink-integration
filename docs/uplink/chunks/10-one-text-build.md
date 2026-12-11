@@ -41,6 +41,12 @@ left out and the rest still goes in.
   extracted before this leaves those three parts out until the next
   extraction. The record rules are Toad's, unchanged
   (`src/uplink/text_records.py`).
-- Part 3: Game words and the Enhancements tab switches.
+- Part 3: Game words (`src/uplink/game_words.py`, words from pack 30's
+  `pack.json` in `src/uplink/words/game_words.json`): flavour lines, division
+  tags, who-runs notes and ship marks, and the downed-screen help hint (the
+  help key when the Help calls module is on, else "in Discord"; "press", as
+  the app's hotkey is a press). Laid on last, after the extras.
+- Part 3b: op marks (star map marks and the main menu line from ASOP events,
+  the org notice and hangout) and the Enhancements tab switches.
 - Part 4: the key-for-key check against Toad pack 30's output (needs a
   pack 30 build from a real install).

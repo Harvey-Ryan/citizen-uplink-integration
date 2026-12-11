@@ -586,6 +586,13 @@ def _stamp_journal_entries(merged: dict, stock: dict | None = None) -> dict:
 _SENTINEL_MISSING = object()
 
 
+def _help_module_on() -> bool:
+    """Whether the Help calls module is switched on (Game words' help hint)."""
+    from src.uplink.modules import ModuleSwitches
+
+    return ModuleSwitches().is_on("help")
+
+
 @dataclass(frozen=True)
 class _ApplyMergeInputs:
     """The window and settings state the Apply merge reads, captured as plain
@@ -606,6 +613,8 @@ class _ApplyMergeInputs:
     # folder whose generated facts they read. None or empty adds nothing.
     uplink_text_parts: frozenset = frozenset()
     uplink_text_folder: "Path | None" = None
+    # Whether the Help calls module is on: Game words' help hint names its key.
+    uplink_help_on: bool = False
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -660,6 +669,9 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
             merged_dict, stock_dict, inputs.user_overrides,
             text_extras.read_data(inputs.uplink_text_folder), inputs.uplink_text_parts,
         )
+        # Game words last, as Toad laid them on the file its builder wrote.
+        from src.uplink import game_words
+        game_words.apply(merged_dict, inputs.uplink_text_parts, inputs.uplink_help_on)
 
     merged_dict = _stamp_journal_entries(merged_dict, stock_dict)
 
@@ -3101,6 +3113,7 @@ class MainWindow(QMainWindow):
             sc_language_id=AppSettings.get_sc_language_id(),
             uplink_text_parts=frozenset(AppSettings.get_uplink_text_parts()),
             uplink_text_folder=AppSettings.get_enhancements_dir(),
+            uplink_help_on=_help_module_on(),
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:

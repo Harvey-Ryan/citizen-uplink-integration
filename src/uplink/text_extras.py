@@ -49,6 +49,10 @@ MISSILE_NAMES = "missile_names"
 ILLEGAL_GOODS = "illegal_goods"
 CONTRACT_DETAILS = "contract_details"  # Take again and Ships to expect
 PARTS = (HAULING_TITLES, MISSILE_NAMES, ILLEGAL_GOODS, CONTRACT_DETAILS)
+# with Game words' own switches (src/uplink/game_words.py), the one text build's
+from src.uplink.game_words import PARTS as _WORD_PARTS  # noqa: E402
+
+ALL_PARTS = PARTS + _WORD_PARTS
 
 
 # ------------------------------------------------------------------ records

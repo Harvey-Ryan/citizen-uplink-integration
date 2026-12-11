@@ -1,0 +1,466 @@
+{
+ "_how": "Toad Uplink's Game words (chunk 10), from Toad Uplink pack 30's pack.json, read by src/uplink/game_words.py. lines = fixed changes to the game's words (mode replace, append or prepend; \\n inside a text = a new line in game; {help} = the help hint). families = regular clients' contracts: every title whose key matches gets its division's tag, and their descriptions a line saying who runs them. ships.divisions = ship names that get their division's mark (the longest match wins).",
+ "source": "Toad Uplink pack 30",
+ "help": {
+  "keys": "press {keys} to call C.R.O.A.K.",
+  "none": "call C.R.O.A.K. in Discord.",
+  "hotkey": "Ctrl+Alt+H"
+ },
+ "lines": [
+  {
+   "key": "Marker_Classification_PartyMember",
+   "mode": "replace",
+   "text": "Spacetoad"
+  },
+  {
+   "key": "hud_enter_green_zone",
+   "mode": "append",
+   "text": "\\nWelcome back, Spacetoad"
+  },
+  {
+   "key": "hud_leave_green_zone",
+   "mode": "append",
+   "text": "\\nGo get 'em, Spacetoad"
+  },
+  {
+   "key": "hud_enter_neutral_territory",
+   "mode": "append",
+   "text": "\\nPlay nice, Spacetoad"
+  },
+  {
+   "key": "hud_leave_neutral_territory",
+   "mode": "append",
+   "text": "\\nStay sharp, Spacetoad"
+  },
+  {
+   "key": "hud_enter_hostile_territory",
+   "mode": "append",
+   "text": "\\nToads stick together out here"
+  },
+  {
+   "key": "hud_leave_hostile_territory",
+   "mode": "append",
+   "text": "\\nMade it out. Good toad."
+  },
+  {
+   "key": "jump_drive_operation_entering_tunnel",
+   "mode": "append",
+   "text": "\\nHold on to your lily pad"
+  },
+  {
+   "key": "text_loading_screen_loading_text",
+   "mode": "replace",
+   "text": "HOPPING IN..."
+  },
+  {
+   "key": "Frontend_PU_ReenterPU",
+   "mode": "replace",
+   "text": "Hop Back In, Spacetoad"
+  },
+  {
+   "key": "Hints_ActorStatusDownedEnter",
+   "mode": "append",
+   "text": "\\nSpacetoads: {help}"
+  },
+  {
+   "key": "hud_incapacitated_downedReviveRescueBeacon",
+   "mode": "append",
+   "text": "\\nSpacetoads: {help}"
+  },
+  {
+   "key": "hud_incapacitated_downedReviveRequestMessage",
+   "mode": "append",
+   "text": "\\nSpacetoads: {help}"
+  },
+  {
+   "key": "hud_incapacitated_downedReviveInsufficientFunds",
+   "mode": "append",
+   "text": "\\nSpacetoads: {help}"
+  }
+ ],
+ "division_tag": "[{tag}] ",
+ "division_note": "<EM4>[{tag}]</EM4> {short} runs these. Find the crew in the Spacetoads Discord.\\n\\n",
+ "divisions": {
+  "cable": {
+   "tag": "ICC",
+   "name": "Interstellar Cable Co",
+   "short": "Interstellar Cable Co"
+  },
+  "void": {
+   "tag": "VOID",
+   "name": "V.O.I.D. Ore Industries Division",
+   "short": "V.O.I.D."
+  },
+  "torquepatch": {
+   "tag": "T&P",
+   "name": "Torque & Patch",
+   "short": "Torque & Patch"
+  },
+  "frostflame": {
+   "tag": "FFT",
+   "name": "Frost & Flame Transport Co",
+   "short": "Frost & Flame"
+  },
+  "arrowhead": {
+   "tag": "ARS",
+   "name": "Arrowhead Syndicate",
+   "short": "Arrowhead Syndicate"
+  },
+  "croak": {
+   "tag": "CRK",
+   "name": "C.R.O.A.K. Critical Rescue Operation & Aid Korps",
+   "short": "C.R.O.A.K."
+  }
+ },
+ "families": [
+  {
+   "id": "eckhart_escort",
+   "giver": "Eckhart Security",
+   "division": "cable",
+   "keys": [
+    "^Eckhart_EscortShips_"
+   ],
+   "words": [
+    "protection detail",
+    "escort"
+   ]
+  },
+  {
+   "id": "eckhart_ambush",
+   "giver": "Eckhart Security",
+   "division": "cable",
+   "keys": [
+    "^Eckhart_ShipAmbush_"
+   ],
+   "words": [
+    "ambush"
+   ]
+  },
+  {
+   "id": "eckhart_other",
+   "giver": "Eckhart Security",
+   "division": "cable",
+   "keys": [
+    "^Eckhart_",
+    "^EckhartSecurity_"
+   ],
+   "words": []
+  },
+  {
+   "id": "shubin_ship",
+   "giver": "Shubin Interstellar",
+   "division": "void",
+   "keys": [
+    "^Shubin_Industrial_ShipMining_"
+   ],
+   "words": [
+    "ship mining",
+    "ship mined"
+   ]
+  },
+  {
+   "id": "shubin_hand",
+   "giver": "Shubin Interstellar",
+   "division": "void",
+   "keys": [
+    "^Shubin_Industrial_HandMining_"
+   ],
+   "words": [
+    "hand mining",
+    "hand mined",
+    "fps mining"
+   ]
+  },
+  {
+   "id": "shubin_vehicle",
+   "giver": "Shubin Interstellar",
+   "division": "void",
+   "keys": [
+    "^Shubin_Industrial_GroundVehicle_"
+   ],
+   "words": [
+    "vehicle mining",
+    "vehicle mined",
+    "roc mining"
+   ]
+  },
+  {
+   "id": "shubin_other",
+   "giver": "Shubin Interstellar",
+   "division": "void",
+   "keys": [
+    "^Shubin_"
+   ],
+   "words": []
+  },
+  {
+   "id": "adagio_orders",
+   "giver": "Adagio Holdings",
+   "division": "torquepatch",
+   "keys": [
+    "^Adagio_Industrial_"
+   ],
+   "words": [
+    "salvage run",
+    "rmc",
+    "special order",
+    "salvage order"
+   ]
+  },
+  {
+   "id": "adagio_claims",
+   "giver": "Adagio Holdings",
+   "division": "torquepatch",
+   "keys": [
+    "^Adagio_BasicSalvage_",
+    "^Adagio_LocateSalvage_"
+   ],
+   "words": [
+    "salvage claim",
+    "salvage rights"
+   ]
+  },
+  {
+   "id": "adagio_other",
+   "giver": "Adagio Holdings",
+   "division": "torquepatch",
+   "keys": [
+    "^Adagio_"
+   ],
+   "words": []
+  },
+  {
+   "id": "ling_haul",
+   "giver": "Ling Family Hauling",
+   "division": "frostflame",
+   "keys": [
+    "^LingFamily_HaulCargo_"
+   ],
+   "words": [
+    "cargo run",
+    "cargo haul"
+   ]
+  },
+  {
+   "id": "ling_delivery",
+   "giver": "Ling Family Hauling",
+   "division": "frostflame",
+   "keys": [
+    "^LingFamily_LocalDelivery_",
+    "^LingFamily_delivery_",
+    "^LingFamily_UGF_"
+   ],
+   "words": [
+    "delivery",
+    "deliveries",
+    "package"
+   ]
+  },
+  {
+   "id": "ling_recover",
+   "giver": "Ling Family Hauling",
+   "division": "frostflame",
+   "keys": [
+    "^LingFamily_RecoverCargo_"
+   ],
+   "words": [
+    "recover",
+    "recovery",
+    "stranded"
+   ]
+  },
+  {
+   "id": "ling_other",
+   "giver": "Ling Family Hauling",
+   "division": "frostflame",
+   "keys": [
+    "^LingFamily_"
+   ],
+   "words": []
+  },
+  {
+   "id": "foxwell_escort",
+   "giver": "Foxwell Enforcement",
+   "division": "cable",
+   "keys": [
+    "^Foxwell_DefendEntitesAndEscort_",
+    "^Foxwell_DefendDestructibleEntites_"
+   ],
+   "words": [
+    "fuel tank",
+    "escort"
+   ]
+  },
+  {
+   "id": "foxwell_patrol",
+   "giver": "Foxwell Enforcement",
+   "division": "cable",
+   "keys": [
+    "^Foxwell_SecurityPatrol_"
+   ],
+   "words": [
+    "patrol"
+   ]
+  },
+  {
+   "id": "foxwell_ambush",
+   "giver": "Foxwell Enforcement",
+   "division": "cable",
+   "keys": [
+    "^Foxwell_ShipAmbush_"
+   ],
+   "words": [
+    "ambush"
+   ]
+  },
+  {
+   "id": "foxwell_other",
+   "giver": "Foxwell Enforcement",
+   "division": "cable",
+   "keys": [
+    "^Foxwell_"
+   ],
+   "words": []
+  },
+  {
+   "id": "intersec_tsg",
+   "giver": "InterSec Defense Solutions",
+   "division": "cable",
+   "keys": [
+    "^Intersec_TSG_Group_"
+   ],
+   "words": [
+    "tactical strike group",
+    "strike group"
+   ]
+  },
+  {
+   "id": "intersec_tsg_solo",
+   "giver": "InterSec Defense Solutions",
+   "division": "cable",
+   "keys": [
+    "^Intersec_TSG_"
+   ],
+   "words": []
+  },
+  {
+   "id": "intersec_smugglers",
+   "giver": "InterSec Defense Solutions",
+   "division": "cable",
+   "keys": [
+    "^Kaboos_"
+   ],
+   "words": [
+    "smuggler",
+    "vanduul-tech"
+   ]
+  },
+  {
+   "id": "intersec_other",
+   "giver": "InterSec Defense Solutions",
+   "division": "cable",
+   "keys": [
+    "^InterSec_"
+   ],
+   "words": []
+  },
+  {
+   "id": "croak_beacons",
+   "giver": "Rescue beacons",
+   "division": "croak",
+   "keys": [
+    "^ServiceBeacon_(Revive|Heal)_(Mission|Detected)_(Title|Desc)$"
+   ],
+   "words": [
+    "rescue",
+    "medical"
+   ],
+   "note": "<EM4>[{tag}]</EM4> Rescue calls are {short} work. Find the medics in the Spacetoads Discord.\\n\\n"
+  },
+  {
+   "id": "allianceaid_medical",
+   "giver": "Alliance Aid",
+   "division": "croak",
+   "keys": [
+    "^CleanAir_Hauling_\\w+_MedicalSupplies_"
+   ],
+   "words": [
+    "medical"
+   ]
+  },
+  {
+   "id": "orison_relief",
+   "giver": "Orison Relief",
+   "division": "croak",
+   "keys": [
+    "^ORS_MedicalAid_"
+   ],
+   "words": [
+    "medical",
+    "relief"
+   ]
+  }
+ ],
+ "ships": {
+  "name_keys": "^vehicle_name(?!.*_short$)",
+  "division_mark": " [{tag}]",
+  "divisions": {
+   "croak": [
+    "Drake Cutlass Red",
+    "RSI Apollo Medivac",
+    "RSI Apollo Triage",
+    "Anvil Terrapin Medic",
+    "Anvil C8R Pisces Rescue",
+    "RSI Ursa Medivac"
+   ],
+   "void": [
+    "MISC Prospector",
+    "Argo MOLE",
+    "Drake Golem",
+    "Greycat ROC",
+    "RSI Arrastra",
+    "MISC Expanse",
+    "Argo ATLS GEO",
+    "Argo ATLS IKTI Akuma"
+   ],
+   "torquepatch": [
+    "Drake Vulture",
+    "Aegis Reclaimer",
+    "MISC Fortune",
+    "Argo MOTH",
+    "RSI Salvation",
+    "Aegis Vulcan",
+    "Anvil Crucible",
+    "MISC Starfarer",
+    "MISC Starlite",
+    "Argo SRV",
+    "C.O. Pioneer"
+   ],
+   "frostflame": [
+    "MISC Hull",
+    "Crusader C2 Hercules",
+    "Crusader M2 Hercules",
+    "Crusader C1 Spirit",
+    "Crusader Mercury",
+    "Drake Caterpillar",
+    "Drake Ironclad",
+    "Drake Mule",
+    "Drake Golem OX",
+    "Argo RAFT",
+    "Argo MPUV Cargo",
+    "Argo MPUV Tractor",
+    "Argo ATLS",
+    "Banu Merchantman",
+    "Esperia Prowler Utility",
+    "Gatac Railen",
+    "RSI Hermes",
+    "RSI Zeus Mk II CL",
+    "RSI Constellation Mk IV Taurus",
+    "RSI Constellation Mk V Taurus",
+    "Origin 135c",
+    "MISC Starlancer MAX",
+    "MISC Freelancer MAX"
+   ]
+  }
+ }
+}
