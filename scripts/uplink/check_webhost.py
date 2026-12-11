@@ -17,12 +17,17 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+LIB_HOST = "lib.uplink-check.local"  # an extra folder, as three.js is served
 PAGE = """<!doctype html><meta charset="utf-8"><title>host check</title>
 <body style="background:#123">ok
 <script>
 chrome.webview.addEventListener('message', e => chrome.webview.postMessage({echo: e.data}));
 chrome.webview.postMessage({loaded: location.href});
-</script>"""
+</script>
+<script type="module">
+import { word } from 'https://%s/lib.js';
+chrome.webview.postMessage({lib: word});
+</script>""" % LIB_HOST
 
 
 def run(tmp):
@@ -35,7 +40,10 @@ def run(tmp):
     site = tmp / "site"
     site.mkdir()
     (site / "index.html").write_text(PAGE, encoding="utf-8")
-    host = WebHost(site, user_data_dir=tmp / "wv2")
+    lib = tmp / "lib"
+    lib.mkdir()
+    (lib / "lib.js").write_text("export const word = 'from the extra folder';", encoding="utf-8")
+    host = WebHost(site, user_data_dir=tmp / "wv2", extra_folders={LIB_HOST: lib})
     got, failed = [], []
     host.message_received.connect(lambda text: got.append(json.loads(text)))
     host.failed.connect(failed.append)
@@ -55,8 +63,10 @@ def run(tmp):
             return 1
         if not step("page loaded", pump_until(lambda: any("loaded" in m for m in got), 30), got):
             return 1
-        url = got[0]["loaded"]
+        url = next(m["loaded"] for m in got if "loaded" in m)
         step("served from the mapped folder", url == f"https://{host.host_name}/index.html", url)
+        lib_word = {"lib": "from the extra folder"}
+        step("module loaded from an extra folder", pump_until(lambda: lib_word in got, 15), got)
         host.post_json(json.dumps({"hi": 1}))
         step("message round trip", pump_until(lambda: {"echo": {"hi": 1}} in got, 15), got)
         host.hide()

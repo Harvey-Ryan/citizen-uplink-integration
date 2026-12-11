@@ -26,7 +26,7 @@ import os
 import sys
 from ctypes import POINTER, c_int, c_int64, c_long, c_void_p, c_wchar_p
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QWidget
@@ -86,6 +86,7 @@ class WebHost(QWidget):
         start_page: str = "index.html",
         user_data_dir: Optional[Path] = None,
         parent: Optional[QWidget] = None,
+        extra_folders: Optional[Dict[str, Path]] = None,
     ):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, True)
@@ -93,6 +94,10 @@ class WebHost(QWidget):
         self._folder = Path(folder)
         self._host_name = host_name
         self._start_page = start_page
+        # More of the app's own folders under their own made-up hosts (shared
+        # libraries such as three.js, the 3D models, the pictures). The page may
+        # load from them (modules need CORS); nothing else can reach them.
+        self._extra_folders = {h: Path(f) for h, f in (extra_folders or {}).items()}
         self._user_data_dir = user_data_dir or default_user_data_dir()
         self._state = "new"  # new, starting, ready, failed, closed
         self._env = 0
@@ -258,6 +263,19 @@ class WebHost(QWidget):
             ),
             "SetVirtualHostNameToFolderMapping",
         )
+        for host_name, folder in self._extra_folders.items():
+            check(
+                call(
+                    self._view3,
+                    wv.WV3_SET_FOLDER_MAPPING,
+                    HRESULT,
+                    (c_wchar_p, c_wchar_p, c_int),
+                    host_name,
+                    str(folder),
+                    wv.ACCESS_ALLOW,
+                ),
+                f"SetVirtualHostNameToFolderMapping({host_name})",
+            )
         handler = ComObject(
             [wv.IID_MESSAGE_RECEIVED],
             [(HRESULT, (c_void_p, c_void_p), self._on_message)],
