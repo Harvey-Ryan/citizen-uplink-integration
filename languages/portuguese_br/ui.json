@@ -333,6 +333,10 @@
         "ht": "",
         "at": "Não foi possível salvar o resumo. Veja o log."
       }
+    },
+    "modules": {
+      "ht": "",
+      "at": "Módulos"
     }
   },
   "toolbar": {
@@ -5475,6 +5479,180 @@
     "guide": {
       "ht": "",
       "at": "Guia"
+    }
+  },
+  "modules": {
+    "intro": {
+      "ht": "",
+      "at": "Ligue ou desligue cada parte do app. Uma parte desligada não inicia nada em segundo plano, assim o app continua leve em PCs mais fracos."
+    },
+    "low_power_btn": {
+      "ht": "",
+      "at": "Modo econômico"
+    },
+    "low_power_tip": {
+      "ht": "",
+      "at": "Desliga as partes mais pesadas: Presença, Scanner de mineração, Cockpit, Rádio e a aba do launcher."
+    },
+    "low_power_done": {
+      "ht": "",
+      "at": "{count} partes pesadas desligadas."
+    },
+    "low_power_nothing": {
+      "ht": "",
+      "at": "As partes pesadas já estão desligadas."
+    },
+    "status_always": {
+      "ht": "",
+      "at": "Sempre ligado nesta versão."
+    },
+    "status_ready": {
+      "ht": "",
+      "at": "A mudança vale na hora."
+    },
+    "status_later": {
+      "ht": "",
+      "at": "Chega numa atualização futura. Sua escolha fica salva até lá."
+    },
+    "status_failed": {
+      "ht": "",
+      "at": "Não foi possível iniciar: {why}"
+    },
+    "overlay_off": {
+      "ht": "",
+      "at": "O overlay está desligado na aba Módulos."
+    },
+    "names": {
+      "game_text": {
+        "ht": "",
+        "at": "Texto do jogo"
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Palavras do jogo"
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Overlay"
+      },
+      "events": {
+        "ht": "",
+        "at": "Eventos"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Quadro de tripulação"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Saque"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Trocas"
+      },
+      "presence": {
+        "ht": "",
+        "at": "Presença"
+      },
+      "help": {
+        "ht": "",
+        "at": "Pedidos de ajuda"
+      },
+      "party": {
+        "ht": "",
+        "at": "Grupo"
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Projetos"
+      },
+      "mining": {
+        "ht": "",
+        "at": "Scanner de mineração"
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Contratos"
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Cockpit"
+      },
+      "radio": {
+        "ht": "",
+        "at": "Rádio"
+      },
+      "launcher": {
+        "ht": "",
+        "at": "Aba do launcher"
+      }
+    },
+    "summaries": {
+      "game_text": {
+        "ht": "",
+        "at": "Editor de strings, melhorias, Tag Builder e idiomas."
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Palavras da org sobre o texto do jogo, com o texto de ambientação num botão próprio."
+      },
+      "overlay": {
+        "ht": "",
+        "at": "O overlay no jogo com a gaveta, pop-ups e a faixa de alertas."
+      },
+      "events": {
+        "ht": "",
+        "at": "Calendário de operações, inscrições, listas de espera e alertas de evento."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Trabalhos do ASOP e o quadro de tripulação."
+      },
+      "loot": {
+        "ht": "",
+        "at": "Sorteios de saque, escolhas e saque recente."
+      },
+      "trades": {
+        "ht": "",
+        "at": "Trocas do ASOP e mercadorias do dia."
+      },
+      "presence": {
+        "ht": "",
+        "at": "Quem está no jogo (você escolhe compartilhar)."
+      },
+      "help": {
+        "ht": "",
+        "at": "Pedidos de ajuda Ctrl+Alt+H, Estou a caminho e a faixa de quem chamou."
+      },
+      "party": {
+        "ht": "",
+        "at": "Grupos, esquadrões, líderes, avisos e chamadas de tripulação."
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Rastreador de projetos, leitura de logs e envio ao ASOP."
+      },
+      "mining": {
+        "ht": "",
+        "at": "Leitor de assinaturas, busca de minerais e de fabricação."
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Sua gaveta de contratos."
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Telas de cockpit, voo, a pé e MFD, hologramas 3D."
+      },
+      "radio": {
+        "ht": "",
+        "at": "As falas de Lily Pad Lou e as chamadas ao vivo."
+      },
+      "launcher": {
+        "ht": "",
+        "at": "A aba SPACETOADS no RSI Launcher."
+      }
     }
   }
 }

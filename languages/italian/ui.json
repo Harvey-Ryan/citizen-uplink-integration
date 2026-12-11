@@ -333,6 +333,10 @@
         "ht": "",
         "at": "Impossibile salvare il riepilogo. Controlla il log."
       }
+    },
+    "modules": {
+      "ht": "",
+      "at": "Moduli"
     }
   },
   "toolbar": {
@@ -5475,6 +5479,180 @@
     "guide": {
       "ht": "",
       "at": "Guida"
+    }
+  },
+  "modules": {
+    "intro": {
+      "ht": "",
+      "at": "Attiva o disattiva ogni parte dell'app. Una parte disattivata non avvia nulla in background, così l'app resta leggera anche sui PC più lenti."
+    },
+    "low_power_btn": {
+      "ht": "",
+      "at": "Modalità a basso consumo"
+    },
+    "low_power_tip": {
+      "ht": "",
+      "at": "Disattiva le parti più pesanti: Presenza, Scanner minerario, Cockpit, Radio e la scheda del launcher."
+    },
+    "low_power_done": {
+      "ht": "",
+      "at": "Disattivate {count} parti pesanti."
+    },
+    "low_power_nothing": {
+      "ht": "",
+      "at": "Le parti pesanti sono già disattivate."
+    },
+    "status_always": {
+      "ht": "",
+      "at": "Sempre attivo in questa versione."
+    },
+    "status_ready": {
+      "ht": "",
+      "at": "La modifica ha effetto subito."
+    },
+    "status_later": {
+      "ht": "",
+      "at": "In arrivo con un aggiornamento futuro. La tua scelta resta salvata fino ad allora."
+    },
+    "status_failed": {
+      "ht": "",
+      "at": "Impossibile avviare: {why}"
+    },
+    "overlay_off": {
+      "ht": "",
+      "at": "L'overlay è disattivato nella scheda Moduli."
+    },
+    "names": {
+      "game_text": {
+        "ht": "",
+        "at": "Testo di gioco"
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Parole di gioco"
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Overlay"
+      },
+      "events": {
+        "ht": "",
+        "at": "Eventi"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Bacheca equipaggi"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Bottino"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Scambi"
+      },
+      "presence": {
+        "ht": "",
+        "at": "Presenza"
+      },
+      "help": {
+        "ht": "",
+        "at": "Chiamate di aiuto"
+      },
+      "party": {
+        "ht": "",
+        "at": "Gruppo"
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Progetti"
+      },
+      "mining": {
+        "ht": "",
+        "at": "Scanner minerario"
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Contratti"
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Cockpit"
+      },
+      "radio": {
+        "ht": "",
+        "at": "Radio"
+      },
+      "launcher": {
+        "ht": "",
+        "at": "Scheda del launcher"
+      }
+    },
+    "summaries": {
+      "game_text": {
+        "ht": "",
+        "at": "Editor di stringhe, miglioramenti, Tag Builder e lingue."
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Parole dell'org sopra il testo di gioco, con il testo d'atmosfera su un interruttore a parte."
+      },
+      "overlay": {
+        "ht": "",
+        "at": "L'overlay in gioco con il cassetto, i pop-up e la striscia degli avvisi."
+      },
+      "events": {
+        "ht": "",
+        "at": "Calendario operazioni, iscrizioni, liste d'attesa e avvisi evento."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Lavori ASOP e la bacheca equipaggi."
+      },
+      "loot": {
+        "ht": "",
+        "at": "Tiri per il bottino, scelte e bottino recente."
+      },
+      "trades": {
+        "ht": "",
+        "at": "Scambi ASOP e merci del giorno."
+      },
+      "presence": {
+        "ht": "",
+        "at": "Chi è in gioco (scegli tu se condividere)."
+      },
+      "help": {
+        "ht": "",
+        "at": "Chiamate di aiuto Ctrl+Alt+H, Sto arrivando e la striscia di chi chiama."
+      },
+      "party": {
+        "ht": "",
+        "at": "Gruppi, squadre, capi, annunci e chiamate equipaggio."
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Tracker dei progetti, scansione dei log e invio ad ASOP."
+      },
+      "mining": {
+        "ht": "",
+        "at": "Lettore di firme, ricerca di minerali e di crafting."
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Il tuo cassetto dei contratti."
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Schermate cockpit, volo, a piedi e MFD, ologrammi 3D."
+      },
+      "radio": {
+        "ht": "",
+        "at": "Le battute di Lily Pad Lou e le chiamate dal vivo."
+      },
+      "launcher": {
+        "ht": "",
+        "at": "La scheda SPACETOADS nel RSI Launcher."
+      }
     }
   }
 }

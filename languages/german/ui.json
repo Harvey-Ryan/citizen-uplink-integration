@@ -333,6 +333,10 @@
         "ht": "",
         "at": "Die Übersicht konnte nicht gespeichert werden. Sieh im Log nach."
       }
+    },
+    "modules": {
+      "ht": "",
+      "at": "Module"
     }
   },
   "toolbar": {
@@ -5475,6 +5479,180 @@
     "guide": {
       "ht": "",
       "at": "Anleitung"
+    }
+  },
+  "modules": {
+    "intro": {
+      "ht": "",
+      "at": "Schalte jeden Teil der App ein oder aus. Ein ausgeschalteter Teil startet nichts im Hintergrund, damit die App auch auf langsameren PCs leicht bleibt."
+    },
+    "low_power_btn": {
+      "ht": "",
+      "at": "Sparmodus"
+    },
+    "low_power_tip": {
+      "ht": "",
+      "at": "Schaltet die schwereren Teile aus: Präsenz, Mining-Scanner, Cockpit, Radio und den Launcher-Tab."
+    },
+    "low_power_done": {
+      "ht": "",
+      "at": "{count} schwerere Teile ausgeschaltet."
+    },
+    "low_power_nothing": {
+      "ht": "",
+      "at": "Die schwereren Teile sind bereits aus."
+    },
+    "status_always": {
+      "ht": "",
+      "at": "In dieser Version immer an."
+    },
+    "status_ready": {
+      "ht": "",
+      "at": "Das Umschalten wirkt sofort."
+    },
+    "status_later": {
+      "ht": "",
+      "at": "Kommt in einem späteren Update. Deine Wahl bleibt bis dahin gespeichert."
+    },
+    "status_failed": {
+      "ht": "",
+      "at": "Konnte nicht starten: {why}"
+    },
+    "overlay_off": {
+      "ht": "",
+      "at": "Das Overlay ist im Tab Module ausgeschaltet."
+    },
+    "names": {
+      "game_text": {
+        "ht": "",
+        "at": "Spieltext"
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Spielbegriffe"
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Overlay"
+      },
+      "events": {
+        "ht": "",
+        "at": "Events"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Crew-Board"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Beute"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Handel"
+      },
+      "presence": {
+        "ht": "",
+        "at": "Präsenz"
+      },
+      "help": {
+        "ht": "",
+        "at": "Hilferufe"
+      },
+      "party": {
+        "ht": "",
+        "at": "Gruppe"
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Baupläne"
+      },
+      "mining": {
+        "ht": "",
+        "at": "Mining-Scanner"
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Aufträge"
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Cockpit"
+      },
+      "radio": {
+        "ht": "",
+        "at": "Radio"
+      },
+      "launcher": {
+        "ht": "",
+        "at": "Launcher-Tab"
+      }
+    },
+    "summaries": {
+      "game_text": {
+        "ht": "",
+        "at": "String-Editor, Erweiterungen, Tag-Builder und Sprachen."
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Org-Begriffe über dem Spieltext, Flavour-Text mit eigenem Schalter."
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Das Overlay im Spiel mit Schublade, Pop-ups und Alarmleiste."
+      },
+      "events": {
+        "ht": "",
+        "at": "Einsatzkalender, Anmeldungen, Wartelisten und Event-Alarme."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "ASOP-Jobs und das Crew-Board."
+      },
+      "loot": {
+        "ht": "",
+        "at": "Beutewürfe, Auswahl und letzte Beute."
+      },
+      "trades": {
+        "ht": "",
+        "at": "ASOP-Handel und Waren des Tages."
+      },
+      "presence": {
+        "ht": "",
+        "at": "Wer im Spiel ist (du entscheidest, ob du teilst)."
+      },
+      "help": {
+        "ht": "",
+        "at": "Strg+Alt+H-Hilferufe, Bin unterwegs und die Leiste des Rufenden."
+      },
+      "party": {
+        "ht": "",
+        "at": "Gruppen, Trupps, Leiter, Ansagen und Crew-Rufe."
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Bauplan-Tracker, Log-Scan und ASOP-Upload."
+      },
+      "mining": {
+        "ht": "",
+        "at": "Signaturleser, Mineralien- und Crafting-Suche."
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Deine Auftragsschublade."
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Cockpit-, Flug-, Zu-Fuß- und MFD-Anzeigen, 3D-Hologramme."
+      },
+      "radio": {
+        "ht": "",
+        "at": "Lily Pad Lous Sprüche und Live-Rufe."
+      },
+      "launcher": {
+        "ht": "",
+        "at": "Der SPACETOADS-Tab im RSI Launcher."
+      }
     }
   }
 }
