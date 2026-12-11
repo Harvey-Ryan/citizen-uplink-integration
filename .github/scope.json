@@ -206,7 +206,8 @@
     "media.robertsspaceindustries.com",
     "starcitizen.tools",
     "localhost",
-    "127.0.0.1"
+    "127.0.0.1",
+    "www.nuget.org"
   ],
   "_hosts": "allowed_hosts: every http(s) host the code may name. A new host is a core change (the maintainer adds it here). Anty's media server is added here by the maintainer once its address is known."
 }
