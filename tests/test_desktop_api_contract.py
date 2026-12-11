@@ -63,6 +63,8 @@ APP_CALLS = [
     ("GET", "/roles", "uplink.roles.fetch_roles"),
     ("GET", "/models", "uplink.models_cache.ModelFetcher"),
     ("GET", "/models/{}/{}", "uplink.models_cache.ModelFetcher"),
+    ("POST", "/models/uploads", "scripts/uplink/upload_models.py"),
+    ("PUT", "/models/list", "scripts/uplink/upload_models.py"),
 ]
 CALLED_PATHS = {path for _, path, _ in APP_CALLS}
 

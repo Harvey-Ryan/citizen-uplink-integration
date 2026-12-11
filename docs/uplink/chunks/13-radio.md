@@ -12,4 +12,4 @@ maintainer.
 
 **Done when.** Radio says and plays the same as pack 30.
 
-**Status.** Not started (needs chunks 2 and 5).
+**Status.** Socket ready (`src/uplink/plugs.py`, guide in `docs/uplink/ANTY.md`): the app looks for `src/uplink/radio/feed.py` (`RadioFeed`) and `src/uplink/radio/module.py` (`start`). Waiting on Anty's code.

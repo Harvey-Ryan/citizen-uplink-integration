@@ -22,7 +22,10 @@ model once; caps and expired links are handled with a clear message.
   from the bucket, checks first bytes, size and hash, and keeps the file in
   `%LOCALAPPDATA%\Smart Citizen\uplink-models` (mapped to
   `models.toad.local` while the party module is on; 512 MB cap, oldest first).
-  Waiting on: the bucket (Ryan) and Anty's model files with their
-  `list.json`. The rig and gear models the posed figure loads are not asked
+  Uploads: ASOP v1.79.0 (`POST /api/desktop/models/uploads`, `PUT
+  /api/desktop/models/list`, scope `models:write`, only `MODELS_UPLOADERS`
+  and platform admins) and `scripts/uplink/upload_models.py`, which Anty runs
+  on the PC that has the models (guide: `docs/uplink/ANTY.md`). Waiting on:
+  the bucket (Ryan), Anty's Discord id in `MODELS_UPLOADERS`, and his upload. The rig and gear models the posed figure loads are not asked
   for by the page yet.
 - Part 2, pictures: not started.

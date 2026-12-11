@@ -44,6 +44,17 @@ class ServiceManager:
     def known(self, name: str) -> bool:
         return name in self._factories
 
+    def available(self, name: str) -> bool:
+        """Known, built, and (for a "module:name" path) its code is there."""
+        factory = self._factories.get(name)
+        if factory is None:
+            return False
+        if isinstance(factory, str):
+            from src.uplink.plugs import installed  # no import cycle at load time
+
+            return installed(factory)
+        return True
+
     def running(self) -> Dict[str, Set[str]]:
         """Each running service and who holds it (a copy)."""
         return {name: set(owners) for name, owners in self._owners.items() if owners}
