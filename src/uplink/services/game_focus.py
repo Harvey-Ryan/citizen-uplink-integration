@@ -5,6 +5,15 @@ Windows say it instead: ``SetWinEventHook(EVENT_SYSTEM_FOREGROUND)`` calls us
 when the foreground window changes, and costs nothing in between. Subscribers
 hear ``True`` when the game comes to the front and ``False`` when it leaves,
 on the service's thread.
+
+The event's window isn't the last word: on Ryan's PC (2026-12-10) alt-tabbing back
+into the game raised "game in front" and, in the same instant, a second event for
+another window (Windows 11's alt-tab switcher's own hidden window, sent after the
+game was already in front), and nothing after, so the game looked hidden while he
+played. So an event's window is never used: each event reads the real foreground
+window, then a short confirm follows: the real foreground window
+(``GetForegroundWindow``) is read again every ``CONFIRM_MS`` for ``CONFIRM_ROUNDS``
+rounds, then the loop goes back to waiting with no wake-ups.
 """
 
 from __future__ import annotations
@@ -21,6 +30,9 @@ log = logging.getLogger(__name__)
 
 EVENT_SYSTEM_FOREGROUND = 0x0003
 WINEVENT_OUTOFCONTEXT = 0x0000
+
+CONFIRM_MS = 200
+CONFIRM_ROUNDS = 5  # one second after each change, then silence
 
 Listener = Callable[[bool], None]
 
@@ -73,6 +85,8 @@ class GameFocus:
         self._proc = None  # keeps the ctypes callback alive while hooked
         self.in_front = False
         self.hwnd = 0
+        self.last_exe: Optional[str] = None  # the foreground program, for checks and logs
+        self._confirm_left = 0
 
     def subscribe(self, listener: Listener) -> Callable[[], None]:
         """Hear every change; called once at once with the current state."""
@@ -96,12 +110,36 @@ class GameFocus:
 
     # ---- logic (tested on any OS) ------------------------------------------------------
 
+    def window_event(self, hwnd: int) -> None:
+        """Windows said the foreground changed: ask which window is really in front (the
+        alt-tab switcher's late notice names its own hidden window), then confirm it for
+        a moment. A moment with no foreground window (mid-switch) changes nothing."""
+        try:
+            now = self._current()
+        except Exception:
+            now = 0
+        if now:
+            self.foreground_changed(now)
+        self._confirm_left = CONFIRM_ROUNDS
+        self._loop.set_idle(self.confirm, CONFIRM_MS)
+
+    def confirm(self) -> None:
+        """Read the real foreground window again; stop after CONFIRM_ROUNDS."""
+        try:
+            self.foreground_changed(self._current())
+        except Exception:
+            log.debug("could not read the foreground window", exc_info=True)
+        self._confirm_left -= 1
+        if self._confirm_left <= 0:
+            self._loop.set_idle(None, None)
+
     def foreground_changed(self, hwnd: int) -> None:
         exe = None
         try:
             exe = self._exe_of(hwnd)
         except Exception:
             log.debug("could not read the foreground window's program", exc_info=True)
+        self.last_exe = exe
         in_front = exe == GAME_EXE
         self.hwnd = hwnd if in_front else 0
         if in_front == self.in_front:
@@ -133,7 +171,7 @@ class GameFocus:
         )
 
         def on_event(_hook, _event, hwnd, _obj, _child, _thread, _time):
-            self.foreground_changed(int(hwnd or 0))
+            self.window_event(int(hwnd or 0))
 
         self._proc = proc_type(on_event)
         user32 = ctypes.WinDLL("user32", use_last_error=True)

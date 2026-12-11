@@ -112,6 +112,16 @@ def _service(path):
     return GameLog(lambda: path, waiter_fn=waiter), made
 
 
+def _start(svc, made):
+    """Start the reader and wait until it has opened the log and is waiting, so lines
+    the test appends next are new to it (on a cold start the thread can open the log
+    after the append and count those lines as old)."""
+    svc.start()
+    end = time.monotonic() + 5
+    while not (made and made[0].waiting.is_set()) and time.monotonic() < end:
+        time.sleep(0.005)
+
+
 def _step(waiter):
     waiter.waiting.wait(5)
     waiter.waiting.clear()
@@ -126,7 +136,7 @@ def test_one_reader_fans_out_by_pattern(tmp_path):
     got_all, got_bp = [], []
     svc.subscribe(got_all.append)
     unsub = svc.subscribe(got_bp.append, r"Received Blueprint")
-    svc.start()
+    _start(svc, made)
     _append(log, b"<Notice> Received Blueprint: Arrowhead\nother line\n")
     _step(made[0])
     assert got_all == ["<Notice> Received Blueprint: Arrowhead", "other line"]
@@ -150,7 +160,7 @@ def test_a_failing_subscriber_doesnt_stop_the_others(tmp_path):
 
     svc.subscribe(boom)
     svc.subscribe(got.append)
-    svc.start()
+    _start(svc, made)
     _append(log, b"hello\n")
     _step(made[0])
     assert got == ["hello"]

@@ -32,6 +32,29 @@ def test_focus_reports_only_changes():
     assert f.hwnd == 1
 
 
+def test_a_stray_second_event_is_corrected_by_the_confirm_reads():
+    """Ryan's PC: alt-tab into the game raised "in front" then, at once, an event for
+    another window; reading the real foreground window again puts it right."""
+    exes = {1: "starcitizen.exe", 2: "explorer.exe"}
+    front = {"hwnd": 1}
+    f = GameFocus(exe_of=exes.get, current=lambda: front["hwnd"])
+    seen = []
+    f.subscribe(seen.append)
+    f.window_event(1)
+    f.window_event(2)  # the switcher's late notice; the game is still in front
+    assert f.in_front and seen == [False, True]
+    assert f._loop.on_idle == f.confirm and f._loop.idle_ms == 200
+    for _ in range(10):
+        f.confirm()
+    assert f._loop.on_idle is None  # one second of checks, then no wake-ups
+    front["hwnd"] = 0  # mid-switch: no window in front at all
+    f.window_event(0)
+    assert f.in_front
+    front["hwnd"] = 2  # really left
+    f.window_event(2)
+    assert not f.in_front and f.last_exe == "explorer.exe"
+
+
 def test_focus_starts_from_the_window_in_front_and_survives_errors():
     def boom(_):
         raise OSError("access denied")

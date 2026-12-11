@@ -32,6 +32,12 @@ check shows no wake-ups from a module that is off.
   exception to the 5 s rule: it caps how late a line can be, and costs one size check).
   Hotkey seen in game and on the desktop; reader + focus hook + hotkeys idle at 0.13 % of
   one core, 13 MB.
+- Focus fix (same night): alt-tabbing back into the game, Windows 11's alt-tab switcher
+  sends a late foreground notice for its own hidden window after the game is already in
+  front, so the game looked hidden while Ryan played. `game_focus` now ignores the
+  notice's window, reads the real foreground window on each notice (and skips the empty
+  moment mid-switch), then re-reads it every 200 ms for one second. Re-run on Ryan's PC:
+  3 of 3 alt-tabs stayed "in front", hotkey read as in game.
 - `game_watch` built: `src/uplink/services/game_watch.py` (one process-list look every 5 s
   while the game is closed; once found, waits on the process handle). Tests:
   `tests/uplink/test_game_watch.py`.
