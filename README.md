@@ -135,8 +135,11 @@ Each channel is fully isolated — you can run a different customization set on 
 
 ### Development Run
 ```bash
+pip install -r requirements.txt
+python scripts/uplink/fetch_webview2.py   # once: the WebView2 loader the Toad Uplink page needs
 python src/main.py
 ```
+Release builds ship the WebView2 loader. From source, without it, the Toad Uplink page says so instead of loading.
 
 ### Create Executable
 ```bash

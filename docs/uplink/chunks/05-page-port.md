@@ -38,5 +38,10 @@ pictures; a UI test clicks every button and link with each module on.
   radio when served), closes WebView2 and drops the page (`_drop_toad_page`), so no
   process is left. Closing the app drops it too. Its WebView2 data lives in
   `<data folder>\webview2`.
-- Next: the look check against pack 30's pictures on a Windows PC, then the page's data
-  (chunk 7).
+- Look check (2026-12-11, Ryan's PC, main 1b616f7): logo, Toad fonts, tab bar, Contracts
+  bar and Radio show; log clean. Home 187 MB private; with the page open about 610 MB
+  working set (the app 233 MB plus 6 WebView2 processes, about 370 MB). From a source
+  checkout without `assets/webview2/WebView2Loader.dll` the page was blank: it now says
+  why (`problem_text`), and the README's run steps fetch the loader
+  (`scripts/uplink/fetch_webview2.py`). Events and Presence count as page modules now
+  (OPS and "In game now" live on it). Not yet seen in person: the OPS view.

@@ -50,3 +50,11 @@ def test_status_words():
     assert g.status("events", False) == "ready"
     assert g.status("radio", False) == "later"
     assert g.status("radio", True) == "ready"
+
+
+def test_the_page_cards_count_as_built_and_bring_the_page():
+    # OPS, the Crew Board and "In game now" live on the page (chunk 7).
+    for key in ("events", "jobs", "presence"):
+        assert g.status(key, entry_built=False) == "ready"
+        assert key in g.PAGE_MODULES
+        assert g.page_wanted(_on(key))

@@ -110,3 +110,19 @@ def test_the_csp_names_the_radio_only_where_marked():
 def test_the_radio_env_is_read_from_the_checkout_when_not_frozen():
     root = P.radio_folders()[0]
     assert (root / "src" / "uplink" / "web" / "page_host.py").is_file()
+
+
+def test_a_page_that_cannot_start_says_why(qapp):
+    from src.uplink.web.page_host import LOADER_MISSING, ToadPage, problem_text
+
+    assert "fetch_webview2.py" in problem_text(LOADER_MISSING)
+    assert "fetch_webview2.py" not in problem_text("WebView2 needs Windows")
+    page = ToadPage(lambda key: False)
+    try:
+        assert page.problem.isHidden()
+        page.host.failed.emit(LOADER_MISSING)
+        assert not page.problem.isHidden() and page.host.isHidden()
+        assert "couldn't start" in page.problem.text()
+    finally:
+        page.close_view()
+        page.deleteLater()
