@@ -8840,6 +8840,9 @@ class MainWindow(QMainWindow):
             self._shell.replace_page("uplink", page)
             self._sync_asop_events(fetch=True)
             self._push_toad_ops()
+            from src.uplink.crew_sink import CrewSink
+            self._toad_crew = CrewSink(page, self._jobs_feed(),
+                                       lambda key: _module_on(self, key), parent=self)
         return True
 
     def _drop_toad_page(self):
@@ -8847,6 +8850,12 @@ class MainWindow(QMainWindow):
         page = self.__dict__.pop("_toad_page", None)
         if page is None:
             return
+        sink = self.__dict__.pop("_toad_crew", None)
+        if sink is not None:
+            feed = self.__dict__.get("_jobs_feed_obj")
+            if feed is not None and sink in feed.pages:
+                feed.pages.remove(sink)
+            sink.deleteLater()
         showing = self._shell.current_page() == "uplink"
         page.close_view()
         self._shell.replace_page("uplink", QWidget())
@@ -8865,6 +8874,8 @@ class MainWindow(QMainWindow):
             self.sco_btn.setChecked(False)  # stops it through _toggle_sco_overlay
         self._apply_sco_options()
         self._push_toad_ops()
+        if self.__dict__.get("_toad_crew") is not None:
+            self._jobs_feed().refresh(fetch=True)
         self.modules_tab.set_failed(self._module_host.apply().failed)
 
     def _apply_sco_options(self):

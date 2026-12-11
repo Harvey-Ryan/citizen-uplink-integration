@@ -1211,7 +1211,7 @@ export function crew(id, m) {
     let inner;
     if (v === 'groups') inner = gl.length ? gl.map(g => grow(g, m)).join('') : empty('No groups right now. + POST makes one: toads apply, you let them in.');
     else if (v === 'post') inner = gform(m);
-    else inner = lf.length ? crewPosts(lf) : empty('No crew posts right now: new ones in the Spacetoads Discord show up here.');
+    else inner = lf.length ? crewPosts(lf) : empty(m.empty || 'No crew posts right now: new ones in the Spacetoads Discord show up here.');
     return frame(id, m, `${tabs}<div class="cbody">${inner}</div>`, { cls: 'crw g61' });
   }
   return crewOld(id, m);
@@ -1227,7 +1227,7 @@ function crewOld(id, m) {
   const lf = arr(m.lfg);
   let body;
   if (!m.can || !lf.length) {
-    let t = 'No crew posts right now: new ones in the Spacetoads Discord show up here.';
+    let t = m.empty || 'No crew posts right now: new ones in the Spacetoads Discord show up here.';
     if (!m.can) t = m.whyKey === 'link' ? 'The crew board needs the link to Discord.' : m.whyKey === 'off' ? 'Socials are switched off: SETTINGS, then SOCIALS.' : (m.why || 'The crew board shows up here while Star Citizen runs.');
     body = empty(t);
   } else {

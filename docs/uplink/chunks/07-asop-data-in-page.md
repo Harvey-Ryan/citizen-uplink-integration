@@ -24,4 +24,11 @@ up and 60 s with it down (test with a fake stream); every button works.
   answer already given takes it back; `answer_change`), `asop` opens the op's ASOP page
   signed in. ASOP's list has no names, so the card shows the counts. JOIN THE PARTY
   stays off until parties (chunk 9).
-- Next: Crew Board (jobs), Loot, Trades, who's in game.
+- CREW BOARD (`src/uplink/page_models/crew.py`, `src/uplink/crew_sink.py`): ASOP's open
+  jobs as the page's `crew` posts (jobs the player can take first, with Join; then the
+  ones they crew, JOINED; then their own, YOURS; closed jobs never show). `CrewSink` is
+  one more page of the overlay's `JobsFeed`: the feed reads (only while the Toad page
+  shows with the Jobs module on), draws it, and sends the page's Join (`lfg`) as a Take
+  with a fresh Idempotency-Key. No reader, timer or thread of its own. Leaving and posting
+  stay on ASOP's website for now. The page's empty text comes from the model (`empty`).
+- Next: Loot, Trades, who's in game.
