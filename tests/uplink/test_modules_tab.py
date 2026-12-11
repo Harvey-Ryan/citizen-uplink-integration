@@ -113,3 +113,33 @@ def test_overlay_off_refuses_to_start_it(window):
     finally:
         window._blueprint_meta = {}
         _switch(window, "overlay", True)
+
+
+def test_the_toad_page_item_follows_its_modules(window):
+    from src.uplink.module_gates import PAGE_MODULES
+
+    item = window._shell.rail.item("uplink")
+    for key in PAGE_MODULES:
+        _switch(window, key, False)
+    assert item.isHidden()
+    window._show_page("uplink")  # nothing to show: goes Home, builds nothing
+    assert window._shell.current_page() == "home"
+    assert window.__dict__.get("_toad_page") is None
+    _switch(window, "help", True)
+    assert not item.isHidden()
+
+
+def test_the_page_is_built_on_opening_and_dropped_when_its_modules_go_off(window):
+    from src.uplink.module_gates import PAGE_MODULES
+
+    _switch(window, "help", True)
+    window._show_page("uplink")
+    page = window._toad_page
+    assert window._shell.pages["uplink"] is page
+    _switch(window, "radio", not page.radio_on)  # the radio's CSP: built again on opening
+    assert window.__dict__.get("_toad_page") is None
+    assert window._shell.current_page() == "home"
+    for key in PAGE_MODULES:
+        _switch(window, key, False)
+    window._show_page("uplink")
+    assert window.__dict__.get("_toad_page") is None

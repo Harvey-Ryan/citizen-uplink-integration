@@ -4543,6 +4543,10 @@
     "mode_name": {
       "ht": "",
       "at": "表示モード"
+    },
+    "uplink": {
+      "ht": "",
+      "at": "Toad Uplink"
     }
   },
   "login": {

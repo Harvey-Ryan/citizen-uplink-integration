@@ -54,16 +54,16 @@ def _focused_item(shell):
 # -- the rail ------------------------------------------------------------------
 
 def test_rail_order_and_labels(shell):
-    assert shell.rail.keys() == ["home", "overlay", "tools", "account", "help"]
+    assert shell.rail.keys() == ["home", "overlay", "tools", "uplink", "account", "help"]
     labels = [shell.rail.item(k).label for k in shell.rail.keys()]
-    assert labels == ["Home", "Overlay", "Game text", "Account", "Help"]
+    assert labels == ["Home", "Overlay", "Game text", "Toad Uplink", "Account", "Help"]
     # Account and Help sit at the bottom, under the stretch.
     bottom = [k for k, _g, b in RAIL_ITEMS if b]
     assert bottom == ["account", "help"]
     ys = {k: shell.rail.item(k).mapTo(shell, shell.rail.item(k).rect().topLeft()).y()
           for k in shell.rail.keys()}
-    assert ys["home"] < ys["overlay"] < ys["tools"] < ys["account"] < ys["help"]
-    assert ys["account"] - ys["tools"] > 2 * t.ROW_H["comfortable"]   # the stretch
+    assert ys["home"] < ys["overlay"] < ys["tools"] < ys["uplink"] < ys["account"] < ys["help"]
+    assert ys["account"] - ys["uplink"] > 2 * t.ROW_H["comfortable"]   # the stretch
 
 
 def test_every_rail_item_is_named_and_focusable(shell):
@@ -115,14 +115,22 @@ def test_arrow_keys_move_along_the_rail_and_enter_opens(shell, qapp):
     assert _focused_item(shell) == "overlay"
     QTest.keyClick(shell.rail.item("overlay"), Qt.Key.Key_Down)
     QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Down)
+    assert _focused_item(shell) == "uplink"
+    QTest.keyClick(shell.rail.item("uplink"), Qt.Key.Key_Down)
     assert _focused_item(shell) == "account"            # across the gap to the bottom group
     QTest.keyClick(shell.rail.item("account"), Qt.Key.Key_Up)
+    assert _focused_item(shell) == "uplink"
+    # A hidden item (Toad Uplink with its modules off) is stepped over.
+    shell.set_item_shown("uplink", False)
+    shell.rail.item("account").setFocus()
+    QTest.keyClick(shell.rail.item("account"), Qt.Key.Key_Up)
     assert _focused_item(shell) == "tools"
+    shell.set_item_shown("uplink", True)
     # Moving focus opens nothing.
     assert shell.current_page() == "home"
     QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Return)
     assert shell.current_page() == "tools"
-    QTest.keyClick(shell.rail.item("tools"), Qt.Key.Key_Down)
+    shell.rail.item("account").setFocus()
     QTest.keyClick(shell.rail.item("account"), Qt.Key.Key_Space)
     assert shell.current_page() == "account"
 
