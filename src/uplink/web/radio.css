@@ -1,0 +1,305 @@
+/* Toad Uplink: the RADIO (to-do 15, 2026-12-07; the radio look 2026-12-09, owner: "The radio is a unique part of the
+   spacetoads experience and I want it not to feel like an after thought"). Pack 21 palette (app.css): green = on air,
+   amber = tuning / signal lost, grey = off; a station looks its own through its pictures (the record's cover glows
+   behind it), never through a colour of its own. Sizes in rem as app.css (design pixels / 16); no words under 0.75rem,
+   every key at least 2.75rem (44 design px) for fingers. Our own. */
+#radio, #foot .rkey { --tt: Bahnschrift, 'Segoe UI', sans-serif; }
+
+/* ---- the RADIO key in the bottom bar: the record's cover, the on-air light, the station, the song */
+#foot .rkey { display: flex; align-items: center; gap: 0.5rem; height: 1.5rem; padding: 0 0.625rem 0 0.5rem; max-width: 34rem; min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); border-radius: 0.125rem; color: var(--c); font-size: 0.7969rem;
+  letter-spacing: .1em; white-space: nowrap; flex: 0 1 auto; background: color-mix(in srgb, var(--c) 7%, transparent); }
+#foot .rkey.art { padding-left: 0.125rem; }
+#foot .rkey .rkc { width: 1.25rem; height: 1.25rem; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+#foot .rkey b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; letter-spacing: .14em; font-size: 0.875rem; flex: none; }
+#foot .rkey .rks { font-family: var(--tt); font-stretch: condensed; font-weight: 700; text-transform: uppercase; color: var(--hi);
+  letter-spacing: .08em; font-size: 0.8125rem; flex: none; padding-left: 0.5rem; border-left: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+#foot .rkey span.ell { color: var(--body); letter-spacing: .03em; font-weight: 400; }
+#foot .rkey span.ell em { font-style: normal; color: var(--mint); font-weight: 700; }
+#foot .rkey .rvn { color: var(--mint); font-weight: 700; letter-spacing: .12em; }
+#foot .rkey.grey { color: var(--soft); border-color: var(--line); background: none; }
+#foot .rkey:hover, #foot .rkey.on { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--hi); }
+.eq { display: inline-flex; align-items: flex-end; gap: 0.125rem; height: 0.75rem; flex: none; }
+.eq i { width: 0.1875rem; background: var(--mint); animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+#radio .lamp, #foot .rkey .lamp { width: 0.5625rem; height: 0.5625rem; border-radius: 50%; flex: none; background: var(--c);
+  box-shadow: 0 0 0.25rem var(--c), 0 0 0.625rem color-mix(in srgb, var(--c) 60%, transparent); }
+#foot .rkey .lamp.grey, #radio .grey .lamp { background: var(--grey); box-shadow: none; opacity: .75; }
+
+/* ---- the panel */
+#radio { position: fixed; z-index: 50; display: flex; flex-direction: column; min-height: 0;
+  box-shadow: 0 0 0 1px #000, 0 0.75rem 2.5rem rgba(0,0,0,.85), 0 0 0 0.1875rem #0a1219, 0 0 0 calc(0.1875rem + 1px) #23323f; }
+#radio[hidden] { display: none; }
+body #radio { background: linear-gradient(180deg, #102131, #071119); }   /* (solid: the page must not show through) */
+#radio > .ph { position: static; }
+#radio > .ph b { font-family: var(--tt); font-stretch: condensed; }
+/* CLOSE: a finger-sized key in the top right corner (the bottom band is too slim for one) */
+#radio .ph .rx { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 5; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1.125rem; color: var(--soft); background: rgba(6,18,31,.72);
+  border: 1px solid var(--line); }
+#radio .rx:hover { color: var(--hi); border-color: var(--mint); }
+#radio .rbody { min-height: 0; flex: 1 1 auto; overflow: auto; padding: 0.75rem; gap: 0.625rem; }
+
+/* the studio: the record + what plays + the DJ, over the cover's own glow */
+#radio .rstage { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-width: 0;
+  border: 1px solid var(--hair); background: #071119; }
+#radio .rglow { position: absolute; inset: -40%; z-index: -2; background-size: cover; background-position: center;
+  filter: blur(2.75rem) saturate(1.35); opacity: .5; }
+#radio .rstage::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), linear-gradient(90deg, rgba(6,18,31,.35), rgba(6,18,31,.82) 55%, rgba(6,18,31,.92)); }
+#radio .rart { grid-area: art; position: relative; z-index: 0; align-self: center; min-width: 0; }
+#radio .rart img, #radio .rart .nocover { position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1; object-fit: cover;
+  box-shadow: 0 0.625rem 1.75rem rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); background: #03080e; }
+#radio .rart .nocover { display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 2.5rem; }
+/* the record sliding out of its sleeve, turning while it plays */
+#radio .rart::before { content: ''; position: absolute; z-index: 0; top: 5%; left: 34%; width: 90%; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from 20deg, rgba(255,255,255,.13), transparent 12%, transparent 45%, rgba(255,255,255,.09) 58%, transparent 72%),
+    radial-gradient(circle, #0b1118 0 8%, color-mix(in srgb, var(--mint) 80%, #0b1118) 8.5% 16%, #0b1118 16.5% 18%,
+    repeating-radial-gradient(circle, #1d2731 0 1px, #090d12 1px 3px) 18% 69.5%, #2a3540 70% 70.6%, #0d1218 71%);
+  box-shadow: 0 0.375rem 1.25rem rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.14); }
+#radio .rstage.spin .rart::before { animation: rspin 1.8s linear infinite; }
+@keyframes rspin { to { transform: rotate(360deg); } }
+
+#radio .rinfo { grid-area: info; display: flex; flex-direction: column; gap: 0.3125rem; min-width: 0; }
+#radio .rair { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-family: var(--tt); font-stretch: condensed; font-weight: 700;
+  text-transform: uppercase; color: var(--c); }
+#radio .rair b { font-size: 0.9375rem; letter-spacing: .16em; padding: 0.0625rem 0.5rem; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); flex: none; }
+#radio .rair.live.ok b { background: var(--mint); color: #0b1118; box-shadow: 0 0 0.875rem color-mix(in srgb, var(--mint) 55%, transparent); border-color: var(--mint); }
+#radio .rair.live.ok .lamp { animation: rlamp 1.6s ease-in-out infinite; }
+@keyframes rlamp { 50% { opacity: .35; box-shadow: none; } }
+#radio .rair .rfq { font-family: 'Segoe UI', sans-serif; font-stretch: normal; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.9375rem;
+  color: var(--hi); letter-spacing: .02em; flex: none; }
+#radio .rair .rfq::after { content: ' FM'; font-size: 0.75rem; color: var(--soft); letter-spacing: .1em; }
+#radio .rair .rsn { font-size: 0.9375rem; letter-spacing: .1em; color: var(--body); }
+#radio .rtitle { color: var(--hi); font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 1.625rem; line-height: 1.2; letter-spacing: .005em; }
+#radio .rsub { color: var(--body); font-size: 0.9375rem; }
+#radio .rprog { position: relative; height: 0.3125rem; margin-top: 0.4375rem; background: rgba(230,237,243,.12); }
+#radio .rprog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c); box-shadow: 0 0 0.5rem color-mix(in srgb, var(--c) 70%, transparent); transition: width 5s linear; }
+#radio.grey .rprog i { --c: var(--soft); box-shadow: none; }
+#radio .rtime { display: flex; justify-content: space-between; color: var(--soft); font-size: 0.75rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+#radio .rdj { grid-area: dj; display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+#radio .rface { position: relative; flex: none; width: 3.75rem; height: 3.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #1c3a2b, #0a1520 70%); border: 2px solid var(--line); overflow: hidden; }
+#radio .rface b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; font-size: 1.375rem; letter-spacing: .06em; color: var(--mint); }
+#radio .rface img { width: 100%; height: 100%; object-fit: cover; }
+#radio .rdj.on .rface { border-color: var(--mint); box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--mint) 22%, transparent), 0 0 1.25rem color-mix(in srgb, var(--mint) 45%, transparent);
+  animation: rmic 1.1s ease-in-out infinite; }
+@keyframes rmic { 50% { box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--mint) 8%, transparent), 0 0 1.75rem color-mix(in srgb, var(--mint) 30%, transparent); } }
+#radio .rdjt { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+#radio .rdjt i { font-style: normal; font-family: var(--tt); font-stretch: condensed; font-weight: 700; font-size: 0.8125rem; letter-spacing: .18em; color: var(--soft); }
+#radio .rdj.on .rdjt i { color: var(--mint); }
+#radio .rdjt b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; text-transform: uppercase; font-size: 1.25rem; letter-spacing: .06em; color: var(--hi); }
+#radio .rdjt small { font-size: 0.8125rem; color: var(--soft); }
+
+/* VOLUME (2026-12-08 evening): finger-sized - / + (2.75rem = 44 design px); the slider's whole 2.75rem takes the press */
+#radio .rvolrow { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+#radio .rvolrow .cap { font-style: normal; color: var(--soft); font-size: 0.7812rem; letter-spacing: .16em; font-weight: 700; flex: none; width: 2rem; }
+#radio .rvolrow b.num { color: var(--hi); font-size: 1rem; width: 2rem; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+#radio .rvb { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex: none;
+  border: 1px solid var(--line); border-radius: 0.125rem; color: var(--mint); font-size: 1.375rem; font-weight: 700; line-height: 1;
+  background: rgba(6,18,31,.6); touch-action: none; user-select: none; }
+#radio .rvb:hover { background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--hi); }
+#radio .rvb:active { background: color-mix(in srgb, var(--mint) 30%, transparent); }
+#radio input[type=range] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 4rem; height: 2.75rem; margin: 0;
+  background: transparent; cursor: pointer; touch-action: none; }
+#radio input[type=range]::-webkit-slider-runnable-track { height: 0.5rem; background: linear-gradient(90deg, color-mix(in srgb, var(--mint) 55%, transparent), color-mix(in srgb, var(--mint) 18%, transparent));
+  border: 1px solid var(--line); border-radius: 0.25rem; }
+#radio input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.25rem; height: 2rem; margin-top: -0.8125rem;
+  background: var(--mint); border: 0; border-radius: 0.1875rem; box-shadow: 0 0 0 1px #000, 0 0 0.625rem color-mix(in srgb, var(--mint) 50%, transparent); }
+
+#radio .rnote { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.5rem; border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  color: var(--body); font-size: 0.8281rem; background: color-mix(in srgb, var(--c) 8%, transparent); }
+#radio .rreq { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+#radio .rreq .rqkey { height: 3.25rem; }
+#radio .rempty { color: var(--soft); font-size: 0.8281rem; }
+
+/* THE TUNER (to-do 30): a faceplate under the studio, retro in the new look: POWER (to-do 29's switch), VOL, the lit
+   dial (glows green while the radio is on, dark glass when off) with every station's spot and the needle, the "magic
+   eye" lock light (closes when a station locks in: green = on air, amber = tuning), the TUNING knob (to-do 29's knob). */
+#radio .rdial { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+#radio .rtuner { display: grid; grid-template-columns: auto minmax(13rem, 17rem) minmax(0, 1fr) auto auto; align-items: center; gap: 0.875rem;
+  min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--hair); border-radius: 0.25rem;
+  background: linear-gradient(180deg, #11202d, #08121b); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(0,0,0,.5); }
+#radio .rtuner .cap { font-style: normal; font-family: var(--tt); font-stretch: condensed; font-weight: 700; font-size: 0.75rem; letter-spacing: .18em; color: var(--soft); }
+#radio .rpow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3125rem; min-width: 5.5rem; min-height: 4.25rem;
+  padding: 0.375rem 0.625rem; background: #0a1219; border: 1px solid var(--line); border-radius: 0.125rem; color: var(--c); cursor: pointer; }
+#radio .rpow:hover { background: color-mix(in srgb, var(--c) 12%, #0a1219); }
+#radio .rpow:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+#radio .rpow .rsw { display: flex; pointer-events: none; }
+#radio .rpow .ct-tg { width: 4rem; height: 1.75rem; }
+#radio .rpow .ct-tg i { width: 1.625rem; }
+#radio .rpow .ct-tg.on i { left: calc(100% - 1.8125rem); }
+#radio .rpow > b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; font-size: 0.875rem; letter-spacing: .2em; color: var(--c); }
+#radio .rtuner.grey .rpow > b { color: var(--soft); }
+#radio .rtuner .rvolrow { min-width: 0; }
+/* the dial: dark glass, frequency numbers, a tick every MHz, a spot + short name per station, the needle */
+#radio .rglass { position: relative; height: 4.25rem; min-width: 0; overflow: hidden; cursor: pointer; touch-action: none; user-select: none;
+  border: 1px solid #000; border-radius: 0.25rem; background: linear-gradient(180deg, #0b1117, #05090d);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 0.25rem 0.75rem rgba(0,0,0,.65); }
+#radio .rglass.lit { background: radial-gradient(130% 150% at 50% 115%, color-mix(in srgb, var(--mint) 32%, #0b1a0c), #0c170e 55%, #070c08); }
+#radio .rglass::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 40%); }
+#radio .rticks i { position: absolute; top: 1.5rem; width: 1px; height: 0.4375rem; background: var(--dim); }
+#radio .rticks i.mj { width: 2px; height: 0.75rem; }
+#radio .rglass.lit .rticks i { background: color-mix(in srgb, var(--mint) 60%, transparent); }
+#radio .rnums span { position: absolute; top: 0.25rem; transform: translateX(-50%); font-family: var(--tt); font-stretch: condensed; font-weight: 700;
+  font-size: 0.875rem; letter-spacing: .04em; color: var(--dim); font-variant-numeric: tabular-nums; }
+#radio .rnums span:first-child { transform: none; }                /* (88 and 108 stay inside the glass) */
+#radio .rnums span:last-child { transform: translateX(-100%); }
+#radio .rglass.lit .rnums span { color: #dcf5c0; text-shadow: 0 0 0.375rem color-mix(in srgb, var(--mint) 80%, transparent); }
+#radio .rglass .rmk { position: absolute; top: 2.5rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.1875rem; pointer-events: none; }
+#radio .rglass .rmk.end { transform: translateX(calc(-100% + 0.21875rem)); align-items: flex-end; }   /* (12-09: the last station's name stays inside the glass, */
+#radio .rglass .rmk.end b { margin-right: 0.75rem; }                                                    /*  ending just left of its dot, clear of the needle) */
+#radio .rglass .rmk::before { content: ''; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--dim); }
+#radio .rglass.lit .rmk::before { background: var(--mint); box-shadow: 0 0 0.375rem var(--mint); }
+#radio .rglass .rmk b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; font-size: 0.75rem; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap; color: var(--dim); }
+#radio .rglass.lit .rmk b { color: color-mix(in srgb, var(--mint) 75%, #dcf5c0); }
+#radio .rglass.lit .rmk.lk b, #radio .rglass.lit .rmk.sel b { color: #f4ffe8; text-shadow: 0 0 0.5rem var(--mint); }
+#radio .rglass .rmk.off::before { background: var(--grey); box-shadow: none; opacity: .5; }
+#radio .rglass .rmk.off b { color: var(--dim); text-shadow: none; }
+#radio .rneedle { position: absolute; z-index: 2; top: 0.125rem; bottom: 0.125rem; width: 0.1875rem; transform: translateX(-50%); --c: var(--mint); background: var(--c);
+  box-shadow: 0 0 0.375rem var(--c), 0 0 1rem color-mix(in srgb, var(--c) 60%, transparent); transition: left .5s cubic-bezier(.3,1.4,.5,1); }
+#radio .rneedle.amber { --c: var(--amber); }
+#radio .rneedle.idle { --c: var(--soft); box-shadow: none; opacity: .75; }
+#radio .rtuner.turning .rneedle { transition: left .06s linear; }
+/* the "magic eye": a round green glow with a dark wedge that closes when a station locks in (--eye = the wedge) */
+#radio .reyebox, #radio .rknobbox { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+#radio .reye { --eye: 90deg; --c: var(--mint); width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0.1875rem solid #18222b;
+  background: radial-gradient(circle, #080c09 0 21%, transparent 22% 62%, rgba(0,0,0,.35)), conic-gradient(from calc(var(--eye) / -2), #061008 0 var(--eye), var(--c) var(--eye) 100%);
+  box-shadow: 0 0 0 1px #000, inset 0 0 0.375rem #000; }
+#radio .reye.ok { box-shadow: 0 0 0 1px #000, 0 0 0.875rem color-mix(in srgb, var(--mint) 55%, transparent); }
+#radio .reye.amber { --c: color-mix(in srgb, var(--amber) 80%, #1a1206); }
+#radio .reye.off { --c: #0f1912; }
+#radio .rknobbox .ct-knob { width: 4.25rem; height: 4.25rem; }
+@media (prefers-reduced-motion: reduce) { #radio .rneedle { transition: none; } #radio .rstage.spin .rart::before, #radio .rdj.on .rface, #radio .rair.live.ok .lamp { animation: none; } }
+#radio .rpre { display: grid; gap: 0.5rem; min-width: 0; }
+#radio .rst { position: relative; display: flex; align-items: center; gap: 0.625rem; min-width: 0; min-height: 3.5rem; padding: 0.375rem 0.625rem 0.375rem 0.375rem;
+  border: 1px solid var(--hair); background: rgba(6,18,31,.55); text-align: left; overflow: hidden; }
+#radio .rst:hover:not(:disabled) { border-color: var(--line); background: color-mix(in srgb, var(--mint) 6%, rgba(6,18,31,.55)); }
+#radio .rst.sel { border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 11%, rgba(6,18,31,.6));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
+#radio .rst.live { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 0 1rem color-mix(in srgb, var(--c) 18%, transparent); }
+#radio .rst:disabled { opacity: .55; }
+#radio .rst .rpc { flex: none; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #1c3a2b, #0a1520 70%); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+#radio .rst .rpc img { width: 100%; height: 100%; object-fit: cover; }
+#radio .rst .rpc b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; color: var(--mint); font-size: 1rem; letter-spacing: .06em; }
+#radio .rst.grey .rpc b { color: var(--grey); }
+#radio .rst .nm { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; gap: 0.0625rem; }
+#radio .rst .rtop { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+#radio .rst .rfq { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.75rem; color: var(--soft); letter-spacing: .04em; }
+#radio .rst.sel .rfq { color: var(--c); }
+#radio .rst em { font-style: normal; font-family: var(--tt); font-stretch: condensed; font-weight: 700; font-size: 0.75rem; letter-spacing: .14em;
+  padding: 0 0.3125rem; color: #0b1118; background: var(--c); }
+#radio .rst.grey em { background: none; color: var(--soft); border: 1px solid var(--line); }
+#radio .rst .nm b { font-family: var(--tt); font-stretch: condensed; font-weight: 700; text-transform: uppercase; color: var(--hi); font-size: 0.9375rem; letter-spacing: .06em; }
+#radio .rst .nm small { color: var(--soft); font-size: 0.75rem; letter-spacing: .03em; }
+#radio .rst .rnl { color: var(--body); font-size: 0.78rem; }
+
+/* the XENEON EDGE strip (1rem = 32 screen px, 22.5rem tall): the studio is one compact block (the record | what plays
+   over the DJ), the tuner one slim row (no captions, the station spots without names); the bottom key keeps room for
+   the bar's right side */
+body.xeneon #foot .rkey { max-width: 18rem; }
+body.xeneon #foot .rkey span.ell, body.xeneon #foot .rkey .rks { display: none; }   /* (the cover + RADIO only: the strip's bar has no room for more) */
+#radio .rst em { white-space: nowrap; flex: none; }
+body.xeneon #radio .rstage { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "art info" "art dj";
+  gap: 0.375rem 1rem; padding: 0.625rem 0.75rem; min-height: 0; align-items: center; }
+body.xeneon #radio .rart { width: auto; margin: 0 1.25rem 0 0; grid-row: 1 / 3; }
+body.xeneon #radio .rtitle { font-size: 1.25rem; }
+body.xeneon #radio .rsub { font-size: 0.8125rem; }
+body.xeneon #radio .rprog { margin-top: 0.25rem; }
+body.xeneon #radio .rface { width: 2.75rem; height: 2.75rem; }
+body.xeneon #radio .rface b { font-size: 1rem; }
+body.xeneon #radio .rdjt b { font-size: 1rem; }
+body.xeneon #radio .rdjt small { display: none; }
+body.xeneon #radio .rtuner { gap: 0.5rem; padding: 0.375rem 0.5rem; grid-template-columns: auto minmax(10rem, 12rem) minmax(0, 1fr) auto auto; }
+body.xeneon #radio .rtuner .cap { display: none; }
+body.xeneon #radio .rpow { flex-direction: row; min-width: 0; min-height: 2.75rem; gap: 0.5rem; padding: 0.25rem 0.5rem; }
+body.xeneon #radio .rpow .ct-tg { width: 3.25rem; height: 1.5rem; }
+body.xeneon #radio .rpow .ct-tg i { width: 1.25rem; }
+body.xeneon #radio .rpow .ct-tg.on i { left: calc(100% - 1.4375rem); }
+body.xeneon #radio .rtuner input[type=range] { min-width: 2.5rem; }
+body.xeneon #radio .rglass { height: 3rem; }
+body.xeneon #radio .rnums span { top: 0.125rem; font-size: 0.75rem; }
+body.xeneon #radio .rticks i { top: 1.1875rem; }
+body.xeneon #radio .rglass .rmk { top: 2rem; }
+body.xeneon #radio .rglass .rmk b { display: none; }
+body.xeneon #radio .reye { width: 2.25rem; height: 2.25rem; }
+body.xeneon #radio .rknobbox .ct-knob { width: 3rem; height: 3rem; }
+body.xeneon #radio .rst .nm small { display: none; }   /* (the list under the tuner: frequency, station, what plays; the DJ is in the studio) */
+
+/* THE STATION WALL (owner's pick 2026-12-09, take B): the radio fills the page while it is open. On top the studio
+   (the record, what plays, the DJ) next to REQUEST A SONG; under it the tuner (POWER, VOL, the lit dial, the lock light,
+   TUNING) and a wall of six big station cards, each showing the record playing on that station right now. The top bar
+   and the bottom bar stay. */
+body #radio { top: 3.75rem; left: 0.75rem; right: 0.75rem; bottom: 2.75rem; width: auto; max-width: none; max-height: none; }
+#radio .rbody { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "stage req" "note note" "dial dial"; overflow: hidden; }
+#radio .rbody.rform { grid-template-columns: minmax(0, 1fr) 28rem; grid-template-areas: "stage req" "note req" "dial req"; }
+#radio .rbody.rform .rreq { min-height: 0; overflow: auto; }
+#radio .rnote { grid-area: note; }
+#radio .rstage { grid-area: stage; grid-template-columns: 11rem minmax(0, 1fr) minmax(14rem, 20rem); grid-template-rows: 1fr; grid-template-areas: "art info dj";
+  gap: 0.75rem 1.75rem; padding: 1.125rem 1.25rem; min-height: 13rem; }
+#radio .rart { margin-right: 2.75rem; }
+#radio .rtitle { font-size: 2rem; }
+/* the DJ on the right of the studio: a bigger face over YOUR DJ / ON THE MIC NOW, the name, the station's line */
+#radio .rdj { align-self: stretch; flex-direction: column; justify-content: center; gap: 0.5rem; padding-left: 1.5rem; border-left: 1px solid var(--hair); }
+#radio .rface { width: 5rem; height: 5rem; }
+#radio .rface b { font-size: 1.75rem; }
+#radio .rdjt { align-items: center; text-align: center; max-width: 100%; }
+/* (2026-12-09, owner: "words spliing over": the DJ column holds its words; a long station line (The Daily Croak's)
+   wraps inside it, at most three lines, and a long name ends in "...") */
+body:not(.xeneon) #radio .rdjt { align-self: stretch; }
+#radio .rdjt > * { max-width: 100%; }
+body:not(.xeneon) #radio .rdjt small.ell { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; line-clamp: 3; }
+#radio .rreq { grid-area: req; justify-content: stretch; padding-top: 3.25rem; min-height: 0; overflow: auto; }   /* (+ the member's recent calls) */
+#radio .rreq .rqkey { flex: 1 1 auto; height: auto; min-height: 3.5rem; flex-direction: column; gap: 0.25rem; font-size: 1rem; }
+#radio .rbody.rform .rreq .rqkey { flex: none; }
+#radio .rdial { grid-area: dial; min-height: 0; }
+/* a station card = its record's cover, big, with the words over its lower part (not on the Xeneon strip: below) */
+body:not(.xeneon) #radio .rpre { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 0.625rem; }
+body:not(.xeneon) #radio .rst { flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 0; min-height: 7.5rem; background: #071119; }
+body:not(.xeneon) #radio .rst .rpc { position: absolute; inset: 0; width: auto; height: auto; z-index: 0; box-shadow: none; }
+body:not(.xeneon) #radio .rst .rpc img { filter: saturate(1.1); opacity: .9; }
+body:not(.xeneon) #radio .rst .rpc b { font-size: 3.5rem; opacity: .35; }
+body:not(.xeneon) #radio .rst::after { content: ''; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(6,18,31,.05) 20%, rgba(6,18,31,.88) 72%, rgba(6,18,31,.96)); }
+body:not(.xeneon) #radio .rst .nm { position: relative; z-index: 1; padding: 0.625rem 0.875rem 0.75rem; flex: none; }
+body:not(.xeneon) #radio .rst .nm b { font-size: 1.375rem; }
+body:not(.xeneon) #radio .rst .nm small { font-size: 0.875rem; color: var(--body); }
+body:not(.xeneon) #radio .rst .rnl { font-size: 0.875rem; color: var(--hi); }
+body:not(.xeneon) #radio .rst .rfq { font-size: 0.875rem; color: var(--hi); text-shadow: 0 0 0.5rem #000; }
+body:not(.xeneon) #radio .rst .rtop { position: absolute; top: -0.25rem; left: 0.875rem; right: 0.875rem; transform: translateY(-100%); justify-content: space-between; }
+body:not(.xeneon) #radio .rst em { font-size: 0.8125rem; padding: 0.0625rem 0.4375rem; }
+body:not(.xeneon) #radio .rst.sel { box-shadow: inset 0 0 0 2px var(--c), 0 0 1.25rem color-mix(in srgb, var(--c) 30%, transparent); }
+body:not(.xeneon) #radio .rst:disabled .rpc img, body:not(.xeneon) #radio .rst:disabled .rpc { filter: grayscale(1); }
+
+/* the Xeneon strip (owner: the stations as a list there, all six in sight): the studio + REQUEST on the left,
+   the station keys in two columns on the right */
+body.xeneon #radio#radio { top: 0.5rem; left: 0.5rem; right: 0.5rem; bottom: 3rem; }
+body.xeneon #radio .rbody { grid-template-columns: 33rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage dial" "req dial"; padding: 0.5rem; gap: 0.5rem; }
+body.xeneon #radio .rbody.rform { grid-template-columns: minmax(0, 1fr) 42rem; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage req" "note req"; }
+body.xeneon #radio .rstage { grid-row: auto; }
+body.xeneon #radio .rart { margin-right: 1.25rem; }
+body.xeneon #radio .rdj { align-self: auto; flex-direction: row; justify-content: flex-start; gap: 0.75rem; padding-left: 0; border-left: 0; }
+body.xeneon #radio .rdjt { align-items: flex-start; text-align: left; }
+body.xeneon #radio .rreq { padding-top: 0; }
+body.xeneon #radio .rbody.rform .rreq { padding-right: 3.25rem; }
+body.xeneon #radio .rbody.rform .rdial { display: none; }
+body.xeneon #radio .rreq .rqkey { flex: none; height: 2.75rem; flex-direction: row; }
+body.xeneon #radio .rdial { padding-right: 3.25rem; }
+body.xeneon #radio .rpre { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: auto; }
+body.xeneon #radio .rst { min-height: 3.25rem; }
+
+/* (2026-12-09 late, the owner: "look at how request a song overlaps and fix this shit"): on the strip YOUR CALLS grew the
+   REQUEST box (an auto row) until it squeezed the studio (ON AIR, the song, the DJ) to a sliver under it. Now the studio
+   keeps its own height, REQUEST takes what is left, YOUR CALLS scroll inside it and the REQUEST key stays at its top.
+   On the big screen the same: REQUEST never makes the studio row taller than the studio needs. */
+body.xeneon #radio .rreq { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+body.xeneon #radio .rreq > .rqkey { position: sticky; top: 0; z-index: 2; min-height: 2.75rem; }   /* (touch size, not the 3.5rem of the big screen: room for a call under it) */
+body.xeneon #radio .rstage { min-height: 0; overflow: hidden; }
+#radio .rbody:not(.rform) .rreq { contain: size; }
+body.xeneon #radio .rstage { padding-top: 0.5rem; padding-bottom: 0.5rem; row-gap: 0.25rem; }   /* (the strip: a call shows under REQUEST) */
+body.xeneon #radio .rreq .calls > .cap { display: none; }   /* (the strip: the newest call's title + state show under REQUEST; the rest scroll) */
