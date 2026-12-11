@@ -941,6 +941,16 @@ def _sco_option(window, name: str) -> bool:
                         lambda key: _module_on(window, key))
 
 
+def _toad_ops_wanted(window) -> bool:
+    """Toad Uplink's page is open with the Events module on, signed in: its
+    OPS view reads the same list as the drawer. (A test's stand-in window
+    has none of these, so it reads False.)"""
+    state = getattr(window, "__dict__", {})
+    return (state.get("_toad_page") is not None and _module_on(window, "events")
+            and state.get("_asop_account") is not None
+            and not state.get("_close_committed", False))
+
+
 class MainWindow(QMainWindow):
     """Main application window."""
 
@@ -8824,8 +8834,12 @@ class MainWindow(QMainWindow):
             page = ToadPage(lambda key: _module_on(self, key),
                             user_data_dir=AppSettings.get_user_data_dir() / "webview2")
             page.radio_on = _module_on(self, "radio")
+            page.link.router.register("rsvp", "events", self._on_toad_rsvp)
+            page.link.router.register("asop", "events", self._on_toad_op_page)
             self._toad_page = page
             self._shell.replace_page("uplink", page)
+            self._sync_asop_events(fetch=True)
+            self._push_toad_ops()
         return True
 
     def _drop_toad_page(self):
@@ -8838,6 +8852,8 @@ class MainWindow(QMainWindow):
         self._shell.replace_page("uplink", QWidget())
         if showing:
             self._show_page("home")
+        if not self._close_committed:
+            self._sync_asop_events()
 
     def _on_modules_changed(self):
         """A switch on the Modules tab changed: stop what is now off, start
@@ -8848,6 +8864,7 @@ class MainWindow(QMainWindow):
         if not _module_on(self, "overlay") and self.sco_btn.isChecked():
             self.sco_btn.setChecked(False)  # stops it through _toggle_sco_overlay
         self._apply_sco_options()
+        self._push_toad_ops()
         self.modules_tab.set_failed(self._module_host.apply().failed)
 
     def _apply_sco_options(self):
@@ -9389,7 +9406,40 @@ class MainWindow(QMainWindow):
         running = self._sco_overlay is not None and self._sco_overlay.is_running()
         return (running and self._asop_account is not None and not self._close_committed
                 and _sco_option(self, AppSettings.SCO_DRAWER)
-                and _sco_option(self, AppSettings.SCO_DRAWER_SECTION_PREFIX + "events"))
+                and _sco_option(self, AppSettings.SCO_DRAWER_SECTION_PREFIX + "events")
+                ) or _toad_ops_wanted(self)
+
+    def _push_toad_ops(self):
+        """Hand Toad Uplink's page its OPS model (page_models.ops)."""
+        page = self.__dict__.get("_toad_page")
+        if page is None:
+            return
+        from src.uplink.page_models.ops import ops_model
+        from src.utils import asop_events
+        now = asop_events.CLOCK.now()
+        state = asop_events.view_state(
+            self._asop_account, self._asop_events_missing_scope, self._asop_events,
+            self._asop_events_loaded_at, now, self._asop_events_failed)
+        page.link.models.set("ops", ops_model(
+            self._asop_events, state, now, on=_module_on(self, "events")))
+
+    def _on_toad_rsvp(self, msg):
+        """The page's GOING / MAYBE / CAN'T on an op."""
+        from src.uplink.page_models.ops import answer_change
+        change = answer_change(self._asop_events, msg.get("arg"))
+        if change is None or self._asop_account is None:
+            return {"done": False}
+        self._fetch_asop_events(change=change)
+        return {"done": True}
+
+    def _on_toad_op_page(self, msg):
+        """The op card's "Sign up on ASOP": its page in the browser, signed in."""
+        from src.gui.asop_web_open import open_asop_url
+        from src.uplink.page_models.ops import op_url
+        url = op_url(self._asop_events, msg.get("arg"))
+        if url:
+            open_asop_url(url)
+        return {"done": bool(url)}
 
     def _sync_asop_events(self, fetch: bool = False):
         """Keep the Events section's list (every minute while it shows, every
@@ -9412,7 +9462,8 @@ class MainWindow(QMainWindow):
         from src.utils import asop_events
         if not self._asop_events_wanted():
             return
-        shown = self._sco_overlay.drawer.open_section_name() == "events"
+        shown = (self._sco_overlay is not None
+                 and self._sco_overlay.drawer.open_section_name() == "events")
         loaded_at = self._asop_events_loaded_at
         age = None if loaded_at is None else (asop_events.CLOCK.now() - loaded_at).total_seconds()
         if shown or age is None or age >= asop_events.POLL_CLOSED_S - 5 or self._asop_events_failed:
@@ -9493,8 +9544,9 @@ class MainWindow(QMainWindow):
             self._push_asop_events_view()
 
     def _push_asop_events_view(self):
-        """Hand the Events section what is known now."""
+        """Hand the Events section (and Toad Uplink's OPS) what is known now."""
         self._refresh_home()
+        self._push_toad_ops()
         if self._sco_overlay is None:
             return
         from src.gui.sco_events_page import EventsView
