@@ -20,4 +20,18 @@ at run time.
   once. It keeps its own reader for now, because it must read the log from the start (the
   blueprints earned before the overlay started); moving it onto the shared `game_log`
   service waits until that service can hand a new subscriber the lines it already read.
-- Next: the app-wide `ModuleHost` in `MainWindow` and the Modules page in Settings.
+- Modules tab (`src/gui/modules_tab.py`, after Blueprint Tracker): one switch per module,
+  the low-power button, and a note per module ("always on", "takes effect at once",
+  "coming later", or why it failed to start). `MainWindow` owns one `ModuleSwitches` and one
+  `ModuleHost` (with the `SERVICES` manager), applies it at start-up and after every switch,
+  and stops it on close. Modules with no entry point yet run nothing.
+- Today's features follow their module through `src/uplink/module_gates.py`: `MainWindow`
+  reads every overlay and ASOP switch through `main_window._sco_option` (`gated_option`), so Overlay off
+  refuses to start the overlay (and stops a running one), Events, Loot, Trades and Jobs off
+  hide their drawer section and stop their reads, Blueprints off hides the Blueprint Tracker
+  tab and stops the live watch, auto-scan and upload, and Mining off stops the scan decoder,
+  its sections and the signature fetch. The player's own switches are kept and come back
+  when the module is switched on. Game text can't be switched off yet.
+- Left for this chunk: Home's ASOP panels and the sign-in still run with every module off;
+  moving each feature's start-up code behind its own `entry` (so it is not imported while
+  off) comes with the page work in chunks 5 and 7.

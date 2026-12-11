@@ -333,6 +333,10 @@
         "ht": "Could not save the summary. See the log.",
         "at": ""
       }
+    },
+    "modules": {
+      "ht": "Modules",
+      "at": ""
     }
   },
   "toolbar": {
@@ -5253,6 +5257,180 @@
     "guide": {
       "ht": "Guide",
       "at": ""
+    }
+  },
+  "modules": {
+    "intro": {
+      "ht": "Switch each part of the app on or off. A part that is off starts nothing in the background, so the app stays light on slower PCs.",
+      "at": ""
+    },
+    "low_power_btn": {
+      "ht": "Low-power setup",
+      "at": ""
+    },
+    "low_power_tip": {
+      "ht": "Switch off the heavier parts: Presence, Mining scanner, Cockpit, Radio and the Launcher tab.",
+      "at": ""
+    },
+    "low_power_done": {
+      "ht": "Switched off {count} heavier parts.",
+      "at": ""
+    },
+    "low_power_nothing": {
+      "ht": "The heavier parts are already off.",
+      "at": ""
+    },
+    "status_always": {
+      "ht": "Always on in this version.",
+      "at": ""
+    },
+    "status_ready": {
+      "ht": "Switching it takes effect at once.",
+      "at": ""
+    },
+    "status_later": {
+      "ht": "Coming in a later update. Your choice is kept until then.",
+      "at": ""
+    },
+    "status_failed": {
+      "ht": "Could not start: {why}",
+      "at": ""
+    },
+    "overlay_off": {
+      "ht": "The Overlay is switched off on the Modules tab.",
+      "at": ""
+    },
+    "names": {
+      "game_text": {
+        "ht": "Game text",
+        "at": ""
+      },
+      "game_words": {
+        "ht": "Game words",
+        "at": ""
+      },
+      "overlay": {
+        "ht": "Overlay",
+        "at": ""
+      },
+      "events": {
+        "ht": "Events",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "Crew Board",
+        "at": ""
+      },
+      "loot": {
+        "ht": "Loot",
+        "at": ""
+      },
+      "trades": {
+        "ht": "Trades",
+        "at": ""
+      },
+      "presence": {
+        "ht": "Presence",
+        "at": ""
+      },
+      "help": {
+        "ht": "Help calls",
+        "at": ""
+      },
+      "party": {
+        "ht": "Party",
+        "at": ""
+      },
+      "blueprints": {
+        "ht": "Blueprints",
+        "at": ""
+      },
+      "mining": {
+        "ht": "Mining scanner",
+        "at": ""
+      },
+      "contracts": {
+        "ht": "Contracts",
+        "at": ""
+      },
+      "cockpit": {
+        "ht": "Cockpit",
+        "at": ""
+      },
+      "radio": {
+        "ht": "Radio",
+        "at": ""
+      },
+      "launcher": {
+        "ht": "Launcher tab",
+        "at": ""
+      }
+    },
+    "summaries": {
+      "game_text": {
+        "ht": "String editor, enhancements, Tag Builder and languages.",
+        "at": ""
+      },
+      "game_words": {
+        "ht": "Org words on top of the game text, with flavour text on its own switch.",
+        "at": ""
+      },
+      "overlay": {
+        "ht": "The in-game overlay and drawer, pop-ups and the alert strip.",
+        "at": ""
+      },
+      "events": {
+        "ht": "Ops calendar, sign-ups, waitlists and event alerts.",
+        "at": ""
+      },
+      "jobs": {
+        "ht": "ASOP jobs and the crew board.",
+        "at": ""
+      },
+      "loot": {
+        "ht": "Loot rolls, picks and recent loot.",
+        "at": ""
+      },
+      "trades": {
+        "ht": "ASOP trades and commodities of the day.",
+        "at": ""
+      },
+      "presence": {
+        "ht": "Who's in game (you choose to share).",
+        "at": ""
+      },
+      "help": {
+        "ht": "Ctrl+Alt+H help calls, On my way and the caller's strip.",
+        "at": ""
+      },
+      "party": {
+        "ht": "Parties, squads, leads, callouts and crew calls.",
+        "at": ""
+      },
+      "blueprints": {
+        "ht": "Blueprint Tracker, log scan and ASOP upload.",
+        "at": ""
+      },
+      "mining": {
+        "ht": "Signature reader, minerals and crafting search.",
+        "at": ""
+      },
+      "contracts": {
+        "ht": "Your contracts drawer.",
+        "at": ""
+      },
+      "cockpit": {
+        "ht": "Cockpit, flight, on-foot and MFD screens, 3D holograms.",
+        "at": ""
+      },
+      "radio": {
+        "ht": "Lily Pad Lou's lines and live calls.",
+        "at": ""
+      },
+      "launcher": {
+        "ht": "The SPACETOADS tab in the RSI Launcher.",
+        "at": ""
+      }
     }
   }
 }

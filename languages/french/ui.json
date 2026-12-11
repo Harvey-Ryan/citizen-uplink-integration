@@ -333,6 +333,10 @@
         "ht": "",
         "at": "Impossible d'enregistrer le résumé. Consultez le journal."
       }
+    },
+    "modules": {
+      "ht": "",
+      "at": "Modules"
     }
   },
   "toolbar": {
@@ -5475,6 +5479,180 @@
     "guide": {
       "ht": "",
       "at": "Guide"
+    }
+  },
+  "modules": {
+    "intro": {
+      "ht": "",
+      "at": "Activez ou désactivez chaque partie de l'application. Une partie désactivée ne lance rien en arrière-plan, pour que l'application reste légère sur les PC modestes."
+    },
+    "low_power_btn": {
+      "ht": "",
+      "at": "Mode économie"
+    },
+    "low_power_tip": {
+      "ht": "",
+      "at": "Désactive les parties les plus lourdes : Présence, Scanner de minage, Cockpit, Radio et l'onglet du launcher."
+    },
+    "low_power_done": {
+      "ht": "",
+      "at": "{count} parties lourdes désactivées."
+    },
+    "low_power_nothing": {
+      "ht": "",
+      "at": "Les parties lourdes sont déjà désactivées."
+    },
+    "status_always": {
+      "ht": "",
+      "at": "Toujours actif dans cette version."
+    },
+    "status_ready": {
+      "ht": "",
+      "at": "Le changement s'applique immédiatement."
+    },
+    "status_later": {
+      "ht": "",
+      "at": "Arrive dans une prochaine mise à jour. Votre choix est conservé d'ici là."
+    },
+    "status_failed": {
+      "ht": "",
+      "at": "Démarrage impossible : {why}"
+    },
+    "overlay_off": {
+      "ht": "",
+      "at": "L'overlay est désactivé dans l'onglet Modules."
+    },
+    "names": {
+      "game_text": {
+        "ht": "",
+        "at": "Texte du jeu"
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Mots du jeu"
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Overlay"
+      },
+      "events": {
+        "ht": "",
+        "at": "Événements"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Tableau d'équipage"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Butin"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Échanges"
+      },
+      "presence": {
+        "ht": "",
+        "at": "Présence"
+      },
+      "help": {
+        "ht": "",
+        "at": "Appels à l'aide"
+      },
+      "party": {
+        "ht": "",
+        "at": "Groupe"
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Plans"
+      },
+      "mining": {
+        "ht": "",
+        "at": "Scanner de minage"
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Contrats"
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Cockpit"
+      },
+      "radio": {
+        "ht": "",
+        "at": "Radio"
+      },
+      "launcher": {
+        "ht": "",
+        "at": "Onglet du launcher"
+      }
+    },
+    "summaries": {
+      "game_text": {
+        "ht": "",
+        "at": "Éditeur de chaînes, améliorations, Tag Builder et langues."
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Les mots de l'org par-dessus le texte du jeu, le texte d'ambiance ayant son propre interrupteur."
+      },
+      "overlay": {
+        "ht": "",
+        "at": "L'overlay en jeu et son tiroir, les pop-ups et la bande d'alertes."
+      },
+      "events": {
+        "ht": "",
+        "at": "Calendrier des opérations, inscriptions, listes d'attente et alertes d'événement."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Les jobs ASOP et le tableau d'équipage."
+      },
+      "loot": {
+        "ht": "",
+        "at": "Tirages de butin, choix et butin récent."
+      },
+      "trades": {
+        "ht": "",
+        "at": "Échanges ASOP et marchandises du jour."
+      },
+      "presence": {
+        "ht": "",
+        "at": "Qui est en jeu (vous choisissez de partager)."
+      },
+      "help": {
+        "ht": "",
+        "at": "Appels à l'aide Ctrl+Alt+H, J'arrive et la bande de l'appelant."
+      },
+      "party": {
+        "ht": "",
+        "at": "Groupes, escouades, chefs, annonces et appels d'équipage."
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Suivi des plans, analyse des journaux et envoi vers ASOP."
+      },
+      "mining": {
+        "ht": "",
+        "at": "Lecteur de signatures, recherche de minerais et de fabrication."
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Votre tiroir de contrats."
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Écrans cockpit, vol, à pied et MFD, hologrammes 3D."
+      },
+      "radio": {
+        "ht": "",
+        "at": "Les répliques de Lily Pad Lou et les appels en direct."
+      },
+      "launcher": {
+        "ht": "",
+        "at": "L'onglet SPACETOADS dans le RSI Launcher."
+      }
     }
   }
 }

@@ -1,0 +1,115 @@
+"""Chunk 3: the Modules tab, and the window following its switches."""
+
+import pytest
+
+from src.uplink.modules import MODULES, ModuleSwitches, setting_key
+from src.gui.main_window import _sco_option
+from src.utils.settings import AppSettings
+from tests.gui_window import build_main_window, retire_main_window
+from tests.uplink.test_modules import FakeStore
+
+pytestmark = [pytest.mark.unit]
+
+
+def _tab(qapp, values=None):
+    from src.gui.modules_tab import ModulesTab
+
+    store = FakeStore(values)
+    return ModulesTab(ModuleSwitches(store)), store
+
+
+def test_one_switch_per_module_showing_the_saved_choice(qapp):
+    tab, _ = _tab(qapp, {setting_key("events"): False})
+    assert set(tab.checks) == {m.key for m in MODULES}
+    assert not tab.checks["events"].isChecked()
+    assert tab.checks["loot"].isChecked()
+
+
+def test_game_text_cannot_be_switched_off_yet(qapp):
+    tab, _ = _tab(qapp, {setting_key("game_text"): False})
+    assert tab.checks["game_text"].isChecked()
+    assert not tab.checks["game_text"].isEnabled()
+
+
+def test_a_click_saves_and_says_so(qapp):
+    tab, store = _tab(qapp)
+    seen = []
+    tab.switches_changed.connect(lambda: seen.append(1))
+    tab.checks["loot"].setChecked(False)
+    assert store.values[setting_key("loot")] is False
+    assert seen == [1]
+
+
+def test_low_power_switches_off_the_heavy_modules(qapp):
+    on = {setting_key(m.key): True for m in MODULES}
+    tab, store = _tab(qapp, on)
+    seen = []
+    tab.switches_changed.connect(lambda: seen.append(1))
+    tab.low_power_btn.click()
+    for m in MODULES:
+        assert tab.checks[m.key].isChecked() == (not m.low_power_off)
+    assert seen == [1]
+    tab.low_power_btn.click()  # nothing left to switch off: no change sent
+    assert seen == [1]
+
+
+def test_a_failed_start_is_shown(qapp):
+    tab, _ = _tab(qapp)
+    tab.set_failed({"radio": "no address"})
+    assert "no address" in tab._notes["radio"].text()
+
+
+@pytest.fixture(scope="module")
+def window(qapp, tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("modules_tab")
+    with pytest.MonkeyPatch.context() as patch:
+        win = build_main_window(tmp, patch, AppSettings.UI_MODE_ADVANCED)
+        yield win
+        retire_main_window(win)
+
+
+def _switch(win, key, on):
+    win.modules_tab.checks[key].setChecked(on)
+
+
+def test_window_has_the_modules_tab_and_runs_nothing_unbuilt(window):
+    assert window.tabs.widget(window._modules_tab_index) is window.modules_tab
+    assert window._module_host.running() == []
+
+
+def test_events_off_turns_off_its_drawer_section_at_run_time(window):
+    events = AppSettings.SCO_DRAWER_SECTION_PREFIX + "events"
+    AppSettings.set_sco_option(events, True)
+    _switch(window, "events", False)
+    assert not _sco_option(window, events)
+    _switch(window, "events", True)
+    assert _sco_option(window, events)
+
+
+def test_blueprints_off_hides_the_tracker_and_the_live_watch(window):
+    idx = window._blueprint_tracker_tab_index
+    _switch(window, "blueprints", False)
+    assert not window.tabs.isTabVisible(idx)
+    assert not _sco_option(window, AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
+    _switch(window, "blueprints", True)
+    assert window.tabs.isTabVisible(idx)
+
+
+def test_mining_off_turns_off_the_scan_decoder(window):
+    AppSettings.set_sco_option(AppSettings.SCO_SCAN_DECODER, True)
+    _switch(window, "mining", False)
+    assert not _sco_option(window, AppSettings.SCO_SCAN_DECODER)
+    _switch(window, "mining", True)
+    assert _sco_option(window, AppSettings.SCO_SCAN_DECODER)
+
+
+def test_overlay_off_refuses_to_start_it(window):
+    _switch(window, "overlay", False)
+    try:
+        window._blueprint_meta = {"x": object()}
+        window.sco_btn.setChecked(True)
+        assert not window.sco_btn.isChecked()
+        assert window._sco_overlay is None
+    finally:
+        window._blueprint_meta = {}
+        _switch(window, "overlay", True)

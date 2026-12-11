@@ -333,6 +333,10 @@
         "ht": "",
         "at": "Özet kaydedilemedi. Günlüğe bak."
       }
+    },
+    "modules": {
+      "ht": "",
+      "at": "Modüller"
     }
   },
   "toolbar": {
@@ -5475,6 +5479,180 @@
     "guide": {
       "ht": "",
       "at": "Kılavuz"
+    }
+  },
+  "modules": {
+    "intro": {
+      "ht": "",
+      "at": "Uygulamanın her bölümünü açın veya kapatın. Kapalı bir bölüm arka planda hiçbir şey başlatmaz, böylece uygulama yavaş bilgisayarlarda da hafif kalır."
+    },
+    "low_power_btn": {
+      "ht": "",
+      "at": "Düşük güç ayarı"
+    },
+    "low_power_tip": {
+      "ht": "",
+      "at": "Ağır bölümleri kapatır: Varlık, Madencilik tarayıcısı, Kokpit, Radyo ve başlatıcı sekmesi."
+    },
+    "low_power_done": {
+      "ht": "",
+      "at": "{count} ağır bölüm kapatıldı."
+    },
+    "low_power_nothing": {
+      "ht": "",
+      "at": "Ağır bölümler zaten kapalı."
+    },
+    "status_always": {
+      "ht": "",
+      "at": "Bu sürümde her zaman açık."
+    },
+    "status_ready": {
+      "ht": "",
+      "at": "Değişiklik hemen geçerli olur."
+    },
+    "status_later": {
+      "ht": "",
+      "at": "Sonraki bir güncellemede gelecek. Seçiminiz o zamana kadar saklanır."
+    },
+    "status_failed": {
+      "ht": "",
+      "at": "Başlatılamadı: {why}"
+    },
+    "overlay_off": {
+      "ht": "",
+      "at": "Kaplama, Modüller sekmesinde kapalı."
+    },
+    "names": {
+      "game_text": {
+        "ht": "",
+        "at": "Oyun metni"
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Oyun sözcükleri"
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Kaplama"
+      },
+      "events": {
+        "ht": "",
+        "at": "Etkinlikler"
+      },
+      "jobs": {
+        "ht": "",
+        "at": "Mürettebat panosu"
+      },
+      "loot": {
+        "ht": "",
+        "at": "Ganimet"
+      },
+      "trades": {
+        "ht": "",
+        "at": "Takaslar"
+      },
+      "presence": {
+        "ht": "",
+        "at": "Varlık"
+      },
+      "help": {
+        "ht": "",
+        "at": "Yardım çağrıları"
+      },
+      "party": {
+        "ht": "",
+        "at": "Grup"
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Planlar"
+      },
+      "mining": {
+        "ht": "",
+        "at": "Madencilik tarayıcısı"
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Sözleşmeler"
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Kokpit"
+      },
+      "radio": {
+        "ht": "",
+        "at": "Radyo"
+      },
+      "launcher": {
+        "ht": "",
+        "at": "Başlatıcı sekmesi"
+      }
+    },
+    "summaries": {
+      "game_text": {
+        "ht": "",
+        "at": "Metin düzenleyici, geliştirmeler, Tag Builder ve diller."
+      },
+      "game_words": {
+        "ht": "",
+        "at": "Oyun metninin üzerine org sözcükleri; atmosfer metni ayrı bir anahtarda."
+      },
+      "overlay": {
+        "ht": "",
+        "at": "Oyun içi kaplama ve çekmecesi, açılır pencereler ve uyarı şeridi."
+      },
+      "events": {
+        "ht": "",
+        "at": "Operasyon takvimi, kayıtlar, bekleme listeleri ve etkinlik uyarıları."
+      },
+      "jobs": {
+        "ht": "",
+        "at": "ASOP işleri ve mürettebat panosu."
+      },
+      "loot": {
+        "ht": "",
+        "at": "Ganimet zarları, seçimler ve son ganimetler."
+      },
+      "trades": {
+        "ht": "",
+        "at": "ASOP takasları ve günün malları."
+      },
+      "presence": {
+        "ht": "",
+        "at": "Kim oyunda (paylaşmayı siz seçersiniz)."
+      },
+      "help": {
+        "ht": "",
+        "at": "Ctrl+Alt+H yardım çağrıları, Yoldayım ve çağıranın şeridi."
+      },
+      "party": {
+        "ht": "",
+        "at": "Gruplar, timler, liderler, duyurular ve mürettebat çağrıları."
+      },
+      "blueprints": {
+        "ht": "",
+        "at": "Plan izleyici, günlük taraması ve ASOP'a yükleme."
+      },
+      "mining": {
+        "ht": "",
+        "at": "İmza okuyucu, mineral ve üretim araması."
+      },
+      "contracts": {
+        "ht": "",
+        "at": "Sözleşme çekmeceniz."
+      },
+      "cockpit": {
+        "ht": "",
+        "at": "Kokpit, uçuş, yaya ve MFD ekranları, 3D hologramlar."
+      },
+      "radio": {
+        "ht": "",
+        "at": "Lily Pad Lou'nun replikleri ve canlı çağrılar."
+      },
+      "launcher": {
+        "ht": "",
+        "at": "RSI Launcher'daki SPACETOADS sekmesi."
+      }
     }
   }
 }
