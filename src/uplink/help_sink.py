@@ -60,7 +60,9 @@ class HelpSink(QObject):
         if view is None and self._help is not None:
             view = self._help.view
         on = self._help is not None and self._is_on(MODULE)
-        self._page.link.models.set(MODEL, hm.calls_model(view, on=on))
+        model = hm.calls_model(view, on=on)
+        self._page.link.models.set(MODEL, model)
+        self._page.link.models.set("beacons", model)  # the SOCIAL page's HELP CALLS
         self._page.link.set_ui(keys=hm.keys_ui(view, on=on))
 
     # ---- the page's presses ---------------------------------------------------------------

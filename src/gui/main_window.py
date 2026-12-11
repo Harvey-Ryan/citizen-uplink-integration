@@ -8850,18 +8850,21 @@ class MainWindow(QMainWindow):
         return True
 
     def _attach_toad_help(self):
-        """Join the page's HELP CALLS to the running help module (again after
-        a Modules switch, since the module's handle changes with it)."""
+        """Join the page's HELP CALLS and party to the running help and party
+        modules (again after a Modules switch: a module's handle changes with it)."""
         page = self.__dict__.get("_toad_page")
-        old = self.__dict__.pop("_toad_help", None)
-        if old is not None:
-            old.close()
-            old.deleteLater()
+        for attr in ("_toad_help", "_toad_party"):
+            old = self.__dict__.pop(attr, None)
+            if old is not None:
+                old.close()
+                old.deleteLater()
         if page is None:
             return
         from src.uplink.help_sink import HelpSink
-        self._toad_help = HelpSink(page, self._module_host.handle("help"),
-                                   lambda key: _module_on(self, key), parent=self)
+        from src.uplink.party_sink import PartySink
+        is_on = lambda key: _module_on(self, key)  # noqa: E731
+        self._toad_help = HelpSink(page, self._module_host.handle("help"), is_on, parent=self)
+        self._toad_party = PartySink(page, self._module_host.handle("party"), is_on, parent=self)
 
     def _asop_token_changed(self):
         """Signed in or out: the shared live stream and help calls look again."""
@@ -8871,9 +8874,10 @@ class MainWindow(QMainWindow):
         stream = host.running_service("asop_stream")
         if stream is not None and hasattr(stream, "token_changed"):
             stream.token_changed()
-        help_calls = host.handle("help")
-        if help_calls is not None and hasattr(help_calls, "refresh"):
-            help_calls.refresh()
+        for key in ("help", "party"):
+            handle = host.handle(key)
+            if handle is not None and hasattr(handle, "refresh"):
+                handle.refresh()
 
     def _drop_toad_page(self):
         """Close WebView2 and put the empty placeholder back (no process left)."""
@@ -8892,10 +8896,11 @@ class MainWindow(QMainWindow):
             if feed is not None and sink in feed.views:
                 feed.views.remove(sink)
             sink.deleteLater()
-        sink = self.__dict__.pop("_toad_help", None)
-        if sink is not None:
-            sink.close()
-            sink.deleteLater()
+        for attr in ("_toad_help", "_toad_party"):
+            sink = self.__dict__.pop(attr, None)
+            if sink is not None:
+                sink.close()
+                sink.deleteLater()
         showing = self._shell.current_page() == "uplink"
         page.close_view()
         self._shell.replace_page("uplink", QWidget())
