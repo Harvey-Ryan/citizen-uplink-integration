@@ -19,4 +19,22 @@ game patches, never while the game runs. The patch-watch DM stays.
 for key with every switch on (a fixture diff test), and each switch removes
 exactly its keys.
 
-**Status.** Not started (needs chunk 1).
+**How it is built.** Anty's extras add to values Smart Citizen's enhancements
+already made (a title's route, a full name's tags), so they run as one layer
+on the merged text at Apply (`src/uplink/text_extras.py`, called from
+`_merge_for_apply`), after Smart Citizen's merge and before its stamps, exactly
+where Toad's builder ran them. The record reads they need happen once per
+generation (`EnhancementsGeneratorWorker` writes `uplink_text_extras.json`
+beside the enhancement INIs), so Apply and its already-applied check only do
+text work. One switch per part (`AppSettings.get_uplink_text_part`, on by
+default as in Toad); keys in user.ini are never touched; a part that fails is
+left out and the rest still goes in.
+
+**Status.**
+- Part 1 (this PR): hauling titles and missile short names, with their
+  switches (no Enhancements tab boxes yet: they come with Game words' four).
+- Part 2: illegal goods (needs `lawsystem` and `entities/commodities` kept
+  by unforge), Take again and Ships to expect (need Game2.dcb's tag tree).
+- Part 3: Game words and the Enhancements tab switches.
+- Part 4: the key-for-key check against Toad pack 30's output (needs a
+  pack 30 build from a real install).

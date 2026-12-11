@@ -839,6 +839,9 @@ class AppSettings:
     # in a settings backup (PROFILE_EXCLUDE_KEYS).
     ASOP_PRESENCE_SHARING = "asop/presence_sharing"
     UPLINK_HELP_KIND = "uplink/help_kind"  # what Ctrl+Alt+H asks for: medic, backup, fuel, mining, "" any
+    # Toad Uplink's extra game text (chunk 10, src/uplink/text_extras.PARTS):
+    # one switch per part, on by default as in Toad Uplink.
+    UPLINK_TEXT_PART_PREFIX = "uplink/text/"
 
     # Keys that never travel in an Export Settings backup: the data-root and
     # cache overrides (pointing them at a drive that doesn't exist on the
@@ -1859,6 +1862,22 @@ class AppSettings:
     def set_help_kind(kind: str) -> None:
         AppSettings.settings().setValue(AppSettings.UPLINK_HELP_KIND, kind or "")
         AppSettings.settings().sync()
+
+    @staticmethod
+    def get_uplink_text_part(part: str) -> bool:
+        """Whether one part of Toad Uplink's extra game text goes into Apply (chunk 10)."""
+        return AppSettings.settings().value(
+            AppSettings.UPLINK_TEXT_PART_PREFIX + part, True, type=bool)
+
+    @staticmethod
+    def set_uplink_text_part(part: str, enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.UPLINK_TEXT_PART_PREFIX + part, bool(enabled))
+
+    @staticmethod
+    def get_uplink_text_parts() -> set:
+        """The switched-on parts of Toad Uplink's extra game text."""
+        from src.uplink.text_extras import PARTS
+        return {part for part in PARTS if AppSettings.get_uplink_text_part(part)}
 
     @staticmethod
     def set_asop_presence_sharing(enabled: bool) -> None:
@@ -4117,6 +4136,10 @@ class AppSettings:
         defaults.update({
             f"enhancements/categories/{cat}/enabled": True
             for cat in AppSettings.ENHANCEMENT_LABELS
+        })
+        from src.uplink.text_extras import PARTS as _UPLINK_TEXT_PARTS
+        defaults.update({
+            AppSettings.UPLINK_TEXT_PART_PREFIX + part: True for part in _UPLINK_TEXT_PARTS
         })
         # "" is the stored form of "use DEFAULT_TAG_CONFIGS", so materialising
         # it is what lets an import reset a customised Tag Builder back to
