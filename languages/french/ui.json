@@ -1867,6 +1867,78 @@
     "tag_preview_no_tag": {
       "ht": "",
       "at": "Aperçu :  {name}   (aucune étiquette — tous les éléments sont vides ou désactivés)"
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Textes Toad Uplink"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "Les mots en plus de Toad Uplink dans les textes du jeu. Un changement apparaît à la prochaine application."
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "Titres de transport raccourcis"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "Les titres des contrats de transport ne gardent que les mots utiles. L'itinéraire et les balises de Smart Citizen restent."
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "Noms courts des missiles"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "Le nom court d'un missile ou d'une torpille reçoit les mêmes balises que son nom complet."
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "Marchandises illégales"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "Les marchandises illégales et contrôlées reçoivent [!] sur leur nom, et leur description dit où la loi s'applique."
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "Reprise et vaisseaux"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "Les descriptions de contrat disent quand vous pouvez les reprendre, et quels vaisseaux chaque vague hostile peut amener."
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "Textes d'ambiance"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "Des lignes Spacetoad sur les bannières du HUD, l'écran de chargement et le menu principal."
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "Balises de division"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "Les divisions de l'org marquent les contrats et les vaisseaux dont elles s'occupent."
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "Conseil d'aide"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "L'écran à terre dit comment appeler à l'aide : votre touche d'aide quand les appels à l'aide sont activés."
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "Ops sur la carte et le menu"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "Les ops et le point de rendez-vous de l'org sont marqués sur la carte stellaire, et le menu principal affiche la prochaine op et l'annonce de l'org."
     }
   },
   "blueprint_tracker": {

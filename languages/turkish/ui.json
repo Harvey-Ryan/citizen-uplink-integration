@@ -1867,6 +1867,78 @@
     "tag_preview_no_tag": {
       "ht": "",
       "at": "Önizleme:  {name}   (etiket yok — her öğe boş veya devre dışı)"
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Toad Uplink metinleri"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "Toad Uplink'in oyun metnindeki ek sözcükleri. Bir değişiklik bir sonraki uygulamada görünür."
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "Kısa taşıma başlıkları"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "Taşıma sözleşmesi başlıkları yalnızca önemli sözcükleri tutar. Smart Citizen'ın rotası ve etiketleri kalır."
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "Kısa füze adları"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "Bir füzenin ya da torpidonun kısa adı, tam adıyla aynı etiketleri alır."
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "Yasadışı mallar"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "Yasadışı ve denetimli mallar adlarında [!] alır, açıklamaları da yasanın nerede geçerli olduğunu söyler."
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "Tekrar alma ve gemiler"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "Sözleşme açıklamaları onları ne zaman tekrar alabileceğinizi ve her düşman dalgasının hangi gemileri getirebileceğini söyler."
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "Atmosfer metni"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "HUD bildirimlerinde, yükleme ekranında ve ana menüde Spacetoad satırları."
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "Bölüm etiketleri"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "Örgütün bölümleri yürüttükleri sözleşmeleri ve gemileri etiketler."
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "Yardım ipucu"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "Yaralı ekranı nasıl yardım çağrılacağını söyler: Yardım çağrıları açıkken yardım tuşunuz."
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "Harita ve menüde operasyonlar"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "Örgütün operasyonları ve buluşma yeri yıldız haritasında işaretlenir, ana menü de sıradaki operasyonu ve örgütün duyurusunu gösterir."
     }
   },
   "blueprint_tracker": {

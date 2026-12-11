@@ -1867,6 +1867,78 @@
     "rs_ore_name_annotations_tooltip": {
       "ht": "",
       "at": "Hängt die Basis-Ressourcensignatur jedes abbaubaren Erzes an dessen Anzeigenamen an (z. B. „Aluminium (RS 4285)“), sodass sie überall erscheint, wo das Spiel diesen Namen anzeigt — einschließlich des Missions-Trackers. Unabhängig von den Ressourcensignaturen unter Missions-Detailfeldern. Wird beim nächsten Generieren von Verbesserungen wirksam."
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Toad-Uplink-Texte"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "Die zusätzlichen Wörter von Toad Uplink im Spieltext. Eine Änderung zeigt sich beim nächsten Anwenden."
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "Kürzere Frachttitel"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "Titel von Frachtaufträgen behalten nur die wichtigen Wörter. Route und Tags von Smart Citizen bleiben."
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "Kurznamen von Raketen"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "Der Kurzname einer Rakete oder eines Torpedos bekommt dieselben Tags wie der volle Name."
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "Illegale Waren"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "Illegale und kontrollierte Waren bekommen [!] am Namen, und ihre Beschreibung sagt, wo das Gesetz gilt."
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "Wiederholen und Schiffe"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "Auftragsbeschreibungen sagen, wann du sie wieder annehmen kannst und welche Schiffe jede feindliche Welle bringen kann."
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "Flavourtext"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "Spacetoad-Zeilen auf HUD-Bannern, dem Ladebildschirm und im Hauptmenü."
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "Divisions-Tags"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "Die Divisionen der Org markieren die Aufträge und Schiffe, die sie betreuen."
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "Hilfe-Hinweis"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "Der Bildschirm bei Bewusstlosigkeit sagt, wie du Hilfe rufst: deine Hilfe-Taste, wenn Hilferufe an sind."
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "Ops auf Karte und Menü"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "Ops und Treffpunkt der Org werden auf der Sternenkarte markiert, und das Hauptmenü zeigt die nächste Op und die Mitteilung der Org."
     }
   },
   "blueprint_tracker": {

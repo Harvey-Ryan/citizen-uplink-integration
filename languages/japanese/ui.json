@@ -1867,6 +1867,78 @@
     "rs_ore_name_annotations_tooltip": {
       "ht": "",
       "at": "採掘可能な各鉱石の基本リソースシグネチャをその表示名に付加します（例：「Aluminium (RS 4285)」）。これにより、ミッショントラッカーを含め、ゲームがその名前を表示するすべての場所に表示されます。ミッション詳細フィールドのリソースシグネチャとは独立しています。次回の「拡張機能を生成」時に反映されます。"
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Toad Uplink テキスト"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "ゲーム内テキストに Toad Uplink が加える追加の言葉です。変更は次に適用したときに反映されます。"
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "輸送タイトルの短縮"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "輸送契約のタイトルは大事な言葉だけを残します。Smart Citizen のルートとタグはそのままです。"
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "ミサイルの短縮名"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "ミサイルや魚雷の短縮名に、正式名と同じタグが付きます。"
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "違法品"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "違法品と規制品の名前に [!] が付き、説明にどこで法律が適用されるかが書かれます。"
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "再受注と出現艦"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "契約の説明に、いつ再び受けられるかと、敵の各ウェーブが連れてくる艦船が書かれます。"
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "フレーバーテキスト"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "HUD のバナー、ロード画面、メインメニューに Spacetoad の一言が出ます。"
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "部隊タグ"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "組織の各部隊が担当する契約と艦船にタグを付けます。"
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "救助ヒント"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "ダウン画面に救助の呼び方が出ます。救助要請がオンならあなたの救助キーです。"
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "マップとメニューの作戦"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "組織の作戦とたまり場がスターマップに表示され、メインメニューに次の作戦と組織のお知らせが出ます。"
     }
   },
   "blueprint_tracker": {

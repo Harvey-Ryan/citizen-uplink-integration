@@ -1867,6 +1867,78 @@
     "tag_preview_no_tag": {
       "ht": "",
       "at": "Vista previa:  {name}   (sin etiqueta — todos los elementos están vacíos o desactivados)"
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Textos de Toad Uplink"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "Las palabras extra de Toad Uplink en los textos del juego. Un cambio se ve la próxima vez que apliques."
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "Títulos de transporte cortos"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "Los títulos de contratos de transporte conservan solo las palabras útiles. La ruta y las etiquetas de Smart Citizen se mantienen."
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "Nombres cortos de misiles"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "El nombre corto de un misil o torpedo recibe las mismas etiquetas que su nombre completo."
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "Mercancías ilegales"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "Las mercancías ilegales y controladas llevan [!] en su nombre, y su descripción dice dónde se aplica la ley."
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "Repetir y naves"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "Las descripciones de contratos dicen cuándo puedes volver a aceptarlos y qué naves puede traer cada oleada hostil."
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "Textos de ambiente"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "Frases Spacetoad en los avisos del HUD, la pantalla de carga y el menú principal."
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "Etiquetas de división"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "Las divisiones de la org marcan los contratos y naves que llevan."
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "Pista de ayuda"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "La pantalla de abatido dice cómo pedir ayuda: tu tecla de ayuda cuando las llamadas de ayuda están activadas."
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "Ops en mapa y menú"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "Las ops y el punto de reunión de la org se marcan en el mapa estelar, y el menú principal muestra la próxima op y el aviso de la org."
     }
   },
   "blueprint_tracker": {
