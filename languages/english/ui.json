@@ -4321,6 +4321,10 @@
     "mode_name": {
       "ht": "View mode",
       "at": ""
+    },
+    "uplink": {
+      "ht": "Toad Uplink",
+      "at": ""
     }
   },
   "login": {

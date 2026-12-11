@@ -7965,6 +7965,7 @@ class MainWindow(QMainWindow):
         self._wait_for_asop_signature_fetch()
         self._stop_asop_link_for_close()
         self._module_host.stop_all()
+        self._drop_toad_page()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -8799,7 +8800,44 @@ class MainWindow(QMainWindow):
 
     def _apply_module_gates(self):
         """Hide what a switched-off module shows in the window."""
+        from src.uplink.module_gates import page_wanted
         self.tabs.setTabVisible(self._blueprint_tracker_tab_index, _module_on(self, "blueprints"))
+        wanted = page_wanted(lambda key: _module_on(self, key))
+        shell = self.__dict__.get("_shell")
+        if shell is not None:
+            shell.set_item_shown("uplink", wanted)
+        page = self.__dict__.get("_toad_page")
+        # The page's CSP names the radio's address when it is served, so a
+        # Radio switch builds the page again the next time it opens.
+        radio_changed = page is not None and page.radio_on != _module_on(self, "radio")
+        if page is not None and (not wanted or radio_changed):
+            self._drop_toad_page()
+
+    def _ensure_toad_page(self) -> bool:
+        """Build Toad Uplink's page on first opening (WebView2 starts when it
+        shows); False while every module on it is off."""
+        from src.uplink.module_gates import page_wanted
+        if not page_wanted(lambda key: _module_on(self, key)) or self._close_committed:
+            return False
+        if self.__dict__.get("_toad_page") is None:
+            from src.uplink.web.page_host import ToadPage
+            page = ToadPage(lambda key: _module_on(self, key),
+                            user_data_dir=AppSettings.get_user_data_dir() / "webview2")
+            page.radio_on = _module_on(self, "radio")
+            self._toad_page = page
+            self._shell.replace_page("uplink", page)
+        return True
+
+    def _drop_toad_page(self):
+        """Close WebView2 and put the empty placeholder back (no process left)."""
+        page = self.__dict__.pop("_toad_page", None)
+        if page is None:
+            return
+        showing = self._shell.current_page() == "uplink"
+        page.close_view()
+        self._shell.replace_page("uplink", QWidget())
+        if showing:
+            self._show_page("home")
 
     def _on_modules_changed(self):
         """A switch on the Modules tab changed: stop what is now off, start
@@ -8959,6 +8997,8 @@ class MainWindow(QMainWindow):
         shell = getattr(self, "_shell", None)
         if shell is None:
             return
+        if key == "uplink" and not self._ensure_toad_page():
+            key = "home"
         shell.set_page(key)
 
     def _build_login_page(self):

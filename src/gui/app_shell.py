@@ -26,10 +26,10 @@ from src.gui.ui import tokens as t
 from src.gui.ui.components import NavItem, NavRail
 from src.utils.i18n import tr
 
-PAGES = ("login", "home", "overlay", "tools", "account", "help")
+PAGES = ("login", "home", "overlay", "tools", "uplink", "account", "help")
 # Pages built from the app's own widgets: they keep the app's stylesheet,
 # and MainWindow retranslates them.
-APP_STYLED = ("overlay", "tools", "help")
+APP_STYLED = ("overlay", "tools", "uplink", "help")
 
 # The rail, top to bottom: (key, glyph, bottom group). Glyphs are plain text
 # symbols, never emoji (the rail shows only these when collapsed).
@@ -37,6 +37,9 @@ RAIL_ITEMS = (
     ("home", "⌂", False),      # ⌂
     ("overlay", "◧", False),   # ◧
     ("tools", "☰", False),     # ☰ (labelled "Game text")
+    # Toad Uplink's own page (Citizen Uplink), shown while one of its modules
+    # is on (MainWindow, set_item_shown).
+    ("uplink", "✦", False),    # ✦
     ("account", "◎", True),    # ◎
     ("help", "?", True),
 )
@@ -112,7 +115,7 @@ class AppShell(QWidget):
         self.pages: dict[str, QWidget] = {}
         self._frames: dict[str, QWidget] = {}
         # Tools first, so the stack shows the tabbed app until a page is picked.
-        for key in ("tools", "login", "home", "overlay", "account", "help"):
+        for key in ("tools", "login", "home", "overlay", "uplink", "account", "help"):
             self._add_page(key, pages.get(key))
 
         layout = QHBoxLayout(self)
@@ -223,9 +226,14 @@ class AppShell(QWidget):
 
     # -- rail ----------------------------------------------------------------
 
+    def set_item_shown(self, key: str, shown: bool) -> None:
+        """Show or hide one rail item (a page whose modules are all off)."""
+        self.rail.item(key).setVisible(shown)
+
     def move_focus(self, from_key: str, step: int) -> None:
-        """Move keyboard focus *step* items along the rail (no wrap)."""
-        keys = self.rail.keys()
+        """Move keyboard focus *step* items along the rail (no wrap), past
+        items that are hidden."""
+        keys = [k for k in self.rail.keys() if k == from_key or not self.rail.item(k).isHidden()]
         i = keys.index(from_key) + step
         if 0 <= i < len(keys):
             self.rail.item(keys[i]).setFocus(Qt.FocusReason.TabFocusReason)
