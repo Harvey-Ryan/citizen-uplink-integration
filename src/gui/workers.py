@@ -629,12 +629,16 @@ class AsopEventsWorker(QThread):
 
     finished = pyqtSignal(str, object, str)
 
-    def __init__(self, token: str, change=None, request=None):
+    def __init__(self, token: str, change=None, request=None, notices: bool = False):
         super().__init__()
         self._token = token
         # (guild id, event id, change, role key) or None.
         self._change = change
         self._request = request
+        # Also read ASOP's org notices (Game words' op marks): ``org_notices``
+        # holds them after a good read, else None. A failed read is no error.
+        self._notices = notices
+        self.org_notices = None
 
     def run(self):
         from src.utils import asop_events, asop_link
@@ -660,7 +664,20 @@ class AsopEventsWorker(QThread):
             log("ASOP: events not read (%s): %s", outcome, exc)
             self.finished.emit(outcome, None, change_error)
             return
+        if self._notices:
+            self.org_notices = _read_org_notices(self._token, request)
         self.finished.emit(ASOP_OK, loaded, change_error)
+
+
+def _read_org_notices(token: str, request):
+    """ASOP's org notices (``op_marks.fetch_org_notices``), or None."""
+    from src.uplink import op_marks
+    try:
+        return op_marks.fetch_org_notices(token, request)
+    except Exception as exc:  # noqa: BLE001 - offline is normal; the marks wait
+        log = logger.info if hasattr(exc, "status") else logger.warning
+        log("ASOP: org notices not read: %s", exc)
+        return None
 
 
 def _read_asop_tab(tab: str, token: str, request):

@@ -1,5 +1,5 @@
 {
- "_how": "Toad Uplink's Game words (chunk 10), from Toad Uplink pack 30's pack.json, read by src/uplink/game_words.py. lines = fixed changes to the game's words (mode replace, append or prepend; \\n inside a text = a new line in game; {help} = the help hint). families = regular clients' contracts: every title whose key matches gets its division's tag, and their descriptions a line saying who runs them. ships.divisions = ship names that get their division's mark (the longest match wins).",
+ "_how": "Toad Uplink's Game words (chunk 10), from Toad Uplink pack 30's pack.json, read by src/uplink/game_words.py. lines = fixed changes to the game's words (mode replace, append or prepend; \\n inside a text = a new line in game; {help} = the help hint). families = regular clients' contracts: every title whose key matches gets its division's tag, and their descriptions a line saying who runs them. ships.divisions = ship names that get their division's mark (the longest match wins). places = the org's ops and hangouts on the star map (station keys, the mark after a station's name); menu = the line under the version on the main menu (today's ops, else the next, then each server's notice).",
  "source": "Toad Uplink pack 30",
  "help": {
   "keys": "press {keys} to call C.R.O.A.K.",
@@ -462,5 +462,27 @@
     "MISC Freelancer MAX"
    ]
   }
+ },
+ "places": {
+  "keys": "^(Stanton\\d_\\w+|(Stanton|Pyro|Nyx)_\\w+_JPStation|Pyro_ruinstation|RR_P\\d+(_L\\d+)?|Delamar_Levski)$",
+  "systems": {
+   "Stanton": "^Stanton",
+   "Pyro": "^(Pyro|RR_)",
+   "Nyx": "^(Nyx|Delamar)"
+  },
+  "mark": " ({tag} {when} OP)",
+  "hangout_mark": " ({tag} HANGOUT)",
+  "days_ahead": 7,
+  "keep_hours": 3
+ },
+ "menu": {
+  "key": "Frontend_PU_Version",
+  "line": "\\nToad Uplink | {events}",
+  "event": "{time}: {name}",
+  "join": " + ",
+  "next": "\\nToad Uplink | Next: {day} {time}: {name}",
+  "next_days": 7,
+  "none": "\\nToad Uplink | No ops this week",
+  "notice": "\\n{tag}: {notice}"
  }
 }

@@ -14,6 +14,8 @@ settings as the extras (``AppSettings.get_uplink_text_part``):
   mark ("Drake Vulture [T&P]").
 * :data:`HELP_HINT`: the downed screen says how to call for help: the help
   key when the Help calls module is on, else "in Discord".
+* :data:`OP_MARKS`: the org's ops and hangouts on the star map, and the next
+  op and the org's notice on the main menu (:mod:`src.uplink.op_marks`).
 
 The words are Toad's, from ``words/game_words.json`` (pack 30's ``pack.json``).
 Like Toad's pack, they go on every key they name, the player's own edits
@@ -31,7 +33,8 @@ from typing import Iterable
 FLAVOUR = "flavour_text"
 DIVISION_TAGS = "division_tags"
 HELP_HINT = "help_hint"
-PARTS = (FLAVOUR, DIVISION_TAGS, HELP_HINT)
+OP_MARKS = "op_marks"
+PARTS = (FLAVOUR, DIVISION_TAGS, HELP_HINT, OP_MARKS)
 
 WORDS_FILE = "src/uplink/words/game_words.json"  # bundled: scripts/build/uplink_bundle.py
 LB = "\\n"  # a line break inside a game text value
@@ -211,9 +214,10 @@ def add_ship_marks(merged: dict, w: dict) -> int:
 # ------------------------------------------------------------------ the step
 
 
-def apply(merged: dict, enabled: Iterable[str], help_on: bool = False) -> dict:
+def apply(merged: dict, enabled: Iterable[str], help_on: bool = False, ops=None) -> dict:
     """Lay the switched-on Game words on *merged* (key -> value), in place, in
-    Toad's order: fixed lines, division tags and notes, ship marks."""
+    Toad's order: fixed lines, division tags and notes, ship marks, then the
+    op marks from *ops* (``op_marks.Ops``, what the app knew at Apply)."""
     on = set(enabled) & set(PARTS)
     if not on:
         return {}
@@ -222,4 +226,8 @@ def apply(merged: dict, enabled: Iterable[str], help_on: bool = False) -> dict:
     if DIVISION_TAGS in on:
         summary["division_tags"] = add_division_tags(merged, w)
         summary["ship_marks"] = add_ship_marks(merged, w)
+    if OP_MARKS in on:
+        from src.uplink import op_marks
+
+        summary.update(op_marks.apply(merged, w, ops))
     return summary
