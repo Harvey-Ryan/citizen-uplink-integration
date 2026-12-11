@@ -16,11 +16,12 @@ from typing import Callable, Dict, Tuple
 # Smart Citizen's features that already run in the app. Their module switch
 # works today through the gates below; every other module waits for its
 # entry point (``modules.Module.entry``).
-BUILT_IN = ("game_text", "overlay", "events", "jobs", "loot", "trades", "blueprints", "mining")
+BUILT_IN = ("game_text", "overlay", "events", "jobs", "loot", "trades", "presence", "blueprints",
+            "mining")
 
 # Modules that live on Toad Uplink's page: its rail item shows while any is on,
 # and WebView2 runs only while the page has been opened and one is on.
-PAGE_MODULES = ("help", "party", "jobs", "cockpit", "radio", "launcher")
+PAGE_MODULES = ("help", "party", "events", "jobs", "presence", "cockpit", "radio", "launcher")
 
 # Modules that can't be switched off yet: the string editor is the app's root.
 ALWAYS_ON = ("game_text",)

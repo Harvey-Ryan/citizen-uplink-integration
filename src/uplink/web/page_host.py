@@ -22,8 +22,8 @@ import logging
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from src.uplink.radio.config import csp_with_radio, radio_url
 from src.uplink.web.bridge import ActionRouter, ModelStore
@@ -93,6 +93,18 @@ class PageLink:
             self.router.dispatch(text)
 
 
+LOADER_MISSING = "WebView2Loader.dll not found"
+
+
+def problem_text(why: str) -> str:
+    """What the page shows when WebView2 can't start (*why* from ``WebHost.failed``)."""
+    text = "The Toad Uplink page couldn't start: " + why + "."
+    if why == LOADER_MISSING:
+        text += ("\n\nRunning from source? Fetch WebView2 once with"
+                 " python scripts/uplink/fetch_webview2.py, then open the app again.")
+    return text
+
+
 class ToadPage(QWidget):
     """The page as a widget. WebView2 starts on first show (``WebHost``)."""
 
@@ -115,6 +127,19 @@ class ToadPage(QWidget):
         self.link.set_ui(radio={"base": radio, "vol": 60, "station": "rockblock"})
         self.host.message_received.connect(self.link.on_message)
         self.host.suspended_changed.connect(lambda s: self.link.models.set_awake(not s))
+        # WebView2 that can't start leaves an empty panel: say why instead.
+        self.problem = QLabel(self)
+        self.problem.setObjectName("toadPageProblem")
+        self.problem.setWordWrap(True)
+        self.problem.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.problem.hide()
+        layout.addWidget(self.problem)
+        self.host.failed.connect(self._show_problem)
+
+    def _show_problem(self, why: str) -> None:
+        self.host.hide()
+        self.problem.setText(problem_text(why))
+        self.problem.show()
 
     def close_view(self) -> None:
         self.host.close_view()
