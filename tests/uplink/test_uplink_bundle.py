@@ -17,6 +17,7 @@ def test_data_dirs_exist_and_hold_the_page_and_three():
         assert (ROOT / src).is_dir()
     assert (ROOT / "third_party" / "three").is_dir()
     assert (ROOT / "src" / "uplink" / "web" / "radio.js").is_file()
+    assert (ROOT / "src" / "uplink" / "words" / "game_words.json").is_file()
 
 
 def test_hidden_imports_name_every_service_and_exist():

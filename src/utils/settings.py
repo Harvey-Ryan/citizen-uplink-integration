@@ -839,7 +839,7 @@ class AppSettings:
     # in a settings backup (PROFILE_EXCLUDE_KEYS).
     ASOP_PRESENCE_SHARING = "asop/presence_sharing"
     UPLINK_HELP_KIND = "uplink/help_kind"  # what Ctrl+Alt+H asks for: medic, backup, fuel, mining, "" any
-    # Toad Uplink's extra game text (chunk 10, src/uplink/text_extras.PARTS):
+    # Toad Uplink's extra game text and Game words (chunk 10, text_extras.ALL_PARTS):
     # one switch per part, on by default as in Toad Uplink.
     UPLINK_TEXT_PART_PREFIX = "uplink/text/"
 
@@ -1876,8 +1876,8 @@ class AppSettings:
     @staticmethod
     def get_uplink_text_parts() -> set:
         """The switched-on parts of Toad Uplink's extra game text."""
-        from src.uplink.text_extras import PARTS
-        return {part for part in PARTS if AppSettings.get_uplink_text_part(part)}
+        from src.uplink.text_extras import ALL_PARTS
+        return {part for part in ALL_PARTS if AppSettings.get_uplink_text_part(part)}
 
     @staticmethod
     def set_asop_presence_sharing(enabled: bool) -> None:
@@ -4137,7 +4137,7 @@ class AppSettings:
             f"enhancements/categories/{cat}/enabled": True
             for cat in AppSettings.ENHANCEMENT_LABELS
         })
-        from src.uplink.text_extras import PARTS as _UPLINK_TEXT_PARTS
+        from src.uplink.text_extras import ALL_PARTS as _UPLINK_TEXT_PARTS
         defaults.update({
             AppSettings.UPLINK_TEXT_PART_PREFIX + part: True for part in _UPLINK_TEXT_PARTS
         })
