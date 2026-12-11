@@ -143,3 +143,19 @@ def test_the_page_is_built_on_opening_and_dropped_when_its_modules_go_off(window
         _switch(window, key, False)
     window._show_page("uplink")
     assert window.__dict__.get("_toad_page") is None
+
+
+def test_the_open_page_gets_the_ops_model_and_routes_answers(window):
+    sent = []
+    _switch(window, "help", True)
+    window._show_page("uplink")
+    page = window._toad_page
+    page.link.models.set = lambda name, value: sent.append((name, value))
+    window._push_toad_ops()
+    name, model = sent[-1]
+    assert name == "ops" and model["on"] and model["why"]  # signed out: says why
+    assert page.link.router._routes["rsvp"][0] == "events"
+    assert page.link.router._routes["asop"][0] == "events"
+    _switch(window, "events", False)
+    assert sent[-1][1]["on"] is False
+    _switch(window, "events", True)

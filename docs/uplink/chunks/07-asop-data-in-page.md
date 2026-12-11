@@ -13,4 +13,15 @@ through the existing workers.
 **Done when.** A change in ASOP shows in the page within 5 s with the stream
 up and 60 s with it down (test with a fake stream); every button works.
 
-**Status.** Not started (needs chunks 3, 5, 6).
+**Status.** In progress.
+- OPS (`src/uplink/page_models/ops.py`): `ops_model` turns the Events list Smart Citizen
+  already reads into the page's `ops` model (the next 7 days by day, each op's row and
+  card, the player's own times; the reason when signed out, missing the scope, loading or
+  offline). While the page is open with the Events module on, the list is read and kept
+  fresh as for the drawer (`_asop_events_wanted` includes `_toad_ops_wanted`; the notice
+  stream comes with it), and every read pushes the model (`_push_toad_ops`). Presses:
+  `rsvp` GOING / MAYBE / CAN'T go through the events worker as yes / maybe / leave (the
+  answer already given takes it back; `answer_change`), `asop` opens the op's ASOP page
+  signed in. ASOP's list has no names, so the card shows the counts. JOIN THE PARTY
+  stays off until parties (chunk 9).
+- Next: Crew Board (jobs), Loot, Trades, who's in game.
