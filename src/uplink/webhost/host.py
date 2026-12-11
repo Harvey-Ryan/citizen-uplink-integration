@@ -264,7 +264,9 @@ class WebHost(QWidget):
                 (c_wchar_p, c_wchar_p, c_int),
                 self._host_name,
                 str(self._folder),
-                wv.ACCESS_DENY_CORS,
+                # A rewritten start page comes from another made-up host (below),
+                # so the page's own files must be loadable from there.
+                wv.ACCESS_ALLOW if self._rewrite_page is not None else wv.ACCESS_DENY_CORS,
             ),
             "SetVirtualHostNameToFolderMapping",
         )
@@ -300,7 +302,7 @@ class WebHost(QWidget):
             "add_WebMessageReceived",
         )
         self._put_bounds()
-        url = f"https://{self._host_name}/{self._start_page}"
+        url = self.page_url()
         check(call(self._view, wv.WV_NAVIGATE, HRESULT, (c_wchar_p,), url), "Navigate")
         self._state = "ready"
         queued, self._queued = self._queued, []
@@ -330,13 +332,27 @@ class WebHost(QWidget):
         finally:
             release(settings)
 
+    @property
+    def start_host(self) -> str:
+        """Where a rewritten start page is served from. WebView2 never asks the app
+        about requests to a folder-mapped host, so the page comes from a host of
+        its own, and its files still from ``host_name`` (a ``<base>`` tag)."""
+        return f"start.{self._host_name}"
+
     def page_url(self) -> str:
-        return f"https://{self._host_name}/{self._start_page}"
+        host = self.start_host if self._rewrite_page is not None else self._host_name
+        return f"https://{host}/{self._start_page}"
 
     def rewritten_page(self) -> bytes:
-        """The start page's bytes as served when ``rewrite_page`` is set."""
-        text = (self._folder / self._start_page).read_text(encoding="utf-8")
-        return self._rewrite_page(text).encode("utf-8")
+        """The start page's bytes as served when ``rewrite_page`` is set: the
+        file's text through the function, with a ``<base>`` pointing at the page
+        folder's host and that host allowed wherever its CSP says ``'self'``."""
+        text = self._rewrite_page((self._folder / self._start_page).read_text(encoding="utf-8"))
+        files = f"https://{self._host_name}"
+        text = text.replace("'self'", f"'self' {files}")
+        head = text.find("<head>")
+        at = head + len("<head>") if head >= 0 else 0
+        return (text[:at] + f'<base href="{files}/">' + text[at:]).encode("utf-8")
 
     def _serve_rewritten_page(self) -> None:  # pragma: no cover - Windows only
         handler = ComObject(
@@ -361,7 +377,7 @@ class WebHost(QWidget):
                 wv.WV_ADD_RESOURCE_FILTER,
                 HRESULT,
                 (c_wchar_p, c_int),
-                f"https://{self._host_name}/*",
+                f"https://{self.start_host}/*",
                 wv.CONTEXT_DOCUMENT,
             ),
             "AddWebResourceRequestedFilter",

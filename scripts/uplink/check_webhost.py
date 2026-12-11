@@ -72,7 +72,7 @@ def run(tmp):
         url = loaded["loaded"]
         step("start page served rewritten", loaded.get("rewritten") is True,
              f"{loaded}, requests seen: {host.resource_requests}")
-        step("served from the mapped folder", url == f"https://{host.host_name}/index.html", url)
+        step("served from the mapped folder", url == host.page_url(), url)
         lib_word = {"lib": "from the extra folder"}
         step("module loaded from an extra folder", pump_until(lambda: lib_word in got, 15), got)
         host.post_json(json.dumps({"hi": 1}))
