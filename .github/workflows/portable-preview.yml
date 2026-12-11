@@ -94,7 +94,10 @@ jobs:
       - name: Build portable onedir + zip
         # --portable flips IS_PORTABLE = True (no registry, data/ next to the
         # exe) and, on success, packages the onedir into
-        # dist/SmartCitizen-Portable-v{VERSION}.zip for us.
+        # dist/SmartCitizen-Portable-v{VERSION}.zip for us. The radio's address
+        # goes into the build only, as .env beside the program.
+        env:
+          UPLINK_RADIO_URL: ${{ secrets.UPLINK_RADIO_URL }}
         run: python scripts/build/build_exe.py --portable
 
       - name: Locate portable zip + capture version

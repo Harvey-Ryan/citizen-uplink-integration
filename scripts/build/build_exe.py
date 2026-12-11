@@ -23,6 +23,8 @@ root_dir = os.path.dirname(os.path.dirname(project_dir))
 
 # Add src to path for imports
 sys.path.insert(0, os.path.join(root_dir, 'src'))
+sys.path.insert(0, project_dir)
+import uplink_bundle  # noqa: E402  (Citizen Uplink's data, imports and radio address)
 
 # Handle CLI flags. Position-independent parsing — a list of args we
 # slowly drain, recognising known flags. Anything left over is unused
@@ -160,6 +162,10 @@ common_args = [
     # ('languages', 'languages') entry in SmartCitizen.spec.
     '--add-data', f'{languages_dir}{os.pathsep}languages',
     '--add-data', f'{enhancements_script}{os.pathsep}scripts',
+    # Citizen Uplink: the Toad Uplink page and third_party (uplink_bundle.py).
+    *[arg for src, dest in uplink_bundle.DATA_DIRS
+      for arg in ('--add-data', f'{os.path.join(root_dir, src)}{os.pathsep}{dest}')],
+    *[f'--hidden-import={name}' for name in uplink_bundle.hidden_imports()],
     '--workpath', os.path.join(root_dir, 'build'),
     '--specpath', spec_path,
     '--hidden-import=PyQt6',
@@ -218,6 +224,11 @@ try:
         print()
 
     PyInstaller.__main__.run(onedir_args)
+    # The radio's address, from the build machine only (never the repo).
+    if uplink_bundle.write_radio_env(os.path.join(root_dir, 'dist', exe_name)):
+        print("  Radio address written to .env (from UPLINK_RADIO_URL)")
+    else:
+        print("  No radio address (UPLINK_RADIO_URL unset): the radio will have no station")
     print(f"\n{'='*60}")
     print("Build successful!")
     print(f"{'='*60}")

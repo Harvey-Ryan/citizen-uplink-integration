@@ -88,3 +88,6 @@ src/utils/_build_info.py
 /scratch/
 .qpa/
 assets/webview2/
+
+# The radio address (Citizen Uplink): local only, never committed.
+.env
