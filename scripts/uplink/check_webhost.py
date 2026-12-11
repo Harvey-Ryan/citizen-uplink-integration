@@ -33,7 +33,7 @@ def run(tmp):
     site = tmp / "site"
     site.mkdir()
     (site / "index.html").write_text(PAGE, encoding="utf-8")
-    host = WebHost(site, host_name="app.check.local", user_data_dir=tmp / "wv2")
+    host = WebHost(site, user_data_dir=tmp / "wv2")
     got, failed = [], []
     host.message_received.connect(lambda text: got.append(json.loads(text)))
     host.failed.connect(failed.append)
@@ -54,7 +54,7 @@ def run(tmp):
         if not step("page loaded", pump_until(lambda: any("loaded" in m for m in got), 30), got):
             return 1
         url = got[0]["loaded"]
-        step("served from the mapped folder", url == "https://app.check.local/index.html", url)
+        step("served from the mapped folder", url == f"https://{host.host_name}/index.html", url)
         host.post_json(json.dumps({"hi": 1}))
         step("message round trip", pump_until(lambda: {"echo": {"hi": 1}} in got, 15), got)
         host.hide()

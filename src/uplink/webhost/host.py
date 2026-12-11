@@ -108,6 +108,11 @@ class WebHost(QWidget):
     # ---- public -------------------------------------------------------------------
 
     @property
+    def host_name(self) -> str:
+        """The made-up https host the page folder is served under."""
+        return self._host_name
+
+    @property
     def state(self) -> str:
         return self._state
 
