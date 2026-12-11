@@ -48,25 +48,30 @@ def test_a_null_pointer_is_refused():
         call(0, 3, HRESULT, ())
 
 
-def test_a_wide_string_out_value_is_read():
+def test_a_wide_string_out_value_is_read_and_freed():
     buf = ctypes.create_unicode_buffer('{"a":1}')
-    if sys.platform == "win32":
-        pytest.skip("on Windows the real out value is freed with CoTaskMemFree")
-    assert com.wide_out_to_str(c_void_p(ctypes.addressof(buf))) == '{"a":1}'
-    assert com.wide_out_to_str(c_void_p()) == ""
+    freed = []
+    assert com.wide_out_to_str(c_void_p(ctypes.addressof(buf)), freed.append) == '{"a":1}'
+    assert len(freed) == 1
+    assert com.wide_out_to_str(c_void_p(), freed.append) == "" and len(freed) == 1
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="checks the non-Windows path")
-def test_off_windows_the_host_reports_unavailable_and_drops_messages(qapp, tmp_path):
+def test_without_webview2_the_host_reports_why_and_drops_messages(qapp, tmp_path, monkeypatch):
+    """Off Windows, or on Windows with no loader DLL found: no crash, one clear reason."""
+    from src.uplink.webhost import host as host_module
     from src.uplink.webhost.host import WebHost
 
+    monkeypatch.delenv(host_module.LOADER_ENV, raising=False)
+    monkeypatch.setattr(host_module, "find_loader", lambda: None)
     host = WebHost(tmp_path)
     why = []
     host.failed.connect(why.append)
     host.post_json('{"queued": true}')
     assert host._queued == ['{"queued": true}']
     host.start()
-    assert host.state == "failed" and why == ["WebView2 needs Windows"] and host._queued == []
+    on_windows = sys.platform == "win32"
+    expected = "WebView2Loader.dll not found" if on_windows else "WebView2 needs Windows"
+    assert host.state == "failed" and why == [expected] and host._queued == []
     host.post_json("{}")  # dropped, no error
     host.close_view()
     assert host.state == "closed"

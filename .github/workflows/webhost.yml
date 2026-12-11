@@ -41,7 +41,7 @@ jobs:
         run: python scripts/uplink/fetch_webview2.py --out build/webview2
 
       - name: Interface numbers match WebView2.h
-        run: python -m pytest tests/uplink/test_webview2_header.py -v
+        run: python scripts/uplink/check_webview2_header.py build/webview2/WebView2.h
 
       - name: A page runs in the host
-        run: python -m pytest tests/uplink/test_webhost_windows.py -v
+        run: python scripts/uplink/check_webhost.py

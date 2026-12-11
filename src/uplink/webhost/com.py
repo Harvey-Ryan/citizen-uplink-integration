@@ -173,11 +173,15 @@ class ComObject:
             return self._refs
 
 
-def wide_out_to_str(pointer: c_void_p) -> str:
+def _co_task_mem_free(pointer: c_void_p) -> None:  # pragma: no cover - Windows only
+    if sys.platform == "win32":
+        ctypes.windll.ole32.CoTaskMemFree(pointer)
+
+
+def wide_out_to_str(pointer: c_void_p, free: Callable[[c_void_p], None] = _co_task_mem_free) -> str:
     """Read an LPWSTR WebView2 handed out and free it (CoTaskMemFree)."""
     if not pointer.value:
         return ""
     text = ctypes.wstring_at(pointer.value)
-    if sys.platform == "win32":  # pragma: no cover - Windows only
-        ctypes.windll.ole32.CoTaskMemFree(pointer)
+    free(pointer)
     return text

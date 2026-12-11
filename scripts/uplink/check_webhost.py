@@ -1,0 +1,77 @@
+"""Chunk 4: the web host on real Windows with real WebView2. The page loads from
+its folder, a message goes there and back, and hiding suspends the page.
+
+    python scripts/uplink/check_webhost.py
+
+Needs Windows, a real Qt platform and UPLINK_WEBVIEW2_LOADER naming the loader
+DLL (the Windows "Web host" CI job sets all three). Exits 1 on any failure."""
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+PAGE = """<!doctype html><meta charset="utf-8"><title>host check</title>
+<body style="background:#123">ok
+<script>
+chrome.webview.addEventListener('message', e => chrome.webview.postMessage({echo: e.data}));
+chrome.webview.postMessage({loaded: location.href});
+</script>"""
+
+
+def run(tmp):
+    from PyQt6.QtWidgets import QApplication
+
+    from src.uplink.webhost.host import WebHost
+    from tests.event_loop import pump_until
+
+    app = QApplication.instance() or QApplication([])
+    site = tmp / "site"
+    site.mkdir()
+    (site / "index.html").write_text(PAGE, encoding="utf-8")
+    host = WebHost(site, host_name="app.check.local", user_data_dir=tmp / "wv2")
+    got, failed = [], []
+    host.message_received.connect(lambda text: got.append(json.loads(text)))
+    host.failed.connect(failed.append)
+    host.resize(480, 320)
+    host.show()
+    steps = []
+
+    def step(name, ok, detail=""):
+        steps.append((name, bool(ok)))
+        print(("ok   " if ok else "FAIL ") + name + (f"  {detail}" if not ok and detail else ""))
+        return bool(ok)
+
+    try:
+        if not step("WebView2 started", pump_until(lambda: host.state in ("ready", "failed"), 60)):
+            return 1
+        if not step("no start-up failure", failed == [], failed):
+            return 1
+        if not step("page loaded", pump_until(lambda: any("loaded" in m for m in got), 30), got):
+            return 1
+        url = got[0]["loaded"]
+        step("served from the mapped folder", url == "https://app.check.local/index.html", url)
+        host.post_json(json.dumps({"hi": 1}))
+        step("message round trip", pump_until(lambda: {"echo": {"hi": 1}} in got, 15), got)
+        host.hide()
+        step("hidden page suspended", pump_until(lambda: host.suspended, 15))
+        host.show()
+        step("shown page resumed", pump_until(lambda: not host.suspended, 5))
+    finally:
+        host.close_view()
+        host.deleteLater()
+        app.processEvents()
+    return 0 if all(ok for _, ok in steps) else 1
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        return run(Path(tmp))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
