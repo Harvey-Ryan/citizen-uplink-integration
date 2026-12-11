@@ -50,7 +50,7 @@ CALLOUTS: Dict[str, Tuple[str, str]] = {
     "regroup": ("REGROUP", "Break off and come back together."),
     "head-home": ("HEAD HOME", "Op is done. Back to base."),
 }
-DEFAULT_BEAT_MS = 10_000
+DEFAULT_BEAT_MS = 5_000  # ASOP's PARTY_BEAT_MS (v1.77.1); ASOP's beatMs wins
 
 GET, NEW, JOIN, LEAVE, END, PRIVATE = (
     ("GET", "/party"),

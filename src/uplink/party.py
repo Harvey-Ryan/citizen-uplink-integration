@@ -7,7 +7,7 @@ them (v1.75.0 and v1.76.0, ``asop_party``) and this module, while switched on:
 * reads the party when it starts, again whenever ASOP's live stream
   (``asop_stream``) says the party changed, and every ``SAFETY_S`` only while
   that stream is down;
-* sends the heartbeat ASOP asks for (``beatMs``, 10 s) only while the player
+* sends the heartbeat ASOP asks for (``beatMs``, 5 s) only while the player
   is in a party: it says the player is still there and answers the party's
   state, so members see each other's changes on their own beat;
 * runs the page's party presses: new, join, leave, end, private or open,

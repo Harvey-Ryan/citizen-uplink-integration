@@ -113,7 +113,7 @@ class FakePartyAsop:
         return {
             "party": party,
             "asks": asks,
-            "beatMs": 10000,
+            "beatMs": 5000,
             "events": events,
             "eventsTop": max([e["id"] for e in mine], default=0),
         }
@@ -301,7 +301,7 @@ def test_beat_only_while_in_a_party():
     assert beats() == 0
     toad.new_party()
     calls.drain()
-    clock.t += 10
+    clock.t += 5
     calls.drain()
     assert beats() == 1
     assert asop.sent[-1][3] == {"away": False, "since": 0}
