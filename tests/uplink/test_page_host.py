@@ -1,0 +1,112 @@
+"""Chunk 5: Toad Uplink's page messages answered on the Python side."""
+
+import json
+from pathlib import Path
+
+from src.uplink.web import page_host as P
+
+
+class Clock:
+    def __init__(self):
+        self.queued = []
+
+    def schedule(self, ms, fn):
+        self.queued.append((ms, fn))
+
+    def run(self):
+        queued, self.queued = self.queued, []
+        for _, fn in queued:
+            fn()
+
+
+def _link(on=("crew",)):
+    sent, clock = [], Clock()
+    return P.PageLink(sent.append, clock.schedule, lambda key: key in on), sent, clock
+
+
+def test_ready_gets_every_model_and_the_window_state_in_one_message():
+    link, sent, clock = _link()
+    link.models.set("ops", [1])
+    link.ui["theme"] = "toad"
+    link.on_message(json.dumps({"act": "ready", "arg": {"w": 800, "h": 600}}))
+    assert json.loads(sent[-1]) == {"t": "all", "m": {"ops": [1]}, "ui": {"theme": "toad"}}
+    clock.run()  # the queued frame has nothing left to send
+    assert len(sent) == 1
+
+
+def test_a_reload_gets_everything_again():
+    link, sent, clock = _link()
+    link.on_message('{"act": "ready"}')
+    link.models.set("ops", [2])
+    clock.run()
+    link.on_message('{"act": "ready"}')
+    assert json.loads(sent[-1])["m"] == {"ops": [2]}
+
+
+def test_hidden_holds_changes_until_shown():
+    link, sent, clock = _link()
+    link.on_message('{"act": "ready"}')
+    link.on_message('{"act": "vis", "arg": "hidden"}')
+    link.models.set("ops", [3])
+    clock.run()
+    assert len(sent) == 1
+    link.on_message('{"act": "vis", "arg": "visible"}')
+    clock.run()
+    assert json.loads(sent[-1]) == {"t": "m", "m": {"ops": [3]}}
+
+
+def test_ui_changes_go_at_once_while_ready_and_wait_before():
+    link, sent, _ = _link()
+    link.set_ui(locked=True)
+    assert sent == []
+    link.on_message('{"act": "ready"}')
+    link.set_ui(locked=False)
+    assert json.loads(sent[-1]) == {"t": "ui", "ui": {"locked": False}}
+
+
+def test_presses_go_to_their_module_and_page_errors_are_only_logged(caplog):
+    link, _, _ = _link()
+    got = []
+    link.router.register("going", "crew", lambda msg: got.append(msg["arg"]))
+    link.on_message('{"act": "going", "arg": "op1"}')
+    link.on_message('{"act": "error", "arg": "boom @app.js:1"}')
+    link.on_message("not json")
+    assert got == ["op1"]
+    assert "boom" in caplog.text
+
+
+def test_the_page_and_its_shared_folders_exist_where_the_hosts_point():
+    assert (P.page_folder() / "index.html").is_file()
+    folders = P.extra_folders()
+    assert (folders["three.toad.local"] / "build" / "three.module.js").is_file()
+    assert (folders["fonts.toad.local"] / "bangers" / "Bangers-Regular.ttf").is_file()
+    index = (P.page_folder() / "index.html").read_text(encoding="utf-8")
+    for host in P.EXTRA_HOSTS:
+        assert host in index or host in Path(P.page_folder() / "comic.css").read_text("utf-8")
+
+
+def test_the_import_map_matches_the_pages_script_hash():
+    import base64
+    import hashlib
+    import re
+
+    index = (P.page_folder() / "index.html").read_text(encoding="utf-8")
+    importmap = re.search(r'<script type="importmap">(.*?)</script>', index, re.S).group(1)
+    digest = base64.b64encode(hashlib.sha256(importmap.encode("utf-8")).digest()).decode()
+    assert f"'sha256-{digest}'" in index, "update the CSP hash after changing the import map"
+
+
+def test_the_csp_names_the_radio_only_where_marked():
+    from src.uplink.radio.config import CSP_MARK, csp_with_radio
+
+    text = (P.page_folder() / "index.html").read_text(encoding="utf-8")
+    assert text.count(CSP_MARK) == 3
+    filled = csp_with_radio(text, "https://radio.example/x/")
+    assert "media-src https://radio.example;" in filled
+    assert "media-src ;" in csp_with_radio(text, "")  # no radio: may play from nowhere
+    assert "ts.net" not in text
+
+
+def test_the_radio_env_is_read_from_the_checkout_when_not_frozen():
+    root = P.radio_folders()[0]
+    assert (root / "src" / "uplink" / "web" / "page_host.py").is_file()

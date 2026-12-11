@@ -91,3 +91,5 @@ assets/webview2/
 
 # The radio address (Citizen Uplink): local only, never committed.
 .env
+# three.js ships its files in a folder named build (third_party/README.md).
+!third_party/three/build/

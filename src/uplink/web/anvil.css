@@ -1,0 +1,32 @@
+/* Anvil MFD structure (from public screenshots of the game's 3.24+ MFDs: structure + proportions only, our own
+   drawing). Each panel = a screen in a thin dark bezel; square screen corners, a full thin frame (no corner
+   brackets); the page title in a slim filled band at the BOTTOM; soft-key tabs = boxed keys, the open one filled.
+   2026-12-07 late (owner: "remove those stupid arrows that dont do anything" + sleeker sizes): no look-only < >
+   keys in the bands any more, slimmer bands and bezels. */
+.panel, .tile { border-radius: 0; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  box-shadow: 0 0 0 0.1875rem #0a1219, 0 0 0 calc(0.1875rem + 1px) #23323f, inset 0 0 0 0.125rem rgba(0,0,0,.5); }
+.panel::before, .tile::before, .box::before { background: none; }
+.box { border-radius: 0; }
+
+/* the title band: bottom of the screen, filled in the panel's colour, dark title lettering */
+.panel > .ph { order: 99; height: 1.5rem; border-bottom: 0; border-top: 1px solid var(--c);
+  background: color-mix(in srgb, var(--c) 82%, #000); justify-content: center; position: relative; padding: 0 0.75rem; }
+.panel > .ph::before, .panel > .ph::after { display: none; }
+.panel > .ph b { color: #0b1118; text-shadow: none; font-size: 0.9375rem; letter-spacing: .07em; }
+.panel > .ph span, .panel > .ph em { color: #152838; font-weight: 700; font-size: 0.7969rem; }
+.panel > .ph em { margin-left: 0.75rem; }
+
+/* readout cards: a small header strip like the MFD's OUTPUT card */
+.tile .t { padding-top: 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--hair); margin: 0 0.375rem; padding-left: 0.3125rem; }
+.tile .t::before { width: 0.5rem; height: 0.5rem; }
+
+/* soft-key tabs: boxed keys in a row, the open page filled */
+.tabs { gap: 0.25rem; padding: 0.3125rem 0.25rem; }
+.tab { border: 1px solid color-mix(in srgb, var(--mint) 40%, transparent); border-right: 1px solid color-mix(in srgb, var(--mint) 40%, transparent); background: #0a1219; }
+.tab.on { background: var(--mint); color: #0b1118; text-shadow: none; }
+.tab.alert { border-color: color-mix(in srgb, var(--red) 55%, transparent); }
+
+/* a band with real keys in it (MFD page arrows, CLOSE): the keys drawn as band keys */
+.panel > .ph:has(button) { justify-content: flex-start; padding: 0 0.375rem 0 0.75rem; }
+.panel > .ph button { background: #0a1219; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); opacity: 1; }
+.panel > .ph button:disabled { color: color-mix(in srgb, var(--c) 45%, #0a1219); }

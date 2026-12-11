@@ -1,0 +1,59 @@
+/* CHARACTER (owner, 2026-12-07: "figure even bigger and make it all look more aesthetically pleasing"): the figure as
+   big as the card allows with its facts in a strip under its feet; one line per item on the right; a click on a
+   line opens its card (gear.js) */
+.chr .pb { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); grid-template-rows: minmax(0, 1fr); gap: 0 0.5rem; overflow: hidden; padding: 0 0.6rem 0.5rem; }
+.chr .figcol { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.chr .fig { flex: 1 1 auto; min-height: 0; height: auto; }
+.chr .figcol .facts { flex: none; display: flex; flex-direction: row; gap: 0.35rem; padding: 0.35rem 0 0; }
+.chr .figcol .fact { flex: 1 1 0; min-width: 0; border: 1px solid var(--hair); border-top: 2px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--c) 7%, transparent), transparent); padding: 0.3rem 0.4rem 0.35rem; text-align: center; }
+.chr .figcol .fact .sub { font-size: 0.7656rem; }
+.chr .figcol .fact b { font-size: 0.8438rem; line-height: 1.2; margin-top: 0.15rem; white-space: normal; overflow: visible; text-overflow: clip; }
+.chr .figcol .fact .seg { display: none; }
+.chr .side { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 0.2rem; min-height: 0; min-width: 0; overflow-y: auto; padding: 0.3rem 0.1rem 0 0; scrollbar-width: thin; }
+
+.chr .gsec { min-width: 0; }
+.chr .gh { display: flex; align-items: baseline; justify-content: space-between; padding: 0.45rem 0.15rem 0.25rem; border-bottom: 1px solid color-mix(in srgb, var(--mint) 35%, transparent);
+  color: var(--soft); font-size: 0.7812rem; font-weight: 700; letter-spacing: .16em; }
+.chr .gh i { font-style: normal; color: var(--dim); letter-spacing: .04em; }
+.chr .gl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.3rem; width: 100%; position: relative;
+  background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--hair) 70%, transparent); padding: 0.28rem 0.2rem 0.28rem 0.55rem;
+  color: var(--body); font: inherit; text-align: left; cursor: pointer; transition: background .12s, color .12s; }
+.chr .gl::before { content: ''; position: absolute; left: 0.12rem; top: 0.32rem; bottom: 0.32rem; width: 2px; background: color-mix(in srgb, var(--c) 40%, transparent); transition: background .12s, box-shadow .12s; }
+.chr .gl .gn { font-size: 0.8438rem; line-height: 1.25; overflow-wrap: anywhere; }
+.chr .gl .ga { color: var(--dim); font-style: normal; font-weight: 700; font-size: 0.8281rem; opacity: 0; transition: opacity .12s; }
+.chr .gl:hover, .chr .gl.on { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 85%); color: var(--hi); }
+.chr .gl:hover::before, .chr .gl.on::before { background: var(--c); box-shadow: 0 0 6px var(--c); }
+.chr .gl:hover .ga, .chr .gl.on .ga { opacity: 1; color: var(--c); }
+.chr .gl.amber .gn, .chr .gl.red .gn { color: var(--c); }
+
+.gearcard { position: fixed; z-index: 40; width: 16rem; --hc: var(--mint); background: #050d15; border: 1px solid var(--hc);
+  box-shadow: 0 0 0.8rem color-mix(in srgb, var(--hc) 25%, transparent); padding: 0.6rem 0.7rem 0.65rem; color: var(--body);
+  font-size: 0.8281rem; line-height: 1.35; }
+.gearcard[data-col="amber"] { --hc: var(--amber); }
+.gearcard[data-col="red"] { --hc: var(--red); }
+.gearcard .gc-pic { height: 7.5rem; margin: 0 0 0.5rem; background: #09141d center / contain no-repeat; border: 1px solid var(--hair); }
+.gearcard .gc-nm { color: var(--hi); font-size: 0.875rem; font-weight: 700; padding-right: 1.4rem; }
+.gearcard .gc-wh { color: var(--hc); font-weight: 700; letter-spacing: .06em; font-size: 0.7969rem; margin-top: 0.15rem; text-transform: uppercase; }
+.gearcard .gc-w { color: var(--hc); margin-top: 0.35rem; }
+.gearcard .gc-k { color: var(--soft); font-weight: 700; letter-spacing: .12em; font-size: 0.7812rem; margin-top: 0.55rem; padding-bottom: 0.15rem; border-bottom: 1px solid var(--hair); }
+.gearcard .gc-tx { margin-top: 0.2rem; }
+.gearcard .gc-r { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.4rem; padding: 0.18rem 0; align-items: baseline; }
+.gearcard .gc-r span { color: var(--dim); font-size: 0.7812rem; font-weight: 700; letter-spacing: .1em; }
+.gearcard .gc-r b { font-weight: 400; color: var(--hi); }
+.gearcard .gc-x { position: absolute; right: 0.35rem; top: 0.3rem; background: none; border: 0; color: var(--dim); font: inherit; font-weight: 700; cursor: pointer; padding: 0.1rem 0.25rem; }
+.gearcard .gc-x:hover { color: var(--hi); }
+/* 2026-12-08 bigger small text: the three fact names under the figure stay inside their boxes */
+.chr .figcol .fact { flex: 1 1 auto; padding-left: 0.25rem; padding-right: 0.25rem; }
+.chr .figcol .fact .sub { font-size: 0.75rem; letter-spacing: .01em; white-space: normal; line-height: 1.15; }
+
+/* (owner 2026-12-08) the kit's list is gone: the figure has the whole CHARACTER card; point at (or tap) a body part
+   and its card (hurt.js, below) shows what's on it */
+.chr .pb { grid-template-columns: minmax(0, 1fr); }
+.chr .side { display: none; }
+.chr .fig { position: relative; }
+.chr .fhint { position: absolute; left: 0; right: 0; top: 0.35rem; text-align: center; font-size: 0.75rem; color: var(--dim); letter-spacing: .04em; pointer-events: none; }
+/* (to-do 24 fix, 2026-12-09: the line gets its own room above the figure, so it never runs over the head) */
+.chr .fig { display: flex; flex-direction: column; }
+.chr .fig > .holo-slot { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
+.chr .fhint { position: static; order: -1; flex: none; padding: 0.35rem 0.5rem 0.2rem; line-height: 1.3; }

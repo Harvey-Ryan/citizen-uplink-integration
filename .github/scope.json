@@ -207,7 +207,8 @@
     "starcitizen.tools",
     "localhost",
     "127.0.0.1",
-    "www.nuget.org"
+    "www.nuget.org",
+    "toad.local"
   ],
-  "_hosts": "allowed_hosts: every http(s) host the code may name. A new host is a core change (the maintainer adds it here). Anty's media server is added here by the maintainer once its address is known."
+  "_hosts": "allowed_hosts: every http(s) host the code may name. A new host is a core change (the maintainer adds it here). toad.local (and every name under it) is made up: WebView2 maps those names to the app's own folders on the PC, so nothing goes on the network (Ryan, 2026-12-11). Anty's radio address is never named in the repo: it comes from UPLINK_RADIO_URL (src/uplink/radio/config.py)."
 }

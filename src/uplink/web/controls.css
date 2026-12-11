@@ -1,0 +1,102 @@
+/* Toad Uplink screen: the shared controls (controls.js, to-do 29). Shapes from the game's own MFDs (our own drawing):
+   square slot + square knob switches, boxed tabs / mode keys with the chosen one filled, boxed push keys, round power
+   keys, square pick boxes, pip columns filling from the bottom. Colours only from app.css (--c = the meaning colour).
+   Animation is CSS only and runs only while a control is waiting for the game; none with "reduce motion". */
+.ct-tg { --k: var(--c); position: relative; flex: none; display: inline-block; width: 3.25rem; height: 1.375rem; padding: 0;
+  background: #08121c; border: 1px solid color-mix(in srgb, var(--k) 70%, transparent); border-radius: 0; cursor: default; }
+button.ct-tg { cursor: pointer; }
+.ct-tg i { position: absolute; top: 0.1875rem; bottom: 0.1875rem; left: 0.1875rem; width: 1.375rem; background: var(--k); transition: left .12s steps(3); }
+.ct-tg.on { box-shadow: 0 0 0.375rem color-mix(in srgb, var(--k) 40%, transparent); }
+.ct-tg.on i { left: calc(100% - 1.5625rem); }
+.ct-tg.off { --k: var(--c); }
+.ct-tg.unknown { --k: var(--dim); }
+.ct-tg.unknown i { left: calc(50% - 0.6875rem); opacity: .5; }
+.ct-tg.nopower { --k: var(--grey); opacity: .6; background: repeating-linear-gradient(135deg, #08121c 0 0.3125rem, #1c242b 0.3125rem 0.4375rem); }
+.ct-tg.nopower i { display: none; }
+.ct-tg.cant { --k: #3e464c; border-style: dashed; }
+.ct-tg.wait { --k: var(--amber); animation: ct-blink .5s steps(2, jump-none) 2; }
+.ct-tg.wait i { left: calc(50% - 0.6875rem); }
+.ct-tg.fail { border-color: var(--red); }
+@keyframes ct-blink { 50% { border-color: transparent; } }
+
+/* the setting row (CONFIGURATION): amber bullet, italic caps label, dotted line, state word, switch */
+.ct-row { display: flex; align-items: center; gap: 0.5rem; min-height: 1.875rem; border-bottom: 1px dotted var(--line); }
+.ct-row .l { flex: 1; min-width: 0; font: italic 700 0.8281rem Bahnschrift, sans-serif; letter-spacing: .1em; color: var(--hi);
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-row .l::before { content: '\25B8'; color: var(--amber); margin-right: 0.4375rem; font-style: normal; }
+.ct-row .w { font: 700 0.7812rem Bahnschrift, sans-serif; letter-spacing: .12em; color: var(--c); white-space: nowrap; }
+.ct-row.unknown .w, .ct-row.cant .w, .ct-row.nopower .w { color: var(--grey); }
+.ct-row.word .v { font: 700 0.8281rem Bahnschrift, sans-serif; letter-spacing: .1em; color: var(--c); padding: 0.125rem 0.4375rem;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: #08121c; white-space: nowrap; }
+.ct-set { font: 700 0.7656rem Bahnschrift, sans-serif; letter-spacing: .12em; color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent); padding: 0 0.25rem; }
+
+/* pick one (mode keys) + tabs: boxed words side by side, the chosen one filled */
+.ct-mode { display: flex; gap: 0.25rem; }
+.ct-mode > * { flex: 1; min-height: 1.5rem; padding: 0 0.625rem; display: flex; align-items: center; justify-content: center;
+  font: 700 condensed 0.9375rem Bahnschrift, 'Segoe UI', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--body); background: #0a1219;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 0; }
+.ct-mode > button { cursor: pointer; }
+.ct-mode > button:hover:not(.on) { background: color-mix(in srgb, var(--c) 16%, #0a1219); }
+.ct-mode > .on { background: var(--c); color: #0b1118; border-color: var(--c); }
+.tabsw > .ct-mode { flex: 1; }
+
+/* one-press keys (HAIL, REPAIR ALL); .hold fills while held */
+.ct-push { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  min-height: 1.75rem; padding: 0 0.875rem; font: 700 condensed 0.9375rem Bahnschrift, 'Segoe UI', sans-serif; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--c); background: #0a1219; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); border-radius: 0; cursor: pointer; }
+.ct-push:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 18%, #0a1219); }
+.ct-push:active:not(:disabled) { background: var(--c); color: #0b1118; }
+.ct-push.hold::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--f, 0%); background: color-mix(in srgb, var(--amber) 38%, transparent); }
+.ct-push > * { position: relative; }
+.ct-push svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
+.ct-push:disabled { opacity: .45; cursor: default; border-style: dashed; }
+
+/* the round power key at a row's end */
+.ct-pwr { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0;
+  background: #0a1219; border: 1px solid color-mix(in srgb, var(--mint) 55%, transparent); color: var(--mint); border-radius: 0; }
+button.ct-pwr { cursor: pointer; }
+.ct-pwr svg { width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.ct-pwr.off, .ct-pwr.unknown { color: var(--grey); border-color: #3e464c; }
+.ct-pwr.cant { color: #3e464c; border: 1px dashed #3e464c; }
+.ct-pwr.wait { color: var(--amber); border-color: var(--amber); }
+.ct-pwr.fail { color: var(--red); border-color: var(--red); }
+
+/* pick several (fire groups) */
+.ct-box { display: inline-flex; gap: 0.25rem; }
+.ct-box i { width: 1rem; height: 1rem; background: #08121c; border: 1px solid color-mix(in srgb, var(--mint) 55%, transparent); }
+.ct-box i.on { background: var(--mint); }
+.ct-box i.on2 { background: var(--soft); }
+
+/* a pip column: bars filling from the bottom (only where the game reports real levels) */
+.ct-pips { display: inline-flex; flex-direction: column-reverse; align-items: center; gap: 0.1875rem; }
+.ct-pips i { width: 1.5rem; height: 0.4375rem; border-radius: 0.125rem; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.ct-pips i.on { background: var(--c); }
+.ct-pips.over i.on { background: var(--amber); border-color: var(--amber); }
+.ct-pips b { font: 700 0.7656rem Bahnschrift, sans-serif; letter-spacing: .12em; color: var(--soft); margin-top: 0.25rem; order: -1; }
+
+/* a stepped slider (volume, the tuner) */
+.ct-slide { display: inline-flex; gap: 0.1875rem; align-items: center; }
+.ct-slide > * { width: 0.75rem; height: 1.25rem; padding: 0; background: #08121c; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 0; }
+.ct-slide > button { cursor: pointer; }
+.ct-slide > .on { background: var(--c); }
+
+/* a round knob (the radio's TUNING): a ridged face that turns (--a), a dark cap, a pointer line in the meaning colour */
+.ct-knob { --a: 0deg; position: relative; flex: none; display: inline-block; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  background: #050b11; box-shadow: 0 0.1875rem 0.5rem rgba(0,0,0,.7), 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent);
+  cursor: grab; touch-action: none; user-select: none; }
+.ct-knob > b { position: absolute; inset: 0.1875rem; border-radius: 50%; transform: rotate(var(--a)); transition: transform .12s ease-out;
+  background: radial-gradient(circle at 38% 30%, #2c3d4b, #101b25 52%, transparent 53%), repeating-conic-gradient(#22313e 0 5deg, #0c1620 5deg 10deg); }
+.ct-knob > b > i { position: absolute; left: calc(50% - 0.125rem); top: 6%; width: 0.25rem; height: 30%; border-radius: 0.125rem;
+  background: var(--c); box-shadow: 0 0 0.375rem var(--c); }
+.ct-knob.grey > b > i { box-shadow: none; }
+.ct-knob.turning { cursor: grabbing; }
+.ct-knob.turning > b { transition: none; }
+
+/* keyboard: a clear outline on every control that can be pressed */
+.ct-tg:focus-visible, .ct-mode > button:focus-visible, .ct-push:focus-visible, .ct-pwr:focus-visible, .ct-slide > button:focus-visible, .ct-knob:focus-visible {
+  outline: 2px solid var(--hi); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ct-tg i { transition: none; } .ct-tg.wait { animation: none; } .ct-knob > b { transition: none; } }
+
+/* 2026-12-08 bigger small text: a switch's name stays whole - tighter spacing, and a second line before any "..." */
+.ct-row .l { letter-spacing: .05em; white-space: normal; line-height: 1.15; padding: 0.25rem 0; }
+.ct-row .w { letter-spacing: .06em; }
