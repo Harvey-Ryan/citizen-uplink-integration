@@ -106,7 +106,12 @@ def main(argv=None) -> int:
     focus = mgr.acquire("game_focus", "check")
     hot = mgr.acquire("hotkeys", "check")
     watch.subscribe(lambda on: note("game", "running" if on else "not running"))
-    focus.subscribe(lambda front: note("focus", "game in front" if front else "game not in front"))
+    focus.subscribe(
+        lambda front: note(
+            "focus",
+            "game in front" if front else f"game not in front ({focus.last_exe or 'unknown'})",
+        )
+    )
     hot.register(
         "help",
         MOD_CONTROL | MOD_ALT,

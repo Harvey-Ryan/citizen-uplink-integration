@@ -33,4 +33,12 @@ It suspends WebView2 and lowers its memory when hidden.
 Toad Uplink's `-Shot` pictures; a test proves models are coalesced and only
 changed ones sent; memory when hidden is within budget.
 
+**Why it matters most (baseline, 2026-12-10, Ryan's PC).** In the tray Toad Uplink
+uses 22 % of one core and 721 MB private memory across 12 processes, and its memory
+kept rising (673 → 763 MB in 5 minutes). Nearly all of the CPU and 286 MB is the
+PowerShell behind the window (`toad-uplink.ps1`), busy while minimised; the main app
+(0.5 %, 138 MB), Radio (0.8 %, 98 MB) and the WebView2 processes (about 1 %, 175 MB)
+are small. The host here must do nothing while the page is hidden (WebView2
+`TrySuspend`, no timers), and its memory must stay flat over a long session.
+
 **Status.** Not started (needs chunk 1).

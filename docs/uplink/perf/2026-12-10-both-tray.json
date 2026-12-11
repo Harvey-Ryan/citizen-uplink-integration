@@ -1,0 +1,35 @@
+{
+ "label": "both, tray",
+ "when": "2026-12-10T20:49:24-06:00",
+ "programs": [
+  "smartcitizen.exe",
+  "toad-uplink.ps1 (window)",
+  "toadlink.ps1",
+  "radio.ps1"
+ ],
+ "seconds": 298,
+ "pc": {
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "cores": 16,
+  "windows": "10.0.26300"
+ },
+ "average": {
+  "cpu_pct_one_core": 22.657,
+  "cpu_pct_all_cores": 1.416,
+  "private_mb": 897.895,
+  "working_set_mb": 1128.716,
+  "threads": 241.771,
+  "handles": 5857.135,
+  "procs": 13.0
+ },
+ "peak": {
+  "cpu_pct_one_core": 40.025,
+  "cpu_pct_all_cores": 2.502,
+  "private_mb": 917.6,
+  "working_set_mb": 1170.7,
+  "threads": 277,
+  "handles": 5894,
+  "procs": 13
+ },
+ "note": "Summary only: the per-second samples stay on the test PC."
+}

@@ -1,0 +1,56 @@
+{
+ "label": "Toad alone, tray",
+ "when": "2026-12-10T20:40:27-06:00",
+ "programs": [
+  "toad-uplink.ps1 (window)",
+  "toadlink.ps1",
+  "radio.ps1"
+ ],
+ "seconds": 298,
+ "pc": {
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "cores": 16,
+  "windows": "10.0.26300"
+ },
+ "average": {
+  "cpu_pct_one_core": 21.74,
+  "cpu_pct_all_cores": 1.359,
+  "private_mb": 720.595,
+  "working_set_mb": 1016.082,
+  "threads": 245.684,
+  "handles": 5280.414,
+  "procs": 12.003
+ },
+ "peak": {
+  "cpu_pct_one_core": 29.688,
+  "cpu_pct_all_cores": 1.855,
+  "private_mb": 776.9,
+  "working_set_mb": 1056.4,
+  "threads": 260,
+  "handles": 5585,
+  "procs": 13
+ },
+ "note": "Summary only: the per-second samples stay on the test PC.",
+ "toad_per_process_10s": {
+  "toad-uplink.ps1 window": {
+   "cpu_pct_one_core": 20.0,
+   "private_mb": 286
+  },
+  "toadlink.ps1": {
+   "cpu_pct_one_core": 0.5,
+   "private_mb": 138
+  },
+  "radio.ps1": {
+   "cpu_pct_one_core": 0.8,
+   "private_mb": 98
+  },
+  "webview2 (6 processes)": {
+   "cpu_pct_one_core": 0.9,
+   "private_mb": 175
+  }
+ },
+ "memory_trend_mb": {
+  "at_30s": 673.4,
+  "at_270s": 763.1
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "when": "2026-12-10T20:21:08-06:00",
+ "wake_up": {
+  "delays_s": [
+   null,
+   null,
+   8.941,
+   null,
+   null
+  ],
+  "verdict": "late or missing (the safety read carries it: keep it short)"
+ },
+ "events": [
+  {
+   "t": 0.0,
+   "kind": "game",
+   "what": "not running"
+  },
+  {
+   "t": 0.0,
+   "kind": "focus",
+   "what": "game not in front"
+  },
+  {
+   "t": 0.0,
+   "kind": "game",
+   "what": "running"
+  },
+  {
+   "t": 9.4,
+   "kind": "focus",
+   "what": "game in front"
+  },
+  {
+   "t": 11.4,
+   "kind": "hotkey",
+   "what": "Ctrl+Alt+H in game"
+  },
+  {
+   "t": 16.1,
+   "kind": "hotkey",
+   "what": "Ctrl+Alt+H in game"
+  },
+  {
+   "t": 17.8,
+   "kind": "focus",
+   "what": "game not in front"
+  },
+  {
+   "t": 19.7,
+   "kind": "hotkey",
+   "what": "Ctrl+Alt+H outside the game"
+  },
+  {
+   "t": 25.9,
+   "kind": "focus",
+   "what": "game in front"
+  },
+  {
+   "t": 25.9,
+   "kind": "focus",
+   "what": "game not in front"
+  },
+  {
+   "t": 57.4,
+   "kind": "focus",
+   "what": "game in front"
+  },
+  {
+   "t": 57.4,
+   "kind": "focus",
+   "what": "game not in front"
+  },
+  {
+   "t": 75.0,
+   "kind": "hotkey",
+   "what": "Ctrl+Alt+H outside the game"
+  },
+  {
+   "t": 78.3,
+   "kind": "focus",
+   "what": "game in front"
+  },
+  {
+   "t": 78.3,
+   "kind": "focus",
+   "what": "game not in front"
+  }
+ ],
+ "script_cpu_pct_one_core_while_waiting": 0.13,
+ "script_private_mb": 13.1,
+ "game_log_line_delay_s": {
+  "lines": 41,
+  "median": 1.08,
+  "worst": 1.88
+ },
+ "hotkey_seen": {
+  "outside_game": true,
+  "in_game": true
+ }
+}

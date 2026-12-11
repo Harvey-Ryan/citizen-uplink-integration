@@ -36,11 +36,13 @@ def live_game_log() -> Optional[Path]:
 
 
 class GameLog:
+    SAFETY_S = 2.0  # see change_wait.py: the folder notice misses some appends
+
     def __init__(
         self,
         path_fn: Callable[[], Optional[Path]] = live_game_log,
         *,
-        safety_s: float = 5.0,
+        safety_s: float = SAFETY_S,
         waiter_fn: Callable[[Path, float], ChangeWaiter] = ChangeWaiter,
     ):
         self._path_fn = path_fn
