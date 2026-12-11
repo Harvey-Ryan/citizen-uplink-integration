@@ -26,7 +26,7 @@ at run time.
   `ModuleHost` (with the `SERVICES` manager), applies it at start-up and after every switch,
   and stops it on close. Modules with no entry point yet run nothing.
 - Today's features follow their module through `src/uplink/module_gates.py`: `MainWindow`
-  reads every overlay and ASOP switch through `_sco_option` (`gated_option`), so Overlay off
+  reads every overlay and ASOP switch through `main_window._sco_option` (`gated_option`), so Overlay off
   refuses to start the overlay (and stops a running one), Events, Loot, Trades and Jobs off
   hide their drawer section and stop their reads, Blueprints off hides the Blueprint Tracker
   tab and stops the live watch, auto-scan and upload, and Mining off stops the scan decoder,

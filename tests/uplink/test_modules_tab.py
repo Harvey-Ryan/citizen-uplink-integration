@@ -3,6 +3,7 @@
 import pytest
 
 from src.uplink.modules import MODULES, ModuleSwitches, setting_key
+from src.gui.main_window import _sco_option
 from src.utils.settings import AppSettings
 from tests.gui_window import build_main_window, retire_main_window
 from tests.uplink.test_modules import FakeStore
@@ -80,16 +81,16 @@ def test_events_off_turns_off_its_drawer_section_at_run_time(window):
     events = AppSettings.SCO_DRAWER_SECTION_PREFIX + "events"
     AppSettings.set_sco_option(events, True)
     _switch(window, "events", False)
-    assert not window._sco_option(events)
+    assert not _sco_option(window, events)
     _switch(window, "events", True)
-    assert window._sco_option(events)
+    assert _sco_option(window, events)
 
 
 def test_blueprints_off_hides_the_tracker_and_the_live_watch(window):
     idx = window._blueprint_tracker_tab_index
     _switch(window, "blueprints", False)
     assert not window.tabs.isTabVisible(idx)
-    assert not window._sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
+    assert not _sco_option(window, AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
     _switch(window, "blueprints", True)
     assert window.tabs.isTabVisible(idx)
 
@@ -97,9 +98,9 @@ def test_blueprints_off_hides_the_tracker_and_the_live_watch(window):
 def test_mining_off_turns_off_the_scan_decoder(window):
     AppSettings.set_sco_option(AppSettings.SCO_SCAN_DECODER, True)
     _switch(window, "mining", False)
-    assert not window._sco_option(AppSettings.SCO_SCAN_DECODER)
+    assert not _sco_option(window, AppSettings.SCO_SCAN_DECODER)
     _switch(window, "mining", True)
-    assert window._sco_option(AppSettings.SCO_SCAN_DECODER)
+    assert _sco_option(window, AppSettings.SCO_SCAN_DECODER)
 
 
 def test_overlay_off_refuses_to_start_it(window):

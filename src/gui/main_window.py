@@ -924,6 +924,23 @@ def _ask_stop_or_background(parent, title: str, body: str) -> str:
     return _ANSWER_CANCEL
 
 
+def _module_on(window, key: str) -> bool:
+    """Whether module *key* is switched on in *window*: every module before
+    the switches are built, and in a test's stand-in window."""
+    switches = getattr(window, "__dict__", {}).get("_module_switches")
+    return True if switches is None else switches.is_on(key)
+
+
+def _sco_option(window, name: str) -> bool:
+    """An overlay or ASOP switch as *window* uses it: the player's own
+    setting, and off while a module it belongs to is off
+    (``module_gates.gated_option``). Every such switch in this file is read
+    through here, never ``AppSettings.get_sco_option`` directly."""
+    from src.uplink.module_gates import gated_option
+    return gated_option(name, AppSettings.get_sco_option(name),
+                        lambda key: _module_on(window, key))
+
+
 class MainWindow(QMainWindow):
     """Main application window."""
 
@@ -5269,7 +5286,7 @@ class MainWindow(QMainWindow):
         never a test channel) and, like it, ignores the channel selected in
         Config (#446).
         """
-        if not AppSettings.get_auto_scan_blueprints_enabled() or not self._module_on("blueprints"):
+        if not AppSettings.get_auto_scan_blueprints_enabled() or not _module_on(self, "blueprints"):
             return
         if self._bp_log_scan_worker is not None:
             return  # a scan is already running somehow; don't queue a second
@@ -8671,7 +8688,7 @@ class MainWindow(QMainWindow):
         if not checked:
             self._stop_sco_overlay()
             return
-        if not self._module_on("overlay"):
+        if not _module_on(self, "overlay"):
             self.sco_btn.setChecked(False)
             self.statusBar().showMessage(tr("modules.overlay_off"), 8000)
             return
@@ -8780,22 +8797,9 @@ class MainWindow(QMainWindow):
         self._apply_module_gates()
         self.modules_tab.set_failed(self._module_host.apply().failed)
 
-    def _module_on(self, key: str) -> bool:
-        """Whether module *key* is switched on (every module before the
-        switches are built)."""
-        switches = self.__dict__.get("_module_switches")
-        return True if switches is None else switches.is_on(key)
-
-    def _sco_option(self, name: str) -> bool:
-        """An overlay or ASOP switch as the app uses it: the player's own
-        setting, and off while a module it belongs to is off
-        (``module_gates.gated_option``)."""
-        from src.uplink.module_gates import gated_option
-        return gated_option(name, AppSettings.get_sco_option(name), self._module_on)
-
     def _apply_module_gates(self):
         """Hide what a switched-off module shows in the window."""
-        self.tabs.setTabVisible(self._blueprint_tracker_tab_index, self._module_on("blueprints"))
+        self.tabs.setTabVisible(self._blueprint_tracker_tab_index, _module_on(self, "blueprints"))
 
     def _on_modules_changed(self):
         """A switch on the Modules tab changed: stop what is now off, start
@@ -8803,7 +8807,7 @@ class MainWindow(QMainWindow):
         if self._close_committed:
             return
         self._apply_module_gates()
-        if not self._module_on("overlay") and self.sco_btn.isChecked():
+        if not _module_on(self, "overlay") and self.sco_btn.isChecked():
             self.sco_btn.setChecked(False)  # stops it through _toggle_sco_overlay
         self._apply_sco_options()
         self.modules_tab.set_failed(self._module_host.apply().failed)
@@ -8817,7 +8821,7 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is None:
             return
         self._sco_overlay.set_options(
-            {name: self._sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
+            {name: _sco_option(self, name) for name in AppSettings.SCO_OPTION_SETTING})
         self._sync_asop_trades()
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
@@ -8829,7 +8833,7 @@ class MainWindow(QMainWindow):
         self._sync_asop_signatures()
         if not self._sco_overlay.is_running():
             return
-        if self._sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
+        if _sco_option(self, AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
             if self._sco_log_worker is None:
                 self._start_sco_log_watcher()
         else:
@@ -8857,8 +8861,8 @@ class MainWindow(QMainWindow):
         stays for good when ASOP and the cache both fail.
         """
         from src.utils.mining_signatures import set_signature_rows
-        wanted = (self._sco_option(AppSettings.SCO_ASOP_SIGNATURES)
-                  and self._sco_option(AppSettings.SCO_SCAN_DECODER))
+        wanted = (_sco_option(self, AppSettings.SCO_ASOP_SIGNATURES)
+                  and _sco_option(self, AppSettings.SCO_SCAN_DECODER))
         if not wanted:
             set_signature_rows(None)
             return
@@ -8881,8 +8885,8 @@ class MainWindow(QMainWindow):
         self._asop_signature_worker = None
         if self._close_committed:
             return
-        if not (self._sco_option(AppSettings.SCO_ASOP_SIGNATURES)
-                and self._sco_option(AppSettings.SCO_SCAN_DECODER)):
+        if not (_sco_option(self, AppSettings.SCO_ASOP_SIGNATURES)
+                and _sco_option(self, AppSettings.SCO_SCAN_DECODER)):
             set_signature_rows(None)
             return
         set_signature_rows(rows or None)
@@ -9063,8 +9067,8 @@ class MainWindow(QMainWindow):
         its drawer and the Loot section switched on."""
         running = self._sco_overlay is not None and self._sco_overlay.is_running()
         return (running and self._asop_account is not None and not self._close_committed
-                and self._sco_option(AppSettings.SCO_DRAWER)
-                and self._sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "loot"))
+                and _sco_option(self, AppSettings.SCO_DRAWER)
+                and _sco_option(self, AppSettings.SCO_DRAWER_SECTION_PREFIX + "loot"))
 
     def _refresh_loot_tab(self) -> None:
         """Redraw the Loot tab and keep its polling (tab_loot.LootFeed)."""
@@ -9089,13 +9093,13 @@ class MainWindow(QMainWindow):
         """The token error reports go with: only while signed in with the
         Account page's switch on. Asked from any thread (asop_error_reports)."""
         account = self.__dict__.get("_asop_account")
-        if not account or not self._sco_option(AppSettings.SCO_ASOP_ERROR_REPORTS):
+        if not account or not _sco_option(self, AppSettings.SCO_ASOP_ERROR_REPORTS):
             return None
         return account.get("token")
 
     def _asop_wanted(self, switch: str) -> bool:
         return (self._asop_account is not None and not self._close_committed
-                and self._sco_option(switch))
+                and _sco_option(self, switch))
 
     def _on_asop_sign_in(self):
         """Start the device-code sign-in (D2): the worker asks ASOP for a
@@ -9344,8 +9348,8 @@ class MainWindow(QMainWindow):
         section switched on."""
         running = self._sco_overlay is not None and self._sco_overlay.is_running()
         return (running and self._asop_account is not None and not self._close_committed
-                and self._sco_option(AppSettings.SCO_DRAWER)
-                and self._sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "events"))
+                and _sco_option(self, AppSettings.SCO_DRAWER)
+                and _sco_option(self, AppSettings.SCO_DRAWER_SECTION_PREFIX + "events"))
 
     def _sync_asop_events(self, fetch: bool = False):
         """Keep the Events section's list (every minute while it shows, every
@@ -9491,8 +9495,8 @@ class MainWindow(QMainWindow):
         running = self._sco_overlay is not None and self._sco_overlay.is_running()
         return (running and self.__dict__.get("_asop_account") is not None
                 and not self.__dict__.get("_close_committed", False)
-                and self._sco_option(AppSettings.SCO_DRAWER)
-                and self._sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "trades"))
+                and _sco_option(self, AppSettings.SCO_DRAWER)
+                and _sco_option(self, AppSettings.SCO_DRAWER_SECTION_PREFIX + "trades"))
 
     def _sync_asop_trades(self):
         """Start or stop the Trades tab's reads (TradesFeed polls only while
