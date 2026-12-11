@@ -1,0 +1,47 @@
+name: Web host
+
+# Chunk 4: the WebView2 host on real Windows. Fetches Microsoft's WebView2 SDK
+# (loader DLL + header) from nuget.org, checks our interface numbers against the
+# header, and runs a page in a real window.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  webhost:
+    name: WebView2 host (windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      QT_QPA_PLATFORM: windows
+      UPLINK_WEBVIEW2_LOADER: ${{ github.workspace }}\build\webview2\WebView2Loader.dll
+      WEBVIEW2_HEADER: ${{ github.workspace }}\build\webview2\WebView2.h
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Fetch the WebView2 SDK pieces
+        run: python scripts/uplink/fetch_webview2.py --out build/webview2
+
+      - name: Interface numbers match WebView2.h
+        run: python scripts/uplink/check_webview2_header.py build/webview2/WebView2.h
+
+      - name: A page runs in the host
+        run: python scripts/uplink/check_webhost.py
