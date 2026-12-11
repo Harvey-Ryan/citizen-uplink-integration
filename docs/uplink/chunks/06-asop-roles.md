@@ -16,4 +16,18 @@ contract copy in `docs/api/` follows ASOP's.
 test maps sample roles to permissions; a person without the role never sees
 the officer buttons.
 
-**Status.** Not started.
+**Status.**
+- ASOP side done: v1.73.0 (ASOP_Terminal PR 153) added `GET /api/desktop/roles`
+  (scope `roles:read`) as its own route rather than a field on `/me`, so `/me`
+  answers stay the same for older apps and roles are asked for only when needed.
+  The pinned `docs/api/desktop.json` follows it.
+- App side: `src/uplink/roles.py` reads the answer (`fetch_roles`, memory only)
+  and maps it with ASOP's tiers to `Permissions` (`can_use`, `officer`,
+  `officer_in`, each server's org). Toad Uplink's rule is kept: a member role
+  makes a member, an ally role (which wins) a guest named after its org, and
+  officers are ASOP's event creators and managers. Which roles count is data
+  (`RoleRules.from_json`, by role name or id), never code; with no rules,
+  everyone ASOP lists in a server counts as its member.
+- Next: load the org's rules and call `fetch_roles` on sign-in and on the
+  stream's change notice (with chunk 7's wiring), and hide officer buttons in
+  the page from `Permissions.officer`.

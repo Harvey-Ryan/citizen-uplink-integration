@@ -60,6 +60,7 @@ APP_CALLS = [
     ("POST", "/guilds/{}/jobs/{}/leave", "asop_tabs.jobs_write_path"),
     ("POST", "/guilds/{}/loot/sessions/{}/pick", "asop_tabs.loot_pick_path"),
     ("POST", "/errors", "asop_error_reports.ErrorReporter"),
+    ("GET", "/roles", "uplink.roles.fetch_roles"),
 ]
 CALLED_PATHS = {path for _, path, _ in APP_CALLS}
 
