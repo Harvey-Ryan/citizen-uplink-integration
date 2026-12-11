@@ -75,3 +75,22 @@ def test_without_webview2_the_host_reports_why_and_drops_messages(qapp, tmp_path
     host.post_json("{}")  # dropped, no error
     host.close_view()
     assert host.state == "closed"
+
+
+def test_the_start_page_is_served_through_the_rewrite(qapp, tmp_path):
+    from src.uplink.webhost.host import WebHost
+
+    page = "<html><head><meta content=\"script-src 'self'\"></head><p>CSP-HERE</p>"
+    (tmp_path / "index.html").write_text(page, encoding="utf-8")
+    host = WebHost(tmp_path, rewrite_page=lambda t: t.replace("CSP-HERE", "filled"))
+    try:
+        # Served from a host of its own (WebView2 never asks about folder-mapped
+        # hosts), with its files still loaded from the folder's host.
+        assert host.page_url() == f"https://start.{host.host_name}/index.html"
+        files = f"https://{host.host_name}"
+        assert host.rewritten_page().decode() == (
+            f'<html><head><base href="{files}/"><meta content="script-src \'self\' {files}">'
+            "</head><p>filled</p>"
+        )
+    finally:
+        host.deleteLater()

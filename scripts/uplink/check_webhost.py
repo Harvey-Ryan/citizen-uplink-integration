@@ -43,7 +43,12 @@ def run(tmp):
     lib = tmp / "lib"
     lib.mkdir()
     (lib / "lib.js").write_text("export const word = 'from the extra folder';", encoding="utf-8")
-    host = WebHost(site, user_data_dir=tmp / "wv2", extra_folders={LIB_HOST: lib})
+
+    def rewrite(text):  # as the app fills in run-time values (the radio's address in the CSP)
+        return text.replace("{loaded: location.href}", "{loaded: location.href, rewritten: true}")
+
+    host = WebHost(site, user_data_dir=tmp / "wv2", extra_folders={LIB_HOST: lib},
+                   rewrite_page=rewrite)
     got, failed = [], []
     host.message_received.connect(lambda text: got.append(json.loads(text)))
     host.failed.connect(failed.append)
@@ -63,8 +68,11 @@ def run(tmp):
             return 1
         if not step("page loaded", pump_until(lambda: any("loaded" in m for m in got), 30), got):
             return 1
-        url = next(m["loaded"] for m in got if "loaded" in m)
-        step("served from the mapped folder", url == f"https://{host.host_name}/index.html", url)
+        loaded = next(m for m in got if "loaded" in m)
+        url = loaded["loaded"]
+        step("start page served rewritten", loaded.get("rewritten") is True,
+             f"{loaded}, requests seen: {host.resource_requests}")
+        step("served from the mapped folder", url == host.page_url(), url)
         lib_word = {"lib": "from the extra folder"}
         step("module loaded from an extra folder", pump_until(lambda: lib_word in got, 15), got)
         host.post_json(json.dumps({"hi": 1}))
