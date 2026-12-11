@@ -949,7 +949,10 @@ class LiveBlueprintLogWorker(QThread):
     """Watch the active channel's live ``Game.log`` for new blueprints while
     the Smart Citizen Overlay runs.
 
-    Polls ``blueprint_log_scanner.GameLogTail`` every few seconds. The first
+    Reads ``blueprint_log_scanner.GameLogTail`` when Windows says Game.log's
+    folder changed, and at the latest every ``POLL_MS`` (the safety read: the
+    folder notice misses some appends to a file the game holds open, measured
+    on a player's PC, see ``src/uplink/services/change_wait.py``). The first
     poll can read a whole (tens of MB) ``Game.log``, so this runs off the main
     thread. Like ``BlueprintLogScanWorker`` it stays read-only: it emits raw
     names plus the newest timestamp, and the main-thread slot normalizes them
@@ -962,7 +965,7 @@ class LiveBlueprintLogWorker(QThread):
     the Config tab is switched to while it runs.
     """
 
-    POLL_MS = 3000
+    POLL_MS = 2000  # the safety read; a change notice wakes it sooner
 
     blueprints_found = pyqtSignal(object, object)  # (list[str] raw names, datetime newest)
 
@@ -971,6 +974,13 @@ class LiveBlueprintLogWorker(QThread):
         self._log_path = log_path
         self._since = since
         self._loc_files = tuple(loc_files)
+        self._waiter = None
+
+    def requestInterruption(self):
+        super().requestInterruption()
+        waiter = self._waiter
+        if waiter is not None:
+            waiter.stop()  # end the wait now, not at the next safety read
 
     def run(self):
         from src.utils.blueprint_log_scanner import (
@@ -989,7 +999,17 @@ class LiveBlueprintLogWorker(QThread):
                 exc_info=True)
             templates = (ENGLISH_NOTIFICATION,)
         logger.info("SCO: watching Game.log for %s", ", ".join(repr(t) for t in templates))
+        from src.uplink.services.change_wait import ChangeWaiter
         tail = GameLogTail(self._log_path, since=self._since, templates=templates)
+        self._waiter = ChangeWaiter(Path(self._log_path).parent, safety_s=self.POLL_MS / 1000)
+        if self.isInterruptionRequested():
+            self._waiter.stop()
+        try:
+            self._watch(tail)
+        finally:
+            self._waiter.close()
+
+    def _watch(self, tail):
         failing = False
         while not self.isInterruptionRequested():
             try:
@@ -1009,11 +1029,8 @@ class LiveBlueprintLogWorker(QThread):
                 self.blueprints_found.emit(
                     [ev.name for ev in events], max(ev.timestamp for ev in events)
                 )
-            # Sleep in short steps so stop() doesn't wait a full poll interval.
-            for _ in range(self.POLL_MS // 100):
-                if self.isInterruptionRequested():
-                    return
-                self.msleep(100)
+            if not self._waiter.wait():  # a change, the safety read, or a stop
+                return
 
 
 class InstallScanWorker(QThread):
