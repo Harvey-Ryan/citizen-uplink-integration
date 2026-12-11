@@ -9038,7 +9038,12 @@ class MainWindow(QMainWindow):
             return
         if key == "uplink" and not self._ensure_toad_page():
             key = "home"
+        leaving_page = shell.current_page() == "uplink" and key != "uplink"
         shell.set_page(key)
+        if leaving_page and not _module_on(self, "radio"):
+            # WebView2 holds about 370 MB: let it go once the page is left,
+            # unless the radio on it may be playing. Opening it builds it again.
+            self._drop_toad_page()
 
     def _build_login_page(self):
         """Login/auth branch: the Login screen widget, or None.
