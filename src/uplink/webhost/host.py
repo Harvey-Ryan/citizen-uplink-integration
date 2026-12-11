@@ -26,7 +26,7 @@ import os
 import sys
 from ctypes import POINTER, c_int, c_int64, c_long, c_void_p, c_wchar_p
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QWidget
@@ -87,6 +87,7 @@ class WebHost(QWidget):
         user_data_dir: Optional[Path] = None,
         parent: Optional[QWidget] = None,
         extra_folders: Optional[Dict[str, Path]] = None,
+        rewrite_page: Optional[Callable[[str], str]] = None,
     ):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, True)
@@ -98,6 +99,9 @@ class WebHost(QWidget):
         # libraries such as three.js, the 3D models, the pictures). The page may
         # load from them (modules need CORS); nothing else can reach them.
         self._extra_folders = {h: Path(f) for h, f in (extra_folders or {}).items()}
+        # The start page as served: its text through this function first (values
+        # known only at run time, such as an address the page's CSP must name).
+        self._rewrite_page = rewrite_page
         self._user_data_dir = user_data_dir or default_user_data_dir()
         self._state = "new"  # new, starting, ready, failed, closed
         self._env = 0
@@ -276,6 +280,8 @@ class WebHost(QWidget):
                 ),
                 f"SetVirtualHostNameToFolderMapping({host_name})",
             )
+        if self._rewrite_page is not None:
+            self._serve_rewritten_page()
         handler = ComObject(
             [wv.IID_MESSAGE_RECEIVED],
             [(HRESULT, (c_void_p, c_void_p), self._on_message)],
@@ -322,6 +328,85 @@ class WebHost(QWidget):
                 call(settings, index, HRESULT, (c_int,), 0)
         finally:
             release(settings)
+
+    def page_url(self) -> str:
+        return f"https://{self._host_name}/{self._start_page}"
+
+    def rewritten_page(self) -> bytes:
+        """The start page's bytes as served when ``rewrite_page`` is set."""
+        text = (self._folder / self._start_page).read_text(encoding="utf-8")
+        return self._rewrite_page(text).encode("utf-8")
+
+    def _serve_rewritten_page(self) -> None:  # pragma: no cover - Windows only
+        handler = ComObject(
+            [wv.IID_RESOURCE_REQUESTED],
+            [(HRESULT, (c_void_p, c_void_p), self._on_resource)],
+        )
+        self._handlers.append(handler)
+        check(
+            call(
+                self._view,
+                wv.WV_ADD_RESOURCE_REQUESTED,
+                HRESULT,
+                (c_void_p, POINTER(EventToken)),
+                handler.ptr,
+                ctypes.byref(EventToken()),
+            ),
+            "add_WebResourceRequested",
+        )
+        check(
+            call(
+                self._view,
+                wv.WV_ADD_RESOURCE_FILTER,
+                HRESULT,
+                (c_wchar_p, c_int),
+                self.page_url(),
+                wv.CONTEXT_DOCUMENT,
+            ),
+            "AddWebResourceRequestedFilter",
+        )
+
+    def _on_resource(self, _sender: int, args: int) -> int:  # pragma: no cover - Windows only
+        request, uri = c_void_p(), c_void_p()
+        out = (POINTER(c_void_p),)
+        if call(args, wv.RES_ARGS_GET_REQUEST, HRESULT, out, ctypes.byref(request)) < 0:
+            return 0
+        try:
+            if call(request.value, wv.REQ_GET_URI, HRESULT, out, ctypes.byref(uri)) < 0:
+                return 0
+            if wide_out_to_str(uri).split("?", 1)[0].split("#", 1)[0] != self.page_url():
+                return 0
+            body = self.rewritten_page()
+            shlwapi = ctypes.WinDLL("shlwapi")
+            make_stream = shlwapi.SHCreateMemStream
+            make_stream.restype = c_void_p
+            make_stream.argtypes = (ctypes.c_char_p, ctypes.c_uint)
+            stream = make_stream(body, len(body))
+            if not stream:
+                return 0
+            response = c_void_p()
+            try:
+                hr = call(
+                    self._env,
+                    wv.ENV_CREATE_RESPONSE,
+                    HRESULT,
+                    (c_void_p, c_int, c_wchar_p, c_wchar_p, POINTER(c_void_p)),
+                    stream,
+                    200,
+                    "OK",
+                    "Content-Type: text/html; charset=utf-8",
+                    ctypes.byref(response),
+                )
+                if hr >= 0 and response.value:
+                    call(args, wv.RES_ARGS_PUT_RESPONSE, HRESULT, (c_void_p,), response.value)
+                    release(response.value)
+            finally:
+                release(stream)
+        except Exception:
+            log.warning("web host: could not serve the rewritten page", exc_info=True)
+        finally:
+            release(request.value)
+        return 0
 
     def _on_message(self, _sender: int, args: int) -> int:  # pragma: no cover - Windows only
         out = c_void_p()

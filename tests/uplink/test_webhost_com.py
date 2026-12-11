@@ -75,3 +75,15 @@ def test_without_webview2_the_host_reports_why_and_drops_messages(qapp, tmp_path
     host.post_json("{}")  # dropped, no error
     host.close_view()
     assert host.state == "closed"
+
+
+def test_the_start_page_is_served_through_the_rewrite(qapp, tmp_path):
+    from src.uplink.webhost.host import WebHost
+
+    (tmp_path / "index.html").write_text("<p>CSP-HERE</p>", encoding="utf-8")
+    host = WebHost(tmp_path, rewrite_page=lambda t: t.replace("CSP-HERE", "filled"))
+    try:
+        assert host.page_url() == f"https://{host.host_name}/index.html"
+        assert host.rewritten_page() == b"<p>filled</p>"
+    finally:
+        host.deleteLater()
