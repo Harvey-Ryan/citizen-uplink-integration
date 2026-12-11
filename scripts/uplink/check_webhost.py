@@ -70,7 +70,8 @@ def run(tmp):
             return 1
         loaded = next(m for m in got if "loaded" in m)
         url = loaded["loaded"]
-        step("start page served rewritten", loaded.get("rewritten") is True, loaded)
+        step("start page served rewritten", loaded.get("rewritten") is True,
+             f"{loaded}, requests seen: {host.resource_requests}")
         step("served from the mapped folder", url == f"https://{host.host_name}/index.html", url)
         lib_word = {"lib": "from the extra folder"}
         step("module loaded from an extra folder", pump_until(lambda: lib_word in got, 15), got)

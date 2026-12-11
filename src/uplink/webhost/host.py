@@ -102,6 +102,7 @@ class WebHost(QWidget):
         # The start page as served: its text through this function first (values
         # known only at run time, such as an address the page's CSP must name).
         self._rewrite_page = rewrite_page
+        self.resource_requests = []  # what the rewrite filter saw (for the Windows check)
         self._user_data_dir = user_data_dir or default_user_data_dir()
         self._state = "new"  # new, starting, ready, failed, closed
         self._env = 0
@@ -360,7 +361,7 @@ class WebHost(QWidget):
                 wv.WV_ADD_RESOURCE_FILTER,
                 HRESULT,
                 (c_wchar_p, c_int),
-                self.page_url(),
+                f"https://{self._host_name}/*",
                 wv.CONTEXT_DOCUMENT,
             ),
             "AddWebResourceRequestedFilter",
@@ -374,7 +375,9 @@ class WebHost(QWidget):
         try:
             if call(request.value, wv.REQ_GET_URI, HRESULT, out, ctypes.byref(uri)) < 0:
                 return 0
-            if wide_out_to_str(uri).split("?", 1)[0].split("#", 1)[0] != self.page_url():
+            seen = wide_out_to_str(uri)
+            self.resource_requests.append(seen)
+            if seen.split("?", 1)[0].split("#", 1)[0] != self.page_url():
                 return 0
             body = self.rewritten_page()
             shlwapi = ctypes.WinDLL("shlwapi")
