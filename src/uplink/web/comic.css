@@ -1,0 +1,34 @@
+/* Title lettering. 2026-12-09 (owner: "a more comic book style font that is very legible", picked Bangers from
+   samples on the real pages): every title word is Bangers (fonts\Bangers-Regular.ttf, SIL Open Font Licence, in the
+   pack), all capitals: tabs, panel + card titles, ship + place names, squad labels, help-call answers, status words,
+   the help strip. Numbers and small words keep Bahnschrift. 2026-12-07..12-09 these were Bahnschrift bold condensed
+   (comic.css.bak-20261209-bangers). */
+@font-face { font-family: 'Bangers'; src: url('https://fonts.toad.local/bangers/Bangers-Regular.ttf') format('truetype'); font-display: block; }
+:root { --ink: #000; --drop: #1c3f5b; }
+
+/* one title voice: comic-book capitals */
+.tab, .ph b, .veh .nm h1, .map .hd h2, .sqlab, .callrow .ans, .stt b, .tile .t, .strip .sh {
+  font-family: 'Bangers', Bahnschrift, 'Segoe UI', sans-serif; font-stretch: normal; font-weight: 400; text-transform: uppercase; text-shadow: none; }
+
+/* page tabs */
+.tab { font-size: 0.9688rem; letter-spacing: .06em; }
+.tab .n { font-stretch: normal; }
+
+/* panel titles */
+.ph b { font-size: 1rem; letter-spacing: .07em; }
+
+/* the big names */
+.veh .nm h1, .map .hd h2 { letter-spacing: .05em; }
+.veh .nm h1 { font-size: 2.25rem; }
+.map .hd h2 { font-size: 3.125rem; }
+
+/* squad labels, help-call answers, status words */
+.sqlab, .callrow .ans, .stt b { letter-spacing: .07em; }
+.sqlab { font-size: 0.875rem; }
+.stt b { font-size: 1rem; }
+.callrow .ans { font-size: 0.9375rem; }
+
+/* card titles (their small right-hand word stays the regular font) + the help strip's caption */
+.tile .t { font-size: 0.8594rem; letter-spacing: .05em; }
+.tile .t em { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 700; font-stretch: normal; font-size: 0.7969rem; letter-spacing: .1em; }
+.strip .sh { font-size: 1rem; letter-spacing: .07em; }

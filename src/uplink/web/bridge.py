@@ -53,6 +53,18 @@ class ModelStore:
         self._sent.clear()
         self._queue_flush()
 
+    def send_all(self, **extra: Any) -> str:
+        """The page (re)started: every model in one ``{"t": "all", "m": {...}}``,
+        which replaces what it had, with *extra* keys beside ``m`` (``ui``)."""
+        models = {**self._sent, **self._pending}
+        body = ",".join(f"{json.dumps(k)}:{v}" for k, v in sorted(models.items()))
+        rest = "".join(f",{json.dumps(k)}:{_encode(v)}" for k, v in sorted(extra.items()))
+        message = '{"t":"all","m":{' + body + "}" + rest + "}"
+        self._sent = models
+        self._pending = {}
+        self._send(message)
+        return message
+
     def set_awake(self, awake: bool) -> None:
         self.awake = awake
         if awake and self._pending:

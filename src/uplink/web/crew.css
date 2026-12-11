@@ -1,0 +1,60 @@
+/* Toad Uplink, item 36: a crew ship's tag on the party map and its crew card (crew.js). The card is the mock the
+   owner OK'd on 2026-12-08 (bottom right, the ship's name, TOADS ABOARD, GUN SEATS OPEN, one row per seat). */
+.mtag.crew { width: auto; min-width: 7.375rem; max-width: 13rem; }
+.mtag .tm.cl { color: var(--body); }
+.mtag .tm.cl em { font-style: normal; color: var(--mint); }
+.mtag.grey .tm.cl em { color: var(--grey); }
+
+.crewcard { position: absolute; right: 1rem; bottom: 2.25rem; z-index: 8; width: 26rem; max-width: calc(100% - 2rem);
+  max-height: calc(100% - 3.5rem); display: flex; flex-direction: column; padding: 0.875rem 1.125rem 0.875rem;
+  background: rgba(5,13,21,.94); border: 1px solid var(--mint); color: var(--body); pointer-events: auto; cursor: default;
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--mint) 18%, transparent);
+  clip-path: polygon(0.875rem 0, 100% 0, 100% calc(100% - 0.875rem), calc(100% - 0.875rem) 100%, 0 100%, 0 0.875rem); }
+.crewcard[hidden] { display: none; }
+.crewcard .x { position: absolute; right: 0.25rem; top: 0.25rem; width: 2.75rem; height: 2.75rem; background: none; border: 0;
+  color: var(--soft); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.crewcard .x:hover { color: var(--hi); }
+.crewcard h2 { margin: 0; font-family: Bahnschrift, 'Segoe UI', sans-serif; font-stretch: condensed; font-weight: 700; text-transform: uppercase; padding-right: 2.5rem; font-size: 1.625rem; letter-spacing: .03em; color: var(--mint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crewcard .sub { font-size: 0.8281rem; font-weight: 700; letter-spacing: .14em; color: var(--soft); margin: 0.125rem 0 0.625rem; }
+.crewcard .sum { display: flex; gap: 0.625rem; margin-bottom: 0.625rem; }
+.crewcard .sum div { flex: 1; border: 1px solid var(--hair); padding: 0.375rem 0.5rem; font-size: 0.7969rem; font-weight: 700;
+  letter-spacing: .14em; color: var(--soft); }
+.crewcard .sum strong { display: block; font-size: 1.5rem; font-weight: 600; letter-spacing: .04em; color: var(--hi); }
+.crewcard .rows { overflow-y: auto; min-height: 0; overscroll-behavior: contain; touch-action: pan-y; }
+.crewcard .row { display: grid; grid-template-columns: 1.25rem 1fr auto; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+  padding: 0.25rem 0.125rem; border-top: 1px solid var(--hair); }
+.crewcard .row .ic { width: 0.75rem; height: 0.75rem; border: 1px solid var(--soft); }
+.crewcard .row.gun .ic { border-radius: 50%; border-color: var(--mint); }
+.crewcard .row .what { font-size: 0.8594rem; font-weight: 700; letter-spacing: .05em; color: var(--body); }
+.crewcard .row .what small { display: block; font-size: 0.7969rem; font-weight: 600; letter-spacing: .12em; color: var(--dim); }
+.crewcard .row .who { font-size: 0.8594rem; font-weight: 700; color: var(--hi); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crewcard .row .who.open { color: var(--mint); letter-spacing: .14em; font-size: 0.8281rem; }
+.crewcard .note { margin-top: 0.625rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: .06em; line-height: 1.45; color: var(--dim); }
+
+/* item 76: crew stations (the leader's plan) next to SEATS NOW. Rows as the seat rows: a code box, the station + its
+   job, who is on it (ABOARD = in this very ship now); the leader presses a row for the party's names (2.75rem keys) */
+.crewcard .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.625rem; }
+.crewcard .tabs button { flex: 1; min-height: 2.75rem; background: none; border: 1px solid var(--hair); color: var(--soft);
+  font: inherit; font-size: 0.8281rem; font-weight: 700; letter-spacing: .14em; cursor: pointer; }
+.crewcard .tabs button.on { border-color: var(--mint); color: var(--mint); background: color-mix(in srgb, var(--mint) 10%, transparent); }
+.crewcard .strow { display: grid; grid-template-columns: 4.25rem 1fr auto; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+  padding: 0.25rem 0.125rem; border-top: 1px solid var(--hair); }
+.crewcard .strow.can { cursor: pointer; }
+.crewcard .strow.can:hover, .crewcard .strow.open { background: color-mix(in srgb, var(--mint) 8%, transparent); }
+.crewcard .strow .cd { justify-self: start; padding: 0.125rem 0.375rem; border: 1px solid var(--soft); font-size: 0.75rem; font-weight: 700;
+  letter-spacing: .08em; color: var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 4.25rem; }
+.crewcard .strow.crit .cd { border-color: var(--mint); color: var(--mint); }
+.crewcard .strow .what { font-size: 0.8594rem; font-weight: 700; letter-spacing: .05em; color: var(--body); min-width: 0; }
+.crewcard .strow .what small { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: .12em; color: var(--dim); }
+.crewcard .strow .who { display: flex; flex-direction: column; align-items: flex-end; max-width: 9rem; }
+.crewcard .strow .who span { font-size: 0.8594rem; font-weight: 700; color: var(--hi); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crewcard .strow .who span i { font-style: normal; margin-left: 0.375rem; font-size: 0.75rem; letter-spacing: .12em; color: var(--mint); }
+.crewcard .strow .who .open { color: var(--mint); letter-spacing: .14em; font-size: 0.8281rem; }
+.crewcard .stpick { padding: 0.375rem 0.125rem 0.625rem; background: color-mix(in srgb, var(--mint) 5%, transparent); }
+.crewcard .stpick .hint { font-size: 0.75rem; font-weight: 600; letter-spacing: .08em; line-height: 1.4; color: var(--dim); margin-bottom: 0.375rem; }
+.crewcard .stpick .ks { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.crewcard .stpick .k { min-height: 2.75rem; padding: 0 0.875rem; background: none; border: 1px solid var(--hair); color: var(--hi);
+  font: inherit; font-size: 0.8594rem; font-weight: 700; cursor: pointer; }
+.crewcard .stpick .k:hover { border-color: var(--mint); }
+.crewcard .stpick .k.on { border-color: var(--mint); color: var(--mint); }

@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Toad Uplink pack 14: the app's screen (shown inside the app by WebView2). Our own code; three.js (MIT) draws the 3D. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://three.toad.local 'wasm-unsafe-eval' 'sha256-S38wfhagNFOmuVsw/daPo4qtJPkEksf5ToYIwcxZqgo='; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.toad.local; img-src 'self' data: blob: https://pics.toad.local https://picfiles.toad.local {{RADIO_ORIGIN}}; connect-src 'self' https://models.toad.local https://pics.toad.local {{RADIO_ORIGIN}}; media-src {{RADIO_ORIGIN}}; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toad Uplink</title>
+<link rel="icon" href="data:,">
+<!-- Smart Citizen: three.js is served from third_party/three under its own made-up host (src/uplink/web/page_host.py) -->
+<script type="importmap">{"imports":{"three":"https://three.toad.local/build/three.module.js","three/addons/":"https://three.toad.local/examples/jsm/"}}</script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="radio.css">
+<link rel="stylesheet" href="request.css">
+<link rel="stylesheet" href="comic.css">
+<link rel="stylesheet" href="anvil.css">
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="mfdctl.css">
+<link rel="stylesheet" href="hurt.css">
+<link rel="stylesheet" href="vitfx.css">
+<link rel="stylesheet" href="gear.css">
+<link rel="stylesheet" href="ops.css">
+<link rel="stylesheet" href="crew.css">
+<link rel="stylesheet" href="xeneon.css">
+<link rel="stylesheet" href="mfdgame.css">
+</head>
+<body>
+<div id="app"><header id="top"></header><div id="strips"></div><main id="page"></main><footer id="foot"></footer></div>
+<script type="module" src="app.js"></script>
+</body></html>

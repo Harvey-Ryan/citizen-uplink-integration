@@ -1,0 +1,513 @@
+/* Toad Uplink to-do 14 (owner 2026-12-08): the app fills the CORSAIR XENEON EDGE touch strip (14.5", 2560 x 720,
+   ~183 px an inch). Every rule here is under body.xeneon (app.js sets it only then), so normal screens never change.
+   On the strip the page has its own size (app.js scaleRoot: 720 tall = 2, 1rem = 32 screen pixels), so the smallest
+   words (0.75rem) are ~24 screen pixels, and every page is one sliding row of full-height panels (pages.js STRIP).
+   Keys: at least 2.0625rem each way = ~66 screen pixels = ~9 mm, a finger. Our own code. */
+
+/* ---- the whole screen: no scrolling up and down (a page slides sideways instead) */
+body.xeneon #app { overflow: hidden; }
+body.xeneon #page { min-height: 0; }
+
+/* ---- a page's panels in ONE row, each its full height; the row slides sideways (finger, or the mouse wheel: app.js).
+   A thin bar under the row shows there is more to the side. */
+body.xeneon .pg.xrow { gap: var(--gap); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(143,209,79,.55) rgba(143,209,79,.08); padding-bottom: 0.25rem; }
+body.xeneon .pg.xrow > .leaf { flex-shrink: 0; scroll-snap-align: start; }
+body.xeneon .pg.xrow::-webkit-scrollbar { height: 0.375rem; }
+body.xeneon .pg.xrow::-webkit-scrollbar-track { background: rgba(143,209,79,.08); }
+body.xeneon .pg.xrow::-webkit-scrollbar-thumb { background: rgba(143,209,79,.55); border-radius: 0.1875rem; }
+/* number tiles (pages.js NUM): one row, every tile 10.5rem wide; a little less padding so the number and its bar
+   fit the strip's height even under the help-call bar; a tile's extra line stays on one line */
+body.xeneon .pg.xrow > .leaf.num .tiles { grid-template-columns: repeat(var(--cols), 10.5rem); grid-auto-rows: minmax(0, 1fr); height: 100%; }
+body.xeneon .pg.xrow .tile .t { padding-top: 0.375rem; }
+body.xeneon .pg.xrow .tile .v { padding-top: 0.25rem; }
+body.xeneon .pg.xrow .tile .note { margin-bottom: 0.3125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.xeneon .pg.xrow .tile .s { white-space: nowrap; text-overflow: ellipsis; }
+body.xeneon .pg.xrow .tile .foot1 { padding-bottom: 0.375rem; }
+/* YOUR SHIP: three columns side by side: name and maker | the hologram, the full height | the SHIP and YOU rows (they
+   scroll if the strip is short); the credit line is left out here */
+body.xeneon .pg.xrow .veh .pb { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.85fr) minmax(0, 1.5fr); grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "nm stg rows" "mk stg rows" "why stg rows" ". stg rows"; }
+body.xeneon .pg.xrow .veh .nm .chips { margin-left: 0; justify-content: flex-start; }
+/* HYDROGEN FUEL's dial: its words under it make way on the strip, so the dial fills the card */
+body.xeneon .pg.xrow .fuel .fsub { display: none; }
+body.xeneon .pg.xrow .fuel .pb { padding: 0.125rem 0.375rem 0.375rem; }
+body.xeneon .pg.xrow .veh .nm { grid-area: nm; }
+body.xeneon .pg.xrow .veh .mk { grid-area: mk; }
+body.xeneon .pg.xrow .veh .why { grid-area: why; }
+body.xeneon .pg.xrow .veh .stg { grid-area: stg; min-height: 0; }
+body.xeneon .pg.xrow .veh .rows { grid-area: rows; align-self: stretch; overflow-x: hidden; overflow-y: auto; gap: 0 1rem; border-top: 0; border-left: 1px solid var(--hair); margin: 0.375rem 0; align-content: start; }
+body.xeneon .pg.xrow .veh .rows .colh { padding-top: 0.25rem; }
+body.xeneon .pg.xrow .veh .credit { display: none; }
+/* YOUR PARTY bar (SOCIAL): on the strip it has the height, so its parts go on two lines instead of squeezing each
+   other; NEXT OP is a full finger tall */
+body.xeneon .pg.xrow .pbar { flex-wrap: wrap; align-content: center; row-gap: 0.625rem; }
+body.xeneon .pg.xrow .pbar > * { flex: none; }
+body.xeneon .pg.xrow .pbar .say { flex: 1 1 14rem; max-width: 26rem; }
+body.xeneon .pg.xrow .pbar .have { margin-left: 0; }
+body.xeneon .pbar .nop { min-height: 2.0625rem; justify-content: center; }
+/* (the link page: its one panel scrolls up and down if it is taller than the strip) */
+body.xeneon .pg.link { overflow-y: auto; align-items: flex-start; }
+body.xeneon .pg.link > .leaf { max-height: none; }
+
+/* ---- the bars over the page (help calls, notices): ONE line each, so the panels keep their height; several help
+   calls slide sideways in their bar */
+body.xeneon .strip.calls { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+body.xeneon .strip.calls::-webkit-scrollbar { display: none; }
+body.xeneon .strip .call { flex: none; }
+body.xeneon .strip.calls .call small.ell { max-width: 22rem; }
+
+/* ---- header: two rows (app.js fitHeader): the name, lights and the six window keys over the page keys */
+body.xeneon #top .row { height: 2.75rem; }
+body.xeneon #top .row2 { height: 2.5rem; }
+body.xeneon .tab { min-width: 2.4375rem; min-height: 2.0625rem; justify-content: center; }
+body.xeneon .light { min-width: 2.4375rem; }
+body.xeneon .tools { grid-template-columns: repeat(6, auto); grid-auto-rows: 2.0625rem; gap: 0 0.1875rem; padding: 0 0.25rem; }
+body.xeneon .tool, body.xeneon .tool.x { height: 2.0625rem; min-width: 2.4375rem; padding: 0 0.375rem; }
+
+/* ---- status bar: the RADIO key a full finger tall */
+body.xeneon #foot { height: 2.5rem; gap: 0.5rem; padding: 0 0.5rem; }
+body.xeneon #foot .rkey { height: 2.0625rem; min-width: 2.0625rem; flex: none; }
+/* (the strip is too narrow for all of it at this size: the state words and the warning lights keep their room,
+   the where-you-are words give way from their left, so the clock always shows) */
+body.xeneon #foot .st { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+body.xeneon #foot .warn { flex: none; }
+body.xeneon .warn i { min-width: 0; padding: 0.1875rem 0.3125rem 0.125rem; }
+body.xeneon #foot .where { flex: 0 1 auto; min-width: 0; overflow: hidden; justify-content: flex-end; gap: 0.5rem; }
+
+/* ---- the CONTRACTS drawer's closed rail: wide enough to hit */
+body.xeneon .drw.rail { width: 2.25rem; }
+
+/* ---- every ordinary key (small, normal, large; strips, calls, social, HELP...) */
+body.xeneon .btn, body.xeneon .btn.sm, body.xeneon .btn.lg { height: auto; min-height: 2.0625rem; min-width: 2.0625rem; }
+body.xeneon .leaf > .cardbtns .btn { min-height: 2.0625rem; }
+body.xeneon .mfdnav .btn { min-width: 2.0625rem; }
+body.xeneon .mrow .gp .btn.gpc { min-height: 2.0625rem; }
+
+/* ---- small square keys: MORE / LESS on a contract, the member menu, squad tools */
+body.xeneon .li.ct .tog { height: 2.0625rem; min-width: 2.4375rem; top: 0.0625rem; right: 0.0625rem; }
+body.xeneon .fr .k.more { width: 2.0625rem; height: 2.0625rem; }
+body.xeneon .fr { height: auto; min-height: 2.375rem; }
+body.xeneon .sqtools .k { width: 2.0625rem; height: 2.0625rem; }
+
+/* ---- lists you press a row of: members, gear, map name tags */
+body.xeneon .mrow[data-act] { min-height: 2.0625rem; }
+body.xeneon .chr .gl { min-height: 2.0625rem; }
+body.xeneon .mtag[data-act] { min-height: 2.0625rem; }
+
+/* ---- the party code letters */
+body.xeneon .codebox i, body.xeneon .codebox input { width: 2.0625rem; height: 2.0625rem; }
+
+/* ---- game controls (controls.css): switches, mode keys, power keys, push keys, flight switch rows */
+body.xeneon button.ct-tg { width: 3.5625rem; height: 2.0625rem; }
+body.xeneon button.ct-tg i { width: 1.4rem; }
+body.xeneon button.ct-tg.on i { left: calc(100% - 1.4rem - 0.1875rem); }
+body.xeneon button.ct-tg.unknown i, body.xeneon button.ct-tg.wait i { left: calc(50% - 0.7rem); }
+body.xeneon .ct-mode > * { min-height: 2.0625rem; }
+body.xeneon button.ct-pwr { width: 2.0625rem; height: 2.0625rem; }
+body.xeneon .ct-push { min-height: 2.0625rem; min-width: 2.0625rem; }
+body.xeneon .tl-hit .ct-row { min-height: 2.0625rem; }
+
+/* ---- POWER (mfdctl.css): arrows, the system pictures, the power plant, RESET; the pips take what is left */
+body.xeneon .pc button { min-height: 2.0625rem; min-width: 2.0625rem; }
+body.xeneon .pc-sp { height: 2.0625rem; }
+body.xeneon .pc button.pc-ic { height: 2.25rem; }
+body.xeneon .pc-foot > * { min-height: 2.25rem; }
+body.xeneon .pc .pc-end > button.pc-ic.plant { height: 2.25rem; }
+body.xeneon .dg-rep { min-height: 2.0625rem; }
+/* Every POWER card (MFD, FLIGHT, GROUND): the strip is short, so a system's three keys share ONE row: ▼, its picture
+   (switch it on / off), ▲. The pips get all the height under them. A column is wide enough for three finger-size keys.
+   The system's name is left off the picture here (it is in the key's own label and its hover words); the pictures
+   are the game's own power-screen kind of symbols. (A column = ▲, the count when there is one, the pips, ▼, picture:
+   mfdctl.js powerCols.) MFD: RESET and POWER stand in the narrow block on the right; FLIGHT / GROUND: underneath. */
+body.xeneon .pc-grid.side { grid-template-columns: repeat(var(--n), minmax(6.5rem, 7rem)) minmax(9.5rem, 10rem); }
+body.xeneon .pc.compact .pc-grid { grid-template-columns: repeat(var(--n), minmax(6.5rem, 7rem)); column-gap: 0.25rem; }
+body.xeneon .pc .pc-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0.125rem; row-gap: 0.125rem;
+  grid-template-rows: 2.0625rem auto minmax(0, 1fr); grid-template-areas: "dn ic up" "n n n" "bars bars bars"; }
+body.xeneon .pc .pc-col > :first-child { grid-area: up; }
+body.xeneon .pc .pc-col > .pc-n, body.xeneon .pc .pc-col > .pc-sp.n { grid-area: n; height: auto; }
+body.xeneon .pc .pc-col > .pc-bars { grid-area: bars; }
+body.xeneon .pc.compact .pc-col > .pc-bars { --gap: 1px; }
+body.xeneon .pc .pc-col > .pc-bars + * { grid-area: dn; }
+body.xeneon .pc .pc-col > button.pc-ic { grid-area: ic; height: 2.0625rem; }
+body.xeneon .pc .pc-col > button.pc-ic > span, body.xeneon .pc .pc-col > button.pc-ic > em { display: none; }
+body.xeneon .pc .pc-col > * { min-width: 0; height: auto; }
+body.xeneon .pc .pc-end > button.rs, body.xeneon .pc .pc-end > button.pc-turnon { height: 2.0625rem; }
+body.xeneon .pc.compact .pc-foot > * { min-height: 2.0625rem; }
+body.xeneon .pc.compact .pc-foot > button.pc-ic.plant { height: 2.0625rem; }
+
+/* ---- a card's name bar that holds a key (the CONTRACTS close key, the MFD screen arrows) is as tall as the key, so the
+   key never covers the card's own words or keys */
+body.xeneon .ph:has(> .btn, > .mfdnav) { height: 2.0625rem; padding-right: 0; }
+
+/* (font chat 2026-12-08) a dial tile's title never cuts a word: a long name (VERTICAL SPEED) and its state word (CLIMBING) wrap onto a second line instead */
+body.xeneon .tile.dg .t { flex-wrap: wrap; row-gap: 0.125rem; }
+body.xeneon .tile.dg .t span { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; }
+
+/* (pack chat 2026-12-08, every SOCIAL panel readable on the strip) SQUADS: the list on the left, PARTY TOOLS in a
+   column on the right (stacked under it, the list had only a sliver); CALLOUTS: each key as wide as its words */
+body.xeneon .pg.xrow .sqd .pb { flex-direction: row; }
+body.xeneon .pg.xrow .sqd .list { flex: 1 1 auto; min-width: 0; }
+body.xeneon .pg.xrow .sqd .tools2 { flex: 0 0 15rem; border-top: 0; border-left: 1px solid var(--hair); overflow-y: auto; }
+body.xeneon .pg.xrow .sqd .tools2 { padding: 0.375rem 0.75rem 0.375rem; }
+body.xeneon .pg.xrow .sqd .tools2 .g { grid-template-columns: 1fr; gap: 0.3125rem; margin-top: 0.25rem; }
+body.xeneon .sqd .tools2 .btn { height: 2.0625rem; }
+body.xeneon .pg.xrow .co .top { grid-template-columns: auto auto minmax(0, 1fr); }
+body.xeneon .pg.xrow .co .to { grid-template-columns: repeat(5, auto); }
+body.xeneon .co .to .btn { padding: 0 0.5rem; height: 2.0625rem; white-space: nowrap; }
+body.xeneon .pg.xrow .co .calls { grid-template-columns: repeat(6, auto); }
+body.xeneon .co .calls .btn { padding: 0 0.625rem; min-height: 2.0625rem; white-space: nowrap; }
+
+/* ---- SOCIAL (owner 2026-12-09, pages.js socialStrip; third pass the same night: "the ships look tiny ... too much
+   information on the screen"). Three columns, the full height: SQUADS (each member's HEALTH and FUEL / O2) on the left,
+   the PARTY MAP in the middle (the squads side by side, holo.js), the BLADES on the right (fourth pass, the owner: "like
+   Xbox 360's original UI", as CONTRACTS' own). Everything else is a tap away: a blade slides its card out over the
+   map (PARTY's and CALLOUTS' over SQUADS too); the blade, lit with an X, shuts it. */
+body.xeneon .pg.xsoc { display: flex; flex-direction: column; gap: var(--gap); overflow: hidden; }
+body.xeneon .xs-row { flex: 1 1 0; min-height: 0; display: grid; gap: var(--gap); position: relative;
+  grid-template-columns: 15rem minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); }
+body.xeneon .xs-row > .leaf.xs-l { grid-column: 1; grid-row: 1; }
+body.xeneon .xs-row > .leaf.xs-m { grid-column: 2; grid-row: 1; }
+body.xeneon .xs-row > .xs-keys { grid-column: 3; grid-row: 1; min-height: 0; }
+body.xeneon .xs-row.nol > .leaf.xs-m { grid-column: 1 / span 2; }
+/* the blades: thin upright strips, the full height, as CONTRACTS' blade (app.css .drw.rail): what's waiting on top,
+   the name up the side; amber = someone asks to join your party; lit = its card is out */
+body.xeneon .xs-keys > .lc { display: flex; gap: 0.25rem; height: 100%; }
+body.xeneon .sbl { flex: 0 0 2.25rem; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.375rem; padding: 0.75rem 0 0.875rem; cursor: pointer;
+  font: inherit; color: var(--soft); background: var(--glass); border: 1px solid var(--line); }
+body.xeneon .sbl .ri { width: 1rem; height: 1rem; flex: none; }
+body.xeneon .sbl .rn { color: var(--mint); font-weight: 700; font-size: 0.8594rem; line-height: 1; height: 1em; white-space: nowrap; }
+/* (owner 2026-12-09: "the blades' titles look messy". Every name now starts from the same line at the bottom and reads
+   up, in the tabs' bold upright letters; the drawing and the count sit at the top, in the same place on every blade.
+   CONTRACTS' blade on the strip does the same, so the six read as one row) */
+body.xeneon .sbl .rt, body.xeneon .drw.rail .rt { margin-top: auto; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-transform: uppercase;
+  font-family: Bahnschrift, 'Segoe UI', sans-serif; font-stretch: condensed; font-weight: 700; font-size: 0.875rem; letter-spacing: .14em; line-height: 1; color: var(--hi); opacity: .8; }
+/* (2026-12-09 ~16:10 the tabs and titles went back to Bangers, comic.css; the blades are titles too, so they match) */
+body.xeneon .sbl .rt, body.xeneon .drw.rail .rt { font-family: 'Bangers', Bahnschrift, 'Segoe UI', sans-serif; font-stretch: normal; font-weight: 400; font-size: 1rem; letter-spacing: .08em; }
+body.xeneon .drw.rail { gap: 0.375rem; padding-bottom: 0.875rem; }
+body.xeneon .drw.rail .rn { line-height: 1; height: 1em; }
+body.xeneon .sbl:hover .rt, body.xeneon .drw.rail:hover .rt, body.xeneon .sbl.on .rt { opacity: 1; }
+body.xeneon .sbl.amber .rt { color: var(--amber); opacity: 1; }
+body.xeneon .sbl.on .rt { color: inherit; }
+body.xeneon .sbl:hover { color: var(--hi); border-color: var(--mint); background: rgba(143,209,79,.10); }
+body.xeneon .sbl.has { border-left: 2px solid var(--mint); }
+body.xeneon .sbl.amber { border-left: 2px solid var(--amber); color: var(--amber); }
+body.xeneon .sbl.amber .rn { color: var(--amber); }
+body.xeneon .sbl.on, body.xeneon .sbl.on:hover { background: var(--mint); border-color: var(--mint); color: #0b1118; }
+body.xeneon .sbl.on .rn { color: inherit; }
+/* the party bar (in PARTY's card): the code and COPY CODE on the first line, HAVE A CODE? on the next; the code's
+   letters are only to read (smaller), the boxes you type in stay a finger wide */
+body.xeneon .pbar.xtop { flex-wrap: wrap; row-gap: 0.375rem; gap: 0.5rem; padding: 0.375rem 0.5rem 0.375rem 0.625rem; }
+body.xeneon .pbar.xtop > * { flex: none; }
+body.xeneon .pbar.xtop .who:has(+ .codebox) { display: none; }
+body.xeneon .pbar.xtop .who { flex-direction: row; align-items: baseline; gap: 0.625rem; min-width: 0; }
+body.xeneon .pbar.xtop .who .sub { display: none; }
+body.xeneon .pbar.xtop > .codebox::before { content: 'PARTY'; font-size: 0.75rem; font-weight: 700; letter-spacing: .17em; color: var(--soft); margin-right: 0.375rem; }
+body.xeneon .pbar.xtop > .codebox i { width: 1.5rem; height: 1.875rem; font-size: 1.125rem; }
+body.xeneon .pbar.xtop > .codebox i.dash { width: 0.625rem; }
+body.xeneon .pbar.xtop .codebox { gap: 0.25rem; }
+body.xeneon .pbar.xtop .say { flex: 0 1 auto; min-width: 0; }
+body.xeneon .pbar.xtop .say span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.xeneon .pbar.xtop .have { margin-left: 0; gap: 0.5rem; }
+body.xeneon .pbar.xtop .have .sub { width: 3.75rem; white-space: normal; line-height: 1.1; font-size: 0.75rem; letter-spacing: .1em; margin-right: 0; }
+body.xeneon .pbar.xtop .btn { padding-inline: 0.5rem; letter-spacing: .08em; }
+/* SQUADS (left): a squad's name and where it is, then each member: name, HEALTH bar, FUEL / O2 bar */
+body.xeneon .sbars .pb { display: flex; flex-direction: column; overflow: hidden; }
+body.xeneon .sbars .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0.125rem 0.75rem 0.25rem; overscroll-behavior: contain; }
+body.xeneon .sbars .sbc, body.xeneon .sbars .sbr { display: grid; grid-template-columns: minmax(0, 1fr) 3.25rem 3.25rem; column-gap: 0.5rem; align-items: center; }
+body.xeneon .sbars .sbc { padding: 0.1875rem 0 0.0625rem; }
+body.xeneon .sbars .sbc .sub { font-size: 0.75rem; letter-spacing: .06em; white-space: nowrap; }
+body.xeneon .sbars .sbh { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0.125rem 0 0; border-top: 1px solid var(--hair); margin-top: 0.0625rem; }
+body.xeneon .sbars .sbh .sub { font-size: 0.75rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body.xeneon .sbars .sbh .tc { flex: none; }
+body.xeneon .sbars .sbr { min-height: 0; padding: 0.0625rem 0; }
+body.xeneon .sbars .sbr .nm { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+body.xeneon .sbars .sbr .nm b { font-size: 0.78rem; line-height: 1.2; font-weight: 400; color: var(--hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.xeneon .sbars .sbr.cyan .nm b { color: var(--cyan); }
+body.xeneon .sbars .sbr.red .nm b { color: var(--red); }
+body.xeneon .sbars .sbr.gone { opacity: .5; }
+body.xeneon .sbars .sbr.stale .thin { --c: var(--grey); opacity: .7; }
+body.xeneon .sbars .sbr .thin { height: 0.3125rem; }
+/* to-do 72: a name's "where" when it matters: QT / SPOOL after the name, OTHER SERVER (amber) in place of the bars */
+body.xeneon .sbars .sbr .nm:has(i.wx) { overflow: hidden; }
+body.xeneon .sbars .sbr .nm:has(i.wx) b { flex: 0 1 auto; min-width: 2.5em; }
+body.xeneon .sbars .sbr .nm i.wx { flex: none; font-style: normal; font-size: 0.75rem; font-weight: 700; letter-spacing: .04em; color: var(--mint); white-space: nowrap; }
+body.xeneon .sbars .sbr i.wx.osv { grid-column: 2 / span 2; font-style: normal; font-size: 0.75rem; font-weight: 700; letter-spacing: .06em; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* (compact, when every squad is at the same place: no title line, the squad's letter in its colour down the left of
+   its members, as the squads' names under their pads on the map) */
+body.xeneon .sbars .sbq.g { display: flex; align-items: stretch; gap: 0.5rem; border-top: 1px solid var(--hair); padding: 0.125rem 0; }
+body.xeneon .sbars .sbq.g .sl { flex: 0 0 1.25rem; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 700;
+  color: var(--soft); border-left: 0.1875rem solid currentColor; background: rgba(255,255,255,.04); border-radius: 0 0.1875rem 0.1875rem 0; }
+body.xeneon .sbars .sbq.g.ok .sl { color: var(--mint); } body.xeneon .sbars .sbq.g.amber .sl { color: var(--amber); }
+body.xeneon .sbars .sbq.g.red .sl { color: var(--red); } body.xeneon .sbars .sbq.g.cyan .sl { color: var(--cyan); }
+body.xeneon .sbars .sbq.g .rs { flex: 1 1 auto; min-width: 0; }
+body.xeneon .sbars .list:has(.sbq.g) .sbc { padding-left: 1.75rem; }
+/* PARTY (in its card): its name bar, its tools in one row at the top, GAME PARTY over the list; the list shows who (name,
+   ship, where) and the GAME PARTY tick: the bars are in SQUADS */
+body.xeneon .xs-r .sqd .pb { flex-direction: column; }
+body.xeneon .xs-r .sqd .tools2 { order: -1; flex: none; border-top: 0; border-left: 0; border-bottom: 1px solid var(--hair); padding: 0.25rem 0.375rem; overflow: visible; }
+body.xeneon .xs-r .sqd .tools2 > .sub { display: none; }
+body.xeneon .xs-r .sqd .tools2 .g { display: flex; gap: 0.3125rem; margin-top: 0; }
+body.xeneon .xs-r .sqd .tools2 .btn { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 0.375rem; letter-spacing: .06em; white-space: nowrap; }
+body.xeneon .xs-r .sqd .list { flex: 1 1 auto; min-width: 0; overflow-x: hidden; padding-top: 0.125rem; }
+body.xeneon .xs-r .sqd .colh { display: none; }
+body.xeneon .xs-r .mrow .hv { display: none; }
+body.xeneon .xs-r .mrow, body.xeneon .xs-r .mrow.g4 { grid-template-columns: minmax(0, 1fr) auto; }
+body.xeneon .xs-r .gpb { height: auto; border: 0; padding: 0.1875rem 0 0.1875rem; gap: 0.75rem; border-bottom: 1px solid var(--hair); }
+body.xeneon .xs-r .gpb .big { flex-direction: column; gap: 0; }
+body.xeneon .xs-r .gpb .big span { font-size: 0.75rem; line-height: 1.2; }
+body.xeneon .xs-r .gpb .big b { font-size: 1.125rem; }
+body.xeneon .xs-r .sq .mrow { padding-top: 0.1875rem; padding-bottom: 0.1875rem; }
+body.xeneon .xs-r .mrow small { margin-top: 0; font-size: 0.75rem; }
+body.xeneon .xs-r .mrow .nm b { font-size: 0.8125rem; }
+body.xeneon .xs-r .mrow .gp i { font-size: 0.75rem; }
+body.xeneon .xs-r .gpb .how { max-width: none; gap: 0.0625rem; }
+body.xeneon .xs-r .gpb .how b { font-size: 0.8125rem; }
+body.xeneon .xs-r .gpb .how span { font-size: 0.75rem; line-height: 1.25; }
+/* the opened card: over the right of the map, against the blades, sliding out from them (PARTY: over SQUADS and the
+   map, its columns side by side; CALLOUTS (with SAY under it): over SQUADS and the map, the full width) */
+body.xeneon .socpop { grid-column: 2; grid-row: 1; justify-self: end; width: min(100%, 23rem); z-index: 20; display: flex; flex-direction: row; gap: var(--gap);
+  position: relative; min-height: 0; background: var(--bg, #06101a); box-shadow: 0 0.5rem 1.5rem #000c, -0.25rem 0 1rem #000a;
+  animation: blade-out 200ms cubic-bezier(.2,.8,.2,1); }
+@keyframes blade-out { from { transform: translateX(3rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.xeneon .socpop { animation: none; } }
+body.xeneon .socpop > .bcol { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
+body.xeneon .socpop.pop-callouts { grid-column: 1 / span 2; justify-self: stretch; width: auto; }
+body.xeneon .socpop.pop-party { grid-column: 1 / span 2; justify-self: stretch; width: auto; }
+body.xeneon .pop-party .leaf.xs-top > .lc, body.xeneon .pop-party .leaf.xs-top > .lc > .panel { height: 100%; }
+body.xeneon .pop-party .pbar.xtop { align-content: flex-start; height: 100%; }
+body.xeneon .pop-party .pbar.xtop .have { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; row-gap: 0.375rem; }
+body.xeneon .socpop .bcol > .leaf { min-width: 0; min-height: 0; }
+/* the PARTY MAP in its box: the place on one line at the top; the colour key, the model credit and the demo line give
+   way (the header already says DEMO); the ships get the rest */
+body.xeneon .xs-m .map .pb { display: flex; flex-direction: column; }
+body.xeneon .xs-m .map .hd { position: static; display: flex; align-items: center; column-gap: 0.625rem; max-width: none; padding: 0.375rem 1rem 0.125rem; white-space: nowrap; flex: none; order: -1; }
+body.xeneon .xs-m .map .holo-slot { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
+body.xeneon .xs-m .map .hd h2 { font-size: 1.375rem; line-height: 1.1; margin: 0; flex: none; }
+body.xeneon .xs-m .map .hd p { margin: 0; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* (NEXT OP at the right end of the heading: a finger-high box, to the OPS page; JOIN THE PARTY next to it when it's up) */
+body.xeneon .xs-m .map .hd .nop { margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 32rem; min-height: 2.0625rem; display: flex; align-items: center; gap: 0.5rem;
+  padding: 0 0.75rem; border: 1px solid var(--line); background: var(--glass); cursor: pointer; white-space: nowrap; }
+body.xeneon .xs-m .map .hd .nop .sub { font-size: 0.75rem; flex: none; }
+body.xeneon .xs-m .map .hd .nop b { font-size: 0.8125rem; color: var(--hi); font-weight: 400; flex: 0 1 auto; min-width: 8rem; overflow: hidden; text-overflow: ellipsis; }
+body.xeneon .xs-m .map .hd .nop.cyan b { color: var(--cyan); }
+body.xeneon .xs-m .map .hd .nop > span:last-child { font-size: 0.75rem; color: var(--soft); flex: none; }
+body.xeneon .xs-m .map .hd .nop em { font-style: normal; font-weight: 700; letter-spacing: .1em; }
+body.xeneon .xs-m .map .hd .nop em.ok { color: var(--mint); } body.xeneon .xs-m .map .hd .nop em.amber { color: var(--amber); } body.xeneon .xs-m .map .hd .nop em.grey { color: var(--grey); }
+body.xeneon .xs-m .map .hd .nop:hover { border-color: var(--mint); }
+/* (with NEXT OP on the line, the place goes without its YOUR PARTY IS NEAR label: BLOOM . Pyro . 8 here says it) */
+body.xeneon .xs-m .map .hd:has(.nop) > .sub { display: none; }
+body.xeneon .xs-m .map .hd > .btn { flex: none; }
+body.xeneon .xs-m .map .legend, body.xeneon .xs-m .map .cr, body.xeneon .xs-m .map .dm { display: none; }
+/* a ship's card on the map: its name and its bars (the edge in its colour); the rest is a tap away (the member in PARTY,
+   or the crew card). (Measured 2026-12-09: with the words, seven cards did not fit side by side) */
+body.xeneon .xs-m .mtag, body.xeneon .xs-m .mtag.crew { min-width: 0; max-width: 8rem; padding: 0.25rem 0.4375rem; }
+body.xeneon .xs-m .mtag .tn .chip, body.xeneon .xs-m .mtag .tm, body.xeneon .xs-m .mtag .tb.lb i { display: none; }
+/* (third pass: with SQUADS showing, a tag is the name only: the bars are next door, bigger) */
+body.xeneon .xs-row:not(.nol) .xs-m .mtag .tb { display: none; }
+/* a shared ship's crew card (double-tap a ship): over SQUADS and the map, like CALLOUTS */
+body.xeneon .xs-row > .crewcard { position: relative; right: auto; bottom: auto; width: auto; max-width: none; max-height: none; min-height: 0;
+  grid-column: 1 / span 2; grid-row: 1; z-index: 21; padding: 0.5rem 0.875rem; background: var(--bg, #06101a);
+  display: grid; grid-template-columns: 22rem minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 1rem; }
+body.xeneon .xs-row > .crewcard[hidden] { display: none; }
+body.xeneon .xs-row > .crewcard > h2 { grid-column: 1; grid-row: 1; }
+body.xeneon .xs-row > .crewcard > .sub { grid-column: 1; grid-row: 2; margin: 0 0 0.25rem; }
+body.xeneon .xs-row > .crewcard > .sum { grid-column: 1; grid-row: 3 / span 2; align-self: start; margin: 0; flex-direction: column; gap: 0.25rem; }
+body.xeneon .xs-row > .crewcard > .sum div { padding: 0.125rem 0.5rem; }
+body.xeneon .xs-row > .crewcard > .sum strong { display: inline; font-size: 1.125rem; margin-left: 0.5rem; }
+body.xeneon .xs-row > .crewcard > .note { grid-column: 2; grid-row: 4; margin: 0.25rem 2.75rem 0 0; font-size: 0.75rem; line-height: 1.3;
+  max-height: 2.6em; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-top: 1px solid var(--hair); padding-top: 0.125rem; }
+body.xeneon .xs-row > .crewcard > .rows { grid-column: 2; grid-row: 1 / span 3; padding-right: 2.75rem; contain: size;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); align-content: start; column-gap: 1rem; }
+/* SQUADS and the PARTY MAP drop their name bars here (SQUADS says so in its own column heads, the map says where at its
+   top), so they get the height; PARTY (in its card) keeps its name bar (OPEN . 9 OF 12) */
+body.xeneon .xs-l > .lc > .panel > .ph, body.xeneon .xs-m > .lc > .panel > .ph { display: none; }
+/* CALLOUTS in its card */
+body.xeneon .socpop .co .top { grid-template-columns: minmax(0, 1fr) 13rem; }
+body.xeneon .socpop .co .top > .lab { display: none; }
+body.xeneon .socpop .co .to .btn, body.xeneon .socpop .co .calls .btn { padding-inline: 0.375rem; letter-spacing: .05em; }
+body.xeneon .socpop .co .pb { gap: 0.375rem; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+body.xeneon .socpop .co .to { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+body.xeneon .socpop .co .calls { display: flex; }
+body.xeneon .socpop .co .calls .btn { flex: 1 1 auto; min-width: 0; }
+body.xeneon .socpop .co .seen { min-width: 0; }
+body.xeneon .socpop .co .seen span, body.xeneon .socpop .co .seen em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- every other strip page with BLADES (owner 2026-12-09: "Use the blades for any other tabs that it would make sense
+   for to free up screen space"; pages.js stripHTML). The page's own panels fill the width (they shrink to fit instead
+   of sliding; SETTINGS' many tiles still slide), the blades sit at the right next to CONTRACTS', and an opened blade's
+   card slides out over the right of the page. Open help calls are a red CALLS blade (no bar across the top here). */
+body.xeneon .pg.xbl { display: flex; flex-direction: column; gap: var(--gap); overflow: hidden; }
+body.xeneon .xb-row { flex: 1 1 0; min-height: 0; display: grid; gap: var(--gap); position: relative;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); }
+body.xeneon .xb-row > .xbm { grid-column: 1; grid-row: 1; display: flex; min-width: 0; min-height: 0; }
+body.xeneon .xb-row > .xs-keys { grid-column: 2; grid-row: 1; min-height: 0; }
+body.xeneon .xb-row > .xs-keys:has(> .lc:empty) { display: none; }
+body.xeneon .pg.xbm:not(.slide) { overflow: hidden; padding-bottom: 0; }
+body.xeneon .pg.xbm:not(.slide) > .leaf { flex-shrink: 1; min-width: 0; }
+body.xeneon .pg.xbm:not(.slide) > .leaf.num .tiles { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+body.xeneon .xb-row > .xbpop { grid-column: 1; grid-row: 1; justify-self: end; max-width: 100%; overflow: hidden; padding-bottom: 0; }
+body.xeneon .xbpop > .leaf { flex-shrink: 1; }
+body.xeneon .pg.xrow.xbpop > .leaf.num .tiles { grid-template-columns: repeat(var(--cols), minmax(0, 10.5rem)); }
+/* CALLS: red while someone waits for an answer */
+body.xeneon .sbl.red { border-left: 2px solid var(--red); color: var(--red); }
+body.xeneon .sbl.red .rn, body.xeneon .sbl.red .rt { color: var(--red); opacity: 1; }
+body.xeneon .sbl.red.on, body.xeneon .sbl.red.on:hover { background: var(--red); border-color: var(--red); color: #0b1118; }
+body.xeneon .sbl.red.on .rn, body.xeneon .sbl.red.on .rt { color: inherit; }
+/* (FLIGHT on the strip: YOUR SHIP keeps its SHIP list; YOU (your own health, oxygen and the rest) is a blade there, as
+   on COCKPIT, so the ship card isn't squeezed) */
+body.xeneon .pg.xbm .veh .rows:not(.one) { grid-template-columns: minmax(0, 1fr); }
+body.xeneon .pg.xbm .veh .rows:not(.one) > div + div { display: none; }
+/* (SOCIAL's HELP CALLS card: its help calls panel (the open calls, ON MY WAY) and the HELP keys, over SQUADS and the map) */
+body.xeneon .xs-row > .socpop.pop-calls { grid-column: 1 / span 2; justify-self: stretch; width: auto; }
+/* (FLIGHT: SPEED, BOOST and HYDROGEN on one card; the speedometer the biggest dial, BOOST a ring inside its scale) */
+body.xeneon .vel.sf .pb { display: flex; flex-direction: column; align-items: stretch; padding: 0.25rem 0.75rem 0.375rem; gap: 0.125rem; container-type: normal; }
+body.xeneon .vel.sf .sfd { flex: 1 1 auto; min-height: 0; display: flex; gap: 0.75rem; align-items: stretch; }
+body.xeneon .vel.sf .dw { flex-direction: column; justify-content: center; }
+body.xeneon .vel.sf .dw.sp { flex: 1.7 1 0; }
+body.xeneon .vel.sf .dw.fu { flex: 1 1 0; }
+body.xeneon .vel.sf .dw.sp .dial.big { height: min(calc(100cqh - 1.75rem), calc(100cqw * var(--vb) / 200)); }
+body.xeneon .vel.sf .dw.fu .dial { height: min(calc(100cqh - 1.5rem), calc(100cqw * var(--vb) / 200)); }
+body.xeneon .vel.sf .cap2 { flex: none; font-size: 0.75rem; font-weight: 700; letter-spacing: .18em; color: var(--soft); text-align: center; }
+body.xeneon .vel.sf .cap2.bo { color: var(--mint); }
+body.xeneon .vel.sf .cap2.bo b { font-weight: 700; color: var(--hi); letter-spacing: .04em; margin-left: 0.25rem; }
+body.xeneon .vel.sf .cap2.bo.amber { color: var(--amber); } body.xeneon .vel.sf .cap2.bo.red { color: var(--red); }
+body.xeneon .vel.sf .ln { font-size: 0.75rem; -webkit-line-clamp: 1; }
+/* (owner 2026-12-09 ~13:55, numbers not dials: BOOST, G-FORCE and HYDROGEN stacked beside the speed, each its label,
+   its number and its slanted-cell bar in a short block; the strip's words are 2.5x, so the blocks are tight) */
+body.xeneon .vel.sf .fside { gap: 0.3125rem; }
+body.xeneon .vel.sf .fblk { gap: 0.1875rem; padding: 0.1875rem 0.5rem 0.3125rem; }
+body.xeneon .vel.sf .fblk .t { font-size: 0.75rem; letter-spacing: .12em; }
+body.xeneon .vel.sf .fblk .v b { font-size: clamp(1rem, 34cqh, 2.5rem); }
+body.xeneon .vel.sf .fblk .v small { font-size: 0.75rem; }
+body.xeneon .vel.sf .fsg { height: 0.3125rem; flex: none; }
+body.xeneon .vel.sf .fsg.fat { height: 0.4375rem; }
+/* (the boost bar: racing-game blocks along the speedometer's bottom; lit ones glow, a full bar pulses) */
+.dial .boost { --bc: var(--mint); }
+.dial .boost.amber { --bc: var(--amber); } .dial .boost.red { --bc: var(--red); }
+.dial .boost .bs { fill: var(--bc); fill-opacity: .13; stroke: var(--bc); stroke-opacity: .35; stroke-width: .6; }
+.dial .boost .bs.on { fill-opacity: 1; stroke-opacity: 1; filter: drop-shadow(0 0 2.5px var(--bc)); }
+.dial .boost .bs.on.part { fill-opacity: .45; filter: none; }
+.dial .boost.full .bs.on { animation: boostFull 1.6s ease-in-out infinite; }
+@keyframes boostFull { 50% { filter: drop-shadow(0 0 6px var(--bc)) brightness(1.25); } }
+@media (prefers-reduced-motion: reduce) { .dial .boost.full .bs.on { animation: none; } }
+/* (the MFD tab, owner 2026-12-09: "the way you've done them looks terrible". Four cockpit screens side by side: the
+   screen's warning lights on top, its page, a < NAME > picker at the bottom. A bezel look: a darker glass inside a
+   thin green frame, a soft inner glow; nothing of the page header.) */
+body.xeneon .panel.mfd.nar { background: linear-gradient(180deg, #0b1a24 0%, #07121a 100%); border: 1px solid rgba(143,209,79,.35);
+  box-shadow: inset 0 0 1.5rem rgba(143,209,79,.06), inset 0 0 0 .1875rem #050b10; padding: .3125rem; gap: .3125rem; }
+body.xeneon .mfd.nar .mchips { display: flex; justify-content: center; gap: .25rem; flex: none; }
+body.xeneon .mfd.nar .mch { font: 700 .75rem/1 var(--num, inherit); letter-spacing: .06em; padding: .1875rem .375rem; border: 1px solid rgba(160,180,190,.28);
+  color: rgba(190,205,212,.55); border-radius: .125rem; }
+body.xeneon .mfd.nar .mch.ok { color: var(--mint); border-color: rgba(143,209,79,.6); }
+body.xeneon .mfd.nar .mch.amber { color: #10161c; background: var(--amber); border-color: var(--amber); }
+body.xeneon .mfd.nar .mch.red { color: #fff; background: var(--red); border-color: var(--red); }
+body.xeneon .mfd.nar .pb { padding: .25rem .25rem 0; gap: .375rem; }
+body.xeneon .mfd.nar .mfdpick { flex: none; display: grid; grid-template-columns: 2.25rem 1fr 2.25rem; gap: .25rem; height: 2.25rem; }
+body.xeneon .mfd.nar .mfdpick .btn { height: 100%; min-width: 0; padding: 0; font-size: .875rem; }
+body.xeneon .mfd.nar .mfdpick b { display: flex; align-items: center; justify-content: center; border: 1px solid rgba(143,209,79,.4);
+  background: rgba(143,209,79,.08); color: var(--mint); font-size: .8125rem; letter-spacing: .12em; white-space: nowrap; overflow: hidden; }
+body.xeneon .pc.tiny .pc-grid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: .25rem; width: 100%; }
+/* (inside a narrow MFD screen) POWER: one clean column per system, ▲ over ▼ (a rocker, the arrows the only parts
+   that press pips), the system's picture + short name under them; POWER and RESET across the bottom */
+body.xeneon .mfd.nar .mch { padding: .1875rem .3125rem; }
+body.xeneon .mfd.nar .mchips { gap: .1875rem; }
+body.xeneon .pc.tiny { gap: .25rem; }
+body.xeneon .pc.tiny .pc-grid { grid-template-rows: minmax(0, 1fr) 2.0625rem; row-gap: .375rem; align-content: stretch; }
+body.xeneon .pc.tiny .pc .pc-col, body.xeneon .pc.tiny .pc-col { display: flex; flex-direction: column; gap: .1875rem; grid-template-areas: none; }
+body.xeneon .pc.tiny .pc-col > * { grid-area: auto; width: 100%; }
+body.xeneon .pc.tiny button.ar { flex: 1 1 0; min-height: 2.0625rem; max-height: 3.25rem; }
+body.xeneon .pc.tiny .pc-col > button.pc-ic { flex: none; height: 2.75rem; gap: .0625rem; padding: .125rem 0; }
+body.xeneon .pc.tiny .pc-col > button.pc-ic svg { width: 1.25rem; height: 1.25rem; }
+body.xeneon .pc.tiny .pc-col > button.pc-ic > span { display: block; font-size: .75rem; letter-spacing: .04em; }
+body.xeneon .pc.tiny .pc-foot > * { min-height: 2.0625rem; height: 2.0625rem; }
+body.xeneon .pc.tiny button.pc-turnon span { display: none; }
+body.xeneon .pc.tiny button.pc-turnon b { font-size: .8125rem; white-space: nowrap; }
+body.xeneon .pc.tiny .pc-note { display: none; }
+/* DIAGNOSTICS: REPAIR ALL across the top, the parts in three short columns */
+body.xeneon .dg.nar { height: 100%; gap: .375rem; justify-content: flex-start; }
+body.xeneon .dg.nar .dg-rep { align-self: stretch; min-width: 0; min-height: 2.75rem; margin: 0; font-size: 1.125rem; }
+body.xeneon .dg.nar .dg-note { font-size: .75rem; letter-spacing: .06em; color: var(--amber); }
+body.xeneon .dg.nar .dg-rows { gap: .25rem; }
+body.xeneon .dg.nar .dg-row { padding: .25rem .375rem; font-size: .75rem; letter-spacing: .06em; min-height: 2.0625rem; }
+body.xeneon .dg.nar .dg-row em { font-size: .75rem; }
+body.xeneon .dg.nar .dg-foot { margin-top: auto; text-align: center; font: .75rem Bahnschrift, sans-serif; letter-spacing: .06em; color: var(--grey); }
+/* WEAPONS: SET GROUP 1-4 on a row of its own under the group line, four equal keys */
+body.xeneon .mfd.nar .whd.has-wg { flex-wrap: wrap; row-gap: .25rem; }
+body.xeneon .mfd.nar .wg { width: 100%; margin-left: 0; gap: .25rem; }
+body.xeneon .mfd.nar .wg button.wg-k { flex: 1 1 0; width: auto; height: 2.0625rem; }
+body.xeneon .dg.nar .dg-rep { min-height: 2.25rem; font-size: 1rem; }
+body.xeneon .dg.nar .dg-row { min-height: 1.625rem; padding: .125rem .375rem; }
+body.xeneon .dg.nar .dg-rows { grid-template-rows: repeat(var(--r), 1.625rem); }
+
+/* (to-do 49, 2026-12-09: the party code's own keys on the strip: a finger on HAVE A CODE?'s boxes opens them, so the
+   game keeps the keyboard; 44 px keys) */
+.cpad { position: fixed; left: 50%; bottom: 0.75rem; transform: translateX(-50%); z-index: 60; display: grid; grid-template-columns: auto auto;
+  grid-template-rows: auto auto; gap: 0.5rem 0.75rem; padding: 0.75rem 0.875rem; border: 1px solid var(--mint); border-radius: 0.375rem;
+  background: rgba(6,14,22,.97); box-shadow: 0 0 1.5rem rgba(0,0,0,.7); font-family: Bahnschrift, 'Segoe UI', sans-serif; }
+.cpad[hidden] { display: none; }
+.cpad .cp-hd { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 1rem; }
+.cpad .cp-hd span { font-family: 'Bangers', Bahnschrift, sans-serif; font-size: 1.125rem; letter-spacing: .08em; color: var(--mint); }
+.cpad .cp-code { font-size: 1.375rem; letter-spacing: .12em; color: var(--hi); font-weight: 700; white-space: pre; }
+.cpad .cp-keys { display: grid; grid-template-columns: repeat(11, 2.75rem); gap: 0.3125rem; }
+.cpad .cp-side { display: grid; grid-template-rows: repeat(3, 2.75rem); gap: 0.3125rem; align-content: start; }
+.cpad button { height: 2.75rem; min-width: 2.75rem; border: 1px solid var(--line); border-radius: 0.25rem; background: rgba(143,209,79,.06);
+  color: var(--hi); font: 700 1rem/1 Bahnschrift, 'Segoe UI', sans-serif; letter-spacing: .06em; cursor: pointer; touch-action: manipulation; }
+.cpad .cp-side button { min-width: 7.5rem; padding: 0 0.75rem; font-size: 0.875rem; letter-spacing: .08em; }
+.cpad button:active { background: rgba(143,209,79,.3); }
+.cpad button.main { background: var(--mint); color: #0b1118; border-color: var(--mint); }
+.cpad button:disabled { opacity: .4; cursor: default; }
+/* to-do 73 (friend codes): finger-size tabs, ✕ and code button on the strip */
+body.xeneon .f73 .ftabs > * { min-height: 2.75rem; font-size: 0.8125rem; }
+body.xeneon .fr .k.rm { min-width: 2.75rem; height: 2.75rem; }
+body.xeneon .fr .btn.sm { min-height: 2.75rem; }
+body.xeneon .fadd .fcode { height: 2.75rem; min-width: 11rem; }
+body.xeneon .fadd .btn { min-height: 2.75rem; }
+body.xeneon .fadd .fcode { min-width: 9rem; }
+body.xeneon .fadd .fc:first-child .fcrow { flex-wrap: nowrap; }
+
+/* item 74: SAY's keys and its TO row easy to press on the strip */
+/* (its slot under CALLOUTS is one key high: keys and TO side by side, each as tall as the slot) */
+body.xeneon .s74 .pb { flex-direction: row; align-items: stretch; gap: 0.75rem; padding: 0.375rem 0.625rem; }
+body.xeneon .s74 .saykeys { flex: 1 1 auto; min-width: 0; }
+body.xeneon .s74 .saykeys .btn { height: auto; min-height: 2.25rem; }
+body.xeneon .s74 .sayto { flex: 0 1 26rem; min-width: 0; min-height: 0; }
+body.xeneon .s74 .sto { height: 100%; }
+body.xeneon .s74 .sto > * { height: 100%; min-height: 2.25rem; }
+/* item 61: the CREW BOARD's tabs, group buttons and the POST A GROUP form easy to press on the strip */
+body.xeneon .g61 .ctabs > * { min-height: 2.75rem; font-size: 0.8125rem; }
+body.xeneon .grp .ga .btn, body.xeneon .gask .btn { min-height: 2.75rem; padding: 0 0.875rem; }
+body.xeneon .gask { min-height: 2.75rem; }
+body.xeneon .gfr .gfm > *, body.xeneon .gfr .groles .btn, body.xeneon .gsz .btn { min-height: 2.75rem; }
+body.xeneon .gsz .btn { min-width: 2.75rem; }
+body.xeneon .gnote-in { height: 2.75rem; }
+body.xeneon .gfgo .btn { min-height: 2.75rem; }
+
+/* ---- ON FOOT (owner 2026-12-09: "show the character hologram predominantly", laid out like the reference on-foot
+   screen; pages.js STRIP.onfoot). The CHARACTER card comes first and is the biggest thing on the page: no title bar
+   (where you are sits small in the figure's top right corner, clear of the head), the figure the full height of the card, its status icons
+   in their own column at its left, never over it (owner, the same night: "should not be covered by these icons and
+   should appear larger"), and a column at its right with HEALTH (big), HEART, ARMOR, PROTECTION, SUIT TEMP and WATCH
+   IT. The "point at a body part" line makes way (a tap on the figure still opens a part's card). Our own code. */
+.chr .fact.xo, .chr .fwhere { display: none; }
+body.xeneon .chr .fact.xo { display: flex; }
+body.xeneon .leaf.xchr .chr > .ph { display: none; }
+body.xeneon .leaf.xchr .chr .pb { padding: 0.3rem 0.4rem 0.3rem; }
+body.xeneon .leaf.xchr .chr .figcol { flex-direction: row; gap: 0.4rem; height: 100%; }
+body.xeneon .leaf.xchr .chr .fig { flex: 1 1 0; min-width: 0; position: relative; }
+body.xeneon .leaf.xchr .chr .fhint { display: none; }
+body.xeneon .leaf.xchr .chr .fwhere { display: block; position: absolute; right: 0.3rem; top: 0.2rem; z-index: 3; max-width: 5.6rem; pointer-events: none; line-height: 1.25;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); text-align: right; }
+/* (the status icons: a column of their own left of the figure, which is drawn in the room beside it) */
+body.xeneon .leaf.xchr .holo { left: 6.9rem; overflow: visible; }
+body.xeneon .leaf.xchr .holo .vfx { left: -6.7rem; top: 0.1rem; bottom: 0.1rem; gap: 0.3rem; }
+body.xeneon .leaf.xchr .holo .vfx .vi { width: 3.1rem; height: 3.1rem; }
+body.xeneon .leaf.xchr .chr .figcol .facts { flex: 0 0 11rem; flex-direction: column; gap: 0.25rem; padding: 0; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+body.xeneon .leaf.xchr .chr .figcol .fact { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; text-align: left;
+  padding: 0.1rem 0.5rem; border: 1px solid var(--hair); border-left: 3px solid color-mix(in srgb, var(--c) 75%, transparent); }
+body.xeneon .leaf.xchr .chr .figcol .fact .sub { font-size: 0.75rem; line-height: 1.1; letter-spacing: .1em; white-space: nowrap; }
+body.xeneon .leaf.xchr .chr .figcol .fact b { font-size: 0.8438rem; line-height: 1.15; margin-top: 0.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--hi); }
+body.xeneon .leaf.xchr .chr .figcol .fact.amber b, body.xeneon .leaf.xchr .chr .figcol .fact.red b { color: var(--c); }
+/* (HEALTH the biggest, with its bar) */
+body.xeneon .leaf.xchr .chr .figcol .fact.hp b { font-size: 1.45rem; font-weight: 600; line-height: 1.05; color: var(--c); }
+body.xeneon .leaf.xchr .chr .figcol .fact.hp .seg { display: block; margin-top: 0.2rem; }
