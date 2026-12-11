@@ -46,7 +46,14 @@ left out and the rest still goes in.
   tags, who-runs notes and ship marks, and the downed-screen help hint (the
   help key when the Help calls module is on, else "in Discord"; "press", as
   the app's hotkey is a press). Laid on last, after the extras.
-- Part 3b: op marks (star map marks and the main menu line from ASOP events,
-  the org notice and hangout) and the Enhancements tab switches.
+- Part 3b: op marks (`src/uplink/op_marks.py`, switch `op_marks`): ASOP's
+  events (the OPS list the app already keeps) mark their muster station on
+  the star map and give the main menu line (today's ops, else the next,
+  else "No ops this week"); ASOP's org notices add each server's notice to
+  the menu and mark its hangout. Org notices are read with the events list,
+  at most every 30 minutes and only while the switch is on (no timer of
+  their own). Built at Apply, from what the app knew then; times in the
+  PC's own zone.
+- Part 3c: the Enhancements tab switches for every part.
 - Part 4: the key-for-key check against Toad pack 30's output (needs a
   pack 30 build from a real install).

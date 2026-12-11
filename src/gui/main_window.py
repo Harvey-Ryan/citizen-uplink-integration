@@ -593,6 +593,19 @@ def _help_module_on() -> bool:
     return ModuleSwitches().is_on("help")
 
 
+def _uplink_ops_of(window):
+    """The org's ops and notices *window* knows now, for Game words' op marks
+    at Apply (None when the events list was never read)."""
+    events = getattr(window, "_asop_events", None)
+    if events is None:
+        return None
+    from src.uplink import op_marks
+    from src.utils import asop_events
+
+    notices = getattr(window, "_uplink_org_notices", None)
+    return op_marks.snapshot(events, notices, asop_events.CLOCK.now())
+
+
 @dataclass(frozen=True)
 class _ApplyMergeInputs:
     """The window and settings state the Apply merge reads, captured as plain
@@ -615,6 +628,8 @@ class _ApplyMergeInputs:
     uplink_text_folder: "Path | None" = None
     # Whether the Help calls module is on: Game words' help hint names its key.
     uplink_help_on: bool = False
+    # What the app knew of the org's ops at Apply (op_marks.Ops), or None.
+    uplink_ops: object = None
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -671,7 +686,9 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
         )
         # Game words last, as Toad laid them on the file its builder wrote.
         from src.uplink import game_words
-        game_words.apply(merged_dict, inputs.uplink_text_parts, inputs.uplink_help_on)
+        game_words.apply(
+            merged_dict, inputs.uplink_text_parts, inputs.uplink_help_on, inputs.uplink_ops
+        )
 
     merged_dict = _stamp_journal_entries(merged_dict, stock_dict)
 
@@ -1351,6 +1368,9 @@ class MainWindow(QMainWindow):
         # list, when it came (ASOP's clock), the worker and the live stream.
         from src.utils.asop_events import MovedTracker
         self._asop_events = None
+        # ASOP's org notices for Game words' op marks (op_marks.parse_org_notices).
+        self._uplink_org_notices = None
+        self._uplink_org_notices_at = None  # time.monotonic() of the last read
         self._asop_events_loaded_at = None
         self._asop_events_failed = False
         self._asop_events_missing_scope = False
@@ -3114,6 +3134,7 @@ class MainWindow(QMainWindow):
             uplink_text_parts=frozenset(AppSettings.get_uplink_text_parts()),
             uplink_text_folder=AppSettings.get_enhancements_dir(),
             uplink_help_on=_help_module_on(),
+            uplink_ops=_uplink_ops_of(self),
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -9596,7 +9617,8 @@ class MainWindow(QMainWindow):
                 self._asop_events_again = True
             return
         from src.gui.workers import AsopEventsWorker
-        worker = AsopEventsWorker(self._asop_account["token"], change)
+        worker = AsopEventsWorker(self._asop_account["token"], change,
+                                  notices=self._uplink_org_notices_due())
         worker.had_change = change is not None
         worker.finished.connect(
             lambda outcome, loaded, error, w=worker: self._on_asop_events_ready(
@@ -9606,6 +9628,17 @@ class MainWindow(QMainWindow):
             self._asop_events_error = ""
         self._push_asop_events_view()
         worker.start()
+
+    def _uplink_org_notices_due(self) -> bool:
+        """Read ASOP's org notices with this events read: only for Game words'
+        op marks, and at most every op_marks.NOTICES_EVERY_S."""
+        import time
+
+        from src.uplink import game_words, op_marks
+        if not AppSettings.get_uplink_text_part(game_words.OP_MARKS):
+            return False
+        at = self._uplink_org_notices_at
+        return at is None or time.monotonic() - at >= op_marks.NOTICES_EVERY_S
 
     def _on_asop_events_ready(self, worker, outcome: str, loaded, change_error: str):
         from src.gui.workers import ASOP_NEEDS_PERMISSION, ASOP_OK, ASOP_SIGNED_OUT
@@ -9630,6 +9663,10 @@ class MainWindow(QMainWindow):
             self._asop_events_failed = False
             self._asop_events_missing_scope = False
             self._asop_events_moved.update(loaded.events, now)
+            if getattr(worker, "org_notices", None) is not None:
+                import time
+                self._uplink_org_notices = worker.org_notices
+                self._uplink_org_notices_at = time.monotonic()
         else:
             self._asop_events_failed = True
         change, self._asop_events_pending_change = self._asop_events_pending_change, None
@@ -9668,6 +9705,7 @@ class MainWindow(QMainWindow):
         """Signed out: nothing of the old account's list stays."""
         from src.utils import asop_events
         self._asop_events = self._asop_events_loaded_at = None
+        self._uplink_org_notices = self._uplink_org_notices_at = None
         self._asop_events_failed = self._asop_events_missing_scope = False
         self._asop_events_error = ""
         self._asop_events_pending_change = None
