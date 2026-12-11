@@ -32,7 +32,7 @@ def test_changes_close_together_go_out_as_one_message():
     assert len(clock.queued) == 1 and clock.queued[0][0] == 50  # one flush, one frame away
     clock.run()
     assert len(sent) == 1
-    assert json.loads(sent[0]) == {"type": "models", "models": {"ops": [1, 2], "social": {"a": 1}}}
+    assert json.loads(sent[0]) == {"t": "m", "m": {"ops": [1, 2], "social": {"a": 1}}}
 
 
 def test_an_unchanged_model_sends_nothing_and_queues_nothing():
@@ -61,7 +61,7 @@ def test_asleep_holds_everything_then_sends_one_message_on_wake():
     assert clock.queued == [] and sent == []  # no timer while asleep
     store.set_awake(True)
     clock.run()
-    assert len(sent) == 1 and json.loads(sent[0])["models"] == {"ops": 1, "social": 2}
+    assert len(sent) == 1 and json.loads(sent[0])["m"] == {"ops": 1, "social": 2}
 
 
 def test_a_reloaded_page_gets_every_model_again():
@@ -70,7 +70,7 @@ def test_a_reloaded_page_gets_every_model_again():
     clock.run()
     store.resend_all()
     clock.run()
-    assert json.loads(sent[1])["models"] == {"ops": 1}
+    assert json.loads(sent[1])["m"] == {"ops": 1}
 
 
 def _router(on=("crew",)):
@@ -84,6 +84,14 @@ def test_an_action_runs_its_modules_handler_and_answers_by_id():
     router.register("crew.take", "crew", lambda msg: {"taken": msg["job"]})
     router.dispatch(json.dumps({"action": "crew.take", "id": 7, "job": "j1"}))
     assert json.loads(replies[0]) == {"type": "reply", "id": 7, "ok": True, "taken": "j1"}
+
+
+def test_toad_uplinks_own_press_message_is_routed():
+    router, replies = _router()
+    got = []
+    router.register("going", "crew", lambda msg: got.append(msg["arg"]))
+    router.dispatch(json.dumps({"act": "going", "arg": "op1"}))
+    assert got == ["op1"] and replies == []  # no id: nothing to answer
 
 
 def test_an_action_for_a_module_that_is_off_is_refused_and_never_runs():

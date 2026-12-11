@@ -2,11 +2,13 @@
 
 ``ModelStore`` keeps each model the page draws (``ops``, ``social``, ``person``…).
 Setting one that didn't change sends nothing; changes made close together go out
-as one message (``{"type": "models", "models": {...}}``) at most every
+as one message (``{"t": "m", "m": {...}}``, Toad Uplink's own page message, which
+the page merges into what it has) at most every
 ``frame_ms``; while the page sleeps nothing is sent, and everything that changed
 goes in one message when it wakes. No timer runs while nothing changes.
 
-``ActionRouter`` hands each page action (``{"action": "...", ...}``) to the
+``ActionRouter`` hands each page action (Toad Uplink's ``{"act": "...", "arg": ...}``,
+or ``{"action": "...", "id": ...}`` for an action that wants an answer) to the
 module that registered it, and refuses an action whose module is off, so a
 switched-off module never runs because the page asked.
 """
@@ -62,7 +64,7 @@ class ModelStore:
         if not self.awake or not self._pending:
             return None
         body = ",".join(f"{json.dumps(k)}:{v}" for k, v in sorted(self._pending.items()))
-        message = '{"type":"models","models":{' + body + "}}"
+        message = '{"t":"m","m":{' + body + "}}"
         self._sent.update(self._pending)
         self._pending.clear()
         self._send(message)
@@ -104,9 +106,11 @@ class ActionRouter:
         except ValueError:
             log.debug("page sent something that isn't JSON")
             return
-        if not isinstance(msg, dict) or not isinstance(msg.get("action"), str):
+        if not isinstance(msg, dict):
             return
-        action, req_id = msg["action"], msg.get("id")
+        action, req_id = msg.get("action", msg.get("act")), msg.get("id")
+        if not isinstance(action, str):
+            return
         route = self._routes.get(action)
         if route is None:
             self._answer(req_id, {"ok": False, "error": "unknown_action"})
