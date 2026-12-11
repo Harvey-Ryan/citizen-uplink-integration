@@ -20,7 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = "1.0.2903.40"
-SHA256 = "ef128016dd1e51c59178c827ed5b8aa3322c57afa8675d930f8109505542ad74"  # 1.0.2903.40, from the first CI download
+# From the first CI download of this version.
+SHA256 = "ef128016dd1e51c59178c827ed5b8aa3322c57afa8675d930f8109505542ad74"
 URL = f"https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/{VERSION}"
 FILES = {
     "build/native/x64/WebView2Loader.dll": "WebView2Loader.dll",
