@@ -291,7 +291,6 @@ class _InputsWindow:
 
     _apply_merge_inputs = MainWindow._apply_merge_inputs
     _build_apply_merged_dict = MainWindow._build_apply_merged_dict
-    _uplink_ops_snapshot = MainWindow._uplink_ops_snapshot
 
     def __init__(self, entries, bp_header=None):
         self.entries = entries

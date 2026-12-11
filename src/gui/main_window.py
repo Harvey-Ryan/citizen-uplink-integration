@@ -593,6 +593,19 @@ def _help_module_on() -> bool:
     return ModuleSwitches().is_on("help")
 
 
+def _uplink_ops_of(window):
+    """The org's ops and notices *window* knows now, for Game words' op marks
+    at Apply (None when the events list was never read)."""
+    events = getattr(window, "_asop_events", None)
+    if events is None:
+        return None
+    from src.uplink import op_marks
+    from src.utils import asop_events
+
+    notices = getattr(window, "_uplink_org_notices", None)
+    return op_marks.snapshot(events, notices, asop_events.CLOCK.now())
+
+
 @dataclass(frozen=True)
 class _ApplyMergeInputs:
     """The window and settings state the Apply merge reads, captured as plain
@@ -3121,7 +3134,7 @@ class MainWindow(QMainWindow):
             uplink_text_parts=frozenset(AppSettings.get_uplink_text_parts()),
             uplink_text_folder=AppSettings.get_enhancements_dir(),
             uplink_help_on=_help_module_on(),
-            uplink_ops=self._uplink_ops_snapshot(),
+            uplink_ops=_uplink_ops_of(self),
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -9626,17 +9639,6 @@ class MainWindow(QMainWindow):
             return False
         at = self._uplink_org_notices_at
         return at is None or time.monotonic() - at >= op_marks.NOTICES_EVERY_S
-
-    def _uplink_ops_snapshot(self):
-        """The org's ops and notices as known now, for Game words' op marks
-        at Apply (None when the events list was never read)."""
-        from src.uplink import op_marks
-        from src.utils import asop_events
-        events = getattr(self, "_asop_events", None)
-        if events is None:
-            return None
-        notices = getattr(self, "_uplink_org_notices", None)
-        return op_marks.snapshot(events, notices, asop_events.CLOCK.now())
 
     def _on_asop_events_ready(self, worker, outcome: str, loaded, change_error: str):
         from src.gui.workers import ASOP_NEEDS_PERMISSION, ASOP_OK, ASOP_SIGNED_OUT

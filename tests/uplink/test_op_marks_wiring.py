@@ -4,7 +4,7 @@ and the window hands Apply what it knows."""
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from src.gui.main_window import MainWindow
+from src.gui.main_window import MainWindow, _uplink_ops_of
 from src.gui.workers import ASOP_OK, AsopEventsWorker
 from src.uplink import game_words, op_marks
 from src.utils.asop_link import AsopError
@@ -66,9 +66,9 @@ class TestWindow:
 
     def test_snapshot_needs_the_events_list(self):
         w = SimpleNamespace(_asop_events=None, _uplink_org_notices=None)
-        assert MainWindow._uplink_ops_snapshot(w) is None
+        assert _uplink_ops_of(w) is None
         events = SimpleNamespace(events=())
         w = SimpleNamespace(_asop_events=events, _uplink_org_notices=None)
-        snap = MainWindow._uplink_ops_snapshot(w)
+        snap = _uplink_ops_of(w)
         assert snap.ops == () and snap.now.tzinfo is not None
         assert snap.now <= datetime.now(timezone.utc).replace(year=2100)
