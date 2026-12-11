@@ -90,6 +90,10 @@ jobs:
             -q
 
       - name: Build PyInstaller onedir
+        # The radio's address (Anty's routing) goes into the build only, as
+        # .env beside the program (scripts/build/uplink_bundle.py). Unset = no station.
+        env:
+          UPLINK_RADIO_URL: ${{ secrets.UPLINK_RADIO_URL }}
         run: python scripts/build/build_exe.py
 
       - name: Install Inno Setup

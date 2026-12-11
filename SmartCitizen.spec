@@ -2,6 +2,15 @@
 # PyInstaller spec for ASOP Overlay (ASOP's edition of Smart Citizen,
 # src/utils/edition.py). The program is ASOPOverlay.exe.
 
+import os
+import sys
+
+sys.path.insert(0, os.path.join(SPECPATH, 'scripts', 'build'))
+import uplink_bundle  # Citizen Uplink's page, third_party and module imports
+
+# The release builds go through scripts/build/build_exe.py, which also writes
+# the radio's .env beside the program (uplink_bundle.write_radio_env).
+
 a = Analysis(
     ['src/main.py'],
     pathex=[],
@@ -17,6 +26,7 @@ a = Analysis(
         ('patches', 'patches'),
         ('languages', 'languages'),
         ('scripts/generate_enhancements_ini.py', 'scripts'),
+        *uplink_bundle.DATA_DIRS,
     ],
     # `scripts/generate_enhancements_ini.py` is bundled as a data file (not
     # analyzed as a Python module), so PyInstaller doesn't follow its
@@ -32,6 +42,7 @@ a = Analysis(
         'src.utils.progress_sink',
         'src.utils.dataforge_patcher',
         'cryptography.hazmat.primitives.asymmetric.ed25519',
+        *uplink_bundle.hidden_imports(),
     ],
     hookspath=[],
     hooksconfig={},
