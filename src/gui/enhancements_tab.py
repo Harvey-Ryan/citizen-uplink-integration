@@ -86,6 +86,8 @@ class EnhancementsTab(QWidget):
     # the saved set (#532). MainWindow keeps Apply Enhancements red for a
     # pending tick, since Apply saves it first.
     category_ticks_changed = pyqtSignal(bool)
+    # A Toad Uplink text switch changed (saved at once; it shows at the next Apply).
+    uplink_text_changed = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -127,6 +129,9 @@ class EnhancementsTab(QWidget):
         self._enhancements_group = self._build_enhancements_group()
         layout.addWidget(self._enhancements_group)
 
+        self._uplink_text_group = self._build_uplink_text_group()
+        layout.addWidget(self._uplink_text_group)
+
         mid_row = QHBoxLayout()
         self._favorites_group = self._build_favorites_group()
         mid_row.addWidget(self._favorites_group)
@@ -138,6 +143,41 @@ class EnhancementsTab(QWidget):
         layout.addStretch()
 
         host_in_scroll_area(self, content)
+
+    # ── Toad Uplink text (chunk 10) ──────────────────────────────────────────
+
+    def _build_uplink_text_group(self) -> QGroupBox:
+        """One switch per part of Toad Uplink's extra game text and Game words
+        (``text_extras.ALL_PARTS``). Each is saved when ticked; the merge reads
+        them at Apply, so nothing needs generating again."""
+        from src.uplink.text_extras import ALL_PARTS
+
+        group = QGroupBox(tr("enhancements.uplink_text_group"))
+        gl = QVBoxLayout(group)
+        self._uplink_text_desc_label = QLabel(tr("enhancements.uplink_text_desc"))
+        self._uplink_text_desc_label.setProperty("role", "secondary")
+        self._uplink_text_desc_label.setStyleSheet("font-size: 11px;")
+        self._uplink_text_desc_label.setWordWrap(True)
+        gl.addWidget(self._uplink_text_desc_label)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(4)
+        self._uplink_text_checkboxes: dict = {}
+        per_column = (len(ALL_PARTS) + 1) // 2
+        for idx, part in enumerate(ALL_PARTS):
+            cb = QCheckBox(tr(f"enhancements.uplink_text_{part}"))
+            cb.setToolTip(tr(f"enhancements.uplink_text_{part}_tooltip"))
+            cb.setStyleSheet("font-size: 11px;")
+            cb.setChecked(AppSettings.get_uplink_text_part(part))
+            cb.toggled.connect(lambda on, p=part: self._on_uplink_text_toggled(p, on))
+            grid.addWidget(cb, idx % per_column, idx // per_column)
+            self._uplink_text_checkboxes[part] = cb
+        gl.addLayout(grid)
+        return group
+
+    def _on_uplink_text_toggled(self, part: str, on: bool) -> None:
+        AppSettings.set_uplink_text_part(part, on)
+        self.uplink_text_changed.emit()
 
     # ── Enhancements ─────────────────────────────────────────────────────────
 
@@ -1138,6 +1178,11 @@ class EnhancementsTab(QWidget):
         self._desc_label.setText(tr("enhancements.desc"))
         self._enhancements_group_box.setTitle(tr("enhancements.enhancements_group"))
         self._enhancements_desc_label.setText(tr("enhancements.enhancements_desc"))
+        self._uplink_text_group.setTitle(tr("enhancements.uplink_text_group"))
+        self._uplink_text_desc_label.setText(tr("enhancements.uplink_text_desc"))
+        for part, cb in self._uplink_text_checkboxes.items():
+            cb.setText(tr(f"enhancements.uplink_text_{part}"))
+            cb.setToolTip(tr(f"enhancements.uplink_text_{part}_tooltip"))
         self._apply_categories_btn.setText(tr("enhancements.apply_btn"))
         self._apply_categories_btn.setToolTip(tr("enhancements.apply_categories_tooltip"))
         self._generate_enhancements_btn.setText(tr("enhancements.generate_btn"))

@@ -1867,6 +1867,78 @@
     "tag_preview_no_tag": {
       "ht": "Preview:  {name}   (no tag — every element is empty or disabled)",
       "at": ""
+    },
+    "uplink_text_group": {
+      "ht": "Toad Uplink text",
+      "at": ""
+    },
+    "uplink_text_desc": {
+      "ht": "Toad Uplink's extra words in the game text. A change shows the next time you apply.",
+      "at": ""
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "Shorter hauling titles",
+      "at": ""
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "Hauling contract titles keep only the words that matter. Smart Citizen's route and tags stay.",
+      "at": ""
+    },
+    "uplink_text_missile_names": {
+      "ht": "Missile short names",
+      "at": ""
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "A missile's or torpedo's short name gets the same tags as its full name.",
+      "at": ""
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "Illegal goods",
+      "at": ""
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "Illegal and controlled goods get [!] on their name, and their description says where the law applies.",
+      "at": ""
+    },
+    "uplink_text_contract_details": {
+      "ht": "Take again and ships",
+      "at": ""
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "Contract descriptions say when you can take them again, and which ships each hostile wave can bring.",
+      "at": ""
+    },
+    "uplink_text_flavour_text": {
+      "ht": "Flavour text",
+      "at": ""
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "Spacetoad lines on HUD banners, the loading screen and the main menu.",
+      "at": ""
+    },
+    "uplink_text_division_tags": {
+      "ht": "Division tags",
+      "at": ""
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "The org's divisions tag the contracts and ships they run.",
+      "at": ""
+    },
+    "uplink_text_help_hint": {
+      "ht": "Help hint",
+      "at": ""
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "The downed screen says how to call for help: your help key when Help calls is on.",
+      "at": ""
+    },
+    "uplink_text_op_marks": {
+      "ht": "Ops on the map and menu",
+      "at": ""
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "The org's ops and hangout are marked on the star map, and the main menu shows the next op and the org's notice.",
+      "at": ""
     }
   },
   "blueprint_tracker": {

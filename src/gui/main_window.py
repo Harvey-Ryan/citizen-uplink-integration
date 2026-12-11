@@ -1307,6 +1307,7 @@ class MainWindow(QMainWindow):
         self.enhancements_tab.enhancements_pipeline_requested.connect(self._run_enhancements_pipeline)
         self.enhancements_tab.favorite_prefix_changed.connect(self._on_favorite_prefix_changed)
         self.enhancements_tab.category_ticks_changed.connect(self._on_category_ticks_changed)
+        self.enhancements_tab.uplink_text_changed.connect(self._refresh_apply_dirty_after_reload)
         self.config_tab.preview_starting.connect(
             self.enhancements_tab.apply_pending_category_changes
         )

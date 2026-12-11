@@ -1867,6 +1867,78 @@
     "rs_ore_name_annotations_tooltip": {
       "ht": "",
       "at": "Aggiunge la Firma delle Risorse di base di ogni minerale estraibile al suo nome visualizzato (es. \"Aluminium (RS 4285)\"), così da mostrarla ovunque il gioco visualizzi quel nome — incluso il tracker delle missioni. Indipendente dalle Firme delle Risorse in Campi Dettaglio Missione. Ha effetto al prossimo Genera Miglioramenti."
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Testi Toad Uplink"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "Le parole in più di Toad Uplink nei testi del gioco. Una modifica si vede alla prossima applicazione."
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "Titoli di trasporto brevi"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "I titoli dei contratti di trasporto tengono solo le parole utili. Percorso e tag di Smart Citizen restano."
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "Nomi brevi dei missili"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "Il nome breve di un missile o di un siluro riceve gli stessi tag del nome completo."
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "Merci illegali"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "Le merci illegali e controllate ricevono [!] sul nome, e la descrizione dice dove vale la legge."
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "Ripetibilità e navi"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "Le descrizioni dei contratti dicono quando puoi riprenderli e quali navi può portare ogni ondata ostile."
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "Testi d'atmosfera"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "Frasi Spacetoad sui banner dell'HUD, sulla schermata di caricamento e nel menu principale."
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "Tag di divisione"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "Le divisioni dell'org segnano i contratti e le navi che gestiscono."
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "Suggerimento aiuto"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "La schermata a terra dice come chiedere aiuto: il tuo tasto di aiuto quando le chiamate di aiuto sono attive."
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "Op su mappa e menu"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "Le op e il ritrovo dell'org sono segnati sulla mappa stellare, e il menu principale mostra la prossima op e l'avviso dell'org."
     }
   },
   "blueprint_tracker": {

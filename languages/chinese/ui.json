@@ -1867,6 +1867,78 @@
     "rs_ore_name_annotations_tooltip": {
       "ht": "",
       "at": "将每种可开采矿石的基础资源信号附加到其显示名称后（例如“Aluminium (RS 4285)”），使其在游戏渲染该名称的所有位置都会显示——包括任务追踪器。与“任务详情字段”下的“资源信号”相互独立。将在下次生成增强内容时生效。"
+    },
+    "uplink_text_group": {
+      "ht": "",
+      "at": "Toad Uplink 文本"
+    },
+    "uplink_text_desc": {
+      "ht": "",
+      "at": "Toad Uplink 在游戏文本中添加的额外文字。更改会在下次应用时显示。"
+    },
+    "uplink_text_hauling_titles": {
+      "ht": "",
+      "at": "精简运输标题"
+    },
+    "uplink_text_hauling_titles_tooltip": {
+      "ht": "",
+      "at": "运输合同标题只保留关键词。Smart Citizen 的路线和标签保持不变。"
+    },
+    "uplink_text_missile_names": {
+      "ht": "",
+      "at": "导弹简称"
+    },
+    "uplink_text_missile_names_tooltip": {
+      "ht": "",
+      "at": "导弹或鱼雷的简称获得与全称相同的标签。"
+    },
+    "uplink_text_illegal_goods": {
+      "ht": "",
+      "at": "违禁货物"
+    },
+    "uplink_text_illegal_goods_tooltip": {
+      "ht": "",
+      "at": "违禁和管制货物的名称带有 [!]，描述中说明哪里适用该法律。"
+    },
+    "uplink_text_contract_details": {
+      "ht": "",
+      "at": "可重接与舰船"
+    },
+    "uplink_text_contract_details_tooltip": {
+      "ht": "",
+      "at": "合同描述说明何时可以再次接取，以及每波敌人可能出动哪些舰船。"
+    },
+    "uplink_text_flavour_text": {
+      "ht": "",
+      "at": "氛围文本"
+    },
+    "uplink_text_flavour_text_tooltip": {
+      "ht": "",
+      "at": "HUD 横幅、加载画面和主菜单上的 Spacetoad 文字。"
+    },
+    "uplink_text_division_tags": {
+      "ht": "",
+      "at": "分部标签"
+    },
+    "uplink_text_division_tags_tooltip": {
+      "ht": "",
+      "at": "组织的各分部为其负责的合同和舰船加上标签。"
+    },
+    "uplink_text_help_hint": {
+      "ht": "",
+      "at": "求助提示"
+    },
+    "uplink_text_help_hint_tooltip": {
+      "ht": "",
+      "at": "倒地画面说明如何求助：开启求助呼叫时显示你的求助按键。"
+    },
+    "uplink_text_op_marks": {
+      "ht": "",
+      "at": "地图与菜单上的行动"
+    },
+    "uplink_text_op_marks_tooltip": {
+      "ht": "",
+      "at": "组织的行动和聚集地会在星图上标出，主菜单显示下一次行动和组织公告。"
     }
   },
   "blueprint_tracker": {

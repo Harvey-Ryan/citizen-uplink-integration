@@ -54,6 +54,8 @@ left out and the rest still goes in.
   at most every 30 minutes and only while the switch is on (no timer of
   their own). Built at Apply, from what the app knew then; times in the
   PC's own zone.
-- Part 3c: the Enhancements tab switches for every part.
+- Part 3c: the Enhancements tab's "Toad Uplink text" box: one switch per
+  part, saved when ticked, read at Apply (the Apply button re-checks at
+  once). Words in every language (AI translations where no human one).
 - Part 4: the key-for-key check against Toad pack 30's output (needs a
   pack 30 build from a real install).
