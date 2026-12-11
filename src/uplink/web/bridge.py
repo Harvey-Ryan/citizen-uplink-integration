@@ -109,6 +109,9 @@ class ActionRouter:
             raise ValueError(f"action {action!r} is already routed")
         self._routes[action] = (module_key, handler)
 
+    def unregister(self, action: str) -> None:
+        self._routes.pop(action, None)
+
     def unregister_module(self, module_key: str) -> None:
         self._routes = {a: r for a, r in self._routes.items() if r[0] != module_key}
 

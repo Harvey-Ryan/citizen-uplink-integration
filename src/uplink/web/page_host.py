@@ -52,8 +52,20 @@ def radio_folders() -> tuple:
     return (Path(__file__).resolve().parents[3],)
 
 
-def extra_folders() -> Dict[str, Path]:
-    return {host: Path(get_resource_path(rel)) for host, rel in EXTRA_HOSTS.items()}
+def extra_folders(models: bool = False) -> Dict[str, Path]:
+    """The made-up hosts' folders; with *models* (the party module on) also
+    the cache it fills with Toad's 3D models on demand (``models_cache``)."""
+    folders = {host: Path(get_resource_path(rel)) for host, rel in EXTRA_HOSTS.items()}
+    if models:
+        from src.uplink.models_cache import HOST, cache_root
+
+        try:
+            root = cache_root()
+            root.mkdir(parents=True, exist_ok=True)
+            folders[HOST] = root
+        except Exception as exc:  # noqa: BLE001 - the page still works, without 3D models
+            log.warning("Toad page: no folder for 3D models (%s)", exc)
+    return folders
 
 
 class PageLink:
@@ -118,7 +130,7 @@ class ToadPage(QWidget):
         # while the Radio module is on.
         radio = radio_url(radio_folders()) if is_on("radio") else ""
         self.host = WebHost(page_folder(), host_name=PAGE_HOST, user_data_dir=user_data_dir,
-                            extra_folders=extra_folders(),
+                            extra_folders=extra_folders(models=is_on("party")),
                             rewrite_page=lambda text: csp_with_radio(text, radio))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
