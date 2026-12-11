@@ -47,6 +47,37 @@ from src.utils.settings import AppSettings
 _LIVE_WINDOWS: list = []
 
 
+class QuietService:
+    """A shared service that runs nothing (``modules.SERVICES`` in a test
+    window): a module switched on there subscribes and registers, and nothing
+    reads Game.log, opens ASOP's stream, registers a real hotkey or starts a
+    thread."""
+
+    def start(self):
+        pass
+
+    def stop(self):
+        pass
+
+    def bind(self, deps):
+        pass
+
+    def subscribe(self, *args, **kwargs):
+        return lambda: None
+
+    def register(self, *args, **kwargs):
+        return lambda: None
+
+    def run(self, fn):
+        pass
+
+    def later(self, key, seconds, fn):
+        pass
+
+    def cancel(self, key):
+        pass
+
+
 def build_main_window(tmp_dir, patch, mode: str, language: str | None = None):
     """Build a real MainWindow redirected entirely into ``tmp_dir``.
 
@@ -78,7 +109,9 @@ def build_main_window(tmp_dir, patch, mode: str, language: str | None = None):
         AppSettings.set_selected_language(language)
 
     from src.gui.main_window import MainWindow
+    from src.uplink import modules
 
+    patch.setattr(modules, "SERVICES", {name: QuietService for name in modules.SERVICES})
     patch.setattr(MainWindow, "_maybe_start_first_run_tutorial",
                   lambda self: None)
 
@@ -89,6 +122,9 @@ def build_main_window(tmp_dir, patch, mode: str, language: str | None = None):
 
 def retire_main_window(window) -> None:
     """Detach the root-logger handler and hide the window. Never destroys it."""
+    host = window.__dict__.get("_module_host")
+    if host is not None:
+        host.stop_all()
     handler = getattr(window, "_error_dialog_handler", None)
     if handler is not None:
         logging.getLogger().removeHandler(handler)

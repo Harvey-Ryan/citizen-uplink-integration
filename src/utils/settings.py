@@ -838,6 +838,7 @@ class AppSettings:
     # "Show me as in game" (asop_presence.py, spec §6): off by default, never
     # in a settings backup (PROFILE_EXCLUDE_KEYS).
     ASOP_PRESENCE_SHARING = "asop/presence_sharing"
+    UPLINK_HELP_KIND = "uplink/help_kind"  # what Ctrl+Alt+H asks for: medic, backup, fuel, mining, "" any
 
     # Keys that never travel in an Export Settings backup: the data-root and
     # cache overrides (pointing them at a drive that doesn't exist on the
@@ -1847,6 +1848,17 @@ class AppSettings:
     def get_asop_presence_sharing() -> bool:
         return bool(AppSettings.settings().value(
             AppSettings.ASOP_PRESENCE_SHARING, False, type=bool))
+
+    @staticmethod
+    def get_help_kind() -> str:
+        """The Toad page's HELP KIND (chunk 9): what a help call asks for, "" = any help."""
+        kind = AppSettings.settings().value(AppSettings.UPLINK_HELP_KIND, "", type=str)
+        return kind if kind in ("medic", "backup", "fuel", "mining") else ""
+
+    @staticmethod
+    def set_help_kind(kind: str) -> None:
+        AppSettings.settings().setValue(AppSettings.UPLINK_HELP_KIND, kind or "")
+        AppSettings.settings().sync()
 
     @staticmethod
     def set_asop_presence_sharing(enabled: bool) -> None:
@@ -4079,6 +4091,7 @@ class AppSettings:
             AppSettings.TAG_ANNOTATE_MISSION_DESCS: True,
             AppSettings.SCO_DRAWER_POSITION: AppSettings.SCO_DRAWER_POSITION_DEFAULT,
             AppSettings.SCO_DRAWER_HOTKEY: "",
+            AppSettings.UPLINK_HELP_KIND: "",
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",
