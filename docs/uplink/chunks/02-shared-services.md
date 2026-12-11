@@ -25,9 +25,13 @@ check shows no wake-ups from a module that is off.
 **Status.** In progress.
 - `game_log` built: `src/uplink/services/game_log.py` (one reader thread, subscribers by
   pattern), `linetail.py` (new lines only, rotation, split characters), `change_wait.py`
-  (Windows folder-change wait with a 5 s safety read). Tests: `tests/uplink/test_game_log.py`.
-- To check on Windows: how promptly Game.log's folder reports appends while the game holds
-  the file open; the safety time is set from that.
+  (Windows folder-change wait with a 2 s safety read). Tests: `tests/uplink/test_game_log.py`.
+- Checked on Windows (Ryan's PC, 2026-12-10): real Game.log lines reach the reader 1.1 s
+  after their stamp (median; 1.9 s worst over 41 lines). The folder notice missed 4 of 5
+  appends to a file held open in the synthetic test, so the safety read is 2 s (the one
+  exception to the 5 s rule: it caps how late a line can be, and costs one size check).
+  Hotkey seen in game and on the desktop; reader + focus hook + hotkeys idle at 0.13 % of
+  one core, 13 MB.
 - `game_watch` built: `src/uplink/services/game_watch.py` (one process-list look every 5 s
   while the game is closed; once found, waits on the process handle). Tests:
   `tests/uplink/test_game_watch.py`.

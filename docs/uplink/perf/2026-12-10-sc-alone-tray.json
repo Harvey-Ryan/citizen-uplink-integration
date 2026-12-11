@@ -1,0 +1,32 @@
+{
+ "label": "SC alone, tray",
+ "when": "2026-12-10T20:31:57-06:00",
+ "programs": [
+  "smartcitizen.exe"
+ ],
+ "seconds": 298,
+ "pc": {
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "cores": 16,
+  "windows": "10.0.26300"
+ },
+ "average": {
+  "cpu_pct_one_core": 0.052,
+  "cpu_pct_all_cores": 0.003,
+  "private_mb": 184.345,
+  "working_set_mb": 246.011,
+  "threads": 6.327,
+  "handles": 729.684,
+  "procs": 1.0
+ },
+ "peak": {
+  "cpu_pct_one_core": 6.25,
+  "cpu_pct_all_cores": 0.391,
+  "private_mb": 190.2,
+  "working_set_mb": 251.5,
+  "threads": 20,
+  "handles": 762,
+  "procs": 1
+ },
+ "note": "Summary only: the per-second samples stay on the test PC."
+}

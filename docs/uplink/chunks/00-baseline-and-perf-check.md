@@ -41,4 +41,16 @@ and connection counts come later with the CI check. Baseline runs (Ryan's PC):
 | Both, tray | `--label "both, tray" --name SmartCitizen.exe --pid <…>` |
 | Both, game open | `--label "both, game open" --name SmartCitizen.exe --pid <…>` |
 
+Baseline recorded 2026-12-10 (`docs/uplink/perf/2026-12-10-*.json`, 300 s each):
+
+| Run | CPU, one core (avg / peak) | Private memory | Processes |
+|---|---|---|---|
+| Smart Citizen alone, tray | 0.05 % / 6 % | 184 MB, flat | 1 |
+| Toad Uplink alone, tray | 22 % / 30 % | 721 MB, rising | 12 |
+| Both, tray | 23 % / 40 % | 898 MB | 13 |
+| Both, game open | 19 % / 44 % | 902 MB | 13 |
+
+Toad's cost is almost all its window script (see chunk 4). Target for the merged app:
+tray close to Smart Citizen alone (under 1 % of a core, memory flat over time).
+
 Budget file and the CI check: not started.

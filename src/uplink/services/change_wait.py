@@ -8,8 +8,12 @@ the reader is woken by the change when Windows reports it, and never misses
 more than ``safety_s`` when it doesn't. Elsewhere (tests, Linux) it is a plain
 wait with the same timeout.
 
-Whether Star Citizen's Game.log raises the notification promptly is checked on
-Windows in chunk 2's spike; the safety timeout is set from that.
+Checked on Windows (2026-12-10, scripts/uplink/windows_check.py): real game lines
+reached the reader 1.1 s after their stamp (median, 1.9 s worst), but the folder
+missed 4 of 5 appends to a file held open in the synthetic test. So the notice can't
+be relied on alone, and Game.log's safety read is 2 s (``GameLog.SAFETY_S``): it is
+faster than the 5 s rule because it caps how late a line can be, and each read costs
+one size check of one file.
 """
 
 from __future__ import annotations
