@@ -1121,7 +1121,7 @@ function orgBody(m) {
   const fr = arr(m.friends);
   let body;
   if (!m.can || !fr.length) {
-    let t = 'Nobody else from Spacetoads is in the game right now.';
+    let t = m.empty || 'Nobody else from Spacetoads is in the game right now.';
     if (!m.can) t = m.whyKey === 'link' ? 'Friends online need the link to Discord.' : m.whyKey === 'off' ? 'Socials are switched off: SETTINGS, then SOCIALS.' : (m.why || 'Who is in the game shows up here while Star Citizen runs.');
     body = empty(t);
   } else {
