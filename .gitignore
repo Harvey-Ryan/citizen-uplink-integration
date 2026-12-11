@@ -87,3 +87,4 @@ src/utils/_build_info.py
 
 /scratch/
 .qpa/
+assets/webview2/

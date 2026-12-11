@@ -41,4 +41,24 @@ PowerShell behind the window (`toad-uplink.ps1`), busy while minimised; the main
 are small. The host here must do nothing while the page is hidden (WebView2
 `TrySuspend`, no timers), and its memory must stay flat over a long session.
 
-**Status.** Not started (needs chunk 1).
+**Status.** In progress.
+- Decision: our own ctypes binding (`src/uplink/webhost/`), not a package. The one
+  candidate found (pywv2) ships its own compiled C layer from a single maintainer
+  with one release, which we can't review; ours is a few hundred lines of Python.
+- `webhost/com.py`: vtable calls and COM objects made in Python (handlers).
+  `webhost/webview2.py`: every vtable index and interface id we use, checked against
+  Microsoft's `WebView2.h` on Windows CI (`tests/uplink/test_webview2_header.py`).
+  `webhost/host.py`: `WebHost(QWidget)`, starts WebView2 on first show, maps the page
+  folder to `https://app.toad.local/`, `post_json()` / `message_received`, suspends the
+  page when hidden (`TrySuspend`) and resumes on show; dev tools, context menus, zoom,
+  status bar and host objects off; the WebView2 profile lives in
+  `%LOCALAPPDATA%\Smart Citizen\WebView2`.
+- `web/bridge.py`: `ModelStore` (only changed models, one message per 50 ms frame, held
+  while asleep, no timer when idle) and `ActionRouter` (actions refused for modules
+  that are off). Tests: `tests/uplink/test_bridge.py`, `test_webhost_com.py`.
+- The loader DLL and header come from the pinned `Microsoft.Web.WebView2` NuGet package
+  (`scripts/uplink/fetch_webview2.py`, kept out of git in `assets/webview2/`). The
+  "Web host" workflow fetches them on Windows CI and runs a real page in a real window
+  (`tests/uplink/test_webhost_windows.py`: load, message round trip, suspend on hide).
+- Next: bundle the loader in the build (`SmartCitizen.spec`), pin the package's SHA-256,
+  then chunk 5 puts Toad Uplink's page in it.

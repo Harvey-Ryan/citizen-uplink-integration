@@ -149,6 +149,10 @@
       "section": "core"
     },
     {
+      "pattern": "src/uplink/webhost/**",
+      "section": "core"
+    },
+    {
       "pattern": "src/uplink/budget.json",
       "section": "core"
     },

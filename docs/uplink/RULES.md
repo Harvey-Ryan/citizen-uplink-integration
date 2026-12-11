@@ -40,7 +40,7 @@ CODEOWNERS, scope map, templates), `scripts/guardrails/`, `scripts/build/`,
 the installer and spec, version files, `requirements*.txt`, `docs/api/`,
 `docs/uplink/`, sign-in (`src/utils/asop_link.py`), settings, the updater,
 `src/main.py`, the module registry and shared services (`src/uplink/modules.py`,
-`src/uplink/services/`), and the performance budget (`src/uplink/budget.json`).
+`src/uplink/services/`), the WebView2 host (`src/uplink/webhost/`), and the performance budget (`src/uplink/budget.json`).
 
 Radio and Cockpit are maintained by antychryst, who delivers their API and
 routing. Work on them stays inside `src/uplink/radio/`, `src/uplink/cockpit/`
