@@ -31,10 +31,16 @@ default as in Toad); keys in user.ini are never touched; a part that fails is
 left out and the rest still goes in.
 
 **Status.**
-- Part 1 (this PR): hauling titles and missile short names, with their
+- Part 1 (PR 29): hauling titles and missile short names, with their
   switches (no Enhancements tab boxes yet: they come with Game words' four).
-- Part 2: illegal goods (needs `lawsystem` and `entities/commodities` kept
-  by unforge), Take again and Ships to expect (need Game2.dcb's tag tree).
+- Part 2: illegal goods (`lawsystem` and `entities/commodities` now kept by
+  unforge), Take again and Ships to expect. unforge writes neither the Tag
+  records nor ResourceType names, so the DataForge extraction reads both out
+  of the Game2.dcb its working folder still holds (`src/uplink/dcb_reader.py`,
+  Toad's reader) into `uplink_dcb_tables.json` in the cache. A cache
+  extracted before this leaves those three parts out until the next
+  extraction. The record rules are Toad's, unchanged
+  (`src/uplink/text_records.py`).
 - Part 3: Game words and the Enhancements tab switches.
 - Part 4: the key-for-key check against Toad pack 30's output (needs a
   pack 30 build from a real install).

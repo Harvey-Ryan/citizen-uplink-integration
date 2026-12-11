@@ -1305,7 +1305,7 @@ class EnhancementsGeneratorWorker(QThread):
             try:
                 from src.uplink.text_extras import write_data
                 from src.utils.pak_extractor import DATAFORGE_RECORDS_SUBPATH
-                write_data(forge_dir / DATAFORGE_RECORDS_SUBPATH, enh_dir)
+                write_data(forge_dir, forge_dir / DATAFORGE_RECORDS_SUBPATH, base_ini, enh_dir)
             except Exception as e:
                 logger.warning(f"Uplink text extras: facts not written ({e})")
 
@@ -1536,6 +1536,26 @@ class DataForgeExtractWorker(QThread):
         finally:
             self.finished.emit(success)
 
+    def _write_uplink_tables(self) -> None:
+        """Toad Uplink's extra game text (chunk 10) needs Game2.dcb's tag tree
+        and resource names, which unforge does not write: read them from the
+        Game2.dcb still in the working folder this run kept. A run that kept
+        none (a tight drive) leaves those parts out until the next extraction
+        (INFO); a read that fails does too, with a WARNING."""
+        from src.uplink import text_extras
+
+        folder = self._working_folder
+        try:
+            dcbs = list(Path(folder.folder).glob("Data/Game*.dcb")) if folder else []
+            dcb = max(dcbs, key=lambda p: p.stat().st_size) if dcbs else None
+            if dcb is None or dcb.stat().st_size < text_extras.MIN_DCB_BYTES:
+                logger.info("Uplink text: no Game2.dcb kept, so illegal goods, Take again "
+                            "and Ships to expect wait for the next extraction")
+                return
+            text_extras.write_tables(dcb, self._cache_dir)
+        except Exception as e:
+            logger.warning(f"Uplink text: Game2.dcb tables not read ({type(e).__name__}: {e})")
+
     @property
     def cache_dir(self):
         """The DataForge cache folder this run writes (#483)."""
@@ -1571,6 +1591,7 @@ class DataForgeExtractWorker(QThread):
                 self.stopped = True
                 self._finish(False)
                 return
+            self._write_uplink_tables()
             # Apply declarative patches over known CIG data bugs so downstream
             # consumers (enhancement generator, future tooling) see corrected
             # data. Patch failures are recorded in the report but don't block
