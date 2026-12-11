@@ -247,8 +247,15 @@ def test_stop_all_on_close(tmp_path, monkeypatch):
     assert host.running() == [] and mgr.running() == {}
 
 
-def test_real_registry_starts_nothing_yet():
-    """Until chunk 2 builds services, no module of the real registry can start."""
-    host = M.ModuleHost(M.ModuleSwitches(FakeStore()), ServiceManager(M.SERVICES))
+def test_real_registry_starts_only_modules_with_an_entry_point():
+    """Help calls (chunk 9) is the first module of the real registry with an
+    entry point; every other module waits for its own (``not_built``)."""
+    from tests.gui_window import QuietService
+
+    services = ServiceManager({name: QuietService for name in M.SERVICES})
+    host = M.ModuleHost(M.ModuleSwitches(FakeStore()), services)
     res = host.apply()
-    assert res.started == [] and res.failed == {}
+    assert res.started == ["help"] and res.failed == {}
+    assert host.handle("help") is not None and host.handle("loot") is None
+    host.stop_all()
+    assert host.handle("help") is None and services.running() == {}

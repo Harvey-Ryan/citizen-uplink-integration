@@ -30,8 +30,9 @@ log = logging.getLogger(__name__)
 def stored_token() -> Optional[str]:
     """The signed-in device token, from the app's DPAPI store (None when signed out)."""
     from src.utils.asop_link import TokenStore
+    from src.utils.settings import AppSettings
 
-    account = TokenStore().load()
+    account = TokenStore(AppSettings.get_asop_token_path()).load()
     return account.get("token") if account else None
 
 

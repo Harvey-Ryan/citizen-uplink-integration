@@ -8846,7 +8846,34 @@ class MainWindow(QMainWindow):
             from src.uplink.players_sink import PlayersSink
             self._toad_players = PlayersSink(page, self._home_feed(),
                                              lambda key: _module_on(self, key), parent=self)
+            self._attach_toad_help()
         return True
+
+    def _attach_toad_help(self):
+        """Join the page's HELP CALLS to the running help module (again after
+        a Modules switch, since the module's handle changes with it)."""
+        page = self.__dict__.get("_toad_page")
+        old = self.__dict__.pop("_toad_help", None)
+        if old is not None:
+            old.close()
+            old.deleteLater()
+        if page is None:
+            return
+        from src.uplink.help_sink import HelpSink
+        self._toad_help = HelpSink(page, self._module_host.handle("help"),
+                                   lambda key: _module_on(self, key), parent=self)
+
+    def _asop_token_changed(self):
+        """Signed in or out: the shared live stream and help calls look again."""
+        host = self.__dict__.get("_module_host")
+        if host is None:
+            return
+        stream = host.running_service("asop_stream")
+        if stream is not None and hasattr(stream, "token_changed"):
+            stream.token_changed()
+        help_calls = host.handle("help")
+        if help_calls is not None and hasattr(help_calls, "refresh"):
+            help_calls.refresh()
 
     def _drop_toad_page(self):
         """Close WebView2 and put the empty placeholder back (no process left)."""
@@ -8864,6 +8891,10 @@ class MainWindow(QMainWindow):
             feed = self.__dict__.get("_home_feed_obj")
             if feed is not None and sink in feed.views:
                 feed.views.remove(sink)
+            sink.deleteLater()
+        sink = self.__dict__.pop("_toad_help", None)
+        if sink is not None:
+            sink.close()
             sink.deleteLater()
         showing = self._shell.current_page() == "uplink"
         page.close_view()
@@ -8888,6 +8919,7 @@ class MainWindow(QMainWindow):
         if self.__dict__.get("_toad_players") is not None:
             self._toad_players.poke()
         self.modules_tab.set_failed(self._module_host.apply().failed)
+        self._attach_toad_help()
 
     def _apply_sco_options(self):
         """Push the Overlay tab's switches to a running overlay (and the
@@ -9253,6 +9285,7 @@ class MainWindow(QMainWindow):
             self._schedule_asop_sync()
             self._sync_asop_alerts()
             self._sync_asop_events(fetch=True)
+            self._asop_token_changed()
             return
         if self.__dict__.get("_login_view") is not None:
             # The Login screen says why, in place of the box below.
@@ -9300,6 +9333,7 @@ class MainWindow(QMainWindow):
         self._asop_sync_timer.stop()
         self._sync_asop_alerts()
         self._forget_asop_events()
+        self._asop_token_changed()
         self._show_asop_account()
 
     def _asop_signed_out_remotely(self):

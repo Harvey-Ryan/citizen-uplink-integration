@@ -22,10 +22,11 @@ log = logging.getLogger(__name__)
 # can't be switched on until it is.
 SERVICES: Dict[str, Optional[str]] = {
     "game_watch": "src.uplink.services.game_watch:GameWatch",  # is the game running
-    "game_log": None,  # one Game.log reader, typed events to subscribers
+    "game_log": "src.uplink.services.game_log:GameLog",  # one Game.log reader for every module
     "game_focus": "src.uplink.services.game_focus:GameFocus",  # game in front? (event hook)
     "asop_stream": "src.uplink.services.asop_stream:AsopStream",  # one ASOP live stream
     "hotkeys": "src.uplink.services.hotkeys:Hotkeys",  # one RegisterHotKey listener
+    "asop_calls": "src.uplink.services.asop_calls:AsopCalls",  # one thread for ASOP requests
     "telemetry": None,  # the game's TelemetryStream (cockpit section, AntyChrist)
     "radio_feed": None,  # Radio's feed from AntyChrist's media server (radio section)
 }
@@ -84,7 +85,8 @@ MODULES: Tuple[Module, ...] = (
         "Help calls",
         True,
         "Ctrl+Alt+H calls, On my way, the caller's strip",
-        ("hotkeys", "game_log", "asop_stream"),
+        ("hotkeys", "game_log", "asop_stream", "asop_calls"),
+        entry="src.uplink.help_calls:start",
     ),
     Module(
         "party",
@@ -233,6 +235,17 @@ class ModuleHost:
 
     def running(self) -> List[str]:
         return list(self._running)
+
+    def handle(self, key: str) -> Optional[object]:
+        """What a running module's entry point returned (None while it is off)."""
+        running = self._running.get(key)
+        return running.handle if running is not None else None
+
+    def running_service(self, name: str) -> Optional[object]:
+        """A shared service some module holds now (None when nobody holds it)."""
+        if name not in self._services.running():
+            return None
+        return self._services.get(name)
 
     def apply(self) -> ApplyResult:
         result = ApplyResult()
