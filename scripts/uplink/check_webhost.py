@@ -7,8 +7,10 @@ Needs Windows, a real Qt platform and UPLINK_WEBVIEW2_LOADER naming the loader
 DLL (the Windows "Web host" CI job sets all three). Exits 1 on any failure."""
 
 import json
+import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,9 +70,27 @@ def run(tmp):
     return 0 if all(ok for _, ok in steps) else 1
 
 
+def released(folder, seconds=20.0):
+    """Closing the view ends WebView2's browser processes a moment later; until
+    they go, they hold files in the data folder. True once it can be deleted,
+    so a browser process left running after close_view() fails the check."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            shutil.rmtree(folder)
+            return True
+        except OSError:
+            if time.monotonic() > deadline:
+                return False
+            time.sleep(0.25)
+
+
 def main():
-    with tempfile.TemporaryDirectory() as tmp:
-        return run(Path(tmp))
+    tmp = Path(tempfile.mkdtemp())
+    result = run(tmp)
+    ok = released(tmp)
+    print(("ok   " if ok else "FAIL ") + "browser processes ended after close")
+    return result if ok else 1
 
 
 if __name__ == "__main__":
