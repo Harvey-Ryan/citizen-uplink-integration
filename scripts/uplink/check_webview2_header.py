@@ -26,7 +26,9 @@ def vtable(text, iface):
 
 
 def enum_values(text, enum_name):
-    m = re.search(r"typedef\s+enum\s+%s\s*\{(.*?)\}" % re.escape(enum_name), text, re.S)
+    # MIDL writes "typedef /* [v1_enum] */ \n enum NAME { ... }": comments may sit between.
+    pattern = r"typedef\s+(?:/\*.*?\*/\s*)*enum\s+%s\s*\{(.*?)\}" % re.escape(enum_name)
+    m = re.search(pattern, text, re.S)
     if not m:
         return None
     current, values = -1, {}
