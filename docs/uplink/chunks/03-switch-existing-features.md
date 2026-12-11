@@ -14,4 +14,10 @@ no Game.log reader, no overlay window and none of those modules imported; the
 existing test suite still passes; one test per module switches it on and off
 at run time.
 
-**Status.** Not started (needs chunks 1 and 2).
+**Status.** In progress.
+- Blueprint watch (`LiveBlueprintLogWorker`): no fixed 3 s poll any more. It waits on
+  Game.log's folder (`ChangeWaiter`) with the 2 s safety read, and a stop ends the wait at
+  once. It keeps its own reader for now, because it must read the log from the start (the
+  blueprints earned before the overlay started); moving it onto the shared `game_log`
+  service waits until that service can hand a new subscriber the lines it already read.
+- Next: the app-wide `ModuleHost` in `MainWindow` and the Modules page in Settings.

@@ -135,3 +135,23 @@ def test_a_failure_reading_the_texts_keeps_the_watch_on_english(
     warned = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert len(warned) == 1 and warned[0].exc_info is not None
     assert "watching for English alone" in warned[0].getMessage()
+
+
+def test_the_watch_waits_for_a_change_and_a_stop_ends_the_wait(qapp, tmp_path, monkeypatch):
+    """Merge chunk 3: between reads the watch waits on Game.log's folder (a change
+    notice, or the safety read at the latest), not a fixed sleep; a stop ends
+    that wait at once, however long the safety read is."""
+    monkeypatch.setattr(LiveBlueprintLogWorker, "POLL_MS", 60_000)
+    log = tmp_path / "Game.log"
+    log.write_text(_event("2026-10-07T20:01:00.000Z", "Agni"), encoding="utf-8")
+    worker = LiveBlueprintLogWorker(log, None)
+    found = []
+    worker.blueprints_found.connect(lambda names, newest: found.append(names))
+    worker.start()
+    try:
+        assert pump_until(lambda: found == [["Agni"]], 5.0)
+    finally:
+        started = time.monotonic()
+        worker.requestInterruption()
+        assert worker.wait(2000)
+    assert time.monotonic() - started < 1.0
