@@ -127,6 +127,12 @@ class PartyModule:
         self._beat_s = ap.DEFAULT_BEAT_MS / 1000
         self._asked_at = 0.0
         self._key = f"party:{id(self)}"
+        # Toad's 3D models for the page, fetched on the same asop_calls thread (chunk 11).
+        from src.uplink.models_cache import ModelFetcher
+
+        self.models = ModelFetcher(
+            calls, lambda method, path, token=None: request(method, path, token, None), token_fn
+        )
 
     # ---- module life ----------------------------------------------------------------------
 
