@@ -161,3 +161,22 @@ def test_the_open_page_gets_the_ops_model_and_routes_answers(window):
     # (the Crew Board and "In game now" redraw too: take the last OPS model)
     assert [m for n, m in sent if n == "ops"][-1]["on"] is False
     _switch(window, "events", True)
+
+
+def test_leaving_the_page_closes_webview2_unless_the_radio_is_on(window):
+    _switch(window, "help", True)
+    _switch(window, "radio", False)
+    window._show_page("uplink")
+    assert window.__dict__.get("_toad_page") is not None
+    window._show_page("home")
+    assert window.__dict__.get("_toad_page") is None   # nothing of it left running
+    assert window._shell.current_page() == "home"
+    _switch(window, "radio", True)
+    window._show_page("uplink")
+    page = window._toad_page
+    window._show_page("home")
+    assert window._toad_page is page                    # the radio keeps playing
+    window._show_page("uplink")
+    assert window._toad_page is page                    # and coming back is instant
+    _switch(window, "radio", False)
+    window._show_page("home")
