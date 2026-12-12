@@ -68,8 +68,8 @@ _FAV_BG_LIGHT = QColor("#FFF4C4")  # soft pale gold for light theme
 
 def _compute_fav_bg() -> QColor:
     from src.utils.settings import AppSettings
-    from src.gui.theme import THEME_LIGHT
-    return _FAV_BG_LIGHT if AppSettings.get_theme() == THEME_LIGHT else _FAV_BG_DARK
+    from src.gui.theme import LIGHT_THEMES
+    return _FAV_BG_LIGHT if AppSettings.get_theme() in LIGHT_THEMES else _FAV_BG_DARK
 
 
 def status_color(status: str) -> QColor:

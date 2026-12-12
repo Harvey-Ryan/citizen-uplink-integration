@@ -9,9 +9,11 @@ from tools.ui_audit.contrast import GAME_BACKDROPS, over, ratio
 
 pytestmark = pytest.mark.unit
 
-PALETTES = {"dark": t.DARK, "light": t.LIGHT, "asop": t.ASOP}
+PALETTES = {"dark": t.DARK, "light": t.LIGHT, "asop": t.ASOP, "toad": t.TOAD,
+            "drake": t.DRAKE, "origin": t.ORIGIN, "rsi": t.RSI, "aegis": t.AEGIS,
+            "anvil": t.ANVIL, "misc": t.MISC}
 # The palettes the overlay can be drawn in over the game: every dark one.
-OVERLAY_PALETTES = {name: p for name, p in PALETTES.items() if name != "light"}
+OVERLAY_PALETTES = {name: p for name, p in PALETTES.items() if p not in t.LIGHT_PALETTES}
 SURFACES = ("bg", "surface", "surface_raised")
 
 
@@ -49,6 +51,12 @@ def test_overlay_text_meets_aa_over_the_game(name, backdrop, fg):
 def test_every_palette_is_checked():
     """A palette a theme can pick is in the contrast checks above."""
     assert set(t.THEME_PALETTES.values()) <= set(PALETTES.values())
+
+
+def test_the_toad_look_is_near_square_and_the_redesign_keeps_its_corners():
+    assert t.radii(t.TOAD) == (2, 3)
+    assert t.radii(t.DARK) == (t.RADIUS_SM, t.RADIUS_MD)
+    assert t.font_families(t.DARK) == t.FONT_FAMILIES
 
 
 def test_no_text_below_the_minimum():
