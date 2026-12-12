@@ -3984,6 +3984,11 @@ class MainWindow(QMainWindow):
         self._style_mode_switch()
         if hasattr(self, "_shell"):
             self._shell.apply_theme(AppSettings.get_theme())
+        # Toad's page is served in the theme it was built with: build it
+        # again (on its next opening) in the new one.
+        page = self.__dict__.get("_toad_page")
+        if page is not None and getattr(page, "theme", None) != AppSettings.get_theme():
+            self._drop_toad_page()
         self._render_document_browsers()
         self._apply_editor_dock_canvas_tint()
 
@@ -8884,7 +8889,8 @@ class MainWindow(QMainWindow):
         if self.__dict__.get("_toad_page") is None:
             from src.uplink.web.page_host import ToadPage
             page = ToadPage(lambda key: _module_on(self, key),
-                            user_data_dir=AppSettings.get_user_data_dir() / "webview2")
+                            user_data_dir=AppSettings.get_user_data_dir() / "webview2",
+                            theme=AppSettings.get_theme())
             page.radio_on = _module_on(self, "radio")
             page.link.router.register("rsvp", "events", self._on_toad_rsvp)
             page.link.router.register("asop", "events", self._on_toad_op_page)
