@@ -1,6 +1,6 @@
 # ASOP Overlay — Legal & Compliance
 
-This page collects every legal, licensing, and data-handling disclosure for ASOP Overlay in one place. If something here conflicts with the `LICENSE` or `NOTICE` files shipped next to the executable, those files are authoritative.
+This page collects every legal, licensing, and data-handling disclosure for ASOP Overlay in one place. If something here conflicts with the `LICENSE` or `NOTICE` files shipped in the install folder's `_internal` folder, those files are authoritative.
 
 ## Star Citizen / Cloud Imperium Acknowledgement
 
@@ -18,7 +18,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 ## Bundled Third-Party Software
 
-ASOP Overlay ships the following third-party software inside its installer. The full attribution text for each is in the `NOTICE` file next to the executable.
+ASOP Overlay ships the following third-party software inside its installer. The full attribution text for each is in the `NOTICE` file in the install folder's `_internal` folder.
 
 - **unp4k / unforge** — Bundled at `assets/unp4k/` as `unp4k.exe` and `unforge.exe`. A faster build of the original [dolkensp/unp4k](https://github.com/dolkensp/unp4k) project, with parallel extraction. Used to unpack `Data.p4k` and convert DataForge entity files to XML. Licensed under the **MIT License**.
 - **PyQt6** — GUI framework, by Riverbank Computing. Used under the **GNU General Public License v3 (GPL-3.0)** for non-commercial distribution; commercial licensing is also available from Riverbank. ASOP Overlay is a free, open-source community tool and qualifies under the GPL-3.0 terms.

@@ -11,7 +11,7 @@
 * [x] remove deprecated target_strings.ini prompt
 * [x] styled About tab with theme-aware markdown rendering
 * [x] redesigned Help dialog
-* [x] Osiris DevWorks footer branding with PayPal/Venmo donation buttons
+* [x] footer branding
 * [x] clearer config placeholder text and path examples
 
 # 0.2.x Auto-Update, Persistence & Migration
