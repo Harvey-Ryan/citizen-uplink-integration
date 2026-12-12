@@ -8747,7 +8747,7 @@ class MainWindow(QMainWindow):
         """Join the page's HELP CALLS and party to the running help and party
         modules (again after a Modules switch: a module's handle changes with it)."""
         page = self.__dict__.get("_toad_page")
-        for attr in ("_toad_help", "_toad_party", "_toad_models"):
+        for attr in ("_toad_help", "_toad_party", "_toad_models", "_toad_contracts"):
             old = self.__dict__.pop(attr, None)
             if old is not None:
                 old.close()
@@ -8767,6 +8767,9 @@ class MainWindow(QMainWindow):
         from src.uplink.models_sink import ModelsSink
         party = self._module_host.handle("party")
         self._toad_models = ModelsSink(page, getattr(party, "models", None), parent=self)
+        from src.uplink.contracts_sink import ContractsSink
+        self._toad_contracts = ContractsSink(page, self._module_host.handle("contracts"), is_on,
+                                             parent=self)
 
     def _asop_token_changed(self):
         """Signed in or out: the shared live stream and help calls look again."""
@@ -8800,7 +8803,7 @@ class MainWindow(QMainWindow):
             if feed is not None and sink in feed.views:
                 feed.views.remove(sink)
             sink.deleteLater()
-        for attr in ("_toad_help", "_toad_party", "_toad_models"):
+        for attr in ("_toad_help", "_toad_party", "_toad_models", "_toad_contracts"):
             sink = self.__dict__.pop(attr, None)
             if sink is not None:
                 sink.close()

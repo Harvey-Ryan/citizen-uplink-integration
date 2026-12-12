@@ -183,3 +183,99 @@ def test_no_log_set_up_waits_quietly(tmp_path):
     svc.start()
     time.sleep(0.05)
     svc.stop()
+
+
+def test_mark_opens_at_the_end_without_reading(tmp_path):
+    log = tmp_path / "Game.log"
+    log.write_bytes(b"one\ntwo\n")
+    tail = LineTail(log)
+    assert tail.mark() == 8 and tail.mark() == 8
+    _append(log, b"three\n")
+    assert tail.read() == ["three"] and not tail.restarted
+    assert LineTail(tmp_path / "none.log").mark() == 0
+    log.write_bytes(b"n\n")  # (a new log, shorter than where the tail was)
+    assert tail.mark() == 0  # read() starts from the top: nothing old to replay
+    assert tail.read() == ["n"] and tail.restarted
+
+
+def test_restarted_says_when_lines_start_from_the_top(tmp_path):
+    log = tmp_path / "Game.log"
+    log.write_bytes(b"old\n")
+    tail = LineTail(log)
+    tail.read()
+    assert not tail.restarted
+    log.write_bytes(b"n\n")  # (truncated: shorter than where the tail was)
+    assert tail.read() == ["n"] and tail.restarted
+    _append(log, b"more\n")
+    assert tail.read() == ["more"] and not tail.restarted
+    whole = LineTail(log, from_end=False)
+    assert whole.read() == ["n", "more"] and whole.restarted
+
+
+def test_a_backlog_subscriber_gets_the_earlier_lines_once(tmp_path):
+    log = tmp_path / "Game.log"
+    log.write_bytes(b"Contract one\nnoise\nContract two\npart")
+    svc, made = _service(log)
+    plain, story, tops = [], [], []
+    svc.subscribe(plain.append, r"Contract")
+    _start(svc, made)
+    svc.subscribe(
+        story.append, r"Contract", backlog=True, on_top=lambda: tops.append(1)
+    )
+    _append(log, b"ial\nContract three\n")
+    _step(made[0])
+    # the backlog stops where the reader goes on (a cut line left to it), so nothing
+    # comes twice
+    assert story == ["Contract one", "Contract two", "Contract three"]
+    assert plain == ["Contract three"]
+    assert tops == [1]
+    _append(log, b"Contract four\n")
+    _step(made[0])
+    assert story[-1] == "Contract four" and tops == [1]
+
+    # a new game's log (rotated): every on_top subscriber hears it, and lines start again
+    os.replace(log, tmp_path / "old.log")
+    log.write_bytes(b"Contract new game\n")
+    _step(made[0])
+    assert tops == [1, 1] and story[-1] == "Contract new game"
+    svc.stop()
+
+
+def test_an_unsubscribed_backlog_is_never_replayed(tmp_path):
+    log = tmp_path / "Game.log"
+    log.write_bytes(b"Contract one\n")
+    svc, made = _service(log)
+    _start(svc, made)
+    got = []
+    stop = svc.subscribe(got.append, backlog=True)
+    stop()
+    _step(made[0])
+    assert got == [] and svc._replays == []
+    svc.stop()
+
+
+def test_another_channels_log_replays_the_backlog_again(tmp_path):
+    live, ptu = tmp_path / "LIVE.log", tmp_path / "PTU.log"
+    live.write_bytes(b"live line\n")
+    ptu.write_bytes(b"ptu line\n")
+    which = [live]
+    made = []
+
+    def waiter(folder, safety):
+        made.append(StepWaiter(folder, safety))
+        return made[-1]
+
+    svc = GameLog(lambda: which[0], waiter_fn=waiter)
+    got, tops = [], []
+    svc.subscribe(got.append, backlog=True, on_top=lambda: tops.append(1))
+    _start(svc, made)
+    assert got == ["live line"] and tops == [1]
+    which[0] = ptu
+    made[0].waiting.clear()
+    made[0].go.set()  # (the reader looks again and finds the other channel's log)
+    end = time.monotonic() + 5
+    while len(made) < 2 and time.monotonic() < end:
+        time.sleep(0.005)
+    made[1].waiting.wait(5)
+    assert got == ["live line", "ptu line"] and tops == [1, 1]
+    svc.stop()

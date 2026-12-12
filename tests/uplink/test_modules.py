@@ -263,15 +263,17 @@ def test_stop_all_on_close(tmp_path, monkeypatch):
 
 
 def test_real_registry_starts_only_modules_with_an_entry_point():
-    """Help calls and parties (chunk 9) are the real registry's modules with an
-    entry point; every other module waits for its own (``not_built``)."""
+    """Help calls, parties (chunk 9) and contracts are the real registry's modules
+    with an entry point that are on by default; every other module waits for its
+    own (``not_built``) or is off."""
     from tests.gui_window import QuietService
 
     services = ServiceManager({name: QuietService for name in M.SERVICES})
     host = M.ModuleHost(M.ModuleSwitches(FakeStore()), services)
     res = host.apply()
-    assert res.started == ["help", "party"] and res.failed == {}
+    assert res.started == ["help", "party", "contracts"] and res.failed == {}
     assert host.handle("help") is not None and host.handle("party") is not None
+    assert host.handle("contracts") is not None
     assert host.handle("loot") is None
     host.stop_all()
     assert host.handle("help") is None and services.running() == {}

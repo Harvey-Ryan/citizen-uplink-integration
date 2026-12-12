@@ -24,6 +24,22 @@ class LineTail:
         self._offset: Optional[int] = None  # None: not opened yet
         self._file_id: Optional[tuple] = None
         self._partial = b""
+        self.restarted = False  # the last read() started on a file from its first line
+
+    def mark(self) -> int:
+        """Open the file as read() would (at its end, with ``from_end``) without reading
+        it, and say where the next read() starts: everything before is old to it. 0 when
+        the next read() starts from the top anyway (no file yet, or a new one)."""
+        try:
+            st = self.path.stat()
+        except FileNotFoundError:
+            return 0
+        if self._offset is None:
+            self._offset = st.st_size if self._from_end else 0
+            self._file_id = self._identity(st)
+        elif self._identity(st) != self._file_id or st.st_size < self._offset:
+            return 0  # rotated or truncated: read() hands every line from the top
+        return self._offset
 
     def _identity(self, st: os.stat_result) -> tuple:
         # The file index tells a rotated log from the same one growing. Where the file
@@ -35,6 +51,7 @@ class LineTail:
 
     def read(self) -> List[str]:
         """The complete lines added since the last call ([] when none, or no file yet)."""
+        self.restarted = False
         try:
             st = self.path.stat()
         except FileNotFoundError:
@@ -45,8 +62,10 @@ class LineTail:
         if self._offset is None:
             self._offset = st.st_size if self._from_end else 0
             self._file_id = ident
+            self.restarted = self._offset == 0
         elif ident != self._file_id or st.st_size < self._offset:
             self._offset, self._file_id, self._partial = 0, ident, b""  # rotated or truncated
+            self.restarted = True
         if st.st_size == self._offset:
             return []
         lines: List[str] = []

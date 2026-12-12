@@ -21,7 +21,9 @@ BUILT_IN = ("game_text", "overlay", "events", "jobs", "loot", "trades", "presenc
 
 # Modules that live on Toad Uplink's page: its rail item shows while any is on,
 # and WebView2 runs only while the page has been opened and one is on.
-PAGE_MODULES = ("help", "party", "events", "jobs", "presence", "cockpit", "radio", "launcher")
+PAGE_MODULES = (
+    "help", "party", "events", "jobs", "presence", "contracts", "cockpit", "radio", "launcher"
+)
 
 # Modules that can't be switched off yet: the string editor is the app's root.
 ALWAYS_ON = ("game_text",)
