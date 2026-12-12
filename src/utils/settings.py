@@ -1920,6 +1920,16 @@ class AppSettings:
         return {part for part in ALL_PARTS if AppSettings.get_uplink_text_part(part)}
 
     @staticmethod
+    def uplink_tables_missing(forge_dir: Path) -> bool:
+        """True when a switched-on Toad Uplink text part needs what an
+        extraction since chunk 10 adds to the DataForge cache in *forge_dir*,
+        and that cache was extracted before (``text_extras.cache_missing``).
+        The startup question, the Extract status and Generate count such a
+        cache as out of date, so the next run extracts it again."""
+        from src.uplink.text_extras import cache_missing
+        return cache_missing(forge_dir, AppSettings.get_uplink_text_parts())
+
+    @staticmethod
     def set_asop_presence_sharing(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.ASOP_PRESENCE_SHARING, bool(enabled))
         AppSettings.settings().sync()
@@ -3509,9 +3519,17 @@ class AppSettings:
         Generate button and the language switch. An empty stamp means a run
         was cut off or failed after it started (see
         :meth:`invalidate_enhancements_stamp`), or nothing was ever generated.
+
+        A set without the facts a switched-on Toad Uplink text part reads
+        (generated before chunk 10, ``text_extras.data_missing``) is out of
+        date too: generating again writes them.
         """
         stamp = AppSettings.get_enhancements_stamp(language)
-        return bool(stamp) and stamp == AppSettings.get_dataforge_build_key()
+        if not stamp or stamp != AppSettings.get_dataforge_build_key():
+            return False
+        from src.uplink.text_extras import data_missing
+        return not data_missing(
+            AppSettings.get_enhancements_dir(language), AppSettings.get_uplink_text_parts())
 
     @staticmethod
     def invalidate_enhancements_stamp(folder: Path) -> None:

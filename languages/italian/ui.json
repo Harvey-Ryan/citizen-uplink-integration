@@ -3116,6 +3116,10 @@
       "ht": "",
       "at": "La tua cache delle entità DataForge è più vecchia dell'attuale Data.p4k.\n\nRi-estrarre DataForge e rigenerare i miglioramenti ora?\n\nQuesto richiede alcuni minuti e viene eseguito in background — puoi continuare a modificare le stringhe mentre lavora. Salta per ora se preferisci non aspettare; puoi sempre avviarlo dalla scheda Miglioramenti."
     },
+    "dataforge_uplink_body": {
+      "ht": "",
+      "at": "La tua cache DataForge è stata estratta da una versione precedente dell'app. I dettagli dei contratti e le merci illegali di Toad Uplink richiedono una nuova estrazione.\n\nRi-estrarre DataForge e rigenerare i miglioramenti ora?\n\nQuesto richiede alcuni minuti e viene eseguito in background — puoi continuare a modificare le stringhe mentre lavora. Salta per ora se preferisci non aspettare; puoi sempre avviarlo dalla scheda Miglioramenti."
+    },
     "generate_dialog_title": {
       "ht": "",
       "at": "Genera Miglioramenti"

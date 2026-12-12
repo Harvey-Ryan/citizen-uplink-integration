@@ -3116,6 +3116,10 @@
       "ht": "",
       "at": "DataForge varlık önbelleğiniz mevcut Data.p4k dosyasından daha eski.\n\nDataForge şimdi yeniden çıkarılıp geliştirmeler yeniden oluşturulsun mu?\n\nBu işlem birkaç dakika sürer ve arka planda çalışır — bu sırada metinleri düzenlemeye devam edebilirsiniz. Beklemek istemiyorsanız şimdilik atlayın; bunu her zaman Geliştirmeler sekmesinden başlatabilirsiniz."
     },
+    "dataforge_uplink_body": {
+      "ht": "",
+      "at": "DataForge önbelleğiniz uygulamanın daha eski bir sürümüyle çıkarıldı. Toad Uplink'in sözleşme ayrıntıları ve yasa dışı mallar için yeniden çıkarma gerekiyor.\n\nDataForge şimdi yeniden çıkarılıp geliştirmeler yeniden oluşturulsun mu?\n\nBu işlem birkaç dakika sürer ve arka planda çalışır — bu sırada metinleri düzenlemeye devam edebilirsiniz. Beklemek istemiyorsanız şimdilik atlayın; bunu her zaman Geliştirmeler sekmesinden başlatabilirsiniz."
+    },
     "generate_dialog_title": {
       "ht": "",
       "at": "Geliştirmeleri Oluştur"

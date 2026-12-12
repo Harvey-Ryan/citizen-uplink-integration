@@ -464,6 +464,8 @@ class EnhancementsTab(QWidget):
             return True
         if p4k_path.exists() and not dataforge_cache_is_fresh(p4k_path, forge_dir):
             return True
+        if AppSettings.uplink_tables_missing(forge_dir):
+            return True
         if keys is None:
             keys = [key for key, cb in self._enhancements_checkboxes.items()
                     if cb.isChecked()]
@@ -1087,7 +1089,8 @@ class EnhancementsTab(QWidget):
         if not (forge_dir / P4K_MTIME_STAMP).exists():
             self._forge_status_label.setText(tr("enhancements.forge_status_not_extracted"))
             self._forge_status_label.setStyleSheet("font-size: 10px; color: #f44336;")
-        elif p4k_path.exists() and not dataforge_cache_is_fresh(p4k_path, forge_dir):
+        elif ((p4k_path.exists() and not dataforge_cache_is_fresh(p4k_path, forge_dir))
+              or AppSettings.uplink_tables_missing(forge_dir)):
             self._forge_status_label.setText(tr("enhancements.forge_status_outdated"))
             self._forge_status_label.setStyleSheet("font-size: 10px; color: #ff9800;")
         else:

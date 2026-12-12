@@ -71,6 +71,7 @@ from src.utils.pak_extractor import (  # noqa: E402
 from src.utils.atomic_io import atomic_write_text  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 from src.utils.tag_builder import tag_config_fingerprint  # noqa: E402
+from src.uplink import text_extras  # noqa: E402
 from tests.gui_window import build_main_window, retire_main_window  # noqa: E402
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
@@ -108,6 +109,9 @@ class _Disk:
         (forge / P4K_MTIME_STAMP).write_text(str(stat.st_mtime), encoding="utf-8")
         size = stat.st_size + 1 if outdated else stat.st_size
         (forge / P4K_SIZE_STAMP).write_text(str(size), encoding="utf-8")
+        # What an extraction since Toad Uplink's chunk 10 leaves for its text
+        # parts (a stand-in Game2.dcb gives no tables, and the run says so).
+        text_extras.write_no_tables(forge, "stand-in Game2.dcb")
         return AppSettings.get_dataforge_build_key(forge)
 
     def never_extracted(self) -> None:
@@ -147,6 +151,9 @@ def _write_set(language: str) -> None:
     for key in _enabled_files():
         (enh_dir / AppSettings.ENHANCEMENTS_FILES[key]).write_text(
             "; generated\n", encoding="utf-8")
+    # Every generation since Toad Uplink's chunk 10 writes its text facts too.
+    (enh_dir / text_extras.DATA_FILE).write_text(
+        '{"v": %d, "errors": []}' % text_extras.DATA_VERSION, encoding="utf-8")
 
 
 def _stamp(language: str, state: str) -> None:
@@ -1359,3 +1366,119 @@ class TestTheSwitchRegeneration:
         _finish(me, False, made[0])
 
         me._show_loading_progress.assert_not_called()
+
+
+# ── Toad Uplink's text facts (chunk 10) ─────────────────────────────────────
+
+class TestToadUplinkText:
+    """Toad Uplink's missile names, illegal goods and contract details read
+    facts a generation writes beside the INIs (text_extras.DATA_FILE), and the
+    last two also need Game2.dcb's tables, which an extraction writes into the
+    DataForge cache (text_extras.TABLES_FILE). A set or a cache made by a build
+    before them left those parts out at every Apply with nothing asking to
+    make them, which the click-through found on a real install."""
+
+    _DATA_PARTS = (text_extras.MISSILE_NAMES, text_extras.ILLEGAL_GOODS,
+                   text_extras.CONTRACT_DETAILS)
+    _TABLE_PARTS = (text_extras.ILLEGAL_GOODS, text_extras.CONTRACT_DETAILS)
+
+    @staticmethod
+    def _parts_off(parts) -> None:
+        for part in parts:
+            AppSettings.set_uplink_text_part(part, False)
+
+    @staticmethod
+    def _drop(path: Path) -> None:
+        path.unlink()
+
+    def test_a_set_without_the_facts_is_out_of_date(self, disk):
+        from src.gui.enhancements_tab import EnhancementsTab
+
+        data = AppSettings.get_enhancements_dir() / text_extras.DATA_FILE
+        assert AppSettings.enhancements_built_from_current_dataforge() is True
+        self._drop(data)
+        assert AppSettings.enhancements_built_from_current_dataforge() is False
+        assert _startup_asks() is True
+        assert EnhancementsTab()._compute_initial_enhancements_dirty() is True
+        # A file from another version is no better.
+        data.write_text('{"v": 1}', encoding="utf-8")
+        assert AppSettings.enhancements_built_from_current_dataforge() is False
+
+    def test_with_those_parts_switched_off_the_set_stays_current(self, disk):
+        self._drop(AppSettings.get_enhancements_dir() / text_extras.DATA_FILE)
+        self._parts_off(self._DATA_PARTS)
+        assert AppSettings.enhancements_built_from_current_dataforge() is True
+        assert _startup_asks() is False
+
+    def test_a_generation_writes_the_facts_and_ends_the_question(self, disk, generator):
+        data = AppSettings.get_enhancements_dir() / text_extras.DATA_FILE
+        self._drop(data)
+        assert _startup_asks() is True
+
+        finished, errors = _run_worker()
+
+        assert (finished, errors) == ([True], [])
+        assert text_extras.read_data(data.parent)["v"] == text_extras.DATA_VERSION
+        assert _startup_asks() is False
+
+    @pytest.fixture
+    def prompt(self, disk, tmp_path, monkeypatch):
+        """_maybe_prompt_dataforge_refresh on a stub self, the tools present
+        and the question answered Yes."""
+        for name in ("unp4k", "unforge"):
+            exe = tmp_path / f"{name}.exe"
+            exe.write_bytes(b"x")
+            monkeypatch.setattr(AppSettings, f"get_{name}_exe_path",
+                                staticmethod(lambda exe=exe: exe))
+        box = MagicMock()
+        box.question.return_value = box.StandardButton.Yes
+        monkeypatch.setattr(main_window, "QMessageBox", box)
+
+        def ask():
+            me = _window()
+            MainWindow._maybe_prompt_dataforge_refresh(me)
+            return me, box
+
+        return ask
+
+    def test_a_cache_without_the_tables_asks_to_extract_again(self, disk, prompt):
+        from src.gui.enhancements_tab import EnhancementsTab
+
+        me, box = prompt()
+        box.question.assert_not_called()             # control: tables there
+
+        self._drop(disk.forge / text_extras.TABLES_FILE)
+        me, box = prompt()
+        box.question.assert_called_once()
+        assert box.question.call_args.args[2] == tr("extract.dataforge_uplink_body")
+        me._run_dataforge_extraction.assert_called_once_with()
+        assert EnhancementsTab()._compute_initial_enhancements_dirty() is True
+
+    def test_the_tables_question_is_the_only_one_asked(self, disk):
+        """The enhancements check stays quiet for a stale set over such a
+        cache, as it does for an outdated cache: one question, not two."""
+        _stamp("english", "older")
+        assert _startup_asks() is True               # control
+        self._drop(disk.forge / text_extras.TABLES_FILE)
+        assert _startup_asks() is False
+
+    def test_with_the_table_parts_off_the_cache_is_left_alone(self, disk, prompt):
+        self._drop(disk.forge / text_extras.TABLES_FILE)
+        self._parts_off(self._TABLE_PARTS)
+        _me, box = prompt()
+        box.question.assert_not_called()
+
+    def test_an_outdated_cache_keeps_its_own_words(self, disk, prompt):
+        disk.extract(outdated=True)
+        self._drop(disk.forge / text_extras.TABLES_FILE)
+        _me, box = prompt()
+        assert box.question.call_args.args[2] == tr("extract.dataforge_outdated_body")
+
+    @pytest.mark.parametrize("tables", [True, False])
+    def test_generate_extracts_first_when_the_tables_are_missing(self, disk, tables):
+        if not tables:
+            self._drop(disk.forge / text_extras.TABLES_FILE)
+        me = _window()
+        MainWindow._run_enhancements_pipeline(me)
+        assert me._run_dataforge_extraction.called is not tables
+        assert me._run_enhancements_generation.called is tables

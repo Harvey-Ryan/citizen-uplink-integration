@@ -525,7 +525,11 @@ class TestExtractionKeepsTheTables:
         with caplog.at_level(logging.INFO):
             self._run(None, cache)
             self._run(run, cache)
-        assert tx.read_tables(cache) == {}
+        # The cache says it was read without tables, so the startup check
+        # does not ask for another extraction at every start.
+        tables = tx.read_tables(cache)
+        assert tables["tags"] == {} and tables["none"] == "no Game2.dcb kept"
+        assert not tx.cache_missing(cache, tx.PARTS)
         assert [r.levelno for r in caplog.records] == [logging.INFO, logging.INFO]
 
     def test_a_dcb_that_cannot_be_read_warns(self, tmp_path, caplog, monkeypatch):
@@ -539,7 +543,8 @@ class TestExtractionKeepsTheTables:
         (run / "Data" / "Game2.dcb").write_bytes(b"\0" * 10)
         with caplog.at_level(logging.INFO):
             self._run(run, cache)
-        assert tx.read_tables(cache) == {}
+        assert tx.read_tables(cache)["tags"] == {}
+        assert not tx.cache_missing(cache, tx.PARTS)
         assert [r.levelno for r in caplog.records] == [logging.WARNING]
 
 
@@ -557,3 +562,52 @@ class TestBuildDataLogging:
         assert [r.levelno for r in caplog.records if "missile" in r.getMessage()] == [
             logging.WARNING
         ]
+
+
+class TestNotGeneratedYet:
+    """A set or a cache made before chunk 10 has none of the facts: the startup
+    check asks to make them (data_missing, cache_missing), and Apply leaves
+    those parts out quietly meanwhile."""
+
+    def test_data_missing(self, tmp_path):
+        on = {tx.MISSILE_NAMES}
+        assert tx.data_missing(tmp_path, on) is True
+        assert tx.data_missing(tmp_path, {tx.HAULING_TITLES}) is False  # needs no facts
+        assert tx.data_missing(tmp_path, ()) is False
+        (tmp_path / tx.DATA_FILE).write_text(json.dumps({"v": 1}), encoding="utf-8")
+        assert tx.data_missing(tmp_path, on) is True  # another version
+        body = json.dumps({"v": tx.DATA_VERSION, "errors": ["missile_names: x"]})
+        (tmp_path / tx.DATA_FILE).write_text(body, encoding="utf-8")
+        # Generated, even with the part left out: generating again would not help.
+        assert tx.data_missing(tmp_path, on) is False
+
+    def test_cache_missing(self, tmp_path):
+        assert tx.cache_missing(tmp_path, tx.PARTS) is True
+        assert tx.cache_missing(tmp_path, {tx.MISSILE_NAMES, tx.HAULING_TITLES}) is False
+        assert tx.cache_missing(None, tx.PARTS) is False
+        tx.write_no_tables(tmp_path, "test")
+        assert tx.cache_missing(tmp_path, tx.PARTS) is False
+
+    def test_no_tables_leaves_the_contract_part_out(self, tmp_path):
+        tx.write_no_tables(tmp_path, "test")
+        data = tx.build_data(tmp_path / "records", {}, tx.read_tables(tmp_path))
+        assert tx.CONTRACT_DETAILS not in data
+        assert any(e.startswith(tx.CONTRACT_DETAILS) for e in data["errors"])
+
+    def test_apply_leaves_facts_not_generated_out_at_info(self, caplog, monkeypatch):
+        import logging
+
+        stock, merged = _haul_dicts()
+        with caplog.at_level(logging.INFO, logger="src.uplink.text_extras"):
+            summary = tx.apply(merged, stock, (), {}, tx.PARTS)
+        assert len(summary["errors"]) == 3
+        assert {r.levelno for r in caplog.records} == {logging.INFO}
+        caplog.clear()
+
+        def broken(*_args):
+            raise KeyError("a bug, not missing facts")
+
+        monkeypatch.setitem(tx._RUNNERS, tx.MISSILE_NAMES, broken)
+        with caplog.at_level(logging.INFO, logger="src.uplink.text_extras"):
+            tx.apply(merged, stock, (), {}, {tx.MISSILE_NAMES})
+        assert [r.levelno for r in caplog.records] == [logging.WARNING]

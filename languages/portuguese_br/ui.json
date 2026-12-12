@@ -3116,6 +3116,10 @@
       "ht": "",
       "at": "Seu cache de entidades do DataForge é mais antigo que o Data.p4k atual.\n\nRe-extrair o DataForge e regenerar os aprimoramentos agora?\n\nIsso leva alguns minutos e roda em segundo plano — você pode continuar editando as strings enquanto isso. Pule por enquanto se preferir não esperar; você sempre pode acionar isso na aba Aprimoramentos."
     },
+    "dataforge_uplink_body": {
+      "ht": "",
+      "at": "Seu cache do DataForge foi extraído por uma versão anterior do app. Os detalhes de contratos e as mercadorias ilegais do Toad Uplink precisam de uma nova extração.\n\nRe-extrair o DataForge e regenerar os aprimoramentos agora?\n\nIsso leva alguns minutos e roda em segundo plano — você pode continuar editando as strings enquanto isso. Pule por enquanto se preferir não esperar; você sempre pode acionar isso na aba Aprimoramentos."
+    },
     "generate_dialog_title": {
       "ht": "",
       "at": "Gerar Aprimoramentos"
