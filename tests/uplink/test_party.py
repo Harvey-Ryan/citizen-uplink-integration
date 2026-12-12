@@ -371,3 +371,36 @@ def test_two_players_see_a_party_change_within_5_seconds():
         frog.stop()
     finally:
         calls.stop()
+
+
+def test_calls_and_notes_are_kept_for_the_pop_ups():
+    """PartyView.heard and .told: the newest crew calls, emotes, callouts and
+    yes / no / out / ended notes, for Toad's pop-ups (src/uplink/popups.py)."""
+    asop, clock = FakePartyAsop(), _Clock()
+    calls = AsopCalls(clock)
+    toad, frog = _player(asop, "toad", calls, clock), _player(asop, "frog", calls, clock)
+    toad.new_party(private=True)
+    calls.drain()
+    frog.join(toad.view.party.code)
+    calls.drain()
+    toad.answer(toad.view.asks[0].id, True)
+    calls.drain()
+    assert [(a.kind, a.from_name) for a in frog.view.told] == [("yes", "toad")]
+
+    toad.crew_call("hold")
+    calls.drain()
+    toad.callout("hold", "all")
+    calls.drain()
+    assert [(e.kind, e.what, e.you) for e in frog.view.heard] == [
+        ("call", "hold", False),
+        ("callout", "hold", False),
+    ]
+    assert [(e.kind, e.you) for e in toad.view.heard] == [("call", True), ("callout", True)]
+    # the crew call shows over the caller's row on the SOCIAL page, as an emote does
+    toad_ref = ap.ref_of("toad")
+    assert [s[:2] for s in frog.view.says] == [(toad_ref, "call:hold")]
+    for _ in range(pm.HEARD_KEEP + 5):
+        toad.crew_call("hold")
+        calls.drain()
+    assert len(frog.view.heard) == pm.HEARD_KEEP
+    assert frog.view.heard[-1].id > frog.view.heard[0].id

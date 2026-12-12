@@ -161,7 +161,8 @@ def test_open_answer_and_close_through_asop():
     asop, clock = FakeAsop(), _Clock()
     calls = AsopCalls(clock)
     toad, toad_log, keys = _player(asop, "Toad", calls, kind="medic")
-    frog, _, _ = _player(asop, "Frog", calls)
+    frog, _, frog_keys = _player(asop, "Frog", calls)
+    keys_of = {frog: frog_keys}
     calls.drain()
     assert toad.view.status == hc.READY and frog.view.calls == ()
     assert keys.keys["help"][:2] == (0x3, 0x48)
@@ -183,7 +184,9 @@ def test_open_answer_and_close_through_asop():
     assert call.username == "Toad" and call.handle == "Toad_1"
 
     assert frog.newest_call() == call.id
-    assert frog.on_my_way(call.id)
+    frog_keys = keys_of[frog]
+    assert frog_keys.keys["onmyway"][:2] == (0x3, 0x2D)
+    frog_keys.keys["onmyway"][2]()  # Ctrl+Alt+Insert: On my way to the newest call
     calls.drain()
     assert frog.view.calls[0].on_it and not frog.on_my_way(call.id)
 

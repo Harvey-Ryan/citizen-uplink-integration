@@ -37,6 +37,8 @@ log = logging.getLogger(__name__)
 SAFETY_S = 60.0  # the plan's LIVE_SAFETY_S: a read while the live stream is down
 UPDATE_DELAY_S = 5.0  # a moved place goes to an open call this long after the line
 HOTKEY = ("help", 0x1 | 0x2, 0x48)  # Ctrl+Alt+H (MOD_ALT | MOD_CONTROL, 'H')
+# Toad's ON MY WAY key: answers the newest help call you haven't answered, from the game
+ONWAY_HOTKEY = ("onmyway", 0x1 | 0x2, 0x2D)  # Ctrl+Alt+Insert (VK_INSERT)
 
 # HelpView.status
 READY, LOADING, SIGNED_OUT, NEEDS_SIGN_IN, SERVER_OFF, OFFLINE = (
@@ -114,6 +116,11 @@ class HelpCalls:
         self._unsubs.append(self._stream.subscribe(self.refresh, self._on_stream, kinds={"help"}))
         if self._hotkeys is not None:
             self._unsubs.append(self._hotkeys.register(HOTKEY[0], HOTKEY[1], HOTKEY[2], self.press))
+            self._unsubs.append(
+                self._hotkeys.register(
+                    ONWAY_HOTKEY[0], ONWAY_HOTKEY[1], ONWAY_HOTKEY[2], self.on_my_way_newest
+                )
+            )
         self.refresh()
 
     def stop(self) -> None:
@@ -150,6 +157,11 @@ class HelpCalls:
             return False
         self._calls.run(lambda: self._send_onit(call_id))
         return True
+
+    def on_my_way_newest(self) -> bool:
+        """Ctrl+Alt+Insert: On my way to the newest call not answered yet."""
+        call_id = self.newest_call()
+        return self.on_my_way(call_id) if call_id else False
 
     def newest_call(self) -> Optional[str]:
         """The newest call the player hasn't answered (the page's ON MY WAY key)."""
@@ -359,6 +371,7 @@ __all__ = [
     "HelpCalls",
     "HelpView",
     "HOTKEY",
+    "ONWAY_HOTKEY",
     "SAFETY_S",
     "UPDATE_DELAY_S",
     "READY",

@@ -84,6 +84,7 @@ class WindowHooks(NoHooks):
         next_screen: Callable[[], bool],
         settings,
         version: str = "",
+        stream_changed: Optional[Callable[[bool], None]] = None,
     ):
         self._is_on = is_on
         self._installed = installed
@@ -100,6 +101,7 @@ class WindowHooks(NoHooks):
         self._next_screen = next_screen
         self._settings = settings
         self._version = version
+        self._stream_changed = stream_changed
 
     # ---- the window keys ----------------------------------------------------------------------
 
@@ -253,7 +255,7 @@ class WindowHooks(NoHooks):
                     "Help calls are off. " + PRESS_NOTE,
                 )
             )
-            return tiles
+            return tiles + [self._stream_tile()]
         kind = getattr(help_calls.view, "kind", "")
         word, pic = KIND_WORDS.get(kind, KIND_WORDS[""])
         shown = self._settings.get_help_show_name()
@@ -287,8 +289,21 @@ class WindowHooks(NoHooks):
                 "until the call closes, so "
                 "they can add you as a friend and join you. Press to hide it, or to show it again.",
             ),
+            self._stream_tile(),
         ]
         return tiles
+
+    def _stream_tile(self) -> dict:
+        shown = self._settings.get_popups_on_stream()
+        return _tile(
+            "BStream",
+            "POP-UPS",
+            "SHOWN ON STREAM" if shown else "HIDDEN ON STREAM",
+            "stream-shown" if shown else "stream",
+            "amber" if shown else "green",
+            "Pop-ups stay on your screen either way. HIDDEN ON STREAM: OBS, Discord's "
+            "screen share and screenshots leave them out. Press to switch.",
+        )
 
     def _game_tiles(self) -> List[dict]:
         on = self._is_on("game_words")
@@ -400,6 +415,8 @@ class WindowHooks(NoHooks):
             return self._next_kind()
         elif key == "BName":
             return self._flip_name()
+        elif key == "BStream":
+            return self._flip_stream()
         elif key == "BApply":
             self._open_page("tools")
         elif key == "BReadme":
@@ -464,6 +481,17 @@ class WindowHooks(NoHooks):
             if shown
             else "Your help calls leave your in-game name out."
         ), "green"
+
+    def _flip_stream(self) -> tuple:
+        shown = not self._settings.get_popups_on_stream()
+        self._settings.set_popups_on_stream(shown)
+        if self._stream_changed is not None:
+            self._stream_changed(shown)
+        return (
+            "Pop-ups now show on streams and screenshots."
+            if shown
+            else "Streams and screenshots leave pop-ups out."
+        ), ("amber" if shown else "green")
 
 
 # ---- what the app gives the hooks -------------------------------------------------------------

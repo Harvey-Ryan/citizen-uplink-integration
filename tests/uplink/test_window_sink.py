@@ -9,6 +9,15 @@ from src.uplink.web.window import MemoryStore, WindowState
 
 class FakeSettings:
     show_name = True
+    on_stream = False
+
+    @classmethod
+    def get_popups_on_stream(cls):
+        return cls.on_stream
+
+    @classmethod
+    def set_popups_on_stream(cls, on):
+        cls.on_stream = on
 
     @classmethod
     def get_help_show_name(cls):
@@ -48,7 +57,9 @@ class App:
         self.sharing = False
         self.applied = True
         self.pinned = []
+        self.streams = []
         FakeSettings.show_name = True
+        FakeSettings.on_stream = False
 
     def toggle(self, key):
         self.on ^= {key}
@@ -71,6 +82,7 @@ class App:
             next_screen=lambda: False,
             settings=FakeSettings,
             version="3.0.1-asop.2",
+            stream_changed=self.streams.append,
         )
 
 
@@ -167,6 +179,43 @@ def test_presses_do_what_toads_tiles_did():
     hooks.press("BRadio")
     assert "radio" in app.on
     assert hooks.press("nothing") is None
+
+
+def test_pop_ups_on_stream_is_toads_tile_with_help_on_or_off():
+    app = App()
+    hooks = app.hooks()
+    assert [t["key"] for t in hooks.settings()[0]["tiles"]] == [
+        "BLink",
+        "BHelp",
+        "BKind",
+        "BName",
+        "BStream",
+    ]
+    tile = _tiles(hooks)["BStream"]
+    assert (tile["label"], tile["sub"], tile["pic"], tile["state"]) == (
+        "POP-UPS",
+        "HIDDEN ON STREAM",
+        "stream",
+        "green",
+    )
+    note = hooks.press("BStream")
+    assert (
+        FakeSettings.on_stream is True and app.streams == [True] and note[1] == "amber"
+    )
+    tile = _tiles(hooks)["BStream"]
+    assert (tile["sub"], tile["pic"], tile["state"]) == (
+        "SHOWN ON STREAM",
+        "stream-shown",
+        "amber",
+    )
+    app.on -= {"help"}
+    assert [t["key"] for t in hooks.settings()[0]["tiles"]] == [
+        "BLink",
+        "BHelp",
+        "BStream",
+    ]
+    hooks.press("BStream")
+    assert FakeSettings.on_stream is False and app.streams == [True, False]
 
 
 def test_help_calls_off_the_help_tile_switches_them_on():

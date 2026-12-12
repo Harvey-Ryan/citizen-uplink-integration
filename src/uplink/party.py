@@ -60,6 +60,7 @@ NOTES = {
     "invited": "Invite sent.",
     "let-in": "Let in.",
 }
+HEARD_KEEP = 20  # PartyView.heard / told: enough for a pop-up feed to tell new from old
 ASK_NOTES = {
     "yes": "{who} let you in.",
     "no": "{who} didn't let you in.",
@@ -86,6 +87,8 @@ class PartyView:
     asked: str = ""  # the code of a private party the player asked to join
     callouts: tuple = ()  # newest last
     says: tuple = ()  # (member ref, text, to you, until) for live bubbles
+    heard: tuple = ()  # the newest crew calls, emotes and callouts (asop_party.Event), for pop-ups
+    told: tuple = ()  # the newest yes / no / out / ended notes (asop_party.Ask), for pop-ups
     busy: bool = False
     note: str = ""
 
@@ -314,20 +317,24 @@ class PartyModule:
             ASK_NOTES[a.kind].format(who=a.from_name) for a in state.asks if a.kind in ASK_NOTES
         ]
         waiting = tuple(a for a in state.asks if a.kind in ("invite", "request"))
+        told_now = tuple(a for a in state.asks if a.kind in ASK_NOTES)
         party = state.party
 
         def change(v: PartyView) -> PartyView:
             callouts = list(v.callouts) if party is not None else []
             says = [s for s in v.says if s[3] > now] if party is not None else []
+            heard = list(v.heard)
             if not first:
                 for e in state.events:
+                    heard.append(e)
                     if e.kind == "callout" and e.what in ap.CALLOUTS:
                         callouts.append(Callout(e.id, e.what, e.from_name, e.you, e.to_squad, now))
-                    elif e.kind == "emote" and party is not None:
+                    elif e.kind in ("emote", "call") and party is not None:
                         ref = next((m.ref for m in party.members if m.discord_id == e.from_id), "")
                         if ref:
+                            what = e.what if e.kind == "emote" else "call:" + e.what
                             says = [s for s in says if s[0] != ref]
-                            says.append((ref, e.what, e.to_you, now + SAY_S))
+                            says.append((ref, what, e.to_you, now + SAY_S))
             asked = v.asked
             if party is not None or (asked and now - self._asked_at > ASKED_S):
                 asked = ""
@@ -339,6 +346,8 @@ class PartyModule:
                 asked=asked,
                 callouts=tuple(callouts[-CALLOUT_LOG:]),
                 says=tuple(says),
+                heard=tuple(heard[-HEARD_KEEP:]),
+                told=(v.told + told_now)[-HEARD_KEEP:],
                 note=notes[-1] if notes else v.note,
             )
 

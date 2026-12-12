@@ -1,5 +1,7 @@
 """Chunk 3: the Modules tab, and the window following its switches."""
 
+import json
+
 import pytest
 
 from src.uplink.modules import MODULES, ModuleSwitches, setting_key
@@ -206,3 +208,24 @@ def test_the_pages_settings_and_lights_come_from_the_app(window, qapp):
     qapp.processEvents()
     assert _module_on(window, "party") and window._module_host.handle("party") is not None
     window._show_page("home")
+
+
+def test_pop_ups_hear_the_help_and_party_modules_and_feed_latest(window, qapp):
+    popups = window._toad_popups
+    _switch(window, "help", True)
+    _switch(window, "party", True)
+    help_calls = window._module_host.handle("help")
+    party = window._module_host.handle("party")
+    assert popups._help is help_calls and popups._party is party
+    _switch(window, "help", False)
+    assert popups._help is None and popups._party is party  # (listeners moved over)
+    _switch(window, "help", True)
+    assert popups._help is window._module_host.handle("help")
+
+    _switch(window, "radio", False)
+    window._show_page("uplink")
+    store = window._toad_page.link.models
+    latest = json.loads({**store._sent, **store._pending}["latest"])
+    assert latest["title"] == "LATEST POP-UPS" and isinstance(latest["items"], list)
+    window._show_page("home")
+    assert popups._page is None  # (the page was dropped on leaving it)
