@@ -51,6 +51,34 @@ def test_the_toad_look_brings_its_font_and_the_others_put_the_old_one_back(qapp)
     assert qapp.font() == stock
 
 
+def test_tabs_get_room_for_the_tails_of_g_and_q_in_toads_font(qapp, monkeypatch):
+    """Bahnschrift's descent comes out short in Fusion's tab size: "Loq", "Leqal"."""
+    from PyQt6.QtWidgets import QTabBar
+
+    # (on the proxy alone: setting the app's style again on a live app can crash Qt)
+    style = theme._SmartCitizenProxyStyle("Fusion")
+
+    def tab_height(extra):
+        monkeypatch.setattr(theme, "_tab_extra_px", extra)
+        bar = QTabBar()
+        bar.setStyle(style)
+        bar.addTab("Log")
+        try:
+            return bar.sizeHint().height()
+        finally:
+            bar.deleteLater()
+
+    assert tab_height(theme._TOAD_TAB_EXTRA_PX) == tab_height(0) + theme._TOAD_TAB_EXTRA_PX
+    stock = theme._tab_extra_px
+    try:
+        theme._apply_font(qapp, "drake")
+        assert theme._tab_extra_px == theme._TOAD_TAB_EXTRA_PX
+        theme._apply_font(qapp, "dark")
+        assert theme._tab_extra_px == 0
+    finally:
+        monkeypatch.setattr(theme, "_tab_extra_px", stock)
+
+
 @pytest.mark.parametrize("table", _TABLES)
 def test_every_theme_is_in_every_table(table):
     assert set(getattr(theme, table)) == set(theme.AVAILABLE_THEMES)

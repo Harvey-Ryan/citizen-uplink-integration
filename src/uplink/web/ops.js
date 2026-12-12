@@ -60,7 +60,7 @@ export function callouts(id, m) {
 // ---------------------------------------------------------------- OPS: the next 7 days, and the op's card
 const ANS = [['going', 'Going', 'green'], ['maybe', 'Maybe', 'amber'], ['cant', "Can't", 'grey']];
 function ansTip(o, k, off) {
-  if (off) return 'Your answer needs the link to Discord (SETTINGS)';
+  if (off) return 'Your answer needs the ASOP sign-in (SETTINGS)';
   if (o.you === k) return 'Your answer: press again to take it back';
   if (k === 'going') return o.post ? 'GOING: you get a pop-up 15 minutes before, and its Discord post says you\'re in' : 'GOING: you get a pop-up 15 minutes before';
   if (k === 'maybe') return 'MAYBE: you show up on its list as a maybe';

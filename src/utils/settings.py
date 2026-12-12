@@ -839,6 +839,13 @@ class AppSettings:
     # in a settings backup (PROFILE_EXCLUDE_KEYS).
     ASOP_PRESENCE_SHARING = "asop/presence_sharing"
     UPLINK_HELP_KIND = "uplink/help_kind"  # what Ctrl+Alt+H asks for: medic, backup, fuel, mining, "" any
+    # Whether a help call shows the player's in-game name (Toad's MY GAME NAME, on by default).
+    UPLINK_HELP_SHOW_NAME = "uplink/help_show_name"
+    # Whether screen captures (OBS, Discord's screen share, screenshots) leave
+    # the pop-ups out (Toad's POP-UPS: HIDDEN ON STREAM, the default).
+    UPLINK_POPUPS_ON_STREAM = "uplink/popups_on_stream"
+    # Toad page's window state (web/window.py): MFD screens, hidden panels, PIN, as JSON.
+    UPLINK_WINDOW = "uplink/window"
     # Toad Uplink's extra game text and Game words (chunk 10, text_extras.ALL_PARTS):
     # one switch per part, on by default as in Toad Uplink.
     UPLINK_TEXT_PART_PREFIX = "uplink/text/"
@@ -1861,6 +1868,39 @@ class AppSettings:
     @staticmethod
     def set_help_kind(kind: str) -> None:
         AppSettings.settings().setValue(AppSettings.UPLINK_HELP_KIND, kind or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_help_show_name() -> bool:
+        return bool(AppSettings.settings().value(AppSettings.UPLINK_HELP_SHOW_NAME, True, type=bool))
+
+    @staticmethod
+    def set_help_show_name(shown: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.UPLINK_HELP_SHOW_NAME, bool(shown))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_popups_on_stream() -> bool:
+        return bool(AppSettings.settings().value(AppSettings.UPLINK_POPUPS_ON_STREAM, False, type=bool))
+
+    @staticmethod
+    def set_popups_on_stream(shown: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.UPLINK_POPUPS_ON_STREAM, bool(shown))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_uplink_window() -> dict:
+        """The Toad page's window state (``web.window.WindowState``); {} when unset or unreadable."""
+        text = AppSettings.settings().value(AppSettings.UPLINK_WINDOW, "", type=str)
+        try:
+            data = json.loads(text) if text else {}
+        except ValueError:
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    @staticmethod
+    def set_uplink_window(data: dict) -> None:
+        AppSettings.settings().setValue(AppSettings.UPLINK_WINDOW, json.dumps(data, sort_keys=True))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -4111,6 +4151,9 @@ class AppSettings:
             AppSettings.SCO_DRAWER_POSITION: AppSettings.SCO_DRAWER_POSITION_DEFAULT,
             AppSettings.SCO_DRAWER_HOTKEY: "",
             AppSettings.UPLINK_HELP_KIND: "",
+            AppSettings.UPLINK_HELP_SHOW_NAME: True,
+            AppSettings.UPLINK_POPUPS_ON_STREAM: False,
+            AppSettings.UPLINK_WINDOW: "",
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",

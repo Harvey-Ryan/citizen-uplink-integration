@@ -12,7 +12,10 @@ answered here:
   while nobody can see it, and everything that changed goes when it shows;
 - ``error``: a script error on the page, logged.
 
-Every other press goes to the module that registered it (``router``).
+The header's own presses (the page keys, COCKPIT LOCK, the MFD screens, EDIT
+PANELS, PIN, SCREEN and SETTINGS' tiles) go to the window's state
+(``window.WindowState``); every other press goes to the module that registered
+it (``router``).
 """
 
 from __future__ import annotations
@@ -28,6 +31,8 @@ from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 from src.uplink.radio.config import csp_with_radio, radio_url
 from src.uplink.web.bridge import ActionRouter, ModelStore
 from src.uplink.web.page_theme import css_reader, themed_page
+from src.uplink.web.window import ACTS as WINDOW_ACTS
+from src.uplink.web.window import WindowState
 from src.utils.resource_path import get_resource_path
 
 log = logging.getLogger(__name__)
@@ -69,25 +74,21 @@ def extra_folders(models: bool = False) -> Dict[str, Path]:
     return folders
 
 
-# The page's tabs (Toad's PageInfo; FLIGHT's key is "ship") and the header's
-# other presses, which change the window's state rather than a module's.
-PAGES = frozenset(("cockpit", "onfoot", "ship", "ground", "mfd", "social", "ops", "calls", "settings"))
-PAGE_ALIASES = {"flight": "ship"}
-LIGHTS = frozenset(("words", "discord", "live", "radio"))
-WINDOW_ACTS = frozenset(("page", "light", "tool", "unlock", "lockpress"))
-
-
 class PageLink:
     """The page's side of the bridge without Qt widgets (tested on its own).
 
     *send* posts one JSON text to the page; *schedule(ms, fn)* runs fn once later."""
 
-    def __init__(self, send: Callable[[str], None], schedule, is_on: Callable[[str], bool]):
+    def __init__(self, send: Callable[[str], None], schedule, is_on: Callable[[str], bool],
+                 store=None, hooks=None):
         self._send = send
         self.models = ModelStore(send, schedule)
         self.router = ActionRouter(is_on, send)
-        self.ui: Dict[str, Any] = {"page": "cockpit", "drawer": False}
+        self.ui: Dict[str, Any] = {}
         self.ready = False
+        # The header, the page keys and SETTINGS: the window's own state (web/window.py).
+        self.window = WindowState(self.set_ui, schedule, store=store, hooks=hooks)
+        self.ui.update(self.window.ui())
 
     def set_ui(self, **values: Any) -> None:
         """The window's own state the page reads (``S.ui``); sent at once while ready."""
@@ -95,29 +96,6 @@ class PageLink:
         if self.ready:
             self.models.flush()
             self._send(json.dumps({"t": "ui", "ui": values}, sort_keys=True))
-
-    def _window_act(self, act: str, arg: Any) -> None:
-        """The header's own presses (tabs, lights, COCKPIT LOCK), as Toad's window did."""
-        if act == "unlock":
-            if self.ui.get("locked"):
-                self.set_ui(locked=False)
-            return
-        if self.ui.get("locked"):
-            return  # (lockpress: the page already says how to unlock)
-        if act == "tool" and arg == "BLock":
-            self.set_ui(locked=True)
-        elif act == "light" and arg in LIGHTS:
-            self.set_ui(page="settings")
-        elif act == "page" and isinstance(arg, str):
-            page = PAGE_ALIASES.get(arg, arg)
-            if page == "contracts":
-                # CONTRACTS is the drawer; from SETTINGS it opens on COCKPIT
-                if self.ui.get("page") == "settings":
-                    self.set_ui(page="cockpit", drawer=True)
-                else:
-                    self.set_ui(drawer=not self.ui.get("drawer"))
-            elif page in PAGES:
-                self.set_ui(page=page)
 
     def on_message(self, text: str) -> None:
         try:
@@ -134,7 +112,7 @@ class PageLink:
         elif act == "error":
             log.warning("Toad page: %s", str(msg.get("arg"))[:300])
         elif act in WINDOW_ACTS:
-            self._window_act(act, msg.get("arg"))
+            self.window.act(act, msg.get("arg"))
         elif act is not None:
             self.router.dispatch(text)
 
@@ -175,7 +153,7 @@ class ToadPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.host)
-        self.link = PageLink(self.host.post_json, _schedule, is_on)
+        self.link = PageLink(self.host.post_json, _schedule, is_on, store=_SettingsStore())
         self.link.set_ui(radio={"base": radio, "vol": 60, "station": "rockblock"})
         self.host.message_received.connect(self.link.on_message)
         self.host.suspended_changed.connect(lambda s: self.link.models.set_awake(not s))
@@ -195,6 +173,22 @@ class ToadPage(QWidget):
 
     def close_view(self) -> None:
         self.host.close_view()
+
+
+class _SettingsStore:
+    """The window's state (MFD screens, hidden panels, PIN) in the app's settings."""
+
+    @staticmethod
+    def load() -> dict:
+        from src.utils.settings import AppSettings
+
+        return AppSettings.get_uplink_window()
+
+    @staticmethod
+    def save(data: dict) -> None:
+        from src.utils.settings import AppSettings
+
+        AppSettings.set_uplink_window(data)
 
 
 def _schedule(ms: int, fn: Callable[[], None]) -> None:

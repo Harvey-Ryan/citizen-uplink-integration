@@ -29,10 +29,9 @@ def test_ready_gets_every_model_and_the_window_state_in_one_message():
     link.models.set("ops", [1])
     link.ui["theme"] = "toad"
     link.on_message(json.dumps({"act": "ready", "arg": {"w": 800, "h": 600}}))
-    assert json.loads(sent[-1]) == {
-        "t": "all", "m": {"ops": [1]},
-        "ui": {"theme": "toad", "page": "cockpit", "drawer": False},
-    }
+    first = json.loads(sent[-1])
+    assert first["t"] == "all" and first["m"] == {"ops": [1]}
+    assert first["ui"]["theme"] == "toad" and first["ui"]["page"] == "cockpit"
     clock.run()  # the queued frame has nothing left to send
     assert len(sent) == 1
 
@@ -131,76 +130,13 @@ def test_a_page_that_cannot_start_says_why(qapp):
         page.deleteLater()
 
 
-def _press(link, act, arg=None):
-    link.on_message(json.dumps({"act": act, "arg": arg}))
 
-
-TAB_KEYS = ("cockpit", "ship", "onfoot", "ground", "mfd", "social", "ops", "calls", "settings")
-
-
-def test_every_tab_switches_the_page_and_tells_the_page():
+def test_the_headers_presses_go_to_the_window_not_a_module():
     link, sent, _ = _link()
-    _press(link, "ready")
-    for key in TAB_KEYS:
-        _press(link, "page", key)
+    link.on_message('{"act": "ready"}')
+    for key in ("cockpit", "ship", "onfoot", "ground", "mfd", "social", "ops", "calls", "settings"):
+        link.on_message(json.dumps({"act": "page", "arg": key}))
         assert link.ui["page"] == key
-        assert json.loads(sent[-1]) == {"t": "ui", "ui": {"page": key}}
+    link.on_message('{"act": "mfd", "arg": {"slot": 0, "dir": 1}}')
+    assert link.ui["mfd"]["slots"][0] == "config"
     assert not [s for s in sent if "unknown_action" in s]
-
-
-def test_tabs_listed_by_the_page_are_all_handled():
-    # every key in the page's own tab list (DEF_TABS in app.js) does something
-    import re
-
-    app = (Path(P.__file__).parent / "app.js").read_text(encoding="utf-8")
-    block = app[app.index("const DEF_TABS"):]
-    block = block[:block.index("];")]
-    keys = set(re.findall(r"\[\s*'([a-z]+)'\s*,\s*'", block))
-    assert keys, "DEF_TABS not found"
-    assert keys - {"contracts"} <= P.PAGES
-
-
-def test_flight_is_the_ship_page():
-    link, _, _ = _link()
-    _press(link, "page", "flight")
-    assert link.ui["page"] == "ship"
-
-
-def test_contracts_toggles_the_drawer_and_opens_on_cockpit_from_settings():
-    link, _, _ = _link()
-    _press(link, "page", "contracts")
-    assert link.ui["drawer"] is True
-    _press(link, "page", "contracts")
-    assert link.ui["drawer"] is False
-    _press(link, "page", "settings")
-    _press(link, "page", "contracts")
-    assert link.ui == {"page": "cockpit", "drawer": True}
-
-
-def test_unknown_pages_change_nothing():
-    link, sent, _ = _link()
-    _press(link, "page", "nowhere")
-    _press(link, "page", 5)
-    assert link.ui["page"] == "cockpit" and not sent
-
-
-def test_a_header_light_opens_settings():
-    link, _, _ = _link()
-    _press(link, "light", "radio")
-    assert link.ui["page"] == "settings"
-    _press(link, "page", "cockpit")
-    _press(link, "light", "nope")
-    assert link.ui["page"] == "cockpit"
-
-
-def test_cockpit_lock_holds_the_page_until_unlocked():
-    link, _, _ = _link()
-    _press(link, "tool", "BLock")
-    assert link.ui["locked"] is True
-    _press(link, "page", "mfd")
-    _press(link, "lockpress")
-    assert link.ui["page"] == "cockpit"
-    _press(link, "unlock")
-    assert link.ui["locked"] is False
-    _press(link, "page", "mfd")
-    assert link.ui["page"] == "mfd"

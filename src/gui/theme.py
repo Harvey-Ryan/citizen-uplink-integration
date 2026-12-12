@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QProxyStyle, QScrollArea, QStyle, QVBoxLayout, QWidget,
+    QApplication, QFrame, QProxyStyle, QScrollArea, QStyle, QTabBar, QVBoxLayout, QWidget,
 )
 
 logger = logging.getLogger(__name__)
@@ -408,13 +408,23 @@ def _app_stylesheet_for(theme: str) -> str:
 
 # The app font before any Toad-look theme changed it, to put back.
 _STOCK_FONT = None
+# Extra tab height while Toad's font is the app font: Fusion sizes a tab from
+# the font's reported height, and Bahnschrift's descent comes out short, so the
+# text rect of a tab cut the tails off g, q and y ("Loq", "Leqal").
+_TOAD_TAB_EXTRA_PX = 6
+_tab_extra_px = 0
+_SIDEWAYS_TABS = (
+    QTabBar.Shape.RoundedWest, QTabBar.Shape.RoundedEast,
+    QTabBar.Shape.TriangularWest, QTabBar.Shape.TriangularEast,
+)
 
 
 def _apply_font(app: QApplication, theme: str) -> None:
     """Toad's font (Bahnschrift) for the Toad-look themes, the stock one otherwise."""
-    global _STOCK_FONT
+    global _STOCK_FONT, _tab_extra_px
     if _STOCK_FONT is None:
         _STOCK_FONT = QFont(app.font())
+    _tab_extra_px = _TOAD_TAB_EXTRA_PX if theme in TOAD_LOOK_THEMES else 0
     if theme not in TOAD_LOOK_THEMES:
         if app.font() != _STOCK_FONT:
             app.setFont(_STOCK_FONT)
@@ -456,6 +466,16 @@ class _SmartCitizenProxyStyle(QProxyStyle):
         if hint == QStyle.StyleHint.SH_ToolTip_FallAsleepDelay:
             return _TOOLTIP_FALL_ASLEEP_DELAY_MS
         return super().styleHint(hint, option, widget, returnData)
+
+    def sizeFromContents(self, kind, option, size, widget=None):
+        """Tabs get ``_tab_extra_px`` more room across their text (Toad's font)."""
+        out = super().sizeFromContents(kind, option, size, widget)
+        if kind == QStyle.ContentsType.CT_TabBarTab and _tab_extra_px:
+            if getattr(option, "shape", None) in _SIDEWAYS_TABS:
+                out.setWidth(out.width() + _tab_extra_px)
+            else:
+                out.setHeight(out.height() + _tab_extra_px)
+        return out
 
 
 def apply_theme(app: QApplication, theme: str) -> None:

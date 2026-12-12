@@ -490,7 +490,7 @@ export function personal(id, m, ui = {}) {
   const open = m.call && m.call !== 'none';
   let cb;
   if (!m.linked && !ui.demo) {
-    cb = `<p>Link to Discord first (SETTINGS), then hold <kbd>Ctrl+Alt+H</kbd> in the game to call for help.</p>${btn('Open settings', 'page', 'settings', { st: 'red' })}`;
+    cb = `<p>Sign in to ASOP first (SETTINGS), then hold <kbd>Ctrl+Alt+H</kbd> in the game to call for help.</p>${btn('Open settings', 'page', 'settings', { st: 'red' })}`;
   } else {
     cb = `<p>${open ? 'Your help call is open: your party and Spacetoads can see it.' : 'Hold <kbd>Ctrl+Alt+H</kbd> in the game to call for help.'}</p>
       <div class="ask"><span class="sub">Your calls ask for</span>${chip(m.kind || 'ANY HELP', 'red')}</div>
@@ -595,7 +595,7 @@ export function list(id, m, o = {}) {
 }
 export function latest(id, m, ui = {}) {
   const rows = arr(m.items).map(r => `<div class="li ${stc(r.state)}"><h3>${esc(r.head)}</h3>${r.line ? `<p>${esc(r.line)}</p>` : ''}<span class="when">${esc(r.when || '')}</span></div>`).join('');
-  const none = m.empty || (ui.linked === false ? 'Nothing yet. Link to Discord (SETTINGS), and help calls show up here too.' : 'Nothing yet. Help calls show up here too, with their time.');
+  const none = m.empty || (ui.linked === false ? 'Nothing yet. Sign in to ASOP (SETTINGS), and help calls show up here too.' : 'Nothing yet. Help calls show up here too, with their time.');
   return frame(id, m, rows || empty(none), { cls: 'lst' });
 }
 
@@ -1122,7 +1122,7 @@ function orgBody(m) {
   let body;
   if (!m.can || !fr.length) {
     let t = m.empty || 'Nobody else from Spacetoads is in the game right now.';
-    if (!m.can) t = m.whyKey === 'link' ? 'Friends online need the link to Discord.' : m.whyKey === 'off' ? 'Socials are switched off: SETTINGS, then SOCIALS.' : (m.why || 'Who is in the game shows up here while Star Citizen runs.');
+    if (!m.can) t = m.whyKey === 'link' ? 'Friends online need the ASOP sign-in (SETTINGS).' : m.whyKey === 'off' ? 'Socials are switched off: SETTINGS, then SOCIALS.' : (m.why || 'Who is in the game shows up here while Star Citizen runs.');
     body = empty(t);
   } else {
     body = fr.map(f => {
@@ -1228,7 +1228,7 @@ function crewOld(id, m) {
   let body;
   if (!m.can || !lf.length) {
     let t = m.empty || 'No crew posts right now: new ones in the Spacetoads Discord show up here.';
-    if (!m.can) t = m.whyKey === 'link' ? 'The crew board needs the link to Discord.' : m.whyKey === 'off' ? 'Socials are switched off: SETTINGS, then SOCIALS.' : (m.why || 'The crew board shows up here while Star Citizen runs.');
+    if (!m.can) t = m.whyKey === 'link' ? 'The crew board needs the ASOP sign-in (SETTINGS).' : m.whyKey === 'off' ? 'Socials are switched off: SETTINGS, then SOCIALS.' : (m.why || 'The crew board shows up here while Star Citizen runs.');
     body = empty(t);
   } else {
     body = lf.map(p => {

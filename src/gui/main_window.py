@@ -8627,7 +8627,8 @@ class MainWindow(QMainWindow):
         # Radio switch builds the page again the next time it opens.
         radio_changed = page is not None and page.radio_on != _module_on(self, "radio")
         if page is not None and (not wanted or radio_changed):
-            self._drop_toad_page()
+            # (Radio switched on the page's own SETTINGS: the page comes back)
+            self._drop_toad_page(reopen=wanted and radio_changed)
 
     def _ensure_toad_page(self) -> bool:
         """Build Toad Uplink's page on first opening (WebView2 starts when it
@@ -8654,7 +8655,61 @@ class MainWindow(QMainWindow):
             self._toad_players = PlayersSink(page, self._home_feed(),
                                              lambda key: _module_on(self, key), parent=self)
             self._attach_toad_help()
+            page.link.window.set_hooks(self._toad_window_hooks())
         return True
+
+    def _toad_window_hooks(self):
+        """The app's side of the page's header and SETTINGS (uplink/window_sink.py)."""
+        from src.uplink import plugs, window_sink
+        built = {key: plugs.installed(path) for key, path in plugs.ENTRIES.items()}
+        return window_sink.WindowHooks(
+            is_on=lambda key: _module_on(self, key),
+            installed=lambda key: built.get(key, False),
+            signed_in=lambda: self.__dict__.get("_asop_account") is not None,
+            help_calls=lambda: self._module_host.handle("help"),
+            open_page=self._show_page,
+            toggle_module=self._toggle_module_from_toad,
+            check_updates=self._on_check_updates_clicked,
+            sharing=AppSettings.get_asop_presence_sharing,
+            set_sharing=lambda on: self._home_feed().set_sharing(on),
+            words_applied=self._toad_words_applied,
+            pin=lambda on: window_sink.set_on_top(self, on),
+            screens=window_sink.screen_count,
+            next_screen=lambda: window_sink.move_to_next_screen(self),
+            settings=AppSettings,
+            version=edition.get_edition_version(),
+        )
+
+    @staticmethod
+    def _toad_words_applied():
+        """GAME WORDS light: whether the game's text file carries our apply stamp."""
+        from src.uplink.window_sink import words_applied
+        if not AppSettings.get_game_install_path():
+            return None
+        try:
+            return words_applied(AppSettings.get_global_ini_path())
+        except Exception:  # noqa: BLE001 - a game folder that can't be read: not known
+            logger.debug("Toad page: the game text file was not checked", exc_info=True)
+            return None
+
+    def _toggle_module_from_toad(self, key: str) -> bool:
+        """A SETTINGS tile switched a module, as the Modules tab does. The
+        module is started or stopped after the press is answered (a Radio
+        switch builds the page again)."""
+        from src.uplink.module_gates import switchable
+        switches = self.__dict__.get("_module_switches")
+        if switches is None or not switchable(key):
+            return False
+        switches.set(key, not switches.is_on(key))
+        self.modules_tab.refresh()
+        QTimer.singleShot(0, self._on_modules_changed)
+        return True
+
+    def _refresh_toad_window(self):
+        """The page's lights and SETTINGS again (a sign-in or a module changed)."""
+        page = self.__dict__.get("_toad_page")
+        if page is not None:
+            page.link.window.refresh()
 
     def _attach_toad_help(self):
         """Join the page's HELP CALLS and party to the running help and party
@@ -8693,9 +8748,11 @@ class MainWindow(QMainWindow):
             handle = host.handle(key)
             if handle is not None and hasattr(handle, "refresh"):
                 handle.refresh()
+        self._refresh_toad_window()
 
-    def _drop_toad_page(self):
-        """Close WebView2 and put the empty placeholder back (no process left)."""
+    def _drop_toad_page(self, reopen: bool = False):
+        """Close WebView2 and put the empty placeholder back (no process left).
+        *reopen*: a page that was showing is built again (else Home shows)."""
         page = self.__dict__.pop("_toad_page", None)
         if page is None:
             return
@@ -8722,7 +8779,7 @@ class MainWindow(QMainWindow):
         page.close_view()
         self._shell.replace_page("uplink", QWidget())
         if showing:
-            self._show_page("home")
+            self._show_page("uplink" if reopen else "home")
         if not self._close_committed:
             self._sync_asop_events()
 
@@ -8742,6 +8799,7 @@ class MainWindow(QMainWindow):
             self._toad_players.poke()
         self.modules_tab.set_failed(self._module_host.apply().failed)
         self._attach_toad_help()
+        self._refresh_toad_window()
 
     def _apply_sco_options(self):
         """Push the Overlay tab's switches to a running overlay (and the
@@ -8894,10 +8952,20 @@ class MainWindow(QMainWindow):
             key = "home"
         leaving_page = shell.current_page() == "uplink" and key != "uplink"
         shell.set_page(key)
+        if leaving_page or key == "uplink":
+            self._pin_for_toad_page(key == "uplink")
         if leaving_page and not _module_on(self, "radio"):
             # WebView2 holds about 370 MB: let it go once the page is left,
             # unless the radio on it may be playing. Opening it builds it again.
             self._drop_toad_page()
+
+    def _pin_for_toad_page(self, showing: bool):
+        """PIN (the Toad page's header key) keeps the window on top only while
+        that page shows."""
+        if sys.platform != "win32":
+            return
+        from src.uplink.window_sink import set_on_top
+        set_on_top(self, showing and AppSettings.get_uplink_window().get("pin") is True)
 
     def _build_login_page(self):
         """Login/auth branch: the Login screen widget, or None.
