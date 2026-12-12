@@ -188,6 +188,11 @@ class TestRebrand:
         assert edition.rebrand_text("Documents\\Smart Citizen") == "Documents\\ASOP Overlay"
         assert edition.rebrand_text(None) is None
 
+    def test_about_says_what_it_is_built_on(self):
+        line = edition.built_on_markdown()
+        assert "[Smart Citizen](https://github.com/Osiris-DevWorks/smart-citizen)" in line
+        assert "Osiris DevWorks" in line
+
     def test_notice_credits_upstream(self):
         notice = edition.edition_notice_markdown()
         assert "Smart Citizen" in notice and "Apache License 2.0" in notice

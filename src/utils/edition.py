@@ -124,10 +124,19 @@ def rebrand_text(text: str) -> str:
     return text
 
 
+def built_on_markdown() -> str:
+    """The credit About shows under its title (Ryan, 2026-12-12), linked to
+    upstream's repo. Added after the rebrand, so the name stays."""
+    return (
+        f"Built on [{UPSTREAM_PRODUCT_NAME}]({UPSTREAM_REPO_URL}), "
+        f"created by {UPSTREAM_ORG_NAME}."
+    )
+
+
 def edition_notice_markdown() -> str:
     """The one line at the end of Legal that the Apache License 2.0 asks
     for (section 4): where the code came from."""
     return (
-        f"\n\n---\n\nContains code from {UPSTREAM_PRODUCT_NAME} by "
+        f"\n\n---\n\nContains code from [{UPSTREAM_PRODUCT_NAME}]({UPSTREAM_REPO_URL}) by "
         f"{UPSTREAM_ORG_NAME}, used under the Apache License 2.0.\n"
     )
