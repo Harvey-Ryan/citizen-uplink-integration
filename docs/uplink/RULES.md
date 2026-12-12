@@ -21,12 +21,10 @@ in their own colours (`src/gui/ui/tokens.py`; the maintainer adds themes).
 Never edit Toad's page files to theme them: the page is recoloured from
 outside.
 
-**Branding:** ASOP and Toad Uplink only (Ryan, 2026-12-12). Players never
-see the upstream app's name or its maker's, except where its license asks:
-`LICENSE`, `NOTICE`, the attribution line at the end of Legal
-(`edition.edition_notice_markdown`) and, at Ryan's ask, the linked
-"Built on Smart Citizen, created by Osiris DevWorks" line in About and
-the README (`edition.built_on_markdown`). Credits list Destrokk and AntyChrist.
+**Credits:** About lists Destrokk and AntyChrist, and keeps the linked
+"Built on Smart Citizen, created by Osiris DevWorks" line
+(`edition.built_on_markdown`). Keep `LICENSE`, `NOTICE` and the attribution
+line at the end of Legal.
 
 **Out of scope (do not start):** daily quests as ASOP events, Toadcasso,
 renaming the app again, StarStrings, anything that re-hosts game files or 3D

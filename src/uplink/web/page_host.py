@@ -69,6 +69,14 @@ def extra_folders(models: bool = False) -> Dict[str, Path]:
     return folders
 
 
+# The page's tabs (Toad's PageInfo; FLIGHT's key is "ship") and the header's
+# other presses, which change the window's state rather than a module's.
+PAGES = frozenset(("cockpit", "onfoot", "ship", "ground", "mfd", "social", "ops", "calls", "settings"))
+PAGE_ALIASES = {"flight": "ship"}
+LIGHTS = frozenset(("words", "discord", "live", "radio"))
+WINDOW_ACTS = frozenset(("page", "light", "tool", "unlock", "lockpress"))
+
+
 class PageLink:
     """The page's side of the bridge without Qt widgets (tested on its own).
 
@@ -78,7 +86,7 @@ class PageLink:
         self._send = send
         self.models = ModelStore(send, schedule)
         self.router = ActionRouter(is_on, send)
-        self.ui: Dict[str, Any] = {}
+        self.ui: Dict[str, Any] = {"page": "cockpit", "drawer": False}
         self.ready = False
 
     def set_ui(self, **values: Any) -> None:
@@ -87,6 +95,29 @@ class PageLink:
         if self.ready:
             self.models.flush()
             self._send(json.dumps({"t": "ui", "ui": values}, sort_keys=True))
+
+    def _window_act(self, act: str, arg: Any) -> None:
+        """The header's own presses (tabs, lights, COCKPIT LOCK), as Toad's window did."""
+        if act == "unlock":
+            if self.ui.get("locked"):
+                self.set_ui(locked=False)
+            return
+        if self.ui.get("locked"):
+            return  # (lockpress: the page already says how to unlock)
+        if act == "tool" and arg == "BLock":
+            self.set_ui(locked=True)
+        elif act == "light" and arg in LIGHTS:
+            self.set_ui(page="settings")
+        elif act == "page" and isinstance(arg, str):
+            page = PAGE_ALIASES.get(arg, arg)
+            if page == "contracts":
+                # CONTRACTS is the drawer; from SETTINGS it opens on COCKPIT
+                if self.ui.get("page") == "settings":
+                    self.set_ui(page="cockpit", drawer=True)
+                else:
+                    self.set_ui(drawer=not self.ui.get("drawer"))
+            elif page in PAGES:
+                self.set_ui(page=page)
 
     def on_message(self, text: str) -> None:
         try:
@@ -102,6 +133,8 @@ class PageLink:
             self.models.set_awake(msg.get("arg") == "visible")
         elif act == "error":
             log.warning("Toad page: %s", str(msg.get("arg"))[:300])
+        elif act in WINDOW_ACTS:
+            self._window_act(act, msg.get("arg"))
         elif act is not None:
             self.router.dispatch(text)
 
