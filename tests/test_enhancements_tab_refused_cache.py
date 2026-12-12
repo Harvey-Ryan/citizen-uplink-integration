@@ -116,6 +116,10 @@ class TestStatusChecksWithUnusableCache:
         (leaf / DATAFORGE_LIBS_SUBPATH / "record.xml").write_text("<x/>", encoding="utf-8")
         (leaf / P4K_MTIME_STAMP).write_text(str(p4k.stat().st_mtime))
         (leaf / P4K_SIZE_STAMP).write_text(str(p4k.stat().st_size))
+        # What an extraction since Toad Uplink's chunk 10 also leaves.
+        from src.uplink.text_extras import write_no_tables
+
+        write_no_tables(leaf, "stand-in Game2.dcb")
         AppSettings.set_cache_dir(base)
         with new_folders_denied(base, base / "LIVE", base / "LIVE" / "cache", leaf):
             tab = _new_tab()
