@@ -61,7 +61,7 @@ def main():
     """Application entry point."""
     logger.info(
         f"Starting {edition.PRODUCT_NAME} v{edition.get_edition_version()} "
-        f"(Smart Citizen {get_version()})"
+        f"(base {get_version()})"
     )
 
     # Portable mode: swap the JSON backend in BEFORE any AppSettings

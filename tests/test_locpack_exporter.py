@@ -15,7 +15,7 @@ pytestmark = pytest.mark.unit
 class TestDefaultLocpackFilename:
     def test_uses_channel_and_today(self):
         result = default_locpack_filename("LIVE", today=datetime(2026, 5, 9))
-        assert result == "SmartCitizen-LocPack-LIVE-20260509.zip"
+        assert result == "ASOPOverlay-LocPack-LIVE-20260509.zip"
 
     def test_distinct_per_channel(self):
         """Channel-specific because LIVE/PTU stock keys diverge — applying
@@ -33,7 +33,7 @@ class TestDefaultLocpackFilename:
         """When `today` is None, uses datetime.now() — should still produce
         a parseable YYYYMMDD substring."""
         result = default_locpack_filename("LIVE")
-        # Format: SmartCitizen-LocPack-LIVE-YYYYMMDD.zip
+        # Format: ASOPOverlay-LocPack-LIVE-YYYYMMDD.zip
         date_part = result.split("-")[-1].replace(".zip", "")
         assert len(date_part) == 8
         assert date_part.isdigit()

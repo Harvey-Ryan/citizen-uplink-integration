@@ -41,6 +41,8 @@ from datetime import datetime
 from pathlib import PureWindowsPath
 from typing import Any, Optional
 
+from src.utils import edition
+
 logger = logging.getLogger(__name__)
 
 # Bump when the on-disk layout changes in a way older readers can't handle.
@@ -97,7 +99,7 @@ def default_backup_filename(today: Optional[datetime] = None) -> str:
     the import confirmation.
     """
     when = today or datetime.now()
-    return f"SmartCitizen-Settings-Backup-{when.strftime('%Y%m%d')}.zip"
+    return f"{edition.EXE_BASENAME}-Settings-Backup-{when.strftime('%Y%m%d')}.zip"
 
 
 def write_profile_zip(
@@ -180,7 +182,7 @@ def read_profile_zip(zip_path) -> ProfileContents:
         names = set(zf.namelist())
         if MANIFEST_NAME not in names:
             raise InvalidProfileError(
-                "This zip has no manifest — it isn't a Smart Citizen settings backup."
+                "This zip has no manifest — it isn't a settings backup from this app."
             )
         try:
             manifest = json.loads(zf.read(MANIFEST_NAME).decode("utf-8"))

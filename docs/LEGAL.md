@@ -1,55 +1,55 @@
-# Smart Citizen — Legal & Compliance
+# ASOP Overlay — Legal & Compliance
 
-This page collects every legal, licensing, and data-handling disclosure for Smart Citizen in one place. If something here conflicts with the `LICENSE` or `NOTICE` files shipped next to the executable, those files are authoritative.
+This page collects every legal, licensing, and data-handling disclosure for ASOP Overlay in one place. If something here conflicts with the `LICENSE` or `NOTICE` files shipped next to the executable, those files are authoritative.
 
 ## Star Citizen / Cloud Imperium Acknowledgement
 
-Smart Citizen is an **unofficial community tool** for Star Citizen. It is not developed, endorsed, sponsored, or affiliated with Cloud Imperium Games (CIG) or Roberts Space Industries (RSI) in any way. Smart Citizen falls under CIG's "Made by the Community" guidelines for fan-made content and tools.
+ASOP Overlay is an **unofficial community tool** for Star Citizen. It is not developed, endorsed, sponsored, or affiliated with Cloud Imperium Games (CIG) or Roberts Space Industries (RSI) in any way. ASOP Overlay falls under CIG's "Made by the Community" guidelines for fan-made content and tools.
 
 **Star Citizen®**, **Roberts Space Industries®**, and **Cloud Imperium®** are registered trademarks of Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. All Star Citizen game data, including the contents of `Data.p4k`, ship and component models, item names, mission text, and lore, is the intellectual property of Cloud Imperium Rights LLC.
 
-Smart Citizen does not redistribute any CIG or RSI content. The app reads files from **your own licensed Star Citizen installation** on your local machine and writes user-customized strings back to that same installation. No CIG-owned content leaves your computer through Smart Citizen.
+ASOP Overlay does not redistribute any CIG or RSI content. The app reads files from **your own licensed Star Citizen installation** on your local machine and writes user-customized strings back to that same installation. No CIG-owned content leaves your computer through ASOP Overlay.
 
-## Smart Citizen License
+## License
 
-Smart Citizen is open-source software licensed under the **Apache License, Version 2.0**. You may obtain a copy of the License at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0). The full license text ships in the `LICENSE` file next to the executable, and the source code is available at the [GitHub repository](https://github.com/Osiris-DevWorks/smart-citizen).
+ASOP Overlay is open-source software licensed under the **Apache License, Version 2.0**. You may obtain a copy of the License at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0). The source code is available at the [GitHub repository](https://github.com/Harvey-Ryan/citizen-uplink-integration).
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an **"AS IS" basis, without warranties or conditions of any kind**, either express or implied. See the License for the specific language governing permissions and limitations.
 
 ## Bundled Third-Party Software
 
-Smart Citizen ships the following third-party software inside its installer. The full attribution text for each is in the `NOTICE` file next to the executable.
+ASOP Overlay ships the following third-party software inside its installer. The full attribution text for each is in the `NOTICE` file next to the executable.
 
-- **unp4k / unforge** — Bundled at `assets/unp4k/` as `unp4k.exe` and `unforge.exe`. Osiris DevWorks ships its own fork ([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)) of the original [dolkensp/unp4k](https://github.com/dolkensp/unp4k) project with parallel extraction and performance improvements. Used to unpack `Data.p4k` and convert DataForge entity files to XML. Licensed under the **MIT License**.
-- **PyQt6** — GUI framework, by Riverbank Computing. Used under the **GNU General Public License v3 (GPL-3.0)** for non-commercial distribution; commercial licensing is also available from Riverbank. Smart Citizen is a free, open-source community tool and qualifies under the GPL-3.0 terms.
+- **unp4k / unforge** — Bundled at `assets/unp4k/` as `unp4k.exe` and `unforge.exe`. A faster build of the original [dolkensp/unp4k](https://github.com/dolkensp/unp4k) project, with parallel extraction. Used to unpack `Data.p4k` and convert DataForge entity files to XML. Licensed under the **MIT License**.
+- **PyQt6** — GUI framework, by Riverbank Computing. Used under the **GNU General Public License v3 (GPL-3.0)** for non-commercial distribution; commercial licensing is also available from Riverbank. ASOP Overlay is a free, open-source community tool and qualifies under the GPL-3.0 terms.
 - **lxml** — XML parsing library, by lxml.de. Used under the **BSD-3-Clause License**.
 
 The Python standard library and other runtime dependencies bundled by PyInstaller carry their own licenses; see the Python Software Foundation License at [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
 ## Privacy & Data Handling
 
-Smart Citizen is a **local desktop application**. It does not transmit your edits, your `user.ini`, your `base.ini`, your customizations, or any other content from your computer to any server operated by Osiris DevWorks or any third party.
+ASOP Overlay is a **local desktop application**. It does not transmit your edits, your `user.ini`, your `base.ini`, your customizations, or any other content from your computer to any server, except what you turn on for ASOP (see *The ASOP account link*).
 
 ### What stays on your computer
 
 Everything. Your localization edits, backups, application settings, and DataForge cache live exclusively on your local disk:
 
-- **Settings** — Windows Registry under `HKEY_CURRENT_USER\Software\Osiris DevWorks\Smart Citizen` in the default install, or `config.json` next to the executable in the portable build.
-- **User edits + backups** — `Documents\Smart Citizen\{channel}\` by default (configurable in the Config tab; portable build uses `<exe-dir>\data\` instead).
-- **DataForge XML cache** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`.
-- **Crash dumps + manual log exports** — `Documents\Smart Citizen\logs\` (or portable equivalent), only written when the app crashes or you click *Export* in the Log tab.
+- **Settings** — Windows Registry under `HKEY_CURRENT_USER\Software\ASOP\ASOP Overlay` in the default install, or `config.json` next to the executable in the portable build.
+- **User edits + backups** — `Documents\ASOP Overlay\{channel}\` by default (configurable in the Config tab; portable build uses `<exe-dir>\data\` instead).
+- **DataForge XML cache** — `%LOCALAPPDATA%\ASOP Overlay\{channel}\cache\dataforge\`.
+- **Crash dumps + manual log exports** — `Documents\ASOP Overlay\logs\` (or portable equivalent), only written when the app crashes or you click *Export* in the Log tab.
 
 ### What goes over the network
 
-Smart Citizen makes outbound network requests only in these circumstances:
+ASOP Overlay makes outbound network requests only in these circumstances:
 
-- **Update check** — A small unauthenticated request to `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` approximately once every 6 hours to compare the installed version against the latest GitHub release. Returns release metadata only (tag name, release URL); no Smart Citizen state is sent.
-- **Language downloads** — When you switch to a non-English language, Smart Citizen downloads that language's community-translated `global.ini` from the configured URL (by default the [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub repository). The download is cached locally; nothing from your machine is sent.
-- **User-configured remote sources** — If you have configured a data source pointing at an `http(s)://` URL in the Config tab, Smart Citizen fetches that URL when refreshing source files. Out of the box this only applies to the `global` source's GitHub-raw URL form; the standard configuration since v1.0 reads `base.ini` from your local Data.p4k extraction instead.
-- **ASOP scan signatures** — Only with *Use ASOP's live signature list* turned on (Overlay tab): when the overlay starts, at most once an hour, Smart Citizen downloads the mining signature list and its corrections from ASOP (`asop.f919.org`). Nothing from your machine is sent.
+- **Update check** — A small request to ASOP's update feed (`asop.f919.org`) to compare the installed version against the latest release. It returns a signed description of the release (version, download link, size, checksum); nothing from your machine is sent.
+- **Language downloads** — When you switch to a non-English language, ASOP Overlay downloads that language's community-translated `global.ini` from the configured URL (by default the [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub repository). The download is cached locally; nothing from your machine is sent.
+- **User-configured remote sources** — If you have configured a data source pointing at an `http(s)://` URL in the Config tab, ASOP Overlay fetches that URL when refreshing source files. Out of the box this only applies to the `global` source's GitHub-raw URL form; the standard configuration since v1.0 reads `base.ini` from your local Data.p4k extraction instead.
+- **ASOP scan signatures** — Only with *Use ASOP's live signature list* turned on (Overlay tab): when the overlay starts, at most once an hour, ASOP Overlay downloads the mining signature list and its corrections from ASOP (`asop.f919.org`). Nothing from your machine is sent.
 - **ASOP account** — Only after you sign in in the Overlay tab's *ASOP Terminal* box; see *The ASOP account link* below.
 
-### The Smart Citizen Overlay
+### The ASOP Overlay
 
 The overlay is off until you start it. While it runs, everything it reads stays on your computer:
 
@@ -62,37 +62,37 @@ It never reads the game's memory, never hooks or injects into the game, and neve
 
 ### The ASOP account link
 
-ASOP (`asop.f919.org`) is a separate service for Star Citizen organisations. Smart Citizen talks to it only after you sign in on the Overlay tab, and only for the switches you turn on there:
+ASOP (`asop.f919.org`) is a separate service for Star Citizen organisations. ASOP Overlay talks to it only after you sign in on the Overlay tab, and only for the switches you turn on there:
 
-- **Sign-in** — you approve a code on ASOP's website. Smart Citizen then keeps a sign-in token, encrypted for your Windows user (Windows DPAPI), in the `asop` folder of your data folder. It is never written to your settings, a settings export or the log. **Sign out** deletes it here and on ASOP; you can also sign the device out on ASOP's Desktop apps page.
+- **Sign-in** — you approve a code on ASOP's website. ASOP Overlay then keeps a sign-in token, encrypted for your Windows user (Windows DPAPI), in the `asop` folder of your data folder. It is never written to your settings, a settings export or the log. **Sign out** deletes it here and on ASOP; you can also sign the device out on ASOP's Desktop apps page.
 - **Share my owned blueprints with ASOP** — sends the names of your Owned blueprints, and when each changed, to your ASOP account. Members of your servers who can see your events can see them; you can hide them from any server on ASOP.
 - **Show ASOP alerts on the overlay** — while the overlay runs, asks ASOP once a minute for your alerts and tells it which ones were shown.
-- **Send error reports to ASOP** — when Smart Citizen hits an error or crashes, sends the error message, where in the app it happened (the Python traceback, with your Windows user name taken out of file paths) and the app's version to your ASOP account, so it can be fixed. Never your files, settings or the log file. ASOP keeps it for 90 days, and its *Your data* page lists and deletes it.
+- **Send error reports to ASOP** — when ASOP Overlay hits an error or crashes, sends the error message, where in the app it happened (the Python traceback, with your Windows user name taken out of file paths) and the app's version to your ASOP account, so it can be fixed. Never your files, settings or the log file. ASOP keeps it for 90 days, and its *Your data* page lists and deletes it.
 
 Nothing else goes to ASOP: not your edits, settings, game files or logs.
 
-### What Smart Citizen does **not** do
+### What ASOP Overlay does **not** do
 
 - No telemetry, analytics, or usage reporting of any kind.
 - No personally identifiable information collected, stored, or transmitted.
 - No background data uploads.
-- No automatic crash reporting to a remote server — crash dumps are written **locally only** under `Documents\Smart Citizen\logs\`. If you want to share one for a bug report, you copy and paste the file yourself.
+- No automatic crash reporting to a remote server — crash dumps are written **locally only** under `Documents\ASOP Overlay\logs\`. If you want to share one for a bug report, you copy and paste the file yourself.
 - No accounts, no login, no remote identity.
 - The one exception to the above is the optional ASOP link: an ASOP sign-in, and only what you turn on there (see *The ASOP account link*).
 
-If you discover behavior that conflicts with the above, please file a bug report at [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues).
+If you discover behavior that conflicts with the above, please report it to ASOP.
 
 ## AI Use Statement
 
-Portions of Smart Citizen's source code were written with assistance from **Claude**, Anthropic's AI coding assistant. Generated code is **reviewed and approved by a human maintainer before merging** — the AI does not commit directly and is treated the same as any other code contribution: read, tested, and accepted only on its merits.
+Portions of ASOP Overlay's source code were written with assistance from **Claude**, Anthropic's AI coding assistant. Generated code is **reviewed and approved by a human maintainer before merging** — the AI does not commit directly and is treated the same as any other code contribution: read, tested, and accepted only on its merits.
 
 Specifically:
 
 - AI assistance accelerates development of generators, classifiers, refactors, and tests; commits authored with AI help carry a `Co-Authored-By: Claude` trailer in their commit message so the history is auditable.
 - All Star Citizen game-data parsing logic, mission classification, and string-handling rules are designed by the human maintainers and validated against real DataForge cache samples.
-- Some of Smart Citizen's interface and documentation translations are AI-generated as placeholders until human translations arrive. They are tracked, per language and per string, in `languages/TRANSLATIONS.md`, and are replaced as human translations land. Existing human translations are never modified by AI.
-- **The application itself contains no AI or machine-learning features.** Smart Citizen does not bundle any model, does not call any AI service at runtime, and does not transmit your edits or Star Citizen game data to an AI provider.
+- Some of ASOP Overlay's interface and documentation translations are AI-generated as placeholders until human translations arrive. They are tracked, per language and per string, in `languages/TRANSLATIONS.md`, and are replaced as human translations land. Existing human translations are never modified by AI.
+- **The application itself contains no AI or machine-learning features.** ASOP Overlay does not bundle any model, does not call any AI service at runtime, and does not transmit your edits or Star Citizen game data to an AI provider.
 
 ## Reporting Legal Concerns
 
-If you believe Smart Citizen infringes on a copyright, trademark, or other right you hold — or if you have a question about how the app handles your data — open an issue or contact the maintainers via the [Osiris DevWorks Discord](https://discord.gg/BNzRegKZ7k).
+If you believe ASOP Overlay infringes on a copyright, trademark, or other right you hold — or if you have a question about how the app handles your data — contact the ASOP maintainers.

@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import pyqtSignal, QTimer
 
+from src.utils import edition
 from src.gui.theme import (
     AVAILABLE_THEMES, THEME_ASOP, THEME_LIGHT, THEME_DARK,
     TOAD_LOOK_THEMES, host_in_scroll_area, needs_apply_style,
@@ -927,7 +928,7 @@ class ConfigTab(QWidget):
             QMessageBox.warning(
                 self,
                 tr("config.invalid_data_folder_title"),
-                f"Smart Citizen could not use that data folder:\n{e}",
+                f"{edition.PRODUCT_NAME} could not use that data folder:\n{e}",
             )
             self.data_dir_input.setText(str(current_dir))
             return
@@ -1501,7 +1502,7 @@ class ConfigTab(QWidget):
                     continue
                 visible_index += 1
                 if name == _AS.SOURCE_ENHANCEMENTS:
-                    text += f"  {visible_index}. Smart Citizen Enhancements ({count:,} keys total):\n"
+                    text += f"  {visible_index}. {edition.PRODUCT_NAME} Enhancements ({count:,} keys total):\n"
                     if enhancement_categories:
                         for cat, ccount in enhancement_categories.most_common():
                             text += f"       {cat}: {ccount:,}\n"

@@ -84,7 +84,7 @@ def _preview(monkeypatch):
     config_tab.ConfigTab.preview_merge(object())
     assert [kind for kind, _ in shown] == ["information"], shown
     text = shown[0][1]
-    total = int(re.search(r"Smart Citizen Enhancements \(([\d,]+) keys total\)", text).group(1).replace(",", ""))
+    total = int(re.search(r"ASOP Overlay Enhancements \(([\d,]+) keys total\)", text).group(1).replace(",", ""))
     categories = {
         name: int(count.replace(",", ""))
         for name, count in re.findall(r"^ {7}(\S.*?): ([\d,]+)$", text, re.M)
