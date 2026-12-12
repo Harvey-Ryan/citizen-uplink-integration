@@ -51,8 +51,6 @@ def load_application_fonts() -> None:
 
 THEME_LIGHT = "light"
 THEME_DARK = "dark"
-THEME_SCLE = "scle"
-THEME_ODW = "odw"
 # ASOP: the website's charcoal and gold (asop.f919.org). The default since
 # the punch list's themes item; a stored choice is kept. A new theme adds its
 # name here and one entry to every per-theme table below and in
@@ -73,7 +71,7 @@ MAKER_THEMES = (THEME_DRAKE, THEME_ORIGIN, THEME_RSI, THEME_AEGIS, THEME_ANVIL, 
 TOAD_LOOK_THEMES = (THEME_TOAD,) + MAKER_THEMES
 # Themes drawn dark on light (button text, favourite rows).
 LIGHT_THEMES = (THEME_LIGHT, THEME_ORIGIN)
-AVAILABLE_THEMES = TOAD_LOOK_THEMES + (THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW)
+AVAILABLE_THEMES = TOAD_LOOK_THEMES + (THEME_ASOP, THEME_LIGHT, THEME_DARK)
 DEFAULT_THEME = THEME_TOAD
 
 # Toad's status colours (app.css --amber / --red), for buttons that mean
@@ -106,13 +104,11 @@ def _toad_look_entries() -> dict:
 _TOAD_LOOK = _toad_look_entries()
 
 # Secondary/dim text color per theme. A single shade can't stay readable on
-# both #C8C8C8 (light window) and #0D1826 (scle navy) — so we resolve it
+# both #C8C8C8 (light window) and #181818 (ASOP charcoal) — so we resolve it
 # per-theme and surface it via the app-level QSS rule in `_app_stylesheet_for`.
 _SECONDARY_TEXT_COLORS = {
     THEME_LIGHT: "#2A2A2A",
     THEME_DARK:  "#D5D5D5",
-    THEME_SCLE:  "#D5D5D5",
-    THEME_ODW:   "#D4B876",
     THEME_ASOP:  "#ADA9A0",
     **{n: e['secondary'] for n, e in _TOAD_LOOK.items()},
 }
@@ -141,22 +137,6 @@ _BUTTON_COLORS = {
         "clear":       "#BDBDBD",
         "open":        "#64B5F6",
         "needs_apply": "#E57373",
-    },
-    THEME_SCLE: {
-        "load":        "#4FD7E8",   # cube-glow cyan
-        "restore":     "#FF8A42",   # pencil-tip orange
-        "apply":       "#4ADE80",   # bright green that pops against navy
-        "clear":       "#5F7A95",   # muted cyan-gray
-        "open":        "#4FD7E8",
-        "needs_apply": "#FF5C5C",   # hot red that still reads against navy
-    },
-    THEME_ODW: {
-        "load":        "#D4B876",   # brighter gold (navigate)
-        "restore":     "#C77A4D",   # copper (rollback)
-        "apply":       "#A5B989",   # sage green (commit)
-        "clear":       "#7A7D87",   # slate gray (cleanup)
-        "open":        "#D4B876",
-        "needs_apply": "#C0392B",   # brick red, warm enough to sit with the gold/copper palette
     },
     THEME_ASOP: {
         "load":        "#D4A62A",   # ASOP gold, lifted to read on charcoal
@@ -248,8 +228,6 @@ def get_button_text_color() -> str:
 _TITLE_COLORS = {
     THEME_LIGHT: "#1565C0",   # rich blue
     THEME_DARK:  "#64B5F6",   # soft sky blue
-    THEME_SCLE:  "#4FD7E8",   # cube-glow cyan
-    THEME_ODW:   "#C9A961",   # Osiris gold
     THEME_ASOP:  "#D4A62A",   # ASOP gold
     **{n: e['title'] for n, e in _TOAD_LOOK.items()},
 }
@@ -257,8 +235,6 @@ _TITLE_COLORS = {
 _TAGLINE_COLORS = {
     THEME_LIGHT: "#555555",
     THEME_DARK:  "#A0A0A0",
-    THEME_SCLE:  "#6FB5D0",   # muted cyan
-    THEME_ODW:   "#A08C5A",   # muted gold
     THEME_ASOP:  "#A89466",   # muted gold
     **{n: e['tagline'] for n, e in _TOAD_LOOK.items()},
 }
@@ -281,8 +257,6 @@ def get_tagline_color() -> str:
 _PROGRESS_GROOVE_COLORS = {
     THEME_LIGHT: "#8A8A8A",
     THEME_DARK:  "#3C3C3F",
-    THEME_SCLE:  "#152538",
-    THEME_ODW:   "#242938",
     THEME_ASOP:  "#2A2A2A",
     **{n: e['groove'] for n, e in _TOAD_LOOK.items()},
 }
@@ -290,8 +264,6 @@ _PROGRESS_GROOVE_COLORS = {
 _PROGRESS_CHUNK_COLORS = {
     THEME_LIGHT: "#1565C0",
     THEME_DARK:  "#3B82F6",
-    THEME_SCLE:  "#4FD7E8",
-    THEME_ODW:   "#D4A017",
     THEME_ASOP:  "#B98A13",
     **{n: e['chunk'] for n, e in _TOAD_LOOK.items()},
 }
@@ -365,61 +337,6 @@ def _dark_palette() -> QPalette:
     return p
 
 
-def _scle_palette() -> QPalette:
-    """Star Citizen Localization Editor branded palette — deep navy + cyan
-    highlights inspired by the app's splash artwork."""
-    p = QPalette()
-    p.setColor(QPalette.ColorRole.Window,          QColor(13, 24, 38))    # #0D1826 deep navy
-    p.setColor(QPalette.ColorRole.WindowText,      QColor(216, 232, 240)) # #D8E8F0 silver-blue
-    p.setColor(QPalette.ColorRole.Base,            QColor(13, 24, 38))    # match Window for tab consistency
-    p.setColor(QPalette.ColorRole.AlternateBase,   QColor(21, 37, 56))    # #152538
-    p.setColor(QPalette.ColorRole.ToolTipBase,     QColor(21, 37, 56))
-    p.setColor(QPalette.ColorRole.ToolTipText,     QColor(216, 232, 240))
-    p.setColor(QPalette.ColorRole.Text,            QColor(216, 232, 240))
-    p.setColor(QPalette.ColorRole.Button,          QColor(26, 45, 68))    # #1A2D44 raised panel
-    p.setColor(QPalette.ColorRole.ButtonText,      QColor(216, 232, 240))
-    p.setColor(QPalette.ColorRole.BrightText,      QColor(255, 138, 66))  # #FF8A42 orange accent
-    # Pulled down from near-max-brightness #00D4FF to a mid-luminance teal-
-    # cyan so Fusion's QProgressBar chunk gradient has room to produce a
-    # visible light/dark delta (bright-cyan Highlight capped the lighter()
-    # endpoint and the bar read as a single flat color).
-    p.setColor(QPalette.ColorRole.Highlight,       QColor(0, 153, 204))   # #0099CC
-    p.setColor(QPalette.ColorRole.HighlightedText, QColor(10, 18, 32))    # dark on cyan
-    p.setColor(QPalette.ColorRole.Link,            QColor(79, 215, 232))  # #4FD7E8
-    p.setColor(QPalette.ColorRole.PlaceholderText, QColor(111, 181, 208)) # #6FB5D0
-    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(88, 120, 144))
-    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text,       QColor(88, 120, 144))
-    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(88, 120, 144))
-    return p
-
-
-def _odw_palette() -> QPalette:
-    """Osiris DevWorks branded palette — navy charcoal + antique gold,
-    matching the ODW logo."""
-    p = QPalette()
-    p.setColor(QPalette.ColorRole.Window,          QColor(26, 31, 46))    # #1A1F2E navy
-    p.setColor(QPalette.ColorRole.WindowText,      QColor(240, 230, 207)) # #F0E6CF cream
-    p.setColor(QPalette.ColorRole.Base,            QColor(26, 31, 46))    # match Window
-    p.setColor(QPalette.ColorRole.AlternateBase,   QColor(36, 41, 56))    # #242938 panel
-    p.setColor(QPalette.ColorRole.ToolTipBase,     QColor(36, 41, 56))
-    p.setColor(QPalette.ColorRole.ToolTipText,     QColor(240, 230, 207))
-    p.setColor(QPalette.ColorRole.Text,            QColor(240, 230, 207))
-    p.setColor(QPalette.ColorRole.Button,          QColor(36, 41, 56))    # raised
-    p.setColor(QPalette.ColorRole.ButtonText,      QColor(240, 230, 207))
-    p.setColor(QPalette.ColorRole.BrightText,      QColor(199, 122, 77))  # #C77A4D copper
-    # More saturated / mid-luminance gold — the previous muted #C9A961
-    # gave Fusion's chunk gradient almost no light/dark spread, so the
-    # scrolling bar read as two near-identical shades of gold.
-    p.setColor(QPalette.ColorRole.Highlight,       QColor(212, 160, 23))  # #D4A017
-    p.setColor(QPalette.ColorRole.HighlightedText, QColor(26, 31, 46))    # navy on gold
-    p.setColor(QPalette.ColorRole.Link,            QColor(212, 184, 118)) # #D4B876 brighter gold
-    p.setColor(QPalette.ColorRole.PlaceholderText, QColor(160, 140, 90))  # #A08C5A muted gold
-    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(100, 90, 70))
-    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text,       QColor(100, 90, 70))
-    p.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(100, 90, 70))
-    return p
-
-
 def _asop_palette() -> QPalette:
     """ASOP palette: the website's charcoal (#181818) and gold (#B98A13)."""
     p = QPalette()
@@ -471,10 +388,6 @@ def _palette_for(theme: str) -> QPalette:
         return _tokens_palette(theme)
     if theme == THEME_DARK:
         return _dark_palette()
-    if theme == THEME_SCLE:
-        return _scle_palette()
-    if theme == THEME_ODW:
-        return _odw_palette()
     if theme == THEME_ASOP:
         return _asop_palette()
     return _light_palette()

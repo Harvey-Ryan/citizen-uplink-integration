@@ -436,14 +436,6 @@
       "ht": "",
       "at": "추가 작업: 백업 복원, 현지화 또는 캐시 지우기, 가져오기/내보내기, 현지화 폴더 열기"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "Osiris DevWorks GitHub 조직을 엽니다"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "피드백, 버그 보고, 향후 기능 투표를 위한 Smart Citizen Discord 채널을 엽니다(Osiris DevWorks Discord 가입 필요)."
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "병합된 테이블 내용을 게임의 global.ini에 씁니다. 먼저 현재 global.ini의 타임스탬프가 찍힌 백업을 만듭니다."
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "이미 적용됨: 게임이 현재 설정과 일치합니다."
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "피드백, 버그 및 기능 투표"
     },
     "sco_btn": {
       "ht": "",
@@ -778,10 +766,6 @@
       "ht": "",
       "at": "어둡게"
     },
-    "theme_odw": {
-      "ht": "",
-      "at": "ODW"
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -813,10 +797,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",

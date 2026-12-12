@@ -103,13 +103,17 @@ def _deep_merge(base: dict, overlay: dict) -> None:
 
 def _rebrand(node: dict, prefix: str = "") -> None:
     """ASOP Overlay: swap Smart Citizen's name for the edition's in every
-    loaded string, in place, except the keys that name upstream itself
-    (``edition.REBRAND_KEEP_KEYS``). The ui.json files stay upstream's, so
+    loaded string, in place (``edition.REBRAND_OVERRIDES`` replace a key's
+    text outright). The ui.json files stay upstream's, so
     upstream wording changes merge without edits."""
     from src.utils import edition
     for k, v in list(node.items()):
         path = f"{prefix}.{k}" if prefix else k
         if path in edition.REBRAND_KEEP_KEYS:
+            continue
+        if path in edition.REBRAND_OVERRIDES:
+            text = edition.REBRAND_OVERRIDES[path]
+            node[k] = {"ht": text, "at": ""} if _is_leaf(v) else text
             continue
         if isinstance(v, str):
             node[k] = edition.rebrand_text(v)

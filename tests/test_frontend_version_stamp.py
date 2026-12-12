@@ -32,7 +32,7 @@ class TestFrontendVersionStamp:
         merged = {_FRONTEND_VERSION_KEY: "Star Citizen Alpha 4.8.0 PTU"}
         _stamp_frontend_version(merged)
         assert merged[_FRONTEND_VERSION_KEY] == (
-            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with Smart Citizen v1.3.1"
+            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with ASOP Overlay v1.3.1"
         )
 
     def test_skips_when_key_missing(self, mock_version):
@@ -55,7 +55,7 @@ class TestFrontendVersionStamp:
         with patch("src.utils.version.get_version", return_value="1.3.1"):
             _stamp_frontend_version(merged)
         assert merged[_FRONTEND_VERSION_KEY] == (
-            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with Smart Citizen v1.3.1"
+            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with ASOP Overlay v1.3.1"
         )
 
     def test_rolls_forward_from_old_pipe_format(self):
@@ -70,7 +70,7 @@ class TestFrontendVersionStamp:
         with patch("src.utils.version.get_version", return_value="1.3.1"):
             _stamp_frontend_version(merged)
         assert merged[_FRONTEND_VERSION_KEY] == (
-            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with Smart Citizen v1.3.1"
+            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with ASOP Overlay v1.3.1"
         )
 
     @pytest.mark.parametrize("legacy_suffix", [
@@ -92,14 +92,14 @@ class TestFrontendVersionStamp:
         }
         _stamp_frontend_version(merged)
         assert merged[_FRONTEND_VERSION_KEY] == (
-            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with Smart Citizen v1.3.1"
+            "Star Citizen Alpha 4.8.0 PTU\\nLocalizations Enhanced with ASOP Overlay v1.3.1"
         )
 
     def test_preserves_user_edited_base_value(self, mock_version):
         merged = {_FRONTEND_VERSION_KEY: "My Custom Build"}
         _stamp_frontend_version(merged)
         assert merged[_FRONTEND_VERSION_KEY] == (
-            "My Custom Build\\nLocalizations Enhanced with Smart Citizen v1.3.1"
+            "My Custom Build\\nLocalizations Enhanced with ASOP Overlay v1.3.1"
         )
 
     def test_stamp_regex_matches_with_extra_whitespace(self):
@@ -122,7 +122,7 @@ class TestFrontendVersionStamp:
         merged = {_FRONTEND_VERSION_KEY: "Star Citizen | Build A"}
         _stamp_frontend_version(merged)
         assert merged[_FRONTEND_VERSION_KEY] == (
-            "Star Citizen | Build A\\nLocalizations Enhanced with Smart Citizen v1.3.1"
+            "Star Citizen | Build A\\nLocalizations Enhanced with ASOP Overlay v1.3.1"
         )
 
 
@@ -140,7 +140,7 @@ class TestPlayButtonReminder:
         # _PLAY_BUTTON_REMINDER_RE strip the old wording too, as
         # _FRONTEND_VERSION_STAMP_RE strips the watermark's old phrasings.
         assert _PLAY_BUTTON_KEY == "Frontend_play_star_citizen"
-        assert _PLAY_BUTTON_REMINDER == "Run Smart Citizen after every patch"
+        assert _PLAY_BUTTON_REMINDER == "Run ASOP Overlay after every patch"
 
     def test_the_padding_is_a_no_break_space(self):
         # The source spells it as an escape, since the character itself looks

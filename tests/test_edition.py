@@ -163,8 +163,9 @@ class TestRebrand:
         assert tr("window.title", version="1") == "ASOP Overlay v1"
         assert tr("overlay.title") == "ASOP Overlay"
         assert "Smart Citizen" not in tr("config.data_dir_tooltip")
-        # Strings that name upstream itself keep its name.
-        assert "Smart Citizen" in tr("toolbar.feedback_tooltip")
+        assert "Smart Citizen" not in tr("config.import_settings_tooltip")
+        assert tr("branding.title") == "ASOP OVERLAY"
+        assert tr("branding.tagline") == "ASOP \u00b7 TOAD UPLINK"
 
     def test_every_other_language_is_rebranded(self):
         from src.utils import i18n
@@ -175,6 +176,9 @@ class TestRebrand:
                     continue
                 i18n.set_language(lang_dir.name)
                 assert "Smart Citizen" not in i18n.tr("window.title", version="1"), lang_dir.name
+                for node in _leaves(i18n._strings):
+                    assert "smart citizen" not in node.lower(), (lang_dir.name, node)
+                    assert "osiris" not in node.lower(), (lang_dir.name, node)
         finally:
             i18n._current_lang, i18n._strings = saved
 
@@ -186,6 +190,20 @@ class TestRebrand:
     def test_notice_credits_upstream(self):
         notice = edition.edition_notice_markdown()
         assert "Smart Citizen" in notice and "Apache License 2.0" in notice
+
+    def test_docs_show_only_the_edition_name(self):
+        for name in ("ABOUT.md", "FAQ.md", "LEGAL.md", "HELP.md"):
+            text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+            assert "Smart Citizen" not in edition.rebrand_text(text), name
+
+
+def _leaves(node):
+    """Every string in a loaded ui.json tree."""
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for value in node.values():
+            yield from _leaves(value)
 
 
 # ── Update feed ──────────────────────────────────────────────────────────

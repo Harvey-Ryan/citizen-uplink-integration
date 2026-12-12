@@ -436,14 +436,6 @@
       "ht": "",
       "at": "その他の操作：バックアップの復元、ローカライズまたはキャッシュのクリア、インポートまたはエクスポート、ローカライズフォルダーを開く。"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "Osiris DevWorks の GitHub 組織を開きます。"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "フィードバック、バグ報告、今後の機能への投票のために Smart Citizen の Discord チャンネルを開きます（Osiris DevWorks の Discord への参加が必要です）。"
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "マージされたテーブルの内容をゲームの global.ini に書き込みます。最初に現在の global.ini のタイムスタンプ付きバックアップが作成されます。"
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "すでに適用済みです：ゲームは現在の設定と一致しています。"
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "フィードバック・バグ報告・機能投票"
     },
     "sco_btn": {
       "ht": "",
@@ -754,10 +742,6 @@
       "ht": "",
       "at": "ダーク"
     },
-    "theme_odw": {
-      "ht": "",
-      "at": "ODW"
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -789,10 +773,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",

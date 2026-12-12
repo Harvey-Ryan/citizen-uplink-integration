@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import pyqtSignal, QTimer
 
 from src.gui.theme import (
-    AVAILABLE_THEMES, THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW,
+    AVAILABLE_THEMES, THEME_ASOP, THEME_LIGHT, THEME_DARK,
     TOAD_LOOK_THEMES, host_in_scroll_area, needs_apply_style,
 )
 from src.utils.i18n import tr
@@ -32,10 +32,8 @@ logger = logging.getLogger(__name__)
 # by index.
 _THEME_CHOICES = tuple((f"config.theme_{name}", name) for name in TOAD_LOOK_THEMES) + (
     ("config.theme_asop", THEME_ASOP),
-    ("config.theme_scle", THEME_SCLE),
     ("config.theme_light", THEME_LIGHT),
     ("config.theme_dark", THEME_DARK),
-    ("config.theme_odw", THEME_ODW),
 )
 
 # Display labels that diverge from the generic folder-name transform

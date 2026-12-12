@@ -97,24 +97,25 @@ def is_newer_edition(latest: str, current: str) -> bool:
 
 
 # ── Wording ──────────────────────────────────────────────────────────────
-# UI strings and the Help page keep upstream's text and swap the product
-# name when they load, so upstream wording changes need no edits here. A
-# few strings must keep "Smart Citizen": they name upstream itself.
-REBRAND_KEEP_KEYS = frozenset({
-    "toolbar.osiris_github_tooltip",
-    "toolbar.feedback_tooltip",
-    # Import Settings reads backups made by Smart Citizen too.
-    "config.import_settings_tooltip",
-})
+# UI strings and the in-app docs keep upstream's text and swap the product
+# name when they load, so upstream wording changes need no edits here.
+# Only ASOP and Toad Uplink branding shows: no key keeps upstream's name.
+REBRAND_KEEP_KEYS: frozenset = frozenset()
+# Keys whose upstream text is upstream's own branding, replaced outright in
+# every language (proper names, so not translated).
+REBRAND_OVERRIDES = {
+    "branding.tagline": "ASOP \u00b7 TOAD UPLINK",
+}
 _REBRAND_PAIRS = (
     ("Smart Citizen Overlay", PRODUCT_NAME),
+    ("SMART CITIZEN", PRODUCT_NAME.upper()),
     ("Smart Citizen", PRODUCT_NAME),
 )
 
 
 def rebrand_text(text: str) -> str:
     """Swap Smart Citizen's name for this edition's in user-facing text."""
-    if not isinstance(text, str) or UPSTREAM_PRODUCT_NAME not in text:
+    if not isinstance(text, str) or UPSTREAM_PRODUCT_NAME.upper() not in text.upper():
         return text
     for old, new in _REBRAND_PAIRS:
         text = text.replace(old, new)
@@ -122,12 +123,9 @@ def rebrand_text(text: str) -> str:
 
 
 def edition_notice_markdown() -> str:
-    """The paragraph About and Legal open with (Apache 2.0, section 4)."""
+    """The one line at the end of Legal that the Apache License 2.0 asks
+    for (section 4): where the code came from."""
     return (
-        f"**{PRODUCT_NAME}** is ASOP's edition of "
-        f"[{UPSTREAM_PRODUCT_NAME}]({UPSTREAM_REPO_URL}) by Osiris DevWorks, LLC, "
-        "used under the Apache License 2.0. ASOP changed the name, the install "
-        "and data folders, the update feed and the ASOP Terminal link; the rest "
-        f"is {UPSTREAM_PRODUCT_NAME}'s work. Please report problems with this "
-        "edition to ASOP, not to Osiris DevWorks.\n\n"
+        f"\n\n---\n\nContains code from {UPSTREAM_PRODUCT_NAME} by "
+        f"{UPSTREAM_ORG_NAME}, used under the Apache License 2.0.\n"
     )

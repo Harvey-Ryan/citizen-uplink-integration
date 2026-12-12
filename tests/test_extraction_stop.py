@@ -1401,7 +1401,7 @@ class TestClosingWaitsForTheDelete:
             with caplog.at_level(logging.WARNING, logger=main_window.logger.name):
                 MainWindow._stop_workers_for_close(me, timeout_ms=50)
             assert me._working_folder_deleters == [deleter]   # Qt must not destroy a live thread
-            assert "was still being deleted when Smart Citizen closed" in caplog.text
+            assert "was still being deleted when the app closed" in caplog.text
         finally:
             gate.set()
             assert deleter.wait(5000)

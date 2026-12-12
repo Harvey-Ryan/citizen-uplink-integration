@@ -245,7 +245,7 @@ class TestMergeForApply:
             {"global": {"Frontend_PU_Version": "Alpha 4.0"}}, ["global"], _inputs(),
         )
         assert with_key["Frontend_PU_Version"].endswith(
-            f"Localizations Enhanced with Smart Citizen v{get_version()}"
+            f"Localizations Enhanced with ASOP Overlay v{get_version()}"
         )
         without_key = _merge_for_apply({"global": {"a": "x"}}, ["global"], _inputs())
         assert "Frontend_PU_Version" not in without_key
@@ -255,7 +255,7 @@ class TestMergeForApply:
         with_key = _merge_for_apply({"global": stock}, ["global"], _inputs())
         label, reminder = with_key["Frontend_play_star_citizen"].split("\\n")
         assert label.lstrip("\u00a0") == "Play Star Citizen"  # centred with no-break spaces
-        assert reminder == "Run Smart Citizen after every patch"
+        assert reminder == "Run ASOP Overlay after every patch"
         without_key = _merge_for_apply({"global": {"a": "x"}}, ["global"], _inputs())
         assert "Frontend_play_star_citizen" not in without_key
 
@@ -275,7 +275,7 @@ class TestMergeForApply:
         merged = _merge_for_apply(
             sources, ["global"], _inputs(user_overrides={"journal_a_body": "mine"}),
         )
-        assert merged["journal_a_body"].endswith(f"[Edited with Smart Citizen v{get_version()}]")
+        assert merged["journal_a_body"].endswith(f"[Edited with ASOP Overlay v{get_version()}]")
         assert merged["journal_b_body"] == "stock b"
 
 

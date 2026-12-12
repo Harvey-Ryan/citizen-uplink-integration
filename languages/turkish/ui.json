@@ -436,14 +436,6 @@
       "ht": "",
       "at": "Diğer işlemler: yedek geri yükle, yerelleştirmeyi veya önbelleği temizle, içe veya dışa aktar, yerelleştirme klasörünü aç"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "Osiris DevWorks GitHub organizasyonunu aç"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "Geri bildirim, hata bildirimi ve gelecek özelliklere oy vermek için Smart Citizen Discord kanalını açar (Osiris DevWorks Discord sunucusuna katılmayı gerektirir)."
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Birleştirilmiş tablo içeriğini oyunun global.ini dosyasına yazar. Önce mevcut global.ini dosyasının zaman damgalı bir yedeği oluşturulur."
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "Zaten uygulandı: oyun mevcut ayarlarınızla eşleşiyor."
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "Geri Bildirim, Hatalar ve Özellik Oylaması"
     },
     "sco_btn": {
       "ht": "",
@@ -778,10 +766,6 @@
       "ht": "",
       "at": "Koyu"
     },
-    "theme_odw": {
-      "ht": "",
-      "at": "ODW"
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -813,10 +797,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",

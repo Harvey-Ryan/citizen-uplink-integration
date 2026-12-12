@@ -1588,10 +1588,14 @@ class TestSharedContracts:
         """The watermark is written by main_window._stamp_frontend_version; if
         that text ever changes, install detection of 'we applied here' goes
         quietly blind."""
-        source = (
-            Path(__file__).resolve().parent.parent / "src" / "gui" / "main_window.py"
-        ).read_text(encoding="utf-8")
-        assert APPLY_STAMP_MARKER in source
+        from src.gui.main_window import _FRONTEND_VERSION_KEY, _stamp_frontend_version
+        from src.utils import install_scanner
+        stamped = _stamp_frontend_version({_FRONTEND_VERSION_KEY: "Star Citizen"})
+        assert APPLY_STAMP_MARKER in stamped[_FRONTEND_VERSION_KEY]
+        assert install_scanner._APPLY_STAMP_RE.search(stamped[_FRONTEND_VERSION_KEY])
+        # A file applied before ASOP Overlay still reads as ours.
+        assert install_scanner._APPLY_STAMP_RE.search(
+            "Localizations Enhanced with Smart Citizen v3.0.0").group(1) == "3.0.0"
 
     def _installer_function(self, name: str) -> str:
         source = self.INSTALLER.read_text(encoding="utf-8")
