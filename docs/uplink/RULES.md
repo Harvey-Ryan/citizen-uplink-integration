@@ -15,10 +15,14 @@ the app heavier in the background without the maintainer's sign-off.
 **In scope:** the module registry and shared services, ASOP sign-in and ASOP
 data in the app, the Toad Uplink UI hosted in the app, Radio and Cockpit
 modules, the shared text build (Smart Citizen text, Anty's text extras, Game
-words), the Launcher tab, Crew Board.
+words), the Launcher tab, Crew Board, and the app's themes: Toad Uplink's look
+is the default and the template, and the ship-maker themes (and ASOP) wear it
+in their own colours (`src/gui/ui/tokens.py`; the maintainer adds themes).
+Never edit Toad's page files to theme them: the page is recoloured from
+outside.
 
-**Out of scope (do not start):** daily quests as ASOP events, Toadcasso, new
-themes or renaming, StarStrings, anything that re-hosts game files or 3D
+**Out of scope (do not start):** daily quests as ASOP events, Toadcasso,
+renaming, StarStrings, anything that re-hosts game files or 3D
 models in the repo, any server code (ASOP lives in its own repo).
 
 Out of scope or unsure? **Stop and open an issue.** Do not work around it.

@@ -13,7 +13,7 @@ from PyQt6.QtCore import pyqtSignal, QTimer
 
 from src.gui.theme import (
     AVAILABLE_THEMES, THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW,
-    host_in_scroll_area, needs_apply_style,
+    TOAD_LOOK_THEMES, host_in_scroll_area, needs_apply_style,
 )
 from src.utils.i18n import tr
 from src.utils.pak_extractor import base_ini_is_fresh, windows_reason
@@ -27,9 +27,10 @@ from src.utils.user_ini_manager import migrate_user_data_dir
 
 logger = logging.getLogger(__name__)
 
-# The theme picker's rows, in order: ASOP (the default) first, then the
-# themes from before it. Its labels are retranslated by index.
-_THEME_CHOICES = (
+# The theme picker's rows, in order: Toad Uplink (the default) and the ship
+# makers first, then the themes from before them. Its labels are retranslated
+# by index.
+_THEME_CHOICES = tuple((f"config.theme_{name}", name) for name in TOAD_LOOK_THEMES) + (
     ("config.theme_asop", THEME_ASOP),
     ("config.theme_scle", THEME_SCLE),
     ("config.theme_light", THEME_LIGHT),

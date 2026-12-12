@@ -23,8 +23,9 @@ from PyQt6.QtWidgets import QWidget
 from src.gui.ui import tokens as t
 
 
-def _font_family() -> str:
-    return ", ".join(f'"{f}"' if " " in f else f for f in t.FONT_FAMILIES)
+def _font_family(p: t.Palette = None) -> str:
+    families = t.font_families(p) if p is not None else t.FONT_FAMILIES
+    return ", ".join(f'"{f}"' if " " in f else f for f in families)
 
 
 def _rgba(hex_colour: str, alpha: float) -> str:
@@ -45,9 +46,9 @@ def stylesheet(p: t.Palette, overlay: bool = False) -> str:
         f'QLabel[type="{name}"] {{ font-size: {s.px}px; font-weight: {s.weight}; }}'
         for name, s in t.TYPE_SCALE.items()
     )
-    radius_inner = t.RADIUS_SM
+    radius_inner, radius_md = t.radii(p)
     return f"""
-{", ".join(_OWN)} {{ font-family: {_font_family()}; }}
+{", ".join(_OWN)} {{ font-family: {_font_family(p)}; }}
 #uiRoot, #uiPage {{ background: {page_bg}; color: {p.text}; font-size: {t.BODY.px}px; }}
 
 /* Text: the type scale, primary and muted colour */
@@ -56,7 +57,7 @@ QLabel[type] {{ color: {p.text}; background: transparent; border: none; }}
 QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 
 /* 3 Panel */
-#uiPanel {{ background: {surface}; border: 1px solid {p.border}; border-radius: {t.RADIUS_MD}px; }}
+#uiPanel {{ background: {surface}; border: 1px solid {p.border}; border-radius: {radius_md}px; }}
 #uiPanel[stale="true"] #uiRow QLabel[type] {{ color: {p.text_muted}; border-color: {p.border_strong}; }}
 
 /* 7 FreshnessLine: muted; the stale form takes full text colour */
@@ -65,7 +66,7 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 
 /* 1 Button */
 #uiButton {{
-    padding: 0 {t.LG}px; border: 1px solid transparent; border-radius: {t.RADIUS_SM}px;
+    padding: 0 {t.LG}px; border: 1px solid transparent; border-radius: {radius_inner}px;
     font-size: {t.LABEL.px}px; font-weight: {t.LABEL.weight}; outline: none;
     qproperty-ringColor: {p.accent}; qproperty-ringGap: {p.bg};
 }}
@@ -99,7 +100,7 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 #uiNavItem:checked {{ background: {p.surface_raised}; color: {p.text}; border-left-color: {p.accent}; }}
 
 /* 4 ListRow */
-#uiRow {{ background: transparent; border: none; border-radius: {t.RADIUS_SM}px; qproperty-ringColor: {p.accent}; }}
+#uiRow {{ background: transparent; border: none; border-radius: {radius_inner}px; qproperty-ringColor: {p.accent}; }}
 #uiRow[actionable="true"]:hover {{ background: {p.surface_raised}; }}
 /* A tab's result line sits outside the panels: it gets the panel surface too */
 #uiRow[result] {{ background: {surface}; border: 1px solid {p.border}; }}
@@ -108,7 +109,7 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 /* 5 Badge: neutral outline; accent only for Live */
 #uiBadge {{
     background: transparent; color: {p.text}; border: 1px solid {p.border_strong};
-    border-radius: {t.RADIUS_SM}px; padding: 0 {t.SM - 2}px;
+    border-radius: {radius_inner}px; padding: 0 {t.SM - 2}px;
     font-size: {t.CAPTION.px}px; font-weight: {t.LABEL.weight};
 }}
 #uiBadge[tone="accent"] {{ color: {p.accent}; border-color: {p.accent}; }}
@@ -119,7 +120,7 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 
 /* 8 Skeleton: flat bars, no animation */
 #uiSkeleton {{ background: transparent; }}
-#uiSkeletonRow {{ background: {p.surface_raised}; border: none; border-radius: {t.RADIUS_SM}px; }}
+#uiSkeletonRow {{ background: {p.surface_raised}; border: none; border-radius: {radius_inner}px; }}
 """
 
 

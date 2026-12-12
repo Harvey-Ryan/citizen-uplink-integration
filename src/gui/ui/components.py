@@ -232,6 +232,8 @@ class Button(_CutText, QPushButton):
 # 2 ─────────────────────────────────────────────────────────────────────────
 class NavItem(QPushButton):
     ringColor = _colour_property("_ring")
+    # Toad Uplink's look writes rail labels in capitals (NavRail.set_caps).
+    caps = False
 
     def __init__(self, key: str, glyph: str, label: str, parent=None):
         super().__init__(parent)
@@ -246,7 +248,8 @@ class NavItem(QPushButton):
         self.set_labelled(True)
 
     def set_labelled(self, labelled: bool) -> None:
-        self.setText(f"{self.glyph}  {self.label}" if labelled else self.glyph)
+        label = self.label.upper() if self.caps else self.label
+        self.setText(f"{self.glyph}  {label}" if labelled else self.glyph)
         self.setToolTip("" if labelled else self.label)
         if self.property("labelled") != labelled:
             self.setProperty("labelled", labelled)
@@ -318,6 +321,12 @@ class NavRail(QFrame):
         for it in self._items.values():
             it.set_labelled(labelled)
         self.setFixedWidth(t.RAIL_W_LABELLED if labelled else t.RAIL_W_COLLAPSED)
+
+    def set_caps(self, caps: bool) -> None:
+        """Rail labels in capitals (Toad Uplink's look) or as written."""
+        for it in self._items.values():
+            it.caps = caps
+            it.set_labelled(bool(it.property("labelled")))
 
     def _pick(self, key: str) -> None:
         self.set_current(key)

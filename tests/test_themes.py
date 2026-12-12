@@ -1,5 +1,8 @@
-"""The app's themes: ASOP is the default, and every theme has an entry in
-every per-theme table, so a new theme cannot leave one out."""
+"""The app's themes: Toad Uplink is the default, the ship makers wear its
+look, and every theme has an entry in every per-theme table, so a new theme
+cannot leave one out."""
+
+from pathlib import Path
 
 import pytest
 
@@ -10,9 +13,42 @@ _TABLES = ("_SECONDARY_TEXT_COLORS", "_BUTTON_COLORS", "_TITLE_COLORS", "_TAGLIN
            "_PROGRESS_GROOVE_COLORS", "_PROGRESS_CHUNK_COLORS")
 
 
-def test_asop_is_the_default_and_the_four_older_themes_stay():
-    assert theme.DEFAULT_THEME == theme.THEME_ASOP == "asop"
-    assert set(theme.AVAILABLE_THEMES) == {"asop", "scle", "light", "dark", "odw"}
+def test_toad_is_the_default_and_the_older_themes_stay():
+    assert theme.DEFAULT_THEME == theme.THEME_TOAD == "toad"
+    assert set(theme.AVAILABLE_THEMES) == {
+        "toad", "drake", "origin", "rsi", "aegis", "anvil", "misc",
+        "asop", "scle", "light", "dark", "odw"}
+
+
+def test_the_toad_palette_is_the_pages_navy_and_green(qapp):
+    """Toad Uplink's page colours (src/uplink/web/app.css)."""
+    from PyQt6.QtGui import QPalette
+    css = (Path(__file__).parents[1] / "src/uplink/web/app.css").read_text(encoding="utf-8")
+    assert "--mint: #8fd14f" in css and "background: #06121f" in css
+    p = theme._palette_for(theme.THEME_TOAD)
+    assert p.color(QPalette.ColorRole.Window).name() == "#06121f"
+    assert p.color(QPalette.ColorRole.Highlight).name() == "#8fd14f"
+    assert tokens.TOAD.fonts[0] == "Bahnschrift"
+
+
+@pytest.mark.parametrize("name", ["toad", "drake", "origin", "rsi", "aegis", "anvil", "misc"])
+def test_every_toad_look_theme_uses_its_tokens(qapp, name):
+    from PyQt6.QtGui import QPalette
+    pal = tokens.palette_for_theme(name)
+    assert pal.toad_look
+    p = theme._palette_for(name)
+    assert p.color(QPalette.ColorRole.Window).name() == pal.bg.lower()
+    assert theme._TITLE_COLORS[name] == pal.accent
+
+
+def test_the_toad_look_brings_its_font_and_the_others_put_the_old_one_back(qapp):
+    from PyQt6.QtGui import QFont
+    stock = QFont(qapp.font())
+    # The font step alone: apply_theme would leave its style on the run's app.
+    theme._apply_font(qapp, "drake")
+    assert qapp.font().families()[0] == "Bahnschrift"
+    theme._apply_font(qapp, "dark")
+    assert qapp.font() == stock
 
 
 @pytest.mark.parametrize("table", _TABLES)
@@ -37,13 +73,15 @@ def test_the_asop_palette_is_the_websites_charcoal_and_gold(qapp):
 def test_the_new_screens_follow_the_theme():
     assert tokens.palette_for_theme("asop") is tokens.ASOP
     assert tokens.palette_for_theme("light") is tokens.LIGHT
+    assert tokens.palette_for_theme("toad") is tokens.TOAD
+    assert tokens.palette_for_theme("origin") is tokens.ORIGIN
     # The themes with no palette of their own keep the Dark one, as before.
     for name in ("dark", "scle", "odw", "unknown"):
         assert tokens.palette_for_theme(name) is tokens.DARK
 
 
-def test_the_picker_offers_every_theme_once_asop_first():
+def test_the_picker_offers_every_theme_once_toad_first():
     from src.gui import config_tab
     themes = [t for _key, t in config_tab._THEME_CHOICES]
-    assert themes[0] == theme.THEME_ASOP
+    assert themes[:7] == ["toad", "drake", "origin", "rsi", "aegis", "anvil", "misc"]
     assert sorted(themes) == sorted(theme.AVAILABLE_THEMES)

@@ -293,6 +293,7 @@ class AppShell(QWidget):
         palette = t.palette_for_theme(theme)
         sheet = qss.stylesheet(palette) + shell_extra_stylesheet(palette)
         self.rail.setStyleSheet(sheet)
+        self.rail.set_caps(palette.toad_look)
         for key, frame in self._frames.items():
             if key not in APP_STYLED:
                 frame.setStyleSheet(sheet)

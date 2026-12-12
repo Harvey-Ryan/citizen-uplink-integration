@@ -10,7 +10,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PyQt6.QtGui import QColor, QFontDatabase, QPalette
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QProxyStyle, QScrollArea, QStyle, QVBoxLayout, QWidget,
 )
@@ -58,8 +58,52 @@ THEME_ODW = "odw"
 # name here and one entry to every per-theme table below and in
 # src/gui/ui/tokens.py (tests/test_themes.py fails on one left out).
 THEME_ASOP = "asop"
-AVAILABLE_THEMES = (THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW)
-DEFAULT_THEME = THEME_ASOP
+# Toad Uplink's look (navy, toad green, Bahnschrift: its page, app.css) is the
+# default, and the template for the ship-maker themes: the same look in the
+# colours of ASOP's loadout page. Their colours live in src/gui/ui/tokens.py;
+# every per-theme table below takes them from there (_toad_look_entries).
+THEME_TOAD = "toad"
+THEME_DRAKE = "drake"
+THEME_ORIGIN = "origin"
+THEME_RSI = "rsi"
+THEME_AEGIS = "aegis"
+THEME_ANVIL = "anvil"
+THEME_MISC = "misc"
+MAKER_THEMES = (THEME_DRAKE, THEME_ORIGIN, THEME_RSI, THEME_AEGIS, THEME_ANVIL, THEME_MISC)
+TOAD_LOOK_THEMES = (THEME_TOAD,) + MAKER_THEMES
+# Themes drawn dark on light (button text, favourite rows).
+LIGHT_THEMES = (THEME_LIGHT, THEME_ORIGIN)
+AVAILABLE_THEMES = TOAD_LOOK_THEMES + (THEME_ASOP, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW)
+DEFAULT_THEME = THEME_TOAD
+
+# Toad's status colours (app.css --amber / --red), for buttons that mean
+# "roll back" and "needs applying"; the light Origin theme takes darker ones.
+_TOAD_AMBER, _TOAD_RED = "#F2B134", "#FF5A50"
+_LIGHT_AMBER, _LIGHT_RED = "#B35A00", "#C62828"
+
+
+def _toad_look_entries() -> dict:
+    """Every per-theme table's entry for each Toad-look theme, from its tokens."""
+    from src.gui.ui import tokens
+    out = {}
+    for name in TOAD_LOOK_THEMES:
+        p = tokens.THEME_PALETTES[name]
+        light = name in LIGHT_THEMES
+        out[name] = {
+            "secondary": p.text_muted,
+            "buttons": {
+                "load": p.accent, "open": p.accent, "apply": p.accent,
+                "restore": _LIGHT_AMBER if light else _TOAD_AMBER,
+                "clear": p.border_strong if light else p.text_muted,
+                "needs_apply": _LIGHT_RED if light else _TOAD_RED,
+            },
+            "title": p.accent, "tagline": p.text_muted,
+            "groove": p.border, "chunk": p.accent,
+        }
+    return out
+
+
+_TOAD_LOOK = _toad_look_entries()
 
 # Secondary/dim text color per theme. A single shade can't stay readable on
 # both #C8C8C8 (light window) and #0D1826 (scle navy) — so we resolve it
@@ -70,6 +114,7 @@ _SECONDARY_TEXT_COLORS = {
     THEME_SCLE:  "#D5D5D5",
     THEME_ODW:   "#D4B876",
     THEME_ASOP:  "#ADA9A0",
+    **{n: e['secondary'] for n, e in _TOAD_LOOK.items()},
 }
 
 
@@ -121,6 +166,7 @@ _BUTTON_COLORS = {
         "open":        "#D4A62A",
         "needs_apply": "#E5534B",   # red that reads on #181818
     },
+    **{n: e['buttons'] for n, e in _TOAD_LOOK.items()},
 }
 
 
@@ -191,6 +237,8 @@ def get_button_text_color() -> str:
     uses lighter button backgrounds — black reads better on those.
     """
     from src.utils.settings import AppSettings
+    if AppSettings.get_theme() == THEME_ORIGIN:
+        return "white"  # Origin's buttons are its dark teal
     return "white" if AppSettings.get_theme() == THEME_LIGHT else "black"
 
 
@@ -203,6 +251,7 @@ _TITLE_COLORS = {
     THEME_SCLE:  "#4FD7E8",   # cube-glow cyan
     THEME_ODW:   "#C9A961",   # Osiris gold
     THEME_ASOP:  "#D4A62A",   # ASOP gold
+    **{n: e['title'] for n, e in _TOAD_LOOK.items()},
 }
 
 _TAGLINE_COLORS = {
@@ -211,6 +260,7 @@ _TAGLINE_COLORS = {
     THEME_SCLE:  "#6FB5D0",   # muted cyan
     THEME_ODW:   "#A08C5A",   # muted gold
     THEME_ASOP:  "#A89466",   # muted gold
+    **{n: e['tagline'] for n, e in _TOAD_LOOK.items()},
 }
 
 
@@ -234,6 +284,7 @@ _PROGRESS_GROOVE_COLORS = {
     THEME_SCLE:  "#152538",
     THEME_ODW:   "#242938",
     THEME_ASOP:  "#2A2A2A",
+    **{n: e['groove'] for n, e in _TOAD_LOOK.items()},
 }
 
 _PROGRESS_CHUNK_COLORS = {
@@ -242,6 +293,7 @@ _PROGRESS_CHUNK_COLORS = {
     THEME_SCLE:  "#4FD7E8",
     THEME_ODW:   "#D4A017",
     THEME_ASOP:  "#B98A13",
+    **{n: e['chunk'] for n, e in _TOAD_LOOK.items()},
 }
 
 
@@ -393,7 +445,30 @@ def _asop_palette() -> QPalette:
     return p
 
 
+def _tokens_palette(theme: str) -> QPalette:
+    """A Toad-look theme's palette, from its design tokens."""
+    from src.gui.ui import tokens
+    t = tokens.THEME_PALETTES[theme]
+    light = theme in LIGHT_THEMES
+    roles = QPalette.ColorRole
+    p = QPalette()
+    for role, colour in (
+        (roles.Window, t.bg), (roles.WindowText, t.text), (roles.Base, t.surface),
+        (roles.AlternateBase, t.surface_raised), (roles.ToolTipBase, t.surface_raised),
+        (roles.ToolTipText, t.text), (roles.Text, t.text), (roles.Button, t.surface_raised),
+        (roles.ButtonText, t.text), (roles.BrightText, _LIGHT_AMBER if light else _TOAD_AMBER),
+        (roles.Highlight, t.accent), (roles.HighlightedText, t.on_accent), (roles.Link, t.accent),
+        (roles.PlaceholderText, t.text_muted),
+    ):
+        p.setColor(role, QColor(colour))
+    for role in (roles.WindowText, roles.Text, roles.ButtonText):
+        p.setColor(QPalette.ColorGroup.Disabled, role, QColor(t.border_strong))
+    return p
+
+
 def _palette_for(theme: str) -> QPalette:
+    if theme in TOAD_LOOK_THEMES:
+        return _tokens_palette(theme)
     if theme == THEME_DARK:
         return _dark_palette()
     if theme == THEME_SCLE:
@@ -416,6 +491,26 @@ def _app_stylesheet_for(theme: str) -> str:
     """
     secondary = _SECONDARY_TEXT_COLORS.get(theme, _SECONDARY_TEXT_COLORS[DEFAULT_THEME])
     return f'QLabel[role="secondary"] {{ color: {secondary}; }}'
+
+
+# The app font before any Toad-look theme changed it, to put back.
+_STOCK_FONT = None
+
+
+def _apply_font(app: QApplication, theme: str) -> None:
+    """Toad's font (Bahnschrift) for the Toad-look themes, the stock one otherwise."""
+    global _STOCK_FONT
+    if _STOCK_FONT is None:
+        _STOCK_FONT = QFont(app.font())
+    if theme not in TOAD_LOOK_THEMES:
+        if app.font() != _STOCK_FONT:
+            app.setFont(_STOCK_FONT)
+        return
+    from src.gui.ui import tokens
+    font = QFont(app.font())
+    font.setFamilies([f for f in tokens.TOAD_FONTS if f != "sans-serif"])
+    if font != app.font():
+        app.setFont(font)
 
 
 # Qt default tooltip wake-up delay is ~700ms, which feels twitchy on densely
@@ -473,5 +568,6 @@ def apply_theme(app: QApplication, theme: str) -> None:
         # gives us the Fusion look — just with our tooltip-delay override.
         app.setStyle(_SmartCitizenProxyStyle("Fusion"))
     app.setPalette(_palette_for(theme))
+    _apply_font(app, theme)
     app.setStyleSheet(_app_stylesheet_for(theme))
     logger.info(f"Applied theme: {theme}")

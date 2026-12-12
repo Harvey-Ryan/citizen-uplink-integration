@@ -794,6 +794,34 @@
       "ht": "ASOP",
       "at": ""
     },
+    "theme_toad": {
+      "ht": "Toad Uplink",
+      "at": ""
+    },
+    "theme_drake": {
+      "ht": "Drake",
+      "at": ""
+    },
+    "theme_origin": {
+      "ht": "Origin",
+      "at": ""
+    },
+    "theme_rsi": {
+      "ht": "RSI",
+      "at": ""
+    },
+    "theme_aegis": {
+      "ht": "Aegis",
+      "at": ""
+    },
+    "theme_anvil": {
+      "ht": "Anvil",
+      "at": ""
+    },
+    "theme_misc": {
+      "ht": "MISC",
+      "at": ""
+    },
     "theme_scle": {
       "ht": "SCLE",
       "at": ""
