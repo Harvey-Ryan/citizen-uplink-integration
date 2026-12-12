@@ -1,67 +1,21 @@
-# 智慧公民
+# ASOP Overlay
 
-*為星際公民打造更智慧的字串*
+*ASOP · Toad Uplink*
 
 ## 關於本專案
 
-**智慧公民** 是一款強大、易用的工具，供《星際公民》玩家自定義遊戲的本地化字串。載入、編輯並應用本地化更改，具備完整的持久化儲存、自動備份，並能無縫支援遊戲更新。
-
-由 **Osiris DevWorks** 開發——一家致力於為遊戲社群打造有價值工具的個人開發工作室。
-
-## Osiris DevWorks 的承諾
-
-所有 Osiris DevWorks 工具都將是 **完全免費** 或提供 **免費版本**。我們堅信應在沒有付費牆或強制訂閱的情況下為玩家創造價值。
-
-## ODW 團隊
-
-- **Osiris_x**
-- **Tichro**
-
-## 貢獻者
-
-感謝那些為智慧公民貢獻過程式碼的人：
-
-- **Stealrull**
-- **Ishikudeska**
-- **jonigirl**
-- **Coerwyn**
-- **Den McConan** aka h0use
-- **scubamount**
-- **hkstrongside**
-- **odw-okano**
-- **RWolfyo**
-
-## 翻譯者
-
-感謝那些翻譯了智慧公民介面的人：
-
-- **Akwa**（法語）
-- **Nxzzin**（巴西葡萄牙語）
-- **Thord82**（西班牙語）
+**ASOP Overlay** 是 ASOP 與 Toad Uplink 的桌面應用：你所在組織的行動、船員招募板、小隊與求助呼叫、遊戲上方的浮層，以及根據你自己的遊戲檔案產生的增強遊戲文字。
 
 ## 致謝
 
-感謝那些以反饋幫助塑造智慧公民的測試者：
+- **Destrokk**
+- **AntyChrist**
 
-- **Boogie Man**
-- **Perseuscz**
-- **Flat Earth**
-- **Lord Valium**
-- **Zero**
-- **Apolleon Phoibos**
-- **Epiq**
-- **XaileiShiv**
-- **Mindbulletz**
+## 第三方致謝
 
-### 支持者
+本應用內建：
 
-感謝那些在資金上支援本專案的人——你們的支援幫助智慧公民持續對所有人免費：
-
-- **Dimwit the Wise**
-
-智慧公民還捆綁了以下上游工具：
-
-- [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) —— `unp4k.exe` 和 `unforge.exe`，用於解包 `Data.p4k` 並將 DataForge 轉換為 XML。這是我們基於原始 [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) 專案的分支，帶有並行提取及其他效能改進。
+- [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k): `unp4k.exe` 和 `unforge.exe`（其更快的版本），用於解包 `Data.p4k` 並將 DataForge 轉換為 XML。
 
 非英語遊戲字串來自社群翻譯：
 
@@ -70,7 +24,7 @@
 - [**stdblue/StarCitizenJapaneseResources**](https://github.com/stdblue/StarCitizenJapaneseResources)：由社群維護的 `global.ini` 翻譯，為日語選項提供支援。
 - [**42Kit**](https://ini.42kit.com/) —— 由社群維護的 `global.ini` 翻譯，為中文（簡體）選項提供支援。
 - [**rjcncpt/StarCitizen-Deutsch-INI**](https://github.com/rjcncpt/StarCitizen-Deutsch-INI)：由社群維護的 `global.ini` 翻譯，為德語選項提供支援。
-- **[星際公民使用者韓語專案](https://sc.galaxyhub.kr)**（Shatagon、MGM Star Fleet 和 Falco Rescue 公會）—— 負責韓語本地化的社群團隊。由於其許可證不允許再散布，該檔案未隨智慧公民一起提供；韓語是“自帶檔案”語言，透過**對映語言檔案**指向你直接從他們那裡獲取的本地副本。
+- **[星際公民使用者韓語專案](https://sc.galaxyhub.kr)**（Shatagon、MGM Star Fleet 和 Falco Rescue 公會）—— 負責韓語本地化的社群團隊。由於其許可證不允許再散布，該檔案未隨ASOP Overlay一起提供；韓語是“自帶檔案”語言，透過**對映語言檔案**指向你直接從他們那裡獲取的本地副本。
 - [**Orbit-Startech/StarCitizen-TCTP**](https://github.com/Orbit-Startech/StarCitizen-TCTP) —— 由社群維護的 `global.ini` 翻譯，為繁體中文選項提供支援。最後更新於 2024 年 5 月，涵蓋了目前約三分之二的遊戲內字串；其餘部分會回退到英文。
 - [**n1ghter/StarCitizenRu**](https://github.com/n1ghter/StarCitizenRu) —— 由社群維護的 `global.ini` 翻譯，為俄語選項提供支援。
 
@@ -114,23 +68,24 @@
 - **任務標題**：以路線開頭顯示貨運任務標題（例如 `Area18 > Lorville`）——可自定義位置、箭頭、分隔符和地點詳情，並可選縮短官方標題，帶實時預覽
 - **資料統計置於上方或下方**：選擇資料統計塊位於描述的頂部還是底部
 - **藍圖追蹤器**：專門用於標記你已擁有的製作藍圖的標籤頁。在“可用”與“已擁有”之間移動物品，按任務/型別/等級/尺寸/品級篩選，已擁有物品會在任務藍圖列表中獲得藍色 `[已擁有]` 標籤。**掃描日誌以查詢已擁有藍圖** 會根據你的《星際公民》日誌檔案自動填充已擁有狀態，只匯入自上次掃描以來的新內容（開啟 **啟動時自動掃描日誌** 後也會在啟動時自動進行），**匯出/匯入已擁有藍圖** 則可在不同電腦之間轉移已擁有列表（JSON 或 CSV；匯入只會新增內容，scmdb.net 的匯出檔案同樣適用）
-- **Smart Citizen 疊加層**：顯示在遊戲上方的可選視窗（無邊框視窗模式）。採礦掃描解碼器會顯示訊號背後的礦藏（`3 × Lindinium`），並可在出現你關注的礦物或打撈物時發光、閃爍或發出提示音；抽屜（可用自己的快速鍵開關）可搜尋你的藍圖、礦物的產地以及它們可製造的物品；疊加層執行期間，你獲得的藍圖會根據 `Game.log` 標記為已擁有。僅讀取螢幕畫素、`Game.log`、哪個視窗在最前面以及指標是否顯示，外加可選的快速鍵：不注入、不讀取記憶體、不模擬輸入
+- **ASOP Overlay 疊加層**：顯示在遊戲上方的可選視窗（無邊框視窗模式）。採礦掃描解碼器會顯示訊號背後的礦藏（`3 × Lindinium`），並可在出現你關注的礦物或打撈物時發光、閃爍或發出提示音；抽屜（可用自己的快速鍵開關）可搜尋你的藍圖、礦物的產地以及它們可製造的物品；疊加層執行期間，你獲得的藍圖會根據 `Game.log` 標記為已擁有。僅讀取螢幕畫素、`Game.log`、哪個視窗在最前面以及指標是否顯示，外加可選的快速鍵：不注入、不讀取記憶體、不模擬輸入
 - **任務標籤**：重新命名區塊標題（任務詳情、潛在藍圖等）、經驗標籤，以及用於標題的強調標籤
 - **宣告式 CIG 資料錯誤補丁**：一個補丁系統會在提取時應用對已知 DataForge 錯誤的修正，讓遊戲內文字正確顯示，無需等待 CIG 修復
 - **分類可選**：在增強內容標籤頁中獨立啟用或禁用每個增強內容分類
 
 ### 🎨 主題
-- **預設**：深藍色賽博主題，靈感來自《星際公民》的 mobiGlas 介面
+- **Toad Uplink**（預設）：Toad Uplink 的藏青與綠色，帶頂部導覽列
+- **製造商**：Drake、Origin、RSI、Aegis、Anvil 和 MISC，同一風格
+- **ASOP**：ASOP Terminal 的炭灰與金色
 - **淺色 / 深色**：經典介面主題
-- **ODW**：Osiris DevWorks 標誌性主題——藏青炭灰配古銅金
 
 ### 🛡️ 資料管理
 - **自動備份**：在向遊戲應用更改前建立帶時間戳的備份（每個頻道最多 5 個）
 - **登錄檔持久化**：所有路徑和偏好設定都安全儲存在 Windows 登錄檔中
-- **可配置的資料儲存**：你的自定義編輯內容儲存在 `<資料資料夾>\<頻道>\` 下（預設 `文件\Smart Citizen`，每個《星際公民》頻道擁有獨立的子目錄），確保跨會話安全持久化
+- **可配置的資料儲存**：你的自定義編輯內容儲存在 `<資料資料夾>\<頻道>\` 下（預設 `文件\ASOP Overlay`，每個《星際公民》頻道擁有獨立的子目錄），確保跨會話安全持久化
 - **設定備份**：將你的整套配置（偏好設定、標籤配置及每個頻道的字串覆蓋項）匯出到一個小壓縮包，然後在新電腦上或全新解壓便攜版後匯入。匯入會先為你當前的檔案建立快照，因此是可逆的
 - **應用內日誌檢視器**：實時應用日誌，帶級別篩選、自動滾動，以及用於提交 Bug 報告的匯出按鈕
-- **自動更新**：智慧公民在啟動時檢查 GitHub 釋出頁面，並在應用內顯示更新說明；只需一次點選（以及一次 Windows 授權提示）即可下載更新、安裝並重新開啟應用
+- **自動更新**：ASOP Overlay 在啟動時檢查 ASOP 的簽章更新來源，並在應用內顯示發行說明；點擊一次（加上 Windows 權限提示）即可下載、安裝更新並重新開啟應用
 
 ## 快速上手
 
@@ -141,30 +96,12 @@
 5. **增強內容（可選）**：開啟增強內容標籤頁，為飛船、元件、武器和任務獎勵啟用資料統計疊加層
 6. **遊戲更新後**：重新執行“從 Data.p4k 提取”——你的編輯會自動重新應用
 
-## 社群與支援
-
-### 加入我們
-- 💬 [Discord 社群](https://discord.gg/BNzRegKZ7k) —— 獲取支援、分享配置、請求新功能
-- 🐛 [智慧公民反饋、Bug 與功能投票](https://discord.com/channels/1438175448420057323/1472394204347895890) —— 專門用於 Bug 報告、反饋及為即將推出的功能投票的頻道（請先透過上方邀請加入伺服器）
-
-### 影片指南
-- 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs)，作者 **Karolinger** —— 一段介紹智慧公民功能的社群概覽影片
-
-
-## Osiris DevWorks 的其他工具
-
-- **[Battlestations](https://battlestations.osiris-devworks.com/)** —— 管理和分享《星際公民》機庫戰鬥站配置
-- **[SC Profile Editor](https://github.com/Osiris-DevWorks/sc-profile-editor)** —— 匯入、編輯和匯出《星際公民》操作方案
-- **[Extended AFK](https://github.com/Osiris-RK/extended-afk)** —— 防止掛機超時的 AFK 工具
-
 ## 技術基礎
 
-使用 **PyQt6** 構建，靈感來自《星際公民》社群的本地化工作。
-
-**GitHub**：https://github.com/Osiris-DevWorks/smart-citizen
+使用 **PyQt6** 建置，基於在 Apache License 2.0 下使用的開源程式碼（見 **法律** 分頁）。
 
 ## 許可與法律
 
-智慧公民採用 **Apache 許可證 2.0 版** 授權。
+ASOP Overlay採用 **Apache 許可證 2.0 版** 授權。
 
 請檢視 **法律資訊** 標籤頁，獲取完整的許可證摘要、捆綁第三方軟體的署名資訊（unp4k / PyQt6 / lxml）、Cloud Imperium“由社群製作”致謝宣告、隱私與資料處理披露，以及 AI 使用宣告。

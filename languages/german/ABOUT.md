@@ -1,67 +1,21 @@
-# Smart Citizen
+# ASOP Overlay
 
-*Smartere Strings für Star Citizen*
+*ASOP · Toad Uplink*
 
 ## Über dieses Projekt
 
-**Smart Citizen** ist ein leistungsstarkes, benutzerfreundliches Werkzeug für Star-Citizen-Spieler, um die Lokalisierungs-Strings ihres Spiels anzupassen. Lade, bearbeite und wende Lokalisierungsänderungen an — mit vollständiger Persistenz, automatischen Sicherungen und nahtloser Unterstützung für Spiel-Updates.
-
-Entwickelt von **Osiris DevWorks**, einem Ein-Mann-Entwicklungsstudio, das sich der Erstellung wertvoller Werkzeuge für die Gaming-Community widmet.
-
-## Das Osiris-DevWorks-Versprechen
-
-Alle Werkzeuge von Osiris DevWorks werden entweder **vollständig kostenlos** sein oder eine **kostenlose Stufe** haben. Wir glauben daran, Spielern Mehrwert zu bieten, ohne Bezahlschranken oder verpflichtende Abonnements.
-
-## ODW-Team
-
-- **Osiris_x**
-- **Tichro**
+**ASOP Overlay** ist die Desktop-App für ASOP und Toad Uplink: die Einsätze deiner Org, das Crew Board, Gruppen und Hilferufe, ein Overlay über dem Spiel und erweiterte Spieltexte, die aus deinen eigenen Spieldateien gebaut werden.
 
 ## Mitwirkende
 
-Danke an alle, die Code zu Smart Citizen beigetragen haben:
+- **Destrokk**
+- **AntyChrist**
 
-- **Stealrull**
-- **Ishikudeska**
-- **jonigirl**
-- **Coerwyn**
-- **Den McConan** aka h0use
-- **scubamount**
-- **hkstrongside**
-- **odw-okano**
-- **RWolfyo**
+## Drittanbieter
 
-## Übersetzer
+Die App enthält:
 
-Danke an alle, die die Oberfläche von Smart Citizen übersetzt haben:
-
-- **Akwa** (Français)
-- **Nxzzin** (Português brasileiro)
-- **Thord82** (Español)
-
-## Danksagungen
-
-Danke an die Tester, die Smart Citizen mit ihrem Feedback mitgestaltet haben:
-
-- **Boogie Man**
-- **Perseuscz**
-- **Flat Earth**
-- **Lord Valium**
-- **Zero**
-- **Apolleon Phoibos**
-- **Epiq**
-- **XaileiShiv**
-- **Mindbulletz**
-
-### Unterstützer
-
-Danke an alle, die das Projekt finanziell unterstützt haben — eure Beiträge helfen, Smart Citizen für alle kostenlos zu halten:
-
-- **Dimwit the Wise**
-
-Smart Citizen bündelt außerdem vorgelagerte Werkzeuge von:
-
-- [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `unp4k.exe` und `unforge.exe`, verwendet zum Entpacken von `Data.p4k` und zum Konvertieren von DataForge in XML. Dies ist unser Fork des ursprünglichen [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) mit paralleler Extraktion und weiteren Leistungsverbesserungen.
+- [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k): `unp4k.exe` und `unforge.exe` (ein schnellerer Build davon), zum Entpacken von `Data.p4k` und zum Umwandeln von DataForge in XML.
 
 Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 
@@ -70,7 +24,7 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 - [**stdblue/StarCitizenJapaneseResources**](https://github.com/stdblue/StarCitizenJapaneseResources): die von der Community gepflegte `global.ini`-Übersetzung, die die japanische Sprachoption antreibt.
 - [**42Kit**](https://ini.42kit.com/): die von der Community gepflegte `global.ini`-Übersetzung, die die chinesische (vereinfachte) Sprachoption antreibt.
 - [**rjcncpt/StarCitizen-Deutsch-INI**](https://github.com/rjcncpt/StarCitizen-Deutsch-INI) — die von der Community gepflegte `global.ini`-Übersetzung, die die deutsche Sprachoption antreibt.
-- **[Star-Citizen-Community-Koreanisch-Projekt](https://sc.galaxyhub.kr)** (die Gilden Shatagon, MGM Star Fleet und Falco Rescue) — das Community-Team hinter der koreanischen Lokalisierung. Ihre Datei ist nicht in Smart Citizen enthalten (ihre Lizenz erlaubt keine Weiterverbreitung); Koreanisch ist eine „eigene Datei mitbringen"-Sprache, die über **Sprachdatei zuordnen** auf eine lokale Kopie verweist, die du direkt von ihnen erhältst.
+- **[Star-Citizen-Community-Koreanisch-Projekt](https://sc.galaxyhub.kr)** (die Gilden Shatagon, MGM Star Fleet und Falco Rescue) — das Community-Team hinter der koreanischen Lokalisierung. Ihre Datei ist nicht in ASOP Overlay enthalten (ihre Lizenz erlaubt keine Weiterverbreitung); Koreanisch ist eine „eigene Datei mitbringen"-Sprache, die über **Sprachdatei zuordnen** auf eine lokale Kopie verweist, die du direkt von ihnen erhältst.
 - [**Orbit-Startech/StarCitizen-TCTP**](https://github.com/Orbit-Startech/StarCitizen-TCTP): die von der Community gepflegte `global.ini`-Übersetzung, die die traditionell-chinesische Sprachoption antreibt. Zuletzt im Mai 2024 aktualisiert, deckt sie etwa zwei Drittel der aktuellen Spieltexte ab; der Rest fällt auf Englisch zurück.
 - [**n1ghter/StarCitizenRu**](https://github.com/n1ghter/StarCitizenRu): die von der Community gepflegte `global.ini`-Übersetzung, die die russische Sprachoption antreibt.
 
@@ -114,23 +68,24 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 - **Missionstitel**: Frachtmissionstitel mit ihrer Route einleiten (z. B. `Area18 > Lorville`) — konfigurierbare Platzierung, Pfeil, Trennzeichen und Ortsdetail, plus optionale Kürzung des Originaltitels, mit Live-Vorschau
 - **Werte oberhalb oder unterhalb**: Wähle, ob ein Statistikblock oben oder unten in der Beschreibung sitzt
 - **Bauplan-Tracker**: Ein eigener Tab zum Markieren der Herstellungs-Baupläne, die du bereits besitzt. Gegenstände zwischen Verfügbar und Besessen verschieben, nach Mission / Typ / Klasse / Größe / Grad filtern, und besessene Gegenstände erhalten ein blaues `[Owned]`-Tag in Missions-Bauplan-Listen. **Protokolle nach besessenen Bauplänen durchsuchen** füllt den Besitz automatisch aus deinen Star-Citizen-Protokolldateien, wobei nur importiert wird, was seit dem letzten Scan neu ist (oder automatisch beim Start, wenn **Protokolle beim Start automatisch durchsuchen** aktiviert ist), und **Eigene Baupläne exportieren / importieren** überträgt die Besessen-Liste zwischen PCs (JSON oder CSV; Importe fügen immer nur hinzu, und auch scmdb.net-Exporte funktionieren)
-- **Smart Citizen Overlay**: Optionale Fenster über dem Spiel (randloser Fenstermodus). Ein Bergbau-Scan-Decoder zeigt das Vorkommen hinter einer Signatur (`3 × Lindinium`) und kann bei beobachteten Mineralien oder Bergungsgut leuchten, blinken oder einen Ton abspielen; eine Schublade mit eigenem Tastenkürzel durchsucht deine Baupläne, die Fundorte von Mineralien und was sich aus ihnen herstellen lässt; und Baupläne, die du verdienst, werden aus `Game.log` als besessen markiert, solange das Overlay läuft. Nur Bildschirmpixel, `Game.log`, das Fenster im Vordergrund, ob der Zeiger sichtbar ist, und ein optionales Tastenkürzel: keine Injektion, kein Auslesen von Speicher, keine Eingaben
+- **ASOP Overlay**: Optionale Fenster über dem Spiel (randloser Fenstermodus). Ein Bergbau-Scan-Decoder zeigt das Vorkommen hinter einer Signatur (`3 × Lindinium`) und kann bei beobachteten Mineralien oder Bergungsgut leuchten, blinken oder einen Ton abspielen; eine Schublade mit eigenem Tastenkürzel durchsucht deine Baupläne, die Fundorte von Mineralien und was sich aus ihnen herstellen lässt; und Baupläne, die du verdienst, werden aus `Game.log` als besessen markiert, solange das Overlay läuft. Nur Bildschirmpixel, `Game.log`, das Fenster im Vordergrund, ob der Zeiger sichtbar ist, und ein optionales Tastenkürzel: keine Injektion, kein Auslesen von Speicher, keine Eingaben
 - **Missionsbezeichnungen**: Die Abschnittsüberschriften (MISSIONSDETAILS, MÖGLICHE BAUPLÄNE usw.), die XP-Bezeichnung und das für Überschriften verwendete Hervorhebungs-Tag umbenennen
 - **Deklarative CIG-Datenfehler-Patches**: Ein Patch-System wendet Korrekturen für bekannte DataForge-Fehler zur Extraktionszeit an, sodass der In-Game-Text korrekt angezeigt wird, ohne auf CIG warten zu müssen
 - **Selektive Kategorien**: Jede Erweiterungskategorie unabhängig im Erweiterungen-Tab aktivieren oder deaktivieren
 
 ### 🎨 Designs
-- **Standard**: Tiefes Marineblau-Cyber-Design, inspiriert von der mobiGlas-Oberfläche aus Star Citizen
+- **Toad Uplink** (Standard): Toad Uplinks Marineblau und Grün, mit seiner oberen Leiste
+- **Hersteller**: Drake, Origin, RSI, Aegis, Anvil und MISC im selben Stil
+- **ASOP**: das Anthrazit und Gold von ASOP Terminal
 - **Hell / Dunkel**: Klassische Oberflächen-Designs
-- **ODW**: Osiris-DevWorks-Signaturdesign — Marineblau-Anthrazit mit Antikgold
 
 ### 🛡️ Datenverwaltung
 - **Automatische Sicherungen**: Sicherungen mit Zeitstempel werden vor dem Anwenden von Änderungen an deinem Spiel erstellt (bis zu 5 pro Kanal)
 - **Registry-Persistenz**: Alle Pfade und Einstellungen werden sicher in der Windows-Registry gespeichert
-- **Konfigurierbare Datenspeicherung**: Deine benutzerdefinierten Bearbeitungen werden unter `<Datenordner>\<Kanal>\` gespeichert (Standard `Dokumente\Smart Citizen`, ein isolierter Unterbaum pro Star-Citizen-Kanal) für sichere Persistenz über Sitzungen hinweg
+- **Konfigurierbare Datenspeicherung**: Deine benutzerdefinierten Bearbeitungen werden unter `<Datenordner>\<Kanal>\` gespeichert (Standard `Dokumente\ASOP Overlay`, ein isolierter Unterbaum pro Star-Citizen-Kanal) für sichere Persistenz über Sitzungen hinweg
 - **Einstellungssicherung**: Exportiere dein gesamtes Setup (Einstellungen, Tag-Konfigurationen und die String-Überschreibungen jedes Kanals) in ein kleines Zip und importiere es dann auf einem neuen PC oder nach dem Entpacken einer frischen portablen Version. Importe sichern zuerst deine aktuellen Dateien als Momentaufnahme, daher sind sie umkehrbar
 - **Protokollanzeige in der App**: Echtzeit-Anwendungsprotokoll mit Stufenfilter, automatischem Scrollen und einem Export-Knopf für Fehlerberichte
-- **Auto-Updater**: Smart Citizen prüft beim Start GitHub Releases und zeigt die Release-Notizen in der App; ein Klick (plus eine Windows-Berechtigungsabfrage) lädt das Update herunter, installiert es und öffnet die App neu
+- **Auto-Updater**: ASOP Overlay prüft beim Start ASOPs signierten Update-Feed und zeigt die Versionshinweise in der App; ein Klick (plus eine Windows-Berechtigungsabfrage) lädt das Update herunter, installiert es und öffnet die App wieder
 
 ## Schnellstart
 
@@ -141,30 +96,12 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 5. **Erweiterungen (optional)**: Öffne den Erweiterungen-Tab, um Statistik-Overlays für Schiffe, Komponenten, Waffen und Missionsbelohnungen zu aktivieren
 6. **Nach Spiel-Updates**: Führe „Aus Data.p4k extrahieren“ erneut aus — deine Bearbeitungen werden automatisch erneut angewendet
 
-## Community & Unterstützung
-
-### Tritt uns bei
-- 💬 [Discord-Community](https://discord.gg/BNzRegKZ7k) - Support erhalten, Konfigurationen teilen, Funktionen anfragen
-- 🐛 [Smart Citizen Feedback, Fehler & Funktionsabstimmung](https://discord.com/channels/1438175448420057323/1472394204347895890) - Eigener Kanal für Fehlerberichte, Feedback und Abstimmungen über kommende Funktionen (tritt zuerst über die obige Einladung dem Server bei)
-
-### Videoanleitungen
-- 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) von **Karolinger** - ein Community-Überblick über die Funktionen von Smart Citizen
-
-
-## Weitere Werkzeuge von Osiris DevWorks
-
-- **[Battlestations](https://battlestations.osiris-devworks.com/)** - Star-Citizen-Hangar-Battlestation-Builds verwalten und teilen
-- **[SC Profile Editor](https://github.com/Osiris-DevWorks/sc-profile-editor)** - Star-Citizen-Steuerungsprofile importieren, bearbeiten und exportieren
-- **[Extended AFK](https://github.com/Osiris-RK/extended-afk)** - AFK-Werkzeug zur Vermeidung von Leerlauf-Timeouts
-
 ## Basiert auf
 
-Erstellt mit **PyQt6** und inspiriert von der Lokalisierungsarbeit der Star-Citizen-Community.
-
-**GitHub**: https://github.com/Osiris-DevWorks/smart-citizen
+Gebaut mit **PyQt6**, auf Open-Source-Code unter der Apache-Lizenz 2.0 (siehe den Tab **Rechtliches**).
 
 ## Lizenz & Rechtliches
 
-Smart Citizen ist unter der **Apache-Lizenz, Version 2.0** lizenziert.
+ASOP Overlay ist unter der **Apache-Lizenz, Version 2.0** lizenziert.
 
 Siehe den **Rechtliches**-Tab für die vollständige Lizenzzusammenfassung, Zuschreibungen gebündelter Drittanbieter-Software (unp4k / PyQt6 / lxml), Cloud-Imperium-„Made by the Community“-Anerkennungen, Offenlegung zu Datenschutz & Datenverarbeitung sowie die KI-Nutzungserklärung.

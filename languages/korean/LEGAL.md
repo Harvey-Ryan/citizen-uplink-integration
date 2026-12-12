@@ -1,55 +1,55 @@
-# Smart Citizen — 법적 고지 및 규정 준수
+# ASOP Overlay — 법적 고지 및 규정 준수
 
-이 페이지는 Smart Citizen의 모든 법적, 라이선스, 데이터 처리 관련 공개 사항을 한곳에 모아 놓았습니다. 여기 내용이 실행 파일 옆에 제공되는 `LICENSE` 또는 `NOTICE` 파일과 충돌하는 경우, 해당 파일이 우선합니다.
+이 페이지는 ASOP Overlay의 모든 법적, 라이선스, 데이터 처리 관련 공개 사항을 한곳에 모아 놓았습니다. 여기 내용이 실행 파일 옆에 제공되는 `LICENSE` 또는 `NOTICE` 파일과 충돌하는 경우, 해당 파일이 우선합니다.
 
 ## Star Citizen / Cloud Imperium 감사의 말
 
-Smart Citizen은 Star Citizen을 위한 **비공식 커뮤니티 도구**입니다. Cloud Imperium Games(CIG)나 Roberts Space Industries(RSI)에 의해 개발, 승인, 후원되거나 이들과 제휴하지 않았습니다. Smart Citizen은 팬이 만든 콘텐츠와 도구에 대한 CIG의 "Made by the Community" 지침 범위 안에 있습니다.
+ASOP Overlay은 Star Citizen을 위한 **비공식 커뮤니티 도구**입니다. Cloud Imperium Games(CIG)나 Roberts Space Industries(RSI)에 의해 개발, 승인, 후원되거나 이들과 제휴하지 않았습니다. ASOP Overlay은 팬이 만든 콘텐츠와 도구에 대한 CIG의 "Made by the Community" 지침 범위 안에 있습니다.
 
 **Star Citizen®**, **Roberts Space Industries®**, **Cloud Imperium®**는 Cloud Imperium Rights LLC와 Cloud Imperium Rights Ltd.의 등록 상표입니다. `Data.p4k`의 내용, 함선 및 부품 모델, 아이템 이름, 임무 텍스트, 설정 자료를 포함한 모든 Star Citizen 게임 데이터는 Cloud Imperium Rights LLC의 지적 재산입니다.
 
-Smart Citizen은 어떠한 CIG 또는 RSI 콘텐츠도 재배포하지 않습니다. 이 앱은 로컬 컴퓨터에 있는 **본인의 라이선스가 있는 Star Citizen 설치본**에서 파일을 읽고, 사용자가 사용자 지정한 텍스트를 동일한 설치본에 다시 씁니다. CIG 소유 콘텐츠는 Smart Citizen을 통해 컴퓨터 밖으로 나가지 않습니다.
+ASOP Overlay은 어떠한 CIG 또는 RSI 콘텐츠도 재배포하지 않습니다. 이 앱은 로컬 컴퓨터에 있는 **본인의 라이선스가 있는 Star Citizen 설치본**에서 파일을 읽고, 사용자가 사용자 지정한 텍스트를 동일한 설치본에 다시 씁니다. CIG 소유 콘텐츠는 ASOP Overlay을 통해 컴퓨터 밖으로 나가지 않습니다.
 
-## Smart Citizen 라이선스
+## ASOP Overlay 라이선스
 
-Smart Citizen은 **Apache License, Version 2.0**에 따라 라이선스가 부여된 오픈 소스 소프트웨어입니다. 라이선스 사본은 [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0)에서 확인할 수 있습니다. 전체 라이선스 텍스트는 실행 파일 옆의 `LICENSE` 파일에 포함되어 있으며, 소스 코드는 [GitHub 저장소](https://github.com/Osiris-DevWorks/smart-citizen)에서 제공됩니다.
+ASOP Overlay은 **Apache License, Version 2.0**에 따라 라이선스가 부여된 오픈 소스 소프트웨어입니다. 라이선스 사본은 [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0)에서 확인할 수 있습니다. 전체 라이선스 텍스트는 실행 파일 옆의 `LICENSE` 파일에 포함되어 있으며, 소스 코드는 [GitHub 저장소](https://github.com/Harvey-Ryan/citizen-uplink-integration)에서 제공됩니다.
 
 관련 법률에서 요구하거나 서면으로 합의하지 않는 한, 이 라이선스에 따라 배포되는 소프트웨어는 명시적이든 묵시적이든 **어떠한 종류의 보증이나 조건 없이 "있는 그대로" 제공됩니다**. 권한과 제한 사항에 대한 구체적인 내용은 라이선스를 참조하세요.
 
 ## 번들로 포함된 타사 소프트웨어
 
-Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포함하여 제공합니다. 각각의 전체 저작권 표시는 실행 파일 옆의 `NOTICE` 파일에 있습니다.
+ASOP Overlay은 설치 프로그램 안에 다음 타사 소프트웨어를 포함하여 제공합니다. 각각의 전체 저작권 표시는 실행 파일 옆의 `NOTICE` 파일에 있습니다.
 
-- **unp4k / unforge** — `assets/unp4k/`에 `unp4k.exe`와 `unforge.exe`로 포함되어 있습니다. Osiris DevWorks는 병렬 추출 및 성능 개선이 더해진, 원본 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 프로젝트의 자체 포크([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k))를 제공합니다. `Data.p4k`를 압축 해제하고 DataForge 엔터티 파일을 XML로 변환하는 데 사용됩니다. **MIT 라이선스**에 따라 라이선스가 부여됩니다.
-- **PyQt6** — Riverbank Computing의 UI 프레임워크입니다. 비상업적 배포에는 **GNU General Public License v3(GPL-3.0)**에 따라 사용되며, Riverbank로부터 상업용 라이선스도 제공됩니다. Smart Citizen은 무료 오픈 소스 커뮤니티 도구이며 GPL-3.0 조건에 해당합니다.
+- **unp4k / unforge** — `assets/unp4k/`에 `unp4k.exe`와 `unforge.exe`로 포함됩니다. 원본 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 프로젝트를 병렬 추출로 더 빠르게 만든 빌드입니다. `Data.p4k`의 압축을 풀고 DataForge 엔터티 파일을 XML로 변환하는 데 사용합니다. **MIT 라이선스**.
+- **PyQt6** — Riverbank Computing의 UI 프레임워크입니다. 비상업적 배포에는 **GNU General Public License v3(GPL-3.0)**에 따라 사용되며, Riverbank로부터 상업용 라이선스도 제공됩니다. ASOP Overlay은 무료 오픈 소스 커뮤니티 도구이며 GPL-3.0 조건에 해당합니다.
 - **lxml** — lxml.de의 XML 파싱 라이브러리입니다. **BSD-3-Clause 라이선스**에 따라 사용됩니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 
 ## 개인정보 및 데이터 처리
 
-Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내용, `user.ini`, `base.ini`, 사용자 지정 내용, 또는 컴퓨터의 다른 어떤 콘텐츠도 Osiris DevWorks나 제3자가 운영하는 서버로 전송하지 않습니다.
+ASOP Overlay는 **로컬 데스크톱 애플리케이션**입니다. 편집 내용, `user.ini`, `base.ini`, 사용자 지정 등 컴퓨터의 어떤 내용도, ASOP용으로 켠 것 외에는 어떤 서버로도 전송하지 않습니다.
 
 ### 컴퓨터에 남는 것
 
 모든 것입니다. 현지화 편집 내용, 백업, 애플리케이션 설정, DataForge 캐시는 오직 로컬 디스크에만 존재합니다:
 
-- **설정** — 기본 설치에서는 `HKEY_CURRENT_USER\Software\Osiris DevWorks\Smart Citizen` 아래의 Windows 레지스트리, 휴대용 버전에서는 실행 파일 옆의 `config.json`.
-- **사용자 편집 내용 + 백업** — 기본적으로 `Documents\Smart Citizen\{채널}\`(설정 탭에서 사용자 지정 가능; 휴대용 버전은 대신 `<실행 파일 디렉터리>\data\`를 사용).
-- **DataForge XML 캐시** — `%LOCALAPPDATA%\Smart Citizen\{채널}\cache\dataforge\`.
-- **충돌 덤프 + 수동 로그 내보내기** — `Documents\Smart Citizen\logs\`(또는 휴대용 버전에서 동일한 위치). 앱이 충돌하거나 로그 탭에서 *내보내기*를 클릭할 때만 작성됩니다.
+- **설정** — 기본 설치에서는 `HKEY_CURRENT_USER\Software\ASOP\ASOP Overlay` 아래의 Windows 레지스트리, 휴대용 버전에서는 실행 파일 옆의 `config.json`.
+- **사용자 편집 내용 + 백업** — 기본적으로 `Documents\ASOP Overlay\{채널}\`(설정 탭에서 사용자 지정 가능; 휴대용 버전은 대신 `<실행 파일 디렉터리>\data\`를 사용).
+- **DataForge XML 캐시** — `%LOCALAPPDATA%\ASOP Overlay\{채널}\cache\dataforge\`.
+- **충돌 덤프 + 수동 로그 내보내기** — `Documents\ASOP Overlay\logs\`(또는 휴대용 버전에서 동일한 위치). 앱이 충돌하거나 로그 탭에서 *내보내기*를 클릭할 때만 작성됩니다.
 
 ### 네트워크로 전송되는 것
 
-Smart Citizen은 다음 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
+ASOP Overlay은 다음 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
 
-- **업데이트 확인** — 설치된 버전을 최신 GitHub 릴리스와 비교하기 위해 약 6시간마다 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`로 작은 인증 없는 요청을 보냅니다. 릴리스 메타데이터(태그 이름, 릴리스 URL)만 반환되며, Smart Citizen 상태는 전송되지 않습니다.
-- **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
-- **사용자 구성 원격 소스** — 설정 탭에서 `http(s)://` URL을 가리키는 데이터 소스를 구성한 경우, Smart Citizen은 소스 파일을 새로 고칠 때 해당 URL을 가져옵니다. 기본 설정에서는 이는 `global` 소스의 GitHub-raw URL 형태에만 적용되며, v1.0부터 표준 구성은 대신 로컬 Data.p4k 추출에서 `base.ini`를 읽습니다.
-- **ASOP 스캔 시그니처** — *ASOP의 실시간 시그니처 목록 사용*가 켜져 있을 때만(오버레이 탭): 오버레이가 시작될 때, 최대 한 시간에 한 번, Smart Citizen은 채굴 시그니처 목록과 그 수정 사항을 ASOP(`asop.f919.org`)에서 내려받습니다. 컴퓨터에서 아무것도 보내지 않습니다.
+- **업데이트 확인** — 설치된 버전을 최신 버전과 비교하기 위해 ASOP의 업데이트 피드(`asop.f919.org`)로 보내는 작은 요청입니다. 서명된 릴리스 정보(버전, 다운로드 링크, 크기, 체크섬)를 받아 오며, 내 컴퓨터에서는 아무것도 보내지 않습니다.
+- **언어 다운로드** — 영어가 아닌 언어로 전환하면, ASOP Overlay이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
+- **사용자 구성 원격 소스** — 설정 탭에서 `http(s)://` URL을 가리키는 데이터 소스를 구성한 경우, ASOP Overlay은 소스 파일을 새로 고칠 때 해당 URL을 가져옵니다. 기본 설정에서는 이는 `global` 소스의 GitHub-raw URL 형태에만 적용되며, v1.0부터 표준 구성은 대신 로컬 Data.p4k 추출에서 `base.ini`를 읽습니다.
+- **ASOP 스캔 시그니처** — *ASOP의 실시간 시그니처 목록 사용*가 켜져 있을 때만(오버레이 탭): 오버레이가 시작될 때, 최대 한 시간에 한 번, ASOP Overlay은 채굴 시그니처 목록과 그 수정 사항을 ASOP(`asop.f919.org`)에서 내려받습니다. 컴퓨터에서 아무것도 보내지 않습니다.
 - **ASOP 계정** — 오버레이 탭의 *ASOP Terminal* 상자에서 로그인한 후에만. 아래의 *ASOP 연결*을 참고하세요.
 
-### Smart Citizen 오버레이
+### ASOP Overlay 오버레이
 
 오버레이는 직접 시작하기 전까지 꺼져 있습니다. 실행 중에 읽는 모든 것은 컴퓨터에 남습니다.
 
@@ -62,37 +62,37 @@ Smart Citizen은 다음 상황에서만 외부로 나가는 네트워크 요청�
 
 ### ASOP 연결
 
-ASOP(`asop.f919.org`)는 Star Citizen 조직을 위한 별도 서비스입니다. Smart Citizen은 오버레이 탭에서 로그인한 뒤에만, 그리고 그곳에서 켠 스위치에 대해서만 ASOP와 통신합니다:
+ASOP(`asop.f919.org`)는 Star Citizen 조직을 위한 별도 서비스입니다. ASOP Overlay은 오버레이 탭에서 로그인한 뒤에만, 그리고 그곳에서 켠 스위치에 대해서만 ASOP와 통신합니다:
 
-- **로그인** — ASOP 웹사이트에서 코드를 승인합니다. 그러면 Smart Citizen은 Windows 사용자용으로 암호화된(Windows DPAPI) 로그인 토큰을 데이터 폴더의 `asop` 폴더에 보관합니다. 설정, 설정 내보내기, 로그에는 절대 기록되지 않습니다. **로그아웃**은 여기와 ASOP에서 이를 삭제합니다. ASOP의 데스크톱 앱 페이지에서 기기를 로그아웃할 수도 있습니다.
+- **로그인** — ASOP 웹사이트에서 코드를 승인합니다. 그러면 ASOP Overlay은 Windows 사용자용으로 암호화된(Windows DPAPI) 로그인 토큰을 데이터 폴더의 `asop` 폴더에 보관합니다. 설정, 설정 내보내기, 로그에는 절대 기록되지 않습니다. **로그아웃**은 여기와 ASOP에서 이를 삭제합니다. ASOP의 데스크톱 앱 페이지에서 기기를 로그아웃할 수도 있습니다.
 - **보유한 청사진을 ASOP와 공유** — 보유한 청사진의 이름과 각각이 바뀐 시각을 ASOP 계정으로 보냅니다. 내 이벤트를 볼 수 있는 서버 멤버가 볼 수 있으며, ASOP에서 서버별로 숨길 수 있습니다.
 - **오버레이에 ASOP 알림 표시** — 오버레이가 실행되는 동안 1분마다 ASOP에 알림을 묻고, 어떤 알림이 표시되었는지 알려 줍니다.
-- **ASOP에 오류 보고서 보내기** — Smart Citizen에서 오류나 충돌이 발생하면 오류 메시지, 앱에서 발생한 위치(파일 경로에서 Windows 사용자 이름을 지운 Python 트레이스백), 앱 버전을 ASOP 계정으로 보내 고칠 수 있게 합니다. 파일, 설정, 로그 파일은 보내지 않습니다. ASOP는 90일 동안 보관하며, ASOP의 *내 데이터* 페이지에서 보고 삭제할 수 있습니다.
+- **ASOP에 오류 보고서 보내기** — ASOP Overlay에서 오류나 충돌이 발생하면 오류 메시지, 앱에서 발생한 위치(파일 경로에서 Windows 사용자 이름을 지운 Python 트레이스백), 앱 버전을 ASOP 계정으로 보내 고칠 수 있게 합니다. 파일, 설정, 로그 파일은 보내지 않습니다. ASOP는 90일 동안 보관하며, ASOP의 *내 데이터* 페이지에서 보고 삭제할 수 있습니다.
 
 그 밖에는 아무것도 ASOP로 가지 않습니다. 편집 내용, 설정, 게임 파일, 로그도 보내지 않습니다.
 
-### Smart Citizen이 **하지 않는** 것
+### ASOP Overlay이 **하지 않는** 것
 
 - 어떤 종류의 텔레메트리, 분석, 사용 보고도 하지 않습니다.
 - 개인 식별 정보를 수집, 저장, 전송하지 않습니다.
 - 백그라운드 데이터 업로드를 하지 않습니다.
-- 원격 서버로의 자동 충돌 보고를 하지 않습니다. 충돌 덤프는 `Documents\Smart Citizen\logs\` 아래에 **로컬로만** 작성됩니다. 버그 보고서를 위해 공유하고 싶다면 파일을 직접 복사해 붙여 넣으면 됩니다.
+- 원격 서버로의 자동 충돌 보고를 하지 않습니다. 충돌 덤프는 `Documents\ASOP Overlay\logs\` 아래에 **로컬로만** 작성됩니다. 버그 보고서를 위해 공유하고 싶다면 파일을 직접 복사해 붙여 넣으면 됩니다.
 - 계정, 로그인, 원격 신원이 없습니다.
 - 위 내용의 유일한 예외는 선택 사항인 ASOP 연결입니다. ASOP 로그인과, 그곳에서 켠 것만 해당합니다(*ASOP 연결* 참고).
 
-위와 상충되는 동작을 발견하면 [github.com/Osiris-DevWorks/smart-citizen/issues](https://github.com/Osiris-DevWorks/smart-citizen/issues)에 버그 보고서를 제출해 주세요.
+위 내용과 다른 동작을 발견하면 ASOP에 알려 주세요.
 
 ## AI 사용 성명
 
-Smart Citizen 소스 코드의 일부는 Anthropic의 AI 코딩 어시스턴트인 **Claude**의 도움으로 작성되었습니다. 생성된 코드는 병합되기 전에 **인간 관리자가 검토하고 승인**합니다. AI는 직접 커밋하지 않으며, 다른 모든 코드 기여와 동일하게 취급됩니다: 오직 그 자체의 가치로만 읽고, 테스트하고, 수용합니다.
+ASOP Overlay 소스 코드의 일부는 Anthropic의 AI 코딩 어시스턴트인 **Claude**의 도움으로 작성되었습니다. 생성된 코드는 병합되기 전에 **인간 관리자가 검토하고 승인**합니다. AI는 직접 커밋하지 않으며, 다른 모든 코드 기여와 동일하게 취급됩니다: 오직 그 자체의 가치로만 읽고, 테스트하고, 수용합니다.
 
 구체적으로:
 
 - AI 지원은 생성기, 분류기, 리팩터링, 테스트의 개발을 가속화합니다. AI 도움으로 작성된 커밋은 커밋 메시지에 `Co-Authored-By: Claude` 트레일러를 포함하여 이력을 감사할 수 있게 합니다.
 - 모든 Star Citizen 게임 데이터 파싱 로직, 임무 분류, 텍스트 처리 규칙은 인간 관리자가 설계하며 실제 DataForge 캐시 샘플을 기준으로 검증합니다.
-- Smart Citizen의 인터페이스 및 문서 번역 중 일부는 인간 번역이 도착할 때까지 AI가 임시로 생성합니다. 이는 `languages/TRANSLATIONS.md`에 언어별, 텍스트별로 추적되며, 인간 번역이 도착하면 교체됩니다. 기존 인간 번역은 AI가 절대 수정하지 않습니다.
-- **애플리케이션 자체에는 AI나 머신러닝 기능이 전혀 포함되어 있지 않습니다.** Smart Citizen은 어떤 모델도 번들로 포함하지 않으며, 실행 시 어떤 AI 서비스도 호출하지 않고, 편집 내용이나 Star Citizen 게임 데이터를 AI 제공업체로 전송하지 않습니다.
+- ASOP Overlay의 인터페이스 및 문서 번역 중 일부는 인간 번역이 도착할 때까지 AI가 임시로 생성합니다. 이는 `languages/TRANSLATIONS.md`에 언어별, 텍스트별로 추적되며, 인간 번역이 도착하면 교체됩니다. 기존 인간 번역은 AI가 절대 수정하지 않습니다.
+- **애플리케이션 자체에는 AI나 머신러닝 기능이 전혀 포함되어 있지 않습니다.** ASOP Overlay은 어떤 모델도 번들로 포함하지 않으며, 실행 시 어떤 AI 서비스도 호출하지 않고, 편집 내용이나 Star Citizen 게임 데이터를 AI 제공업체로 전송하지 않습니다.
 
 ## 법적 문제 신고
 
-Smart Citizen이 귀하가 보유한 저작권, 상표, 또는 기타 권리를 침해한다고 생각되거나, 앱이 데이터를 어떻게 처리하는지에 대한 질문이 있으시면, issue를 열거나 [Osiris DevWorks Discord](https://discord.gg/BNzRegKZ7k)를 통해 관리자에게 연락하세요.
+ASOP Overlay가 저작권, 상표 또는 기타 권리를 침해한다고 생각되거나, 앱이 데이터를 다루는 방식에 대해 궁금한 점이 있다면 ASOP 관리자에게 연락하세요.

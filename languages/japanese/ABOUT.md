@@ -1,67 +1,21 @@
-# Smart Citizen
+# ASOP Overlay
 
-*Smarter Strings for Star Citizen*
+*ASOP · Toad Uplink*
 
 ## このプロジェクトについて
 
-**Smart Citizen** は、Star Citizen プレイヤーがゲームのローカライズ文字列をカスタマイズするための、強力で使いやすいツールです。完全な永続化、自動バックアップ、そしてゲームアップデートへのシームレスな対応とともに、ローカライズの変更を読み込み、編集し、適用できます。
+**ASOP Overlay** は ASOP と Toad Uplink のデスクトップアプリです。org のオペレーション、クルーボード、パーティーと救援要請、ゲーム上のオーバーレイ、そしてあなた自身のゲームファイルから作られる強化されたゲーム内テキストを扱います。
 
-ゲームコミュニティに価値あるツールを届けることに専念する、一人開発スタジオ **Osiris DevWorks** が開発しています。
+## クレジット
 
-## Osiris DevWorks の約束
+- **Destrokk**
+- **AntyChrist**
 
-Osiris DevWorks のツールはすべて、**完全無料**であるか、または**無料プラン**を備えています。私たちは、有料の壁や強制的なサブスクリプションなしにゲーマーへ価値を提供することを信条としています。
+## サードパーティ
 
-## ODW チーム
+アプリに同梱されているもの:
 
-- **Osiris_x**
-- **Tichro**
-
-## 貢献者
-
-Smart Citizen にコードを貢献してくださった方々に感謝します。
-
-- **Stealrull**
-- **Ishikudeska**
-- **jonigirl**
-- **Coerwyn**
-- **Den McConan** aka h0use
-- **scubamount**
-- **hkstrongside**
-- **odw-okano**
-- **RWolfyo**
-
-## 翻訳者
-
-Smart Citizen のインターフェースを翻訳してくださった方々に感謝します。
-
-- **Akwa** (Français)
-- **Nxzzin** (Português brasileiro)
-- **Thord82** (Español)
-
-## 謝辞
-
-フィードバックを通じて Smart Citizen を形作ってくれたテスターの皆さんに感謝します。
-
-- **Boogie Man**
-- **Perseuscz**
-- **Flat Earth**
-- **Lord Valium**
-- **Zero**
-- **Apolleon Phoibos**
-- **Epiq**
-- **XaileiShiv**
-- **Mindbulletz**
-
-### サポーター
-
-金銭的にプロジェクトを支援してくださった方々に感謝します。皆さんの貢献が、Smart Citizen を誰にとっても無料に保つ助けになっています。
-
-- **Dimwit the Wise**
-
-Smart Citizen は、以下の上流ツールも同梱しています。
-
-- [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `unp4k.exe` と `unforge.exe`。`Data.p4k` の展開と DataForge の XML への変換に使用します。これは、オリジナルの [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) に並列抽出とその他のパフォーマンス改善を加えた、私たちのフォークです。
+- [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k): `unp4k.exe` と `unforge.exe`（その高速版）。`Data.p4k` の展開と DataForge の XML 変換に使用します。
 
 英語以外のゲーム文字列は、コミュニティによる翻訳です。
 
@@ -70,7 +24,7 @@ Smart Citizen は、以下の上流ツールも同梱しています。
 - [**stdblue/StarCitizenJapaneseResources**](https://github.com/stdblue/StarCitizenJapaneseResources)：日本語の言語オプションを支える、コミュニティが管理する `global.ini` 翻訳。
 - [**42Kit**](https://ini.42kit.com/)：中国語（簡体字）の言語オプションを支える、コミュニティが管理する `global.ini` 翻訳。
 - [**rjcncpt/StarCitizen-Deutsch-INI**](https://github.com/rjcncpt/StarCitizen-Deutsch-INI)：ドイツ語の言語オプションを支える、コミュニティが管理する `global.ini` 翻訳。
-- **[スタ―シチズンユーザー韓国語プロジェクト](https://sc.galaxyhub.kr)**（Shatagon、MGM Star Fleet、Falco Rescueの各ギルド）— 韓国語ローカライズを手がけるコミュニティチーム。ライセンス上再配布が認められていないため、そのファイルはSmart Citizenに同梱されていません。韓国語は「自分のファイルを使う」言語で、**言語ファイルのマッピング**から、直接入手したローカルファイルを指定します。
+- **[スタ―シチズンユーザー韓国語プロジェクト](https://sc.galaxyhub.kr)**（Shatagon、MGM Star Fleet、Falco Rescueの各ギルド）— 韓国語ローカライズを手がけるコミュニティチーム。ライセンス上再配布が認められていないため、そのファイルはASOP Overlayに同梱されていません。韓国語は「自分のファイルを使う」言語で、**言語ファイルのマッピング**から、直接入手したローカルファイルを指定します。
 - [**Orbit-Startech/StarCitizen-TCTP**](https://github.com/Orbit-Startech/StarCitizen-TCTP)：繁体字中国語の言語オプションを支える、コミュニティが管理する `global.ini` 翻訳。2024年5月を最後に更新が止まっており、現在のゲーム内文字列の約3分の2をカバーしています。残りは英語にフォールバックします。
 - [**n1ghter/StarCitizenRu**](https://github.com/n1ghter/StarCitizenRu)：ロシア語の言語オプションを支える、コミュニティが管理する `global.ini` 翻訳。
 
@@ -114,23 +68,24 @@ Smart Citizen は、以下の上流ツールも同梱しています。
 - **ミッションタイトル**: 運送タイトルの先頭にルートを表示（例：`Area18 > Lorville`）— 配置、矢印、区切り文字、地点の詳細を設定でき、任意で標準タイトルの短縮も可能。ライブプレビュー付き
 - **ステータスを上か下に**: ステータスブロックを説明の上部と下部のどちらに置くかを選択
 - **ブループリントトラッカー**: すでに所有しているクラフトブループリントをマークする専用タブ。アイテムを Available と Owned の間で移動し、ミッション／タイプ／クラス／サイズ／グレードでフィルタリング。所有済みアイテムには、ミッションのブループリントリストで青い `[Owned]` タグが付きます。**ログから所有ブループリントをスキャン**は、Star Citizen のログファイルから所有状況を自動的に取り込み、前回のスキャン以降の新しいものだけをインポートします（**起動時にログを自動スキャン**が有効な場合は起動時に自動で実行）。**所有ブループリントのエクスポート / インポート**は、所有リストを PC 間で移動します（JSON または CSV。インポートは追加のみで、scmdb.net からのエクスポートも使えます）
-- **Smart Citizen オーバーレイ**: ゲームの上に表示される任意のウィンドウ（ボーダーレスウィンドウモード）。採掘スキャンデコーダーがシグネチャの背後にある鉱床（`3 × Lindinium`）を表示し、ウォッチ中の鉱物やサルベージを、光や点滅、音で知らせます。専用のホットキーで開閉できるドロワーでは、ブループリント、鉱物の産出場所、それらでクラフトできるものを検索できます。さらに実行中は、獲得したブループリントが `Game.log` から所有済みとしてマークされます。使うのは画面のピクセル、`Game.log`、最前面のウィンドウ、ポインターの表示状態、任意のホットキーだけで、インジェクション、メモリの読み取り、入力操作は行いません
+- **ASOP Overlay オーバーレイ**: ゲームの上に表示される任意のウィンドウ（ボーダーレスウィンドウモード）。採掘スキャンデコーダーがシグネチャの背後にある鉱床（`3 × Lindinium`）を表示し、ウォッチ中の鉱物やサルベージを、光や点滅、音で知らせます。専用のホットキーで開閉できるドロワーでは、ブループリント、鉱物の産出場所、それらでクラフトできるものを検索できます。さらに実行中は、獲得したブループリントが `Game.log` から所有済みとしてマークされます。使うのは画面のピクセル、`Game.log`、最前面のウィンドウ、ポインターの表示状態、任意のホットキーだけで、インジェクション、メモリの読み取り、入力操作は行いません
 - **ミッションラベル**: セクションヘッダー（MISSION DETAILS、POTENTIAL BLUEPRINTS など）、XP ラベル、ヘッダーに使う強調タグの名称を変更
 - **宣言的な CIG データバグパッチ**: パッチシステムが、既知の DataForge バグへの修正を抽出時に適用するため、CIG を待たずにゲーム内テキストが正しく読めます
 - **カテゴリーの選択**: Enhancements タブから、各拡張カテゴリーを個別に有効／無効化
 
 ### 🎨 テーマ
-- **Default**: Star Citizen の mobiGlas UI にインスパイアされた、深いネイビーのサイバーテーマ
+- **Toad Uplink**（既定）: Toad Uplink のネイビーとグリーン、上部バー付き
+- **メーカー**: Drake、Origin、RSI、Aegis、Anvil、MISC（同じスタイル）
+- **ASOP**: ASOP Terminal のチャコールとゴールド
 - **Light / Dark**: クラシックな UI テーマ
-- **ODW**: Osiris DevWorks のシグネチャーテーマ — ネイビーチャコールにアンティークゴールド
 
 ### 🛡️ データ管理
 - **自動バックアップ**: ゲームに変更を適用する前に、タイムスタンプ付きバックアップを作成（チャンネルごとに最大 5 つ）
 - **レジストリでの永続化**: すべてのパスと設定を Windows レジストリに安全に保存
-- **設定可能なデータ保存**: カスタム編集は `<データフォルダー>\<チャンネル>\`（デフォルトは `Documents\Smart Citizen`、Star Citizen チャンネルごとに独立したサブツリー）の下に保存され、セッションをまたいで安全に永続化されます
+- **設定可能なデータ保存**: カスタム編集は `<データフォルダー>\<チャンネル>\`（デフォルトは `Documents\ASOP Overlay`、Star Citizen チャンネルごとに独立したサブツリー）の下に保存され、セッションをまたいで安全に永続化されます
 - **設定のバックアップ**: セットアップ全体（環境設定、タグ設定、すべてのチャンネルの文字列オーバーライド）を 1 つの小さな zip にエクスポートし、新しい PC で、または新しいポータブル版の展開後にインポートできます。インポートはまず現在のファイルをスナップショットするため、元に戻せます
 - **アプリ内ログビューアー**: レベルフィルター、自動スクロール、バグ報告用のエクスポートボタンを備えたリアルタイムのアプリケーションログ
-- **自動アップデーター**: Smart Citizen は起動時に GitHub Releases を確認し、リリースノートをアプリ内に表示します。ワンクリック（と Windows の許可プロンプト）で、アップデートをダウンロード・インストールし、アプリを再起動します
+- **自動アップデーター**: ASOP Overlay は起動時に ASOP の署名付き更新フィードを確認し、リリースノートをアプリ内に表示します。クリック一つ（と Windows の許可プロンプト）で更新をダウンロード・インストールし、アプリを再起動します
 
 ## クイックスタート
 
@@ -141,30 +96,12 @@ Smart Citizen は、以下の上流ツールも同梱しています。
 5. **拡張（任意）**: Enhancements タブを開き、艦船、コンポーネント、武器、ミッション報酬のステータスオーバーレイを有効化
 6. **ゲームアップデート後**: Data.p4k からの抽出を再実行 — 編集は自動的に再適用されます
 
-## コミュニティとサポート
-
-### 参加する
-- 💬 [Discord コミュニティ](https://discord.gg/BNzRegKZ7k) - サポートを受け、設定を共有し、機能をリクエスト
-- 🐛 [Smart Citizen のフィードバック、バグ、機能投票](https://discord.com/channels/1438175448420057323/1472394204347895890) - バグ報告、フィードバック、今後の機能への投票のための専用チャンネル（先に上の招待からサーバーに参加してください）
-
-### 動画ガイド
-- 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) by **Karolinger** - Smart Citizen の機能を紹介するコミュニティ制作の概要動画
-
-
-## Osiris DevWorks のその他のツール
-
-- **[Battlestations](https://battlestations.osiris-devworks.com/)** - Star Citizen のハンガー・バトルステーション構成を管理・共有
-- **[SC Profile Editor](https://github.com/Osiris-DevWorks/sc-profile-editor)** - Star Citizen のコントロールプロファイルをインポート・編集・エクスポート
-- **[Extended AFK](https://github.com/Osiris-RK/extended-afk)** - アイドルタイムアウトを防ぐ AFK ツール
-
 ## 使用技術
 
-**PyQt6** で構築され、Star Citizen コミュニティのローカライズ活動にインスパイアされています。
-
-**GitHub**: https://github.com/Osiris-DevWorks/smart-citizen
+**PyQt6** で作られ、Apache License 2.0 のもとで使用しているオープンソースコードを基にしています（**Legal** タブを参照）。
 
 ## ライセンスと法的情報
 
-Smart Citizen は、**Apache License, Version 2.0** の下でライセンスされています。
+ASOP Overlay は、**Apache License, Version 2.0** の下でライセンスされています。
 
 完全なライセンス概要、同梱されるサードパーティソフトウェアの帰属表示（unp4k / PyQt6 / lxml）、Cloud Imperium の「Made by the Community」に関する表示、プライバシーとデータ取り扱いの開示、AI 利用に関する声明については、**Legal** タブを参照してください。
