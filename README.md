@@ -267,12 +267,6 @@ All bug reports, feature requests, and prioritization happen in the dedicated `#
 
 - **[Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs)** by **Karolinger** — a community overview of Smart Citizen's features.
 
-### Support the Project
-
-Smart Citizen is a free, open-source project. If you find it useful and want to support development:
-
-- [PayPal Donation](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- [Venmo Donation](https://venmo.com/u/Amr-Abouelleil)
 
 ---
 

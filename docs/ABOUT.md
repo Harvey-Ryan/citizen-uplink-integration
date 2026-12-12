@@ -150,10 +150,6 @@ The non-English game strings are community translations:
 ### Video Guides
 - 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) by **Karolinger** - a community overview of Smart Citizen's features
 
-### Support This Project
-Smart Citizen is completely free. If you find it valuable:
-- 💳 [Donate via PayPal](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [Donate via Venmo](https://venmo.com/u/Amr-Abouelleil)
 
 ## Other Tools by Osiris DevWorks
 

@@ -150,10 +150,6 @@
 ### 视频指南
 - 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs)，作者 **Karolinger** —— 一段介绍智慧公民功能的社区概览视频
 
-### 支持本项目
-智慧公民完全免费。如果你觉得它有价值：
-- 💳 [通过 PayPal 捐赠](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [通过 Venmo 捐赠](https://venmo.com/u/Amr-Abouelleil)
 
 ## Osiris DevWorks 的其他工具
 

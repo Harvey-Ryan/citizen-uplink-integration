@@ -1947,7 +1947,7 @@ class MainWindow(QMainWindow):
         return filter_layout
 
     def create_footer(self) -> QHBoxLayout:
-        """Create footer with Osiris DevWorks branding and donation buttons."""
+        """Create footer with Osiris DevWorks branding and the Discord link."""
         footer_layout = QHBoxLayout()
         footer_layout.setContentsMargins(8, 8, 8, 0)
 
@@ -2063,75 +2063,7 @@ class MainWindow(QMainWindow):
         self.feedback_label.mousePressEvent = self.open_feedback_link
         footer_layout.addWidget(self.feedback_label)
 
-        # Stretch to push the donation cluster to the right.
         footer_layout.addStretch()
-
-        # PayPal button (right side)
-        self.paypal_button = QLabel()
-        paypal_image_path = get_resource_path(os.path.join("assets", "paypal.png"))
-
-        # Try to load PayPal image, fall back to text if not found
-        if os.path.exists(paypal_image_path):
-            paypal_pixmap = QPixmap(paypal_image_path)
-            # Scale to match Osiris button (max height 40px)
-            if paypal_pixmap.height() > 40:
-                paypal_pixmap = paypal_pixmap.scaledToHeight(40, Qt.TransformationMode.SmoothTransformation)
-            self.paypal_button.setPixmap(paypal_pixmap)
-        else:
-            # Fallback to styled text button
-            self.paypal_button.setText(tr("toolbar.paypal_fallback_text"))
-            self.paypal_button.setStyleSheet("""
-                QLabel {
-                    background-color: #0070ba;
-                    color: white;
-                    padding: 8px 16px;
-                    border-radius: 4px;
-                    font-size: 12px;
-                    font-weight: bold;
-                }
-                QLabel:hover {
-                    background-color: #005ea6;
-                }
-            """)
-
-        self.paypal_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.paypal_button.mousePressEvent = self.open_paypal_donation
-        footer_layout.addWidget(self.paypal_button)
-
-        # Spacer between PayPal and Venmo
-        footer_layout.addSpacing(10)
-
-        # Venmo button (right side)
-        self.venmo_button = QLabel()
-        venmo_image_path = get_resource_path(os.path.join("assets", "venmo.png"))
-
-        # Try to load Venmo image, fall back to text button
-        if os.path.exists(venmo_image_path):
-            venmo_pixmap = QPixmap(venmo_image_path)
-            # Scale to match Osiris button (max height 40px)
-            if venmo_pixmap.height() > 40:
-                venmo_pixmap = venmo_pixmap.scaledToHeight(40, Qt.TransformationMode.SmoothTransformation)
-            self.venmo_button.setPixmap(venmo_pixmap)
-        else:
-            # Fallback to styled text button
-            self.venmo_button.setText(tr("toolbar.venmo_fallback_text"))
-            self.venmo_button.setStyleSheet("""
-                QLabel {
-                    background-color: #008CFF;
-                    color: white;
-                    padding: 8px 16px;
-                    border-radius: 4px;
-                    font-size: 12px;
-                    font-weight: bold;
-                }
-                QLabel:hover {
-                    background-color: #0074D9;
-                }
-            """)
-
-        self.venmo_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.venmo_button.mousePressEvent = self.open_venmo_donation
-        footer_layout.addWidget(self.venmo_button)
 
         return footer_layout
 
@@ -2143,16 +2075,6 @@ class MainWindow(QMainWindow):
         """Open the dedicated Smart Citizen feedback channel in browser."""
         feedback_url = "https://discord.com/channels/1438175448420057323/1472394204347895890"
         QDesktopServices.openUrl(QUrl(feedback_url))
-
-    def open_paypal_donation(self, event):
-        """Open PayPal donation link in browser."""
-        paypal_url = "https://www.paypal.com/ncp/payment/YAWXHMGZH8T76"
-        QDesktopServices.openUrl(QUrl(paypal_url))
-
-    def open_venmo_donation(self, event):
-        """Open Venmo donation link in browser."""
-        venmo_url = "https://venmo.com/u/Amr-Abouelleil"
-        QDesktopServices.openUrl(QUrl(venmo_url))
 
     # ── App self-update ─────────────────────────────────────────────────────
 
@@ -5911,14 +5833,10 @@ class MainWindow(QMainWindow):
             self.test_plan_dock.setWindowTitle(tr("toolbar.menu_test_plan"))
             self.test_plan_panel.retranslate_ui()
 
-        # Footer donation fallback text (only set when the image asset failed
+        # Footer fallback text (only set when the image asset failed
         # to load — leave pixmap-backed buttons alone).
         if self.feedback_label.pixmap() is None or self.feedback_label.pixmap().isNull():
             self.feedback_label.setText(tr("toolbar.feedback_fallback_text"))
-        if self.paypal_button.pixmap() is None or self.paypal_button.pixmap().isNull():
-            self.paypal_button.setText(tr("toolbar.paypal_fallback_text"))
-        if self.venmo_button.pixmap() is None or self.venmo_button.pixmap().isNull():
-            self.venmo_button.setText(tr("toolbar.venmo_fallback_text"))
 
         # Cascade to child tabs
         self.config_tab.retranslate_ui()

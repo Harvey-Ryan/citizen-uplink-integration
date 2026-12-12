@@ -150,10 +150,6 @@ I testi di gioco in lingue diverse dall'inglese sono traduzioni della community:
 ### Video guide
 - 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) di **Karolinger** - una panoramica della community sulle funzionalità di Smart Citizen
 
-### Sostieni questo progetto
-Smart Citizen è completamente gratuito. Se lo trovi utile:
-- 💳 [Dona tramite PayPal](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [Dona tramite Venmo](https://venmo.com/u/Amr-Abouelleil)
 
 ## Altri strumenti di Osiris DevWorks
 

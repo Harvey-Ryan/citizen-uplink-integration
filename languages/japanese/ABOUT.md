@@ -150,10 +150,6 @@ Smart Citizen は、以下の上流ツールも同梱しています。
 ### 動画ガイド
 - 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) by **Karolinger** - Smart Citizen の機能を紹介するコミュニティ制作の概要動画
 
-### このプロジェクトを支援する
-Smart Citizen は完全無料です。価値を感じていただけたら：
-- 💳 [PayPal で寄付](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [Venmo で寄付](https://venmo.com/u/Amr-Abouelleil)
 
 ## Osiris DevWorks のその他のツール
 
