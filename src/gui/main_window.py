@@ -2626,11 +2626,12 @@ class MainWindow(QMainWindow):
             about_path = AppSettings.get_localized_doc_path("ABOUT.md")
             with open(about_path, 'r', encoding='utf-8') as f:
                 about_content = f.read()
-            # ASOP Overlay: the edition's name and version on top; the rest
-            # of the text shows the edition's name only.
+            # ASOP Overlay: the edition's name and version on top, then the
+            # Built on credit; the rest of the text shows the edition's name.
             about_content = edition.rebrand_text(about_content).replace(
                 f"# {edition.PRODUCT_NAME}",
-                f"# {edition.PRODUCT_NAME} v{edition.get_edition_version()}",
+                f"# {edition.PRODUCT_NAME} v{edition.get_edition_version()}\n\n"
+                f"{edition.built_on_markdown()}",
                 1,
             )
             self.about_browser.setHtml(self.markdown_to_html(about_content))

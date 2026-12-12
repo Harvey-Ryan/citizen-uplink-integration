@@ -2,6 +2,8 @@
 
 *ASOP · Toad Uplink*
 
+Built on [Smart Citizen](https://github.com/Osiris-DevWorks/smart-citizen), created by Osiris DevWorks.
+
 The desktop app for ASOP and Toad Uplink, for Star Citizen players and their orgs.
 
 - **Toad Uplink**: your org's ops, the Crew Board, who is in game, parties and help calls, in Toad Uplink's own look.

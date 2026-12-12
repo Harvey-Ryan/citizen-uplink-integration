@@ -23,8 +23,10 @@ outside.
 
 **Branding:** ASOP and Toad Uplink only (Ryan, 2026-12-12). Players never
 see the upstream app's name or its maker's, except where its license asks:
-`LICENSE`, `NOTICE` and the one attribution line at the end of Legal
-(`edition.edition_notice_markdown`). Credits list Destrokk and AntyChrist.
+`LICENSE`, `NOTICE`, the attribution line at the end of Legal
+(`edition.edition_notice_markdown`) and, at Ryan's ask, the linked
+"Built on Smart Citizen, created by Osiris DevWorks" line in About and
+the README (`edition.built_on_markdown`). Credits list Destrokk and AntyChrist.
 
 **Out of scope (do not start):** daily quests as ASOP events, Toadcasso,
 renaming the app again, StarStrings, anything that re-hosts game files or 3D
