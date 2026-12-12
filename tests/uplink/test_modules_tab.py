@@ -3,7 +3,7 @@
 import pytest
 
 from src.uplink.modules import MODULES, ModuleSwitches, setting_key
-from src.gui.main_window import _sco_option
+from src.gui.main_window import _module_on, _sco_option
 from src.utils.settings import AppSettings
 from tests.gui_window import build_main_window, retire_main_window
 from tests.uplink.test_modules import FakeStore
@@ -137,9 +137,8 @@ def test_the_page_is_built_on_opening_and_dropped_when_its_modules_go_off(window
     window._show_page("uplink")
     page = window._toad_page
     assert window._shell.pages["uplink"] is page
-    _switch(window, "radio", not page.radio_on)  # the radio's CSP: built again on opening
-    assert window.__dict__.get("_toad_page") is None
-    assert window._shell.current_page() == "home"
+    _switch(window, "radio", not page.radio_on)  # the radio's CSP: the page is built again
+    assert window._toad_page is not page and window._shell.current_page() == "uplink"
     for key in PAGE_MODULES:
         _switch(window, key, False)
     window._show_page("uplink")
@@ -180,4 +179,30 @@ def test_leaving_the_page_closes_webview2_unless_the_radio_is_on(window):
     window._show_page("uplink")
     assert window._toad_page is page                    # and coming back is instant
     _switch(window, "radio", False)
+    window._show_page("home")
+
+
+def test_the_pages_settings_and_lights_come_from_the_app(window, qapp):
+    _switch(window, "help", True)
+    _switch(window, "party", True)
+    _switch(window, "radio", False)
+    window._show_page("uplink")
+    ui = window._toad_page.link.ui
+    assert [g["id"] for g in ui["settings"]] == ["asop", "game", "app", "social"]
+    assert [light["key"] for light in ui["lights"]] == ["words", "discord", "live", "radio"]
+    assert ui["linked"] is False and ui["version"]
+    keys = {t["key"] for g in ui["settings"] for t in g["tiles"]}
+    assert {"BLink", "BKind", "BName", "BWords", "BLive", "BRadio", "BSocial"} <= keys
+
+    # PARTIES on SETTINGS switches the party module, as the Modules tab does
+    window._toad_page.link.on_message('{"act": "btn", "arg": "BSocial"}')
+    qapp.processEvents()
+    assert not _module_on(window, "party") and window._module_host.handle("party") is None
+    assert not window.modules_tab.checks["party"].isChecked()
+    tiles = [t for g in window._toad_page.link.ui["settings"] for t in g["tiles"]]
+    tile = next(t for t in tiles if t["key"] == "BSocial")
+    assert tile["sub"] == "OFF"
+    window._toad_page.link.on_message('{"act": "btn", "arg": "BSocial"}')
+    qapp.processEvents()
+    assert _module_on(window, "party") and window._module_host.handle("party") is not None
     window._show_page("home")

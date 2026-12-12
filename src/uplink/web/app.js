@@ -118,7 +118,7 @@ const DEF_TABS = [['cockpit', 'COCKPIT', 'Everything at once: your ship, you, yo
   ['ops', 'OPS', "The next 7 days of ops: GOING / MAYBE / CAN'T, each op's card and its ASOP sign-ups"],
   ['calls', 'HELP CALLS', 'Open help calls: who needs help, where, and ON MY WAY'],
   ['contracts', 'CONTRACTS', 'Your contracts, over the right of the page'],
-  ['settings', 'SETTINGS', 'Link to Discord, your help button, game words, radio, live data, socials and demo']];
+  ['settings', 'SETTINGS', 'Your ASOP sign-in, your help key, game words, live data, radio, updates and socials']];
 const TOOL_ORDER = ['BAuto', 'BPin', 'BLock', 'BEdit', 'BPop', 'BScreen'];
 const linkOn = () => !!(S.ui.linkPage && S.ui.linkPage.on);
 const openCalls = () => arr(S.m.calls && S.m.calls.calls);

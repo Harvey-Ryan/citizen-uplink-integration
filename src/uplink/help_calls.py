@@ -163,7 +163,28 @@ class HelpCalls:
         self._on_kind(kind)
         return kind
 
+    def set_show_name(self, on: bool) -> None:
+        """MY GAME NAME on help calls (Toad's SETTINGS tile): an open call shows
+        or drops it at once, the next call follows it."""
+        on = bool(on)
+        if on == self._show_name:
+            return
+        self._show_name = on
+        if self.view.mine is not None:
+            self._calls.run(self._send_name)
+
     # ---- the requests (on the asop_calls thread) ------------------------------------------
+
+    def _send_name(self) -> None:
+        if self.view.mine is None:
+            return
+        handle = self._where.handle if self._show_name else ""
+        if self._show_name and not handle:
+            return  # (no name read from the game yet: the call never had one)
+        try:
+            self._call_asop(*ah.UPDATE, {"handle": handle})
+        except Exception as exc:  # noqa: BLE001
+            self._failed(exc)
 
     def _call_asop(self, method: str, path: str, body=None):
         token = self._token_fn()
@@ -326,6 +347,7 @@ def start(ctx) -> HelpCalls:
         ctx.service("hotkeys"),
         names_fn=_english_names,
         kind=AppSettings.get_help_kind(),
+        show_name=AppSettings.get_help_show_name(),
         on_kind=AppSettings.set_help_kind,
     )
     help_calls.start()

@@ -215,6 +215,26 @@ def test_a_move_goes_to_the_open_call_once_after_the_delay():
     toad.stop()
 
 
+def test_my_game_name_leaves_and_comes_back_on_the_open_call():
+    asop, clock = FakeAsop(), _Clock()
+    calls = AsopCalls(clock)
+    toad, log, _ = _player(asop, "Toad", calls)
+    toad.set_show_name(False)  # no call open: nothing sent, the next call follows it
+    calls.drain()
+    log.line(f"{T} User Login Success - Handle[Toad_1] - Time[1]")
+    toad.press()
+    calls.drain()
+    opened = [s[3] for s in asop.sent if s[1] == "POST" and s[2] == "/help"][0]
+    assert opened["handle"] == "" and not [s for s in asop.sent if s[1] == "PATCH"]
+    toad.set_show_name(True)
+    toad.set_show_name(True)  # (the same again sends nothing more)
+    calls.drain()
+    toad.set_show_name(False)
+    calls.drain()
+    assert [s[3] for s in asop.sent if s[1] == "PATCH"] == [{"handle": "Toad_1"}, {"handle": ""}]
+    toad.stop()
+
+
 def test_safety_read_only_while_the_stream_is_down():
     asop, clock = FakeAsop(), _Clock()
     calls = AsopCalls(clock)
