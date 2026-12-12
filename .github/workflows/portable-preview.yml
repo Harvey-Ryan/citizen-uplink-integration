@@ -91,6 +91,10 @@ jobs:
             --deselect tests/test_pak_extraction.py::TestDataForgeCache `
             -q
 
+      - name: Fetch the WebView2 loader (the Toad Uplink page needs it)
+        # assets/ is bundled whole; without this the page shows "WebView2Loader.dll not found".
+        run: python scripts/uplink/fetch_webview2.py --out assets/webview2
+
       - name: Build portable onedir + zip
         # --portable flips IS_PORTABLE = True (no registry, data/ next to the
         # exe) and, on success, packages the onedir into
