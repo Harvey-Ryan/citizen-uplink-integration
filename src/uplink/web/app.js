@@ -125,6 +125,7 @@ const openCalls = () => arr(S.m.calls && S.m.calls.calls);
 function headerHTML() {
   const ui = S.ui;
   const nCalls = openCalls().filter(c => !c.answered).length;
+  const nContracts = arr((S.m.contracts || {}).rows).filter(r => r.state === 'green').length;   // (Toad's tab number: contracts on)
   // (pack 17: OPS only while the server sends an ops calendar)
   const opsOn = !!(S.m.ops && S.m.ops.on);
   const tabList = (ui.tabs || DEF_TABS.map(([key, label, t]) => ({ key, label, tip: t }))).filter(t => (t.key !== 'ops' || opsOn) && !(S.strip && t.key === 'calls'));   // (the strip: HELP CALLS is a blade, owner 2026-12-09)
@@ -132,7 +133,7 @@ function headerHTML() {
   const tabHTML = t => {
     const pg = S.strip && ui.page === 'calls' ? 'cockpit' : (ui.page || 'cockpit');
     const on = t.key === 'contracts' ? !!ui.drawer : (t.key === pg && !linkOn());
-    const n = t.key === 'calls' ? (t.n ?? nCalls) : t.n;
+    const n = t.key === 'calls' ? (t.n ?? nCalls) : t.key === 'contracts' ? (t.n ?? nContracts) : t.n;
     const alert = t.key === 'calls' ? (t.alert ?? nCalls > 0) : t.alert;
     return `<button class="tab${on ? ' on' : ''}${alert ? ' alert' : ''}"${act('page', t.key)}${tip(t.tip)}>${esc(t.label)}${n ? `<span class="n${t.key === 'contracts' ? ' ok' : ''}">${n}</span>` : ''}</button>`;
   };

@@ -9,6 +9,14 @@ whose pattern matches it.
 Callbacks run on the service's own thread. A Qt module passes the line on to
 its widgets with a queued signal, never by touching them here. A callback
 that raises is logged and doesn't stop the others.
+
+Reading starts at the log's end, so a module switched on mid-session doesn't
+replay hours of log. A module that keeps this game's story (Contracts) asks
+for the ``backlog``: once, on the reader's thread, it is handed the current
+log's earlier lines that match its pattern, read in chunks and never held
+whole. ``on_top`` tells it when the lines start again from a log's first line
+(that replay, a new game's log, or another channel's), so it can forget the
+last game.
 """
 
 from __future__ import annotations
@@ -17,14 +25,24 @@ import logging
 import re
 import threading
 from pathlib import Path
-from typing import Callable, List, Optional, Pattern, Tuple
+from typing import Callable, List, Optional, Pattern
 
 from src.uplink.services.change_wait import ChangeWaiter
-from src.uplink.services.linetail import LineTail
+from src.uplink.services.linetail import READ_CHUNK, LineTail
 
 log = logging.getLogger(__name__)
 
 LineCallback = Callable[[str], None]
+
+
+class _Sub:
+    __slots__ = ("pattern", "callback", "on_top", "backlog")
+
+    def __init__(self, pattern, callback, on_top, backlog):
+        self.pattern: Optional[Pattern[str]] = pattern
+        self.callback: LineCallback = callback
+        self.on_top: Optional[Callable[[], None]] = on_top
+        self.backlog: bool = backlog
 
 
 def live_game_log() -> Optional[Path]:
@@ -48,7 +66,8 @@ class GameLog:
         self._path_fn = path_fn
         self._safety_s = safety_s
         self._waiter_fn = waiter_fn
-        self._subs: List[Tuple[Optional[Pattern[str]], LineCallback]] = []
+        self._subs: List[_Sub] = []
+        self._replays: List[_Sub] = []  # backlog subscribers not handed it yet
         self._lock = threading.Lock()
         self._thread: Optional[threading.Thread] = None
         self._waiter: Optional[ChangeWaiter] = None
@@ -57,20 +76,31 @@ class GameLog:
     # ---- what modules call ---------------------------------------------------------------
 
     def subscribe(
-        self, callback: LineCallback, pattern: Optional[str] = None
+        self,
+        callback: LineCallback,
+        pattern: Optional[str] = None,
+        *,
+        backlog: bool = False,
+        on_top: Optional[Callable[[], None]] = None,
     ) -> Callable[[], None]:
         """Call *callback* with every new line matching *pattern* (every line when None).
 
-        Returns a function that unsubscribes.
+        *backlog*: first hand it the current log's earlier matching lines (once, and
+        again for another channel's log). *on_top()*: the lines start again from a
+        log's first line. Returns a function that unsubscribes.
         """
-        entry = (re.compile(pattern) if pattern else None, callback)
+        entry = _Sub(re.compile(pattern) if pattern else None, callback, on_top, backlog)
         with self._lock:
             self._subs.append(entry)
+            if backlog:
+                self._replays.append(entry)
 
         def unsubscribe() -> None:
             with self._lock:
                 if entry in self._subs:
                     self._subs.remove(entry)
+                if entry in self._replays:
+                    self._replays.remove(entry)
 
         return unsubscribe
 
@@ -100,6 +130,9 @@ class GameLog:
                     return
                 continue
             if tail is None or tail.path != path:
+                if tail is not None:  # another channel's log: its backlog too
+                    with self._lock:
+                        self._replays = [e for e in self._subs if e.backlog]
                 tail = LineTail(path, from_end=True)
                 if self._waiter is not None:
                     self._waiter.close()
@@ -107,7 +140,13 @@ class GameLog:
                 if self._stopping.is_set():
                     self._waiter.stop()
             try:
-                self._dispatch(tail.read())
+                self._replay(tail)
+                lines = tail.read()
+                if tail.restarted:
+                    with self._lock:
+                        subs = list(self._subs)
+                    self._tell_top(subs)
+                self._dispatch(lines)
             except OSError:
                 log.debug("Game.log read failed; trying again on the next change", exc_info=True)
             if not self._waiter.wait():
@@ -116,15 +155,48 @@ class GameLog:
             self._waiter.close()
             self._waiter = None
 
-    def _dispatch(self, lines: List[str]) -> None:
+    def _replay(self, tail: LineTail) -> None:
+        """Hand the backlog subscribers the log's lines before where the tail reads on."""
+        with self._lock:
+            subs, self._replays = self._replays, []
+        if not subs:
+            return
+        end = tail.mark()
+        self._tell_top(subs)
+        if end <= 0:
+            return
+        partial = b""
+        left = end
+        with open(tail.path, "rb") as f:
+            while left > 0 and not self._stopping.is_set():
+                chunk = f.read(min(READ_CHUNK, left))
+                if not chunk:
+                    break
+                left -= len(chunk)
+                *whole, partial = (partial + chunk).split(b"\n")
+                self._dispatch(
+                    [w.rstrip(b"\r").decode("utf-8", "replace") for w in whole], subs
+                )
+
+    @staticmethod
+    def _tell_top(subs: List[_Sub]) -> None:
+        for entry in subs:
+            if entry.on_top is not None:
+                try:
+                    entry.on_top()
+                except Exception:
+                    log.warning("a Game.log subscriber failed", exc_info=True)
+
+    def _dispatch(self, lines: List[str], subs: Optional[List[_Sub]] = None) -> None:
         if not lines:
             return
-        with self._lock:
-            subs = list(self._subs)
+        if subs is None:
+            with self._lock:
+                subs = list(self._subs)
         for line in lines:
-            for pattern, callback in subs:
-                if pattern is None or pattern.search(line):
+            for entry in subs:
+                if entry.pattern is None or entry.pattern.search(line):
                     try:
-                        callback(line)
+                        entry.callback(line)
                     except Exception:
                         log.warning("a Game.log subscriber failed", exc_info=True)

@@ -75,9 +75,9 @@ def _switch(win, key, on):
 
 
 def test_window_has_the_modules_tab_and_runs_only_built_modules(window):
-    """Help calls and parties (chunk 9) are the modules with their own entry point."""
+    """Help calls, parties (chunk 9) and contracts are the modules with their own entry point."""
     assert window.tabs.widget(window._modules_tab_index) is window.modules_tab
-    assert window._module_host.running() == ["help", "party"]
+    assert window._module_host.running() == ["help", "party", "contracts"]
 
 
 def test_events_off_turns_off_its_drawer_section_at_run_time(window):
@@ -229,3 +229,24 @@ def test_pop_ups_hear_the_help_and_party_modules_and_feed_latest(window, qapp):
     assert latest["title"] == "LATEST POP-UPS" and isinstance(latest["items"], list)
     window._show_page("home")
     assert popups._page is None  # (the page was dropped on leaving it)
+
+
+def test_the_page_shows_the_contracts_module_and_its_switch(window, qapp):
+    from src.uplink.page_models import contracts as cm
+
+    def shown():
+        store = window._toad_page.link.models
+        return json.loads({**store._sent, **store._pending}["contracts"])
+
+    _switch(window, "radio", False)
+    _switch(window, "contracts", True)
+    window._show_page("uplink")
+    assert window._toad_contracts._contracts is window._module_host.handle("contracts")
+    assert shown()["empty"] == cm.EMPTY_NO_GAME  # (the test window's game never runs)
+    _switch(window, "contracts", False)
+    assert window._module_host.handle("contracts") is None
+    assert shown()["empty"] == cm.EMPTY_OFF and shown()["rows"] == []
+    _switch(window, "contracts", True)
+    assert shown()["empty"] == cm.EMPTY_NO_GAME
+    window._show_page("home")
+    assert window.__dict__.get("_toad_contracts") is None

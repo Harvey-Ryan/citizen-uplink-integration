@@ -110,7 +110,14 @@ MODULES: Tuple[Module, ...] = (
         ("game_watch", "game_focus"),
         low_power_off=True,
     ),
-    Module("contracts", "Contracts", False, "Your contracts drawer", ("game_log",)),
+    Module(
+        "contracts",
+        "Contracts",
+        True,
+        "Your contracts this game, from Game.log (only while the game runs)",
+        ("game_log", "game_watch"),
+        entry="src.uplink.contracts:start",
+    ),
     Module(
         "cockpit",
         "Cockpit",
