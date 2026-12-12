@@ -110,3 +110,10 @@ def test_say_bubble():
     rows = pmod.models(v, now=5.0)["stage"]["members"]
     frog = next(r for r in rows if r["name"] == "Frog")
     assert frog["say"]["text"] == "NEED A HAND" and frog["say"]["toYou"]
+
+
+def test_a_crew_call_bubble_says_toads_heading():
+    assert pmod.say_text("call:toad-down") == "CREW DOWN!"
+    assert pmod.say_text("call:hold") == "HOLD!"
+    assert pmod.say_text("call:new-one") == "NEW-ONE"
+    assert pmod.say_text("gg") == "GG" and pmod.say_text("wave") == "WAVE"

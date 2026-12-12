@@ -32,6 +32,16 @@ WHY = {
 EMOTE_TEXT = {"o7": "o7", "gg": "GG", "thanks": "THANKS", "hand": "NEED A HAND"}
 
 
+def say_text(what: str) -> str:
+    """A bubble's words: an emote, or a crew call (``call:<what>``, Toad's heading)."""
+    if what.startswith("call:"):
+        from src.uplink.popups import CALL_WORDS
+
+        words = CALL_WORDS.get(what[5:])
+        return words[0].upper() if words else what[5:].upper()
+    return EMOTE_TEXT.get(what, what.upper())
+
+
 def _worst(states) -> str:
     states = list(states)
     return min(states, key=lambda s: _STATE_ORDER.get(s, 3)) if states else "grey"
@@ -98,7 +108,7 @@ def member_row(m: ap.Member, say: Optional[tuple] = None, now: float = 0.0) -> d
     if say is not None:
         _, what, to_you, until = say
         row["say"] = {
-            "text": EMOTE_TEXT.get(what, what.upper()),
+            "text": say_text(what),
             "toYou": to_you,
             "until": int((time_ms_now() + (until - now) * 1000)),
         }

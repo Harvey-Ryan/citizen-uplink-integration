@@ -7780,6 +7780,9 @@ class MainWindow(QMainWindow):
             self._sco_overlay.wait_for_reader(2000)
         self._wait_for_asop_signature_fetch()
         self._stop_asop_link_for_close()
+        popups = self.__dict__.pop("_toad_popups", None)
+        if popups is not None:
+            popups.close()
         self._module_host.stop_all()
         self._drop_toad_page()
 
@@ -8613,6 +8616,7 @@ class MainWindow(QMainWindow):
         self._modules_tab_index = self.tabs.addTab(self.modules_tab, tr("tabs.modules"))
         self._apply_module_gates()
         self.modules_tab.set_failed(self._module_host.apply().failed)
+        self._attach_popups()
 
     def _apply_module_gates(self):
         """Hide what a switched-off module shows in the window."""
@@ -8656,6 +8660,9 @@ class MainWindow(QMainWindow):
                                              lambda key: _module_on(self, key), parent=self)
             self._attach_toad_help()
             page.link.window.set_hooks(self._toad_window_hooks())
+            popups = self.__dict__.get("_toad_popups")
+            if popups is not None:
+                popups.set_page(page)
         return True
 
     def _toad_window_hooks(self):
@@ -8678,7 +8685,32 @@ class MainWindow(QMainWindow):
             next_screen=lambda: window_sink.move_to_next_screen(self),
             settings=AppSettings,
             version=edition.get_edition_version(),
+            stream_changed=self._popups_stream_changed,
         )
+
+    def _attach_popups(self):
+        """Toad's pop-ups over the game and LATEST POP-UPS hear the running help
+        and party modules (again after a Modules switch: their handles change)."""
+        host = self.__dict__.get("_module_host")
+        if host is None or self._close_committed:
+            return
+        popups = self.__dict__.get("_toad_popups")
+        if popups is None:
+            from src.uplink.popup_sink import PopupController
+            popups = PopupController(
+                AppSettings.get_user_data_dir() / "uplink" / "notes.json",
+                lambda key: _module_on(self, key),
+                AppSettings.get_popups_on_stream,
+                parent=self,
+            )
+            self._toad_popups = popups
+        popups.attach(host.handle("help"), host.handle("party"),
+                      host.running_service("game_focus"))
+
+    def _popups_stream_changed(self, shown: bool):
+        popups = self.__dict__.get("_toad_popups")
+        if popups is not None:
+            popups.stream_changed(shown)
 
     @staticmethod
     def _toad_words_applied():
@@ -8775,6 +8807,9 @@ class MainWindow(QMainWindow):
                 sink.deleteLater()
         from src.uplink import plugs
         plugs.close_all(self.__dict__.pop("_toad_plugs", None))
+        popups = self.__dict__.get("_toad_popups")
+        if popups is not None:
+            popups.set_page(None)
         showing = self._shell.current_page() == "uplink"
         page.close_view()
         self._shell.replace_page("uplink", QWidget())
@@ -8799,6 +8834,7 @@ class MainWindow(QMainWindow):
             self._toad_players.poke()
         self.modules_tab.set_failed(self._module_host.apply().failed)
         self._attach_toad_help()
+        self._attach_popups()
         self._refresh_toad_window()
 
     def _apply_sco_options(self):
