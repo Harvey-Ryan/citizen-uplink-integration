@@ -3116,6 +3116,10 @@
       "ht": "",
       "at": "Votre cache d'entités DataForge est plus ancien que le Data.p4k actuel.\n\nRé-extraire DataForge et régénérer les enrichissements maintenant ?\n\nCela prend quelques minutes et s'exécute en arrière-plan — vous pouvez continuer à modifier les chaînes pendant ce temps. Passez pour l'instant si vous préférez ne pas attendre ; vous pourrez toujours le lancer depuis l'onglet Enrichissements."
     },
+    "dataforge_uplink_body": {
+      "ht": "",
+      "at": "Votre cache DataForge a été extrait par une version antérieure de l'application. Les détails de contrat et les marchandises illégales de Toad Uplink ont besoin d'une nouvelle extraction.\n\nRé-extraire DataForge et régénérer les enrichissements maintenant ?\n\nCela prend quelques minutes et s'exécute en arrière-plan — vous pouvez continuer à modifier les chaînes pendant ce temps. Passez pour l'instant si vous préférez ne pas attendre ; vous pourrez toujours le lancer depuis l'onglet Enrichissements."
+    },
     "generate_dialog_title": {
       "ht": "",
       "at": "Générer les enrichissements"

@@ -2229,6 +2229,8 @@ class TestDataForgeQuestionAfterASuccess:
         # Both getters name the folder, whichever one the question reads.
         settings.get_dataforge_cache_dir.return_value = leaf
         settings.get_dataforge_cache_leaf.return_value = leaf
+        # A cache Toad Uplink's text parts can read.
+        settings.uplink_tables_missing.return_value = False
         monkeypatch.setattr(main_window, "AppSettings", settings)
         box = MagicMock()
         box.question.return_value = box.StandardButton.No
@@ -2756,6 +2758,8 @@ class TestStartupRefreshPrompt:
         settings.get_unp4k_exe_path.return_value = tools / "unp4k.exe"
         settings.get_unforge_exe_path.return_value = tools / "unforge.exe"
         settings.get_dataforge_cache_leaf.return_value = leaf
+        # A cache Toad Uplink's text parts can read.
+        settings.uplink_tables_missing.return_value = False
         monkeypatch.setattr(main_window, "AppSettings", settings)
         box = MagicMock()
         box.question.return_value = box.StandardButton.Yes

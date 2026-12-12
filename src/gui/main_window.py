@@ -6255,6 +6255,10 @@ class MainWindow(QMainWindow):
         Does NOT defer file loading — unlike the base.ini case, loading
         the table doesn't depend on DataForge. The extract runs in the
         background and chains into enhancements generation on completion.
+
+        A fresh cache extracted before chunk 10 gets it too, with its own
+        words, when a Toad Uplink text part needs what an extraction adds
+        now (``AppSettings.uplink_tables_missing``).
         """
         from src.utils.pak_extractor import (
             DATAFORGE_LIBS_SUBPATH, P4K_MTIME_STAMP, dataforge_cache_is_fresh,
@@ -6275,12 +6279,15 @@ class MainWindow(QMainWindow):
             # Never extracted — handled later by _check_enhancements_freshness,
             # which shows a richer category-selection dialog.
             return
+        body = "extract.dataforge_outdated_body"
         if dataforge_cache_is_fresh(p4k_path, forge_dir):
-            return
+            if not AppSettings.uplink_tables_missing(forge_dir):
+                return
+            body = "extract.dataforge_uplink_body"
 
         reply = QMessageBox.question(
             self, tr("extract.dataforge_outdated_title"),
-            tr("extract.dataforge_outdated_body"),
+            tr(body),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply == QMessageBox.StandardButton.Yes:
@@ -6307,6 +6314,8 @@ class MainWindow(QMainWindow):
             forge_dir = AppSettings.get_dataforge_cache_leaf()
             if not dataforge_cache_is_fresh(AppSettings.get_p4k_path(), forge_dir):
                 return ""
+            if AppSettings.uplink_tables_missing(forge_dir):
+                return ""  # the dataforge question's too (Toad Uplink text)
             return AppSettings.get_dataforge_build_key(forge_dir)
         except OSError as e:
             logger.warning(f"Could not check whether enhancements are out of date: {e}")
@@ -6702,7 +6711,8 @@ class MainWindow(QMainWindow):
         forge_dir = AppSettings.get_dataforge_cache_leaf()
         p4k_path  = AppSettings.get_p4k_path()
 
-        if dataforge_cache_is_fresh(p4k_path, forge_dir):
+        if (dataforge_cache_is_fresh(p4k_path, forge_dir)
+                and not AppSettings.uplink_tables_missing(forge_dir)):
             self._run_enhancements_generation()
         else:
             self._run_dataforge_extraction()

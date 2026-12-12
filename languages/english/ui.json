@@ -3116,6 +3116,10 @@
       "ht": "Your DataForge entity cache is older than the current Data.p4k.\n\nRe-extract DataForge and regenerate enhancements now?\n\nThis takes a few minutes and runs in the background — you can keep editing strings while it works. Skip for now if you'd rather not wait; you can always trigger this from the Enhancements tab.",
       "at": ""
     },
+    "dataforge_uplink_body": {
+      "ht": "Your DataForge cache was extracted by an earlier version of the app. Toad Uplink's contract details and illegal goods need a new extraction.\n\nRe-extract DataForge and regenerate enhancements now?\n\nThis takes a few minutes and runs in the background — you can keep editing strings while it works. Skip for now if you'd rather not wait; you can always trigger this from the Enhancements tab.",
+      "at": ""
+    },
     "generate_dialog_title": {
       "ht": "Generate Enhancements",
       "at": ""

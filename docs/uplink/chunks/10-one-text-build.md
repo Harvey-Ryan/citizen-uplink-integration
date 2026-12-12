@@ -41,6 +41,18 @@ left out and the rest still goes in.
   extracted before this leaves those three parts out until the next
   extraction. The record rules are Toad's, unchanged
   (`src/uplink/text_records.py`).
+- Part 2b (after the 12-12 click-through): a set or a cache made before
+  these parts is out of date. With a part on that reads the facts, a set
+  without `uplink_text_extras.json` (or with another version) fails
+  `enhancements_built_from_current_dataforge` (`text_extras.data_missing`),
+  so the startup check and Generate offer to make it. With illegal goods or
+  contract details on, a cache without `uplink_dcb_tables.json` reads as
+  outdated (`AppSettings.uplink_tables_missing`): the startup question asks
+  to extract again in its own words, the Extract status says outdated, and
+  Generate extracts first. An extraction that could read no tables (no
+  Game2.dcb kept, or a read that failed) writes the file with none in it
+  (`write_no_tables`), so nothing asks again at every start. Apply logs a
+  part whose facts are not there yet at INFO (`NotGenerated`), not WARNING.
 - Part 3: Game words (`src/uplink/game_words.py`, words from pack 30's
   `pack.json` in `src/uplink/words/game_words.json`): flavour lines, division
   tags, who-runs notes and ship marks, and the downed-screen help hint (the

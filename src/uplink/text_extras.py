@@ -116,6 +116,18 @@ def write_tables(dcb_path: Path, cache_dir: Path) -> Path:
     return out
 
 
+def write_no_tables(cache_dir: Path, reason: str) -> Path:
+    """Record in the DataForge cache that its extraction read no tables
+    (*reason*), so :func:`cache_missing` does not ask for another extraction
+    at every start. The parts that need them stay out until one reads them."""
+    from src.utils.atomic_io import atomic_write_text
+
+    out = Path(cache_dir) / TABLES_FILE
+    body = {"v": TABLES_VERSION, "tags": {}, "resources": {}, "none": reason}
+    atomic_write_text(out, json.dumps(body, ensure_ascii=False))
+    return out
+
+
 def read_tables(cache_dir: Path) -> dict:
     """The tables :func:`write_tables` wrote, or {} when there are none."""
     try:
@@ -216,6 +228,36 @@ def read_data(folder: "Path | None") -> dict:
     return _cache["data"]
 
 
+class NotGenerated(LookupError):
+    """A part's facts are not in the generated data (yet)."""
+
+
+# The parts whose facts come from the generated data (build_data), and those of
+# them that also need what an extraction since chunk 10 adds to the DataForge
+# cache: Game2.dcb's tables, and the law and commodity records.
+DATA_PARTS = (MISSILE_NAMES, ILLEGAL_GOODS, CONTRACT_DETAILS)
+CACHE_PARTS = (ILLEGAL_GOODS, CONTRACT_DETAILS)
+
+
+def data_missing(folder: "Path | None", enabled: Iterable[str]) -> bool:
+    """True when a switched-on part reads facts that *folder* has none of: no
+    :data:`DATA_FILE`, or one from another version (a set generated before
+    chunk 10). Generating again writes it, so the startup check and the
+    Generate button count such a set as out of date."""
+    return bool(set(enabled) & set(DATA_PARTS)) and not read_data(folder)
+
+
+def cache_missing(forge_dir: "Path | None", enabled: Iterable[str]) -> bool:
+    """True when a switched-on part needs what an extraction since chunk 10
+    adds to the DataForge cache in *forge_dir* and the cache has no
+    :data:`TABLES_FILE` (it was extracted before). Extracting again adds it, so
+    the startup check and the Extract status count such a cache as out of
+    date. Only looks for the file: the check runs while windows are built."""
+    if forge_dir is None or not set(enabled) & set(CACHE_PARTS):
+        return False
+    return not (Path(forge_dir) / TABLES_FILE).is_file()
+
+
 # ------------------------------------------------------------------ hauling titles
 
 HAUL_GIVERS = (
@@ -282,7 +324,7 @@ def fix_missile_shorts(merged: dict, stock: dict, skip: set, data: dict) -> int:
     """Give a missile's or torpedo's short name the tags its full name got."""
     pairs = data.get(MISSILE_NAMES)
     if pairs is None:
-        raise LookupError("no missile names in the generated data")
+        raise NotGenerated("no missile names in the generated data")
     low = {k.lower(): k for k in stock}
     n = 0
     for name_key, short_key in pairs:
@@ -316,7 +358,7 @@ def add_illegal(merged: dict, stock: dict, skip: set, data: dict) -> int:
     applies under its description."""
     entries = data.get(ILLEGAL_GOODS)
     if entries is None:
-        raise LookupError("no illegal goods in the generated data")
+        raise NotGenerated("no illegal goods in the generated data")
     n = 0
     for key, dkey, lines in entries:
         if key in skip or key not in merged:
@@ -342,7 +384,7 @@ def add_contract_text(merged: dict, stock: dict, skip: set, data: dict) -> int:
     ships each hostile wave can spawn (with the ace pilot chance)."""
     entries = data.get(CONTRACT_DETAILS)
     if entries is None:
-        raise LookupError("no contract details in the generated data")
+        raise NotGenerated("no contract details in the generated data")
     n = 0
     for key, (line, ships) in entries.items():
         if key not in merged or key in skip or key not in stock:
@@ -388,5 +430,13 @@ def apply(
             summary[part] = _RUNNERS[part](merged, stock, skip, data)
         except Exception as ex:  # this part is left out; the rest still goes in
             summary["errors"].append(f"{part}: {type(ex).__name__}: {ex}")
-            logger.warning("Uplink text: %s left out: %s", part, ex)
+            # Facts not generated yet (NotGenerated) are the startup check's to
+            # mend (data_missing, cache_missing), and this runs after every
+            # reload: INFO. Anything else is a fault worth a WARNING.
+            logger.log(
+                logging.INFO if isinstance(ex, NotGenerated) else logging.WARNING,
+                "Uplink text: %s left out: %s",
+                part,
+                ex,
+            )
     return summary

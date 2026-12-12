@@ -3116,6 +3116,10 @@
       "ht": "",
       "at": "Dein DataForge-Entity-Cache ist älter als die aktuelle Data.p4k.\n\nDataForge jetzt neu extrahieren und Erweiterungen neu erzeugen?\n\nDies dauert einige Minuten und läuft im Hintergrund — du kannst währenddessen weiter Strings bearbeiten. Überspringe dies für jetzt, wenn du nicht warten möchtest; du kannst dies jederzeit über den Erweiterungen-Tab auslösen."
     },
+    "dataforge_uplink_body": {
+      "ht": "",
+      "at": "Dein DataForge-Cache stammt von einer älteren Version der App. Toad Uplinks Vertragsdetails und illegale Waren brauchen eine neue Extraktion.\n\nDataForge jetzt neu extrahieren und Erweiterungen neu erzeugen?\n\nDies dauert einige Minuten und läuft im Hintergrund — du kannst währenddessen weiter Strings bearbeiten. Überspringe dies für jetzt, wenn du nicht warten möchtest; du kannst dies jederzeit über den Erweiterungen-Tab auslösen."
+    },
     "generate_dialog_title": {
       "ht": "",
       "at": "Erweiterungen erzeugen"
