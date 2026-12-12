@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from src.uplink.radio.config import csp_with_radio, radio_url
 from src.uplink.web.bridge import ActionRouter, ModelStore
+from src.uplink.web.page_theme import css_reader, themed_page
 from src.utils.resource_path import get_resource_path
 
 log = logging.getLogger(__name__)
@@ -121,7 +122,7 @@ class ToadPage(QWidget):
     """The page as a widget. WebView2 starts on first show (``WebHost``)."""
 
     def __init__(self, is_on: Callable[[str], bool], parent: Optional[QWidget] = None,
-                 user_data_dir: Optional[Path] = None):
+                 user_data_dir: Optional[Path] = None, theme: str = "toad"):
         super().__init__(parent)
         from src.uplink.webhost.host import WebHost
 
@@ -129,9 +130,15 @@ class ToadPage(QWidget):
         # environment, never the repo; the page's CSP names its origin only
         # while the Radio module is on.
         radio = radio_url(radio_folders()) if is_on("radio") else ""
-        self.host = WebHost(page_folder(), host_name=PAGE_HOST, user_data_dir=user_data_dir,
-                            extra_folders=extra_folders(models=is_on("party")),
-                            rewrite_page=lambda text: csp_with_radio(text, radio))
+        # The app's theme recolours the page from outside its files
+        # (page_theme.py); a theme change builds the page again.
+        self.theme = theme
+        read_css, css_cache = css_reader(page_folder()), {}
+        self.host = WebHost(
+            page_folder(), host_name=PAGE_HOST, user_data_dir=user_data_dir,
+            extra_folders=extra_folders(models=is_on("party")),
+            rewrite_page=lambda text: csp_with_radio(
+                themed_page(text, theme, read_css, css_cache), radio))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.host)
