@@ -1,7 +1,6 @@
 """The contracts module: Toad Uplink's Game.log contracts reader, its page model and sink."""
 
 import re
-import time
 
 import pytest
 
@@ -70,11 +69,12 @@ def _book(*lines, item_name=lambda key: ""):
 
 @pytest.fixture
 def utc_clock(monkeypatch):
-    monkeypatch.setenv("TZ", "UTC")
-    time.tzset()
-    yield
-    monkeypatch.undo()
-    time.tzset()
+    """Times shown in UTC, whatever the PC's zone (Windows has no time.tzset)."""
+    from datetime import timezone
+
+    from src.uplink.page_models import contracts as page
+
+    monkeypatch.setattr(page, "CLOCK_ZONE", timezone.utc)
 
 
 # ---------------------------------------------------------------- the words

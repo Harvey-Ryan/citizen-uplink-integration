@@ -14,7 +14,7 @@ The model: ``title``, ``sub``, ``state`` (green while a contract is on),
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, tzinfo
 from typing import Optional
 
 TITLE = "CONTRACTS"
@@ -30,6 +30,8 @@ EMPTY_NOT_ENGLISH = "Contracts show up here when the game's text is in English."
 EMPTY_NONE = "No contracts yet. Accept one in the game: it shows up here."
 
 _ROW_STATE = {"active": "green", "done": "grey", "dropped": "grey", "failed": "red"}
+# The zone clock() shows times in: None is the PC's own (tests pin one).
+CLOCK_ZONE: Optional[tzinfo] = None
 _STEP = {"withdrawn": ("gone", "dropped"), "failed": ("failed", "failed")}
 
 
@@ -37,7 +39,7 @@ def clock(t: Optional[datetime]) -> str:
     """A log time (UTC) on the player's own clock: "9:04 PM" ('' when there is none)."""
     if t is None:
         return ""
-    local = t.astimezone()
+    local = t.astimezone(CLOCK_ZONE)
     return f"{local.hour % 12 or 12}:{local.minute:02d} {'PM' if local.hour >= 12 else 'AM'}"
 
 
