@@ -679,8 +679,7 @@ them against the new source.
   cycle from an older English, also gained the two auto-scan bullets, the
   Verify Install Location bullet, the "Apply says it worked but the game
   looks unchanged" troubleshooting entry and missing Supporters lines, and got
-  a full parity pass (language lists, the Export Settings defaults sentence,
-  the current PayPal link). Bold UI labels use each file's own `ui.json`
+  a full parity pass (language lists, the Export Settings defaults sentence). Bold UI labels use each file's own `ui.json`
   strings. All AI translation; no human text existed in these docs.
 - **2.4.0 cycle (2026-10-06, Claude Opus 5.5):** #471 added seven `extract.*`
   keys. Five are for a running DataForge extraction: `dataforge_running_title`,
