@@ -1,4 +1,7 @@
 """The app shell: a left rail and a stack of pages (docs/ui-redesign/03-spec.md §2).
+In Toad Uplink's look (Toad and the ship-maker themes) the rail is a bar
+across the top instead, like Toad's header: its title, then the pages as
+tabs; Left and Right move along it.
 
 Pages, one job each (docs/ui-redesign/06-app-layout.md): ``login``,
 ``home``, ``overlay`` (the overlay's settings), ``tools`` (shown as "Game
@@ -18,13 +21,14 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PyQt6.QtCore import QEvent, QObject, Qt
-from PyQt6.QtGui import QKeySequence, QShortcut
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtGui import QKeySequence, QPixmap, QShortcut
+from PyQt6.QtWidgets import QBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
 
 from src.gui.ui import qss
 from src.gui.ui import tokens as t
 from src.gui.ui.components import NavItem, NavRail
 from src.utils.i18n import tr
+from src.utils.resource_path import get_resource_path
 
 PAGES = ("login", "home", "overlay", "tools", "uplink", "account", "help")
 # Pages built from the app's own widgets: they keep the app's stylesheet,
@@ -46,7 +50,10 @@ RAIL_ITEMS = (
 # Ctrl+1..4, in this order.
 SHORTCUT_KEYS = ("home", "overlay", "tools", "account")
 
-_MOVE_KEYS = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1}
+# Toad Uplink's title picture (its logos stay, Ryan 2026-12-11), at the start
+# of the top bar in Toad's look.
+BRAND_IMAGE = get_resource_path("src/uplink/web/img/uplink-title.png")
+BRAND_H = 18
 _OPEN_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
 
 
@@ -66,8 +73,9 @@ class _RailKeys(QObject):
     def eventFilter(self, obj, event):  # noqa: N802 (Qt's name)
         if event.type() == QEvent.Type.KeyPress and isinstance(obj, NavItem):
             key = event.key()
-            if key in _MOVE_KEYS and not event.modifiers():
-                self._shell.move_focus(obj.key, _MOVE_KEYS[key])
+            moves = self._shell.rail.move_keys()
+            if key in moves and not event.modifiers():
+                self._shell.move_focus(obj.key, moves[key])
                 return True
             if key in _OPEN_KEYS:
                 obj.click()
@@ -99,6 +107,16 @@ class AppShell(QWidget):
         for key, glyph, bottom in RAIL_ITEMS:
             self.rail.add_item(key, glyph, tr(f"shell.{key}"), bottom=bottom)
         self.rail.current_changed.connect(lambda key: self._router(key))
+        # Toad Uplink's title at the start of the top bar (Toad's look only).
+        self.brand = QLabel(self.rail)
+        self.brand.setObjectName("uiBrand")
+        self.brand.setAccessibleName("Spacetoads Uplink")
+        pix = QPixmap(str(BRAND_IMAGE))
+        if not pix.isNull():
+            self.brand.setPixmap(pix.scaledToHeight(
+                BRAND_H, Qt.TransformationMode.SmoothTransformation))
+        self.brand.hide()
+        self.rail.add_brand(self.brand)
         self._keys = _RailKeys(self)
         for key in self.rail.keys():
             self.rail.item(key).installEventFilter(self._keys)
@@ -118,7 +136,8 @@ class AppShell(QWidget):
         for key in ("tools", "login", "home", "overlay", "uplink", "account", "help"):
             self._add_page(key, pages.get(key))
 
-        layout = QHBoxLayout(self)
+        layout = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self._layout = layout
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.rail)
@@ -271,10 +290,11 @@ class AppShell(QWidget):
     def is_labelled(self) -> bool:
         return self._labelled
 
-    def _fit_rail(self) -> None:
+    def _fit_rail(self, force: bool = False) -> None:
         """Labels at a window of RAIL_LABEL_MIN_WINDOW px or more, glyphs below."""
-        labelled = self.window().width() >= t.RAIL_LABEL_MIN_WINDOW
-        if labelled != self._labelled:
+        # Across the top there is room for the labels at any width.
+        labelled = self.rail.is_horizontal() or self.window().width() >= t.RAIL_LABEL_MIN_WINDOW
+        if force or labelled != self._labelled:
             self._labelled = labelled
             self.rail.set_labelled(labelled)
             self._sync_overlay_name()
@@ -294,6 +314,13 @@ class AppShell(QWidget):
         sheet = qss.stylesheet(palette) + shell_extra_stylesheet(palette)
         self.rail.setStyleSheet(sheet)
         self.rail.set_caps(palette.toad_look)
+        # Toad's look: the rail becomes a bar across the top, like its header.
+        top = palette.toad_look
+        self.rail.set_horizontal(top)
+        self.brand.setVisible(top)
+        self._layout.setDirection(QBoxLayout.Direction.TopToBottom if top
+                                  else QBoxLayout.Direction.LeftToRight)
+        self._fit_rail(force=True)
         for key, frame in self._frames.items():
             if key not in APP_STYLED:
                 frame.setStyleSheet(sheet)

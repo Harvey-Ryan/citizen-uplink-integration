@@ -22,6 +22,7 @@ from typing import Optional
 from PyQt6.QtCore import QRectF, QSize, Qt, pyqtProperty, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
+    QBoxLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -232,7 +233,8 @@ class Button(_CutText, QPushButton):
 # 2 ─────────────────────────────────────────────────────────────────────────
 class NavItem(QPushButton):
     ringColor = _colour_property("_ring")
-    # Toad Uplink's look writes rail labels in capitals (NavRail.set_caps).
+    # Toad Uplink's look writes rail labels in capitals, without the glyph
+    # (NavRail.set_caps).
     caps = False
 
     def __init__(self, key: str, glyph: str, label: str, parent=None):
@@ -248,8 +250,11 @@ class NavItem(QPushButton):
         self.set_labelled(True)
 
     def set_labelled(self, labelled: bool) -> None:
-        label = self.label.upper() if self.caps else self.label
-        self.setText(f"{self.glyph}  {label}" if labelled else self.glyph)
+        if self.caps:
+            # Toad's tabs: the label in capitals, no glyph.
+            self.setText(self.label.upper() if labelled else self.glyph)
+        else:
+            self.setText(f"{self.glyph}  {self.label}" if labelled else self.glyph)
         self.setToolTip("" if labelled else self.label)
         if self.property("labelled") != labelled:
             self.setProperty("labelled", labelled)
@@ -262,8 +267,8 @@ class NavItem(QPushButton):
     def keyPressEvent(self, event):  # noqa: N802
         rail = self.parent()
         key = event.key()
-        if isinstance(rail, NavRail) and key in (Qt.Key.Key_Up, Qt.Key.Key_Down):
-            rail._move_focus(self, -1 if key == Qt.Key.Key_Up else 1)
+        if isinstance(rail, NavRail) and key in rail.move_keys():
+            rail._move_focus(self, rail.move_keys()[key])
             return
         if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self.click()
@@ -294,7 +299,55 @@ class NavRail(QFrame):
         self._layout.addLayout(self._top)
         self._layout.addStretch(1)
         self._layout.addLayout(self._bottom)
+        self._horizontal = False
         self.setFixedWidth(t.RAIL_W_LABELLED)
+
+    # Toad Uplink's look puts the rail across the top as a tab bar (its
+    # header); otherwise it runs down the left.
+    def set_horizontal(self, horizontal: bool) -> None:
+        if horizontal == self._horizontal:
+            return
+        self._horizontal = horizontal
+        Dir = QBoxLayout.Direction
+        self._layout.setDirection(Dir.LeftToRight if horizontal else Dir.TopToBottom)
+        for lay in (self._top, self._bottom):
+            lay.setDirection(Dir.LeftToRight if horizontal else Dir.TopToBottom)
+            lay.setSpacing(0 if horizontal else t.XS)
+        if horizontal:
+            self._layout.setContentsMargins(0, 0, 0, 0)
+            self._layout.setSpacing(0)
+            self.setMinimumWidth(0)
+            self.setMaximumWidth(16777215)
+            self.setFixedHeight(t.TOP_BAR_H)
+        else:
+            self._layout.setContentsMargins(t.SM, t.LG, t.SM, t.LG)
+            self._layout.setSpacing(t.XS)
+            self.setMinimumHeight(0)
+            self.setMaximumHeight(16777215)
+            self.setFixedWidth(t.RAIL_W_LABELLED)
+        policy = QSizePolicy.Policy
+        for it in self._items.values():
+            it.setSizePolicy(policy.Expanding if horizontal else policy.Minimum, policy.Fixed)
+        if self.property("horizontal") != horizontal:
+            self.setProperty("horizontal", horizontal)
+            _repolish(self)
+            for it in self._items.values():
+                _repolish(it)
+
+    def is_horizontal(self) -> bool:
+        return self._horizontal
+
+    def move_keys(self) -> dict:
+        """Arrow keys that move along the rail: Up/Down down the side,
+        Left/Right (and Up/Down) across the top."""
+        keys = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1}
+        if self._horizontal:
+            keys.update({Qt.Key.Key_Left: -1, Qt.Key.Key_Right: 1})
+        return keys
+
+    def add_brand(self, widget: QWidget) -> None:
+        """A widget at the start of the bar, shown only across the top."""
+        self._layout.insertWidget(0, widget)
 
     def add_item(self, key: str, glyph: str, label: str, bottom: bool = False) -> NavItem:
         item = NavItem(key, glyph, label, self)
@@ -320,7 +373,8 @@ class NavRail(QFrame):
     def set_labelled(self, labelled: bool) -> None:
         for it in self._items.values():
             it.set_labelled(labelled)
-        self.setFixedWidth(t.RAIL_W_LABELLED if labelled else t.RAIL_W_COLLAPSED)
+        if not self._horizontal:
+            self.setFixedWidth(t.RAIL_W_LABELLED if labelled else t.RAIL_W_COLLAPSED)
 
     def set_caps(self, caps: bool) -> None:
         """Rail labels in capitals (Toad Uplink's look) or as written."""

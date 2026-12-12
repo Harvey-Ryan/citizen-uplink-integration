@@ -128,6 +128,9 @@ def test_account_has_no_serious_finding(window, case):
 
 
 def test_home_collapsed_rail_has_no_serious_finding(window):
+    # The rail collapses only down the side; Toad's look (the default) puts
+    # it across the top, where it never does.
+    window._shell.apply_theme("dark")
     window._asop_account = fx.account()
     window._show_page("home")
     window._home_views[0].set_model(fx.home_model("officer-t5"))
@@ -137,6 +140,7 @@ def test_home_collapsed_rail_has_no_serious_finding(window):
         assert not window._shell.is_labelled()
         assert _serious_new(window) == []
     finally:
+        window._shell.apply_theme(AppSettings.get_theme())
         window.resize(1280, 860)
         _settle()
 

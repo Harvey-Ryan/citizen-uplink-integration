@@ -99,6 +99,7 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 #uiNavItem:hover {{ background: {p.surface_raised}; color: {p.text}; }}
 #uiNavItem:checked {{ background: {p.surface_raised}; color: {p.text}; border-left-color: {p.accent}; }}
 
+{_top_bar_rules(p)}
 /* 4 ListRow */
 #uiRow {{ background: transparent; border: none; border-radius: {radius_inner}px; qproperty-ringColor: {p.accent}; }}
 #uiRow[actionable="true"]:hover {{ background: {p.surface_raised}; }}
@@ -123,6 +124,36 @@ QLabel[type][muted="true"] {{ color: {p.text_muted}; }}
 #uiSkeletonRow {{ background: {p.surface_raised}; border: none; border-radius: {radius_inner}px; }}
 """
 
+
+
+def _top_bar_rules(p: t.Palette) -> str:
+    """Toad Uplink's look only: the rail as its header, tabs split by
+    hairlines, the current one tinted with the accent and underlined (Toad's
+    own gradients; the redesign's calm rule covers the other palettes)."""
+    if not p.toad_look:
+        return ""
+    return f"""/* 2b The rail across the top (Toad Uplink's header) */
+#uiNavRail[horizontal="true"] {{
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.surface_raised}, stop:1 {p.bg});
+    border: none; border-bottom: 1px solid {p.border};
+}}
+#uiNavRail[horizontal="true"] #uiNavItem,
+#uiNavRail[horizontal="true"] #uiNavItem[labelled="false"] {{
+    text-align: center; padding: 0 {t.LG}px; border: none; border-radius: 0;
+    border-right: 1px solid {p.border}; border-bottom: 2px solid transparent;
+}}
+#uiNavRail[horizontal="true"] #uiNavItem:hover {{
+    background: {_rgba(p.accent, 0.05)}; color: {p.text};
+}}
+#uiNavRail[horizontal="true"] #uiNavItem:checked {{
+    color: {p.text}; border-bottom-color: {p.accent};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {_rgba(p.accent, 0.22)},
+                                stop:1 {_rgba(p.accent, 0.07)});
+}}
+#uiBrand {{
+    background: transparent; padding: 0 {t.LG}px; border: none; border-right: 1px solid {p.border};
+}}
+"""
 
 def apply(widget: QWidget, palette: t.Palette, overlay: bool = False) -> None:
     """Style ``widget`` and everything under it with the new design.
