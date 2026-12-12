@@ -240,6 +240,46 @@ def test_a_theme_swap_restyles_the_shell(shell):
     assert shell.rail.styleSheet() == dark
 
 
+@pytest.mark.parametrize("theme", ["toad", "drake", "origin", "asop"])
+def test_toads_look_puts_the_rail_across_the_top_like_its_header(shell, qapp, theme):
+    from PyQt6.QtWidgets import QBoxLayout
+    pal = t.palette_for_theme(theme)
+    shell.apply_theme(theme)
+    qapp.processEvents()
+    top = pal.toad_look
+    assert shell.rail.is_horizontal() is top
+    assert shell.brand.isVisible() is top
+    assert shell._layout.direction() == (QBoxLayout.Direction.TopToBottom if top
+                                         else QBoxLayout.Direction.LeftToRight)
+    if top:
+        assert shell.rail.height() == t.TOP_BAR_H
+        assert shell.rail.width() > t.RAIL_W_LABELLED
+        # Toad's tabs: capitals, no glyph, labelled at any width.
+        assert shell.rail.item("home").text() == "HOME"
+        assert shell.is_labelled()
+        assert not shell.brand.pixmap().isNull()
+    shell.apply_theme("dark")
+    qapp.processEvents()
+    assert not shell.rail.is_horizontal() and not shell.brand.isVisible()
+    assert shell.rail.width() == t.RAIL_W_LABELLED
+    assert shell.rail.item("home").text().endswith("Home")
+
+
+def test_left_and_right_move_along_the_top_bar(shell, qapp):
+    shell.apply_theme("toad")
+    shell.rail.item("home").setFocus()
+    qapp.processEvents()
+    QTest.keyClick(shell.rail.item("home"), Qt.Key.Key_Right)
+    assert _focused_item(shell) == "overlay"
+    QTest.keyClick(shell.rail.item("overlay"), Qt.Key.Key_Left)
+    assert _focused_item(shell) == "home"
+    QTest.keyClick(shell.rail.item("home"), Qt.Key.Key_Down)
+    assert _focused_item(shell) == "overlay"
+    assert Qt.Key.Key_Right in shell.rail.move_keys()
+    shell.apply_theme("dark")
+    assert Qt.Key.Key_Right not in shell.rail.move_keys()
+
+
 class _Page(QLabel):
     """A page that styles and words itself, as Login, Home and Account do."""
 

@@ -176,6 +176,8 @@ MIN_TARGET = 32
 RADIUS_SM, RADIUS_MD = 6, 10
 FOCUS_RING = 2
 RAIL_W_COLLAPSED, RAIL_W_LABELLED = 56, 200
+# The Toad look's top bar (Toad Uplink's header row, 2.875rem at 16 px).
+TOP_BAR_H = 46
 RAIL_LABEL_MIN_WINDOW = 1200  # logical px; below this the rail shows glyphs only
 
 # ── Freshness (seconds) ─────────────────────────────────────────────────────
