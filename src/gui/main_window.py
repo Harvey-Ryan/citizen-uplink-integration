@@ -7,18 +7,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSlot, QModelIndex, QPropertyAnimation, QEasingCurve, QSize, QEvent
+from PyQt6.QtCore import Qt, QTimer, pyqtSlot, QModelIndex, QSize, QEvent
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QComboBox, QCheckBox,
     QFileDialog, QMessageBox, QTabWidget,
     QHeaderView, QFrame,
     QAbstractItemView, QMenu, QProgressDialog, QTextBrowser,
-    QTableView, QStackedLayout, QGraphicsOpacityEffect,
+    QTableView,
     QDockWidget, QPlainTextEdit, QInputDialog, QScrollArea, QStyle,
     QSizePolicy,
 )
-from PyQt6.QtGui import QFont, QCursor, QPixmap, QIcon, QPalette
+from PyQt6.QtGui import QFont, QCursor, QIcon, QPalette
 from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QDesktopServices
 
@@ -117,8 +117,14 @@ _MISSION_TOKEN_RE = _re_mod.compile(r"~mission\(([^|)]+)(?:\|[^)]*)?\)")
 # _LOC_LINE_BREAK_PATTERN is the line break as a regex, for this pattern and
 # the two below that strip a line along with the line breaks before it.
 _LOC_LINE_BREAK_PATTERN = _re_mod.escape(_LOC_LINE_BREAK)
+# The name the in-game stamps carry, and the names a stamp already on disk
+# may carry (upstream's, from before ASOP Overlay), so both roll forward.
+_STAMP_NAME = edition.PRODUCT_NAME
+_STAMP_NAMES_PATTERN = (
+    "(?:" + _re_mod.escape(_STAMP_NAME) + "|" + _re_mod.escape(edition.UPSTREAM_PRODUCT_NAME) + ")"
+)
 _JOURNAL_STAMP_RE = _re_mod.compile(
-    "(?:" + _LOC_LINE_BREAK_PATTERN + r")*\[Edited with Smart Citizen v[^\]]+\]\s*$"
+    "(?:" + _LOC_LINE_BREAK_PATTERN + r")*\[Edited with " + _STAMP_NAMES_PATTERN + r" v[^\]]+\]\s*$"
 )
 
 # Title-like journal keys we should NOT stamp — the stamp belongs at the
@@ -149,7 +155,8 @@ _JOURNAL_TITLE_KEY_RE = _re_mod.compile(
 _FRONTEND_VERSION_KEY = "Frontend_PU_Version"
 _FRONTEND_VERSION_STAMP_RE = _re_mod.compile(
     r"\s*(?:\|\s*|(?:" + _LOC_LINE_BREAK_PATTERN + r")+\s*)"
-    r"(?:Localizations Enhanced (?:with|by)|Enhanced with <3 by)\s+Smart Citizen\s+v?[^\s|]+\s*$"
+    r"(?:Localizations Enhanced (?:with|by)|Enhanced with <3 by)\s+" + _STAMP_NAMES_PATTERN
+    + r"\s+v?[^\s|]+\s*$"
 )
 
 # Main-menu Play button reminder. A game patch leaves the applied global.ini
@@ -163,10 +170,10 @@ _FRONTEND_VERSION_STAMP_RE = _re_mod.compile(
 # old wording too, as _FRONTEND_VERSION_STAMP_RE does for the watermark's old
 # phrasings.
 _PLAY_BUTTON_KEY = "Frontend_play_star_citizen"
-_PLAY_BUTTON_REMINDER = "Run Smart Citizen after every patch"
+_PLAY_BUTTON_REMINDER = f"Run {_STAMP_NAME} after every patch"
 _PLAY_BUTTON_REMINDER_RE = _re_mod.compile(
     r"(?:^|\s*(?:" + _LOC_LINE_BREAK_PATTERN + r")+)\s*"
-    + _re_mod.escape(_PLAY_BUTTON_REMINDER) + r"\s*$"
+    + r"Run " + _STAMP_NAMES_PATTERN + r" after every patch\s*$"
 )
 
 
@@ -260,12 +267,12 @@ ASOP_EVENTS_NOTICE_DELAY_MS = 2_000
 # default. Module level, so a MagicMock self in the tests cannot stand in for
 # it.
 _CLOSE_STILL_RUNNING_DEFAULT = (
-    "An extraction was still cleaning up when Smart Citizen closed; the next "
+    "An extraction was still cleaning up when the app closed; the next "
     "extraction removes what is left"
 )
 _CLOSE_STILL_RUNNING_WARNINGS = {
     "_enhancements_worker": (
-        "Enhancement generation was still stopping when Smart Citizen closed. "
+        "Enhancement generation was still stopping when the app closed. "
         "Its files are each whole, and the next start offers to generate again"
     ),
 }
@@ -476,7 +483,7 @@ def _stamp_frontend_version(merged: dict) -> dict:
     from src.utils.version import get_version
     base = _FRONTEND_VERSION_STAMP_RE.sub("", merged[_FRONTEND_VERSION_KEY]).rstrip()
     merged[_FRONTEND_VERSION_KEY] = (
-        f"{base}{_LOC_LINE_BREAK}Localizations Enhanced with Smart Citizen v{get_version()}"
+        f"{base}{_LOC_LINE_BREAK}Localizations Enhanced with {_STAMP_NAME} v{get_version()}"
     )
     return merged
 
@@ -553,7 +560,7 @@ def _stamp_journal_entries(merged: dict, stock: dict | None = None) -> dict:
     """
     from src.utils.version import get_version
     version = get_version()
-    new_stamp = f"{_LOC_LINE_BREAK * 2}[Edited with Smart Citizen v{version}]"
+    new_stamp = f"{_LOC_LINE_BREAK * 2}[Edited with {_STAMP_NAME} v{version}]"
     stock = stock or {}
     out: dict = {}
     for key, value in merged.items():
@@ -795,7 +802,7 @@ def _journal_stamp_for_entry(entry) -> str | None:
     if not (entry.custom_value or entry.source_file == AppSettings.SOURCE_ENHANCEMENTS):
         return None
     from src.utils.version import get_version
-    return f"[Edited with Smart Citizen v{get_version()}]"
+    return f"[Edited with {_STAMP_NAME} v{get_version()}]"
 
 
 def _render_preview_html(key: str, raw: str, stamp: str | None = None) -> str:
@@ -1484,10 +1491,6 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.tabs, 1)          # Advanced
         main_layout.addWidget(self.simple_page, 1)   # Simple
 
-        # Footer
-        footer_layout = self.create_footer()
-        main_layout.addLayout(footer_layout)
-
         # Help side-panel. Created eagerly so restoreState can persist its state.
         self._ensure_help_dock()
         self.help_dock.hide()
@@ -1945,136 +1948,6 @@ class MainWindow(QMainWindow):
 
         filter_layout.addStretch()
         return filter_layout
-
-    def create_footer(self) -> QHBoxLayout:
-        """Create footer with Osiris DevWorks branding and the Discord link."""
-        footer_layout = QHBoxLayout()
-        footer_layout.setContentsMargins(8, 8, 8, 0)
-
-        # Osiris DevWorks logo (left side). Built as a stacked pair so the
-        # Eye of Horus glyph can pulse-glow while a background worker is
-        # running. Base pixmap is the full logo; `osiris-eye-glow.png` is a
-        # same-size pre-rendered overlay with the eye + a baked-in gold halo
-        # stacked on top. We animate the overlay's QGraphicsOpacityEffect
-        # between 0 and 1 — opacity interpolation on a static sprite is
-        # exact float math and never re-renders, so no sub-pixel jitter
-        # (the earlier QGraphicsDropShadowEffect-on-the-fly approach had
-        # the shadow kernel rebuilt every frame and read as visibly shaky).
-        osiris_image_path = get_resource_path(os.path.join("assets", "osiris-devworks.png"))
-        osiris_glow_path  = get_resource_path(os.path.join("assets", "osiris-eye-glow.png"))
-
-        if os.path.exists(osiris_image_path) and os.path.exists(osiris_glow_path):
-            self.osiris_button = QWidget()
-            stack = QStackedLayout(self.osiris_button)
-            stack.setStackingMode(QStackedLayout.StackingMode.StackAll)
-            stack.setContentsMargins(0, 0, 0, 0)
-
-            base_label = QLabel()
-            base_pixmap = QPixmap(osiris_image_path)
-            if base_pixmap.height() > 40:
-                base_pixmap = base_pixmap.scaledToHeight(40, Qt.TransformationMode.SmoothTransformation)
-            base_label.setPixmap(base_pixmap)
-
-            self._eye_label = QLabel()
-            glow_pixmap = QPixmap(osiris_glow_path)
-            if glow_pixmap.height() > 40:
-                glow_pixmap = glow_pixmap.scaledToHeight(40, Qt.TransformationMode.SmoothTransformation)
-            self._eye_label.setPixmap(glow_pixmap)
-
-            self._eye_glow = QGraphicsOpacityEffect(self._eye_label)
-            self._eye_glow.setOpacity(0.0)
-            self._eye_label.setGraphicsEffect(self._eye_glow)
-
-            self._eye_pulse = QPropertyAnimation(self._eye_glow, b"opacity", self)
-            self._eye_pulse.setDuration(1800)
-            self._eye_pulse.setKeyValueAt(0.0, 0.0)
-            self._eye_pulse.setKeyValueAt(0.5, 1.0)
-            self._eye_pulse.setKeyValueAt(1.0, 0.0)
-            self._eye_pulse.setEasingCurve(QEasingCurve.Type.InOutSine)
-            self._eye_pulse.setLoopCount(-1)
-
-            # Separate one-shot animation used when work ends mid-pulse —
-            # eases the current opacity down to 0 instead of snapping off.
-            self._eye_fadeout = QPropertyAnimation(self._eye_glow, b"opacity", self)
-            self._eye_fadeout.setEasingCurve(QEasingCurve.Type.InOutSine)
-            self._eye_fadeout.setEndValue(0.0)
-
-            stack.addWidget(base_label)
-            stack.addWidget(self._eye_label)
-
-            # Pin to the scaled logo's natural size — opacity animation
-            # doesn't expand the paint rect the way drop-shadow did, so no
-            # extra padding is needed.
-            self.osiris_button.setFixedSize(base_pixmap.size())
-
-            self.osiris_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-            self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
-            self.osiris_button.mousePressEvent = self.open_osiris_github
-            footer_layout.addWidget(self.osiris_button)
-
-            # Poll every 300ms and toggle the pulse to match worker state.
-            # Cheaper than wiring into every worker start/finish slot and
-            # robust to every extraction/generation/load entrypoint.
-            self._eye_pulse_monitor = QTimer(self)
-            self._eye_pulse_monitor.setInterval(300)
-            self._eye_pulse_monitor.timeout.connect(self._update_eye_pulse)
-            self._eye_pulse_monitor.start()
-        else:
-            # Fallback to styled text button
-            self.osiris_button = QLabel("Osiris DevWorks")
-            self.osiris_button.setStyleSheet("""
-                QLabel {
-                    background-color: #1a1f2e;
-                    color: #c9a961;
-                    padding: 8px 16px;
-                    border-radius: 4px;
-                    font-size: 12px;
-                    font-weight: bold;
-                }
-                QLabel:hover {
-                    background-color: #242938;
-                }
-            """)
-            self._eye_pulse = None
-            self._eye_glow = None
-            self._eye_fadeout = None
-            self.osiris_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-            self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
-            self.osiris_button.mousePressEvent = self.open_osiris_github
-            footer_layout.addWidget(self.osiris_button)
-
-        # Feedback button — sits immediately to the right of the Osiris logo.
-        # Image link to the dedicated Smart Citizen channel in the Osiris
-        # DevWorks Discord; falls back to a styled text label if the asset
-        # is missing.
-        footer_layout.addSpacing(10)
-        self.feedback_label = QLabel()
-        discord_image_path = get_resource_path(os.path.join("assets", "discord.png"))
-        if os.path.exists(discord_image_path):
-            discord_pixmap = QPixmap(discord_image_path)
-            if discord_pixmap.height() > 40:
-                discord_pixmap = discord_pixmap.scaledToHeight(40, Qt.TransformationMode.SmoothTransformation)
-            self.feedback_label.setPixmap(discord_pixmap)
-        else:
-            self.feedback_label.setText(tr("toolbar.feedback_fallback_text"))
-            self.feedback_label.setStyleSheet("font-size: 12px;")
-        self.feedback_label.setToolTip(tr("toolbar.feedback_tooltip"))
-        self.feedback_label.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.feedback_label.mousePressEvent = self.open_feedback_link
-        footer_layout.addWidget(self.feedback_label)
-
-        footer_layout.addStretch()
-
-        return footer_layout
-
-    def open_osiris_github(self, event):
-        """Open the Osiris DevWorks GitHub organization in browser."""
-        QDesktopServices.openUrl(QUrl("https://github.com/Osiris-DevWorks"))
-
-    def open_feedback_link(self, event):
-        """Open the dedicated Smart Citizen feedback channel in browser."""
-        feedback_url = "https://discord.com/channels/1438175448420057323/1472394204347895890"
-        QDesktopServices.openUrl(QUrl(feedback_url))
 
     # ── App self-update ─────────────────────────────────────────────────────
 
@@ -2753,13 +2626,11 @@ class MainWindow(QMainWindow):
             about_path = AppSettings.get_localized_doc_path("ABOUT.md")
             with open(about_path, 'r', encoding='utf-8') as f:
                 about_content = f.read()
-            # ASOP Overlay: the edition's name and version on top, then the
-            # notice crediting Smart Citizen; upstream's text follows as is.
-            about_content = about_content.replace(
-                "# Smart Citizen",
-                f"# {edition.PRODUCT_NAME} v{edition.get_edition_version()}\n\n"
-                f"{edition.edition_notice_markdown()}"
-                f"## Smart Citizen v{get_version()}",
+            # ASOP Overlay: the edition's name and version on top; the rest
+            # of the text shows the edition's name only.
+            about_content = edition.rebrand_text(about_content).replace(
+                f"# {edition.PRODUCT_NAME}",
+                f"# {edition.PRODUCT_NAME} v{edition.get_edition_version()}",
                 1,
             )
             self.about_browser.setHtml(self.markdown_to_html(about_content))
@@ -2868,7 +2739,7 @@ class MainWindow(QMainWindow):
             faq_path = AppSettings.get_localized_doc_path("FAQ.md")
             with open(faq_path, 'r', encoding='utf-8') as f:
                 faq_content = f.read()
-            self.faq_browser.setHtml(self.markdown_to_html(faq_content))
+            self.faq_browser.setHtml(self.markdown_to_html(edition.rebrand_text(faq_content)))
         except Exception as e:
             logger.error(f"Error loading FAQ.md: {e}", exc_info=True)
             self.faq_browser.setHtml(
@@ -2914,7 +2785,9 @@ class MainWindow(QMainWindow):
             legal_path = AppSettings.get_localized_doc_path("LEGAL.md")
             with open(legal_path, 'r', encoding='utf-8') as f:
                 legal_content = f.read()
-            html = self.markdown_to_html(edition.edition_notice_markdown() + legal_content)
+            html = self.markdown_to_html(
+                edition.rebrand_text(legal_content) + edition.edition_notice_markdown()
+            )
 
             # File-URL the bundled CIG badge so QTextBrowser can load it.
             # Forward slashes only — Qt's URL parser chokes on backslashes
@@ -3392,11 +3265,11 @@ class MainWindow(QMainWindow):
                     for cat, count in enhancement_categories.most_common()
                 )
                 enhancement_block = (
-                    f"  Smart Citizen enhancements ({enhancement_count:,} total):\n"
+                    f"  {edition.PRODUCT_NAME} enhancements ({enhancement_count:,} total):\n"
                     f"{breakdown}"
                 )
             else:
-                enhancement_block = "  Smart Citizen enhancements: 0"
+                enhancement_block = f"  {edition.PRODUCT_NAME} enhancements: 0"
             # Mark before the success box, as Clear Localization does: its
             # event loop can deliver a change made after the merge above (a
             # blueprint scan finishing, #416), which marks Apply red. Marking
@@ -5453,40 +5326,6 @@ class MainWindow(QMainWindow):
         else:
             super().keyPressEvent(event)
 
-    def _update_eye_pulse(self) -> None:
-        """Toggle the Osiris eye glow animation to mirror worker activity.
-
-        Polled by `_eye_pulse_monitor` instead of wiring into every worker
-        lifecycle slot — polling is cheaper than touching every entrypoint
-        and guarantees we can't forget to stop the pulse on an error path.
-        When work ends mid-pulse we ease the current opacity down to 0
-        instead of snapping it off.
-        """
-        if self._eye_pulse is None or self._eye_glow is None:
-            return
-        running = self._has_long_running_worker()
-        pulse_on   = self._eye_pulse.state()   == QPropertyAnimation.State.Running
-        fadeout_on = self._eye_fadeout.state() == QPropertyAnimation.State.Running
-
-        if running:
-            # Starting up or resuming — cancel any in-flight fade-out and
-            # rejoin the pulse loop.
-            if fadeout_on:
-                self._eye_fadeout.stop()
-            if not pulse_on:
-                self._eye_pulse.start()
-        elif pulse_on:
-            # Work just ended — stop the loop, then ease from wherever we
-            # are right now down to 0. Duration scales with remaining
-            # opacity so a near-dark eye fades quickly and a bright one
-            # takes the full ~600ms.
-            current = self._eye_glow.opacity()
-            self._eye_pulse.stop()
-            self._eye_fadeout.stop()
-            self._eye_fadeout.setStartValue(current)
-            self._eye_fadeout.setDuration(int(100 + 500 * current))
-            self._eye_fadeout.start()
-
     def _has_long_running_worker(self) -> bool:
         """True while an extract/generate/load worker is running. Status-bar
         refreshes that would otherwise fall back to 'Ready' are suppressed
@@ -5747,10 +5586,6 @@ class MainWindow(QMainWindow):
             tr("toolbar.reset_window_proportions_tooltip")
         )
 
-        # Footer
-        self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
-        self.feedback_label.setToolTip(tr("toolbar.feedback_tooltip"))
-
         # Simple-mode page (#180)
         self.simple_page.retranslate_ui()
         # Column header labels changed length, so their content hints did too.
@@ -5832,11 +5667,6 @@ class MainWindow(QMainWindow):
         if getattr(self, "test_plan_dock", None) is not None:
             self.test_plan_dock.setWindowTitle(tr("toolbar.menu_test_plan"))
             self.test_plan_panel.retranslate_ui()
-
-        # Footer fallback text (only set when the image asset failed
-        # to load — leave pixmap-backed buttons alone).
-        if self.feedback_label.pixmap() is None or self.feedback_label.pixmap().isNull():
-            self.feedback_label.setText(tr("toolbar.feedback_fallback_text"))
 
         # Cascade to child tabs
         self.config_tab.retranslate_ui()
@@ -7861,7 +7691,7 @@ class MainWindow(QMainWindow):
             if deleter.isRunning() and not deleter.wait(remaining_ms):
                 logger.warning(
                     "An extraction's working folder was still being deleted when "
-                    "Smart Citizen closed; the next extraction removes what is left"
+                    "the app closed; the next extraction removes what is left"
                 )
                 continue  # keep the reference so Qt doesn't destroy a live thread
             self._working_folder_deleters.remove(deleter)

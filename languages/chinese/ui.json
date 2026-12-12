@@ -436,14 +436,6 @@
       "ht": "",
       "at": "更多操作：恢复备份、清除本地化或缓存、导入或导出、打开本地化文件夹"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "打开 Osiris DevWorks 的 GitHub 组织页面"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "打开智慧公民 Discord 频道，反馈问题、报告 Bug，并为即将推出的功能投票（需要加入 Osiris DevWorks Discord）。"
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "将合并后的表格内容写入游戏的 global.ini。会先创建当前 global.ini 的带时间戳备份。"
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "已经应用：游戏已与当前设置一致。"
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "反馈、错误报告与功能投票"
     },
     "sco_btn": {
       "ht": "",
@@ -754,10 +742,6 @@
       "ht": "",
       "at": "深色"
     },
-    "theme_odw": {
-      "ht": "",
-      "at": "ODW"
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -789,10 +773,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",

@@ -436,24 +436,12 @@
       "ht": "More actions: restore a backup, clear localization or cache, import or export, open the localization folder",
       "at": ""
     },
-    "osiris_github_tooltip": {
-      "ht": "Open the Osiris DevWorks GitHub organization",
-      "at": ""
-    },
-    "feedback_tooltip": {
-      "ht": "Open the Smart Citizen Discord channel for feedback, bug reports, and voting on upcoming features (requires joining the Osiris DevWorks Discord).",
-      "at": ""
-    },
     "apply_enabled_tooltip": {
       "ht": "Write the merged table contents to the game's global.ini. A timestamped backup of the current global.ini is created first.",
       "at": ""
     },
     "apply_disabled_tooltip": {
       "ht": "Already applied: the game matches your current settings.",
-      "at": ""
-    },
-    "feedback_fallback_text": {
-      "ht": "Feedback, Bugs, & Feature Voting",
       "at": ""
     },
     "sco_btn": {
@@ -778,10 +766,6 @@
       "ht": "Dark",
       "at": ""
     },
-    "theme_odw": {
-      "ht": "ODW",
-      "at": ""
-    },
     "theme_asop": {
       "ht": "ASOP",
       "at": ""
@@ -812,10 +796,6 @@
     },
     "theme_misc": {
       "ht": "MISC",
-      "at": ""
-    },
-    "theme_scle": {
-      "ht": "SCLE",
       "at": ""
     },
     "font_size_label": {

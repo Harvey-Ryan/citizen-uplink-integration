@@ -17,7 +17,7 @@ def test_toad_is_the_default_and_the_older_themes_stay():
     assert theme.DEFAULT_THEME == theme.THEME_TOAD == "toad"
     assert set(theme.AVAILABLE_THEMES) == {
         "toad", "drake", "origin", "rsi", "aegis", "anvil", "misc",
-        "asop", "scle", "light", "dark", "odw"}
+        "asop", "light", "dark"}
 
 
 def test_the_toad_palette_is_the_pages_navy_and_green(qapp):
@@ -76,7 +76,7 @@ def test_the_new_screens_follow_the_theme():
     assert tokens.palette_for_theme("toad") is tokens.TOAD
     assert tokens.palette_for_theme("origin") is tokens.ORIGIN
     # The themes with no palette of their own keep the Dark one, as before.
-    for name in ("dark", "scle", "odw", "unknown"):
+    for name in ("dark", "unknown"):
         assert tokens.palette_for_theme(name) is tokens.DARK
 
 

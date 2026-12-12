@@ -14,7 +14,7 @@ READ = T.css_reader(FOLDER)
 GREEN = re.compile(r"#8fd14f|143\s*,\s*209\s*,\s*79", re.I)
 
 
-@pytest.mark.parametrize("name", ["toad", "light", "dark", "scle", "odw"])
+@pytest.mark.parametrize("name", ["toad", "light", "dark"])
 def test_toad_and_the_older_themes_serve_the_page_untouched(name):
     assert T.themed_page(INDEX, name, READ) == INDEX
 

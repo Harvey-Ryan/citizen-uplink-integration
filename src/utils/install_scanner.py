@@ -55,6 +55,8 @@ from functools import cached_property
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional
 
+from src.utils import edition
+
 logger = logging.getLogger(__name__)
 
 # Canonical channel-folder names Star Citizen ships under an install root.
@@ -95,8 +97,13 @@ SC_CHANNEL_MARKERS: tuple[str, ...] = (
 # Frontend_PU_Version loc key on every apply. Finding it inside an install's
 # applied global.ini is proof Smart Citizen wrote *there*, which is the single
 # most useful fact when the user is asking "why didn't my edits show up".
-APPLY_STAMP_MARKER = "Localizations Enhanced with Smart Citizen v"
-_APPLY_STAMP_RE = re.compile(re.escape(APPLY_STAMP_MARKER) + r"([0-9][0-9A-Za-z.+-]*)")
+APPLY_STAMP_MARKER = f"Localizations Enhanced with {edition.PRODUCT_NAME} v"
+# A file applied before ASOP Overlay carries upstream's name.
+_APPLY_STAMP_RE = re.compile(
+    "Localizations Enhanced with (?:"
+    + re.escape(edition.PRODUCT_NAME) + "|" + re.escape(edition.UPSTREAM_PRODUCT_NAME)
+    + r") v([0-9][0-9A-Za-z.+-]*)"
+)
 
 # Reader half of user_cfg.py's ``_LANGUAGE_KV_RE``. Duplicated (rather than
 # imported) on purpose: user_cfg.py imports AppSettings at module scope, and

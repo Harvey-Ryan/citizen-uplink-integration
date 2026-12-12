@@ -436,14 +436,6 @@
       "ht": "",
       "at": "Дополнительные действия: восстановление, очистка, импорт/экспорт, открытие папки локализации"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "Открыть организацию Osiris DevWorks на GitHub"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "Открыть канал Discord Smart Citizen для отзывов, отчётов об ошибках и голосования за функции (требуется вступление в Discord Osiris DevWorks)."
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Записать объединённое содержимое таблицы в global.ini игры. Сначала создаётся резервная копия."
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "Уже применено: игра соответствует настройкам."
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "Отзывы, ошибки и голосование"
     },
     "sco_btn": {
       "ht": "",
@@ -778,10 +766,6 @@
       "ht": "",
       "at": "Тёмная"
     },
-    "theme_odw": {
-      "ht": "",
-      "at": "ODW"
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -813,10 +797,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",

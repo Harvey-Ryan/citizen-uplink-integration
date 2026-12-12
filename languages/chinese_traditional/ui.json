@@ -436,14 +436,6 @@
       "ht": "",
       "at": "更多操作：恢復備份、清除本地化或快取、匯入或匯出、開啟本地化資料夾"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "開啟 Osiris DevWorks 的 GitHub 組織頁面"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "開啟智慧公民 Discord 頻道，反饋問題、報告 Bug，並為即將推出的功能投票（需要加入 Osiris DevWorks Discord）。"
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "將合併後的表格內容寫入遊戲的 global.ini。會先建立當前 global.ini 的帶時間戳備份。"
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "已經應用：遊戲已與當前設定一致。"
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "反饋、錯誤報告與功能投票"
     },
     "sco_btn": {
       "ht": "",
@@ -754,10 +742,6 @@
       "ht": "",
       "at": "深色"
     },
-    "theme_odw": {
-      "ht": "",
-      "at": "ODW"
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -789,10 +773,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",

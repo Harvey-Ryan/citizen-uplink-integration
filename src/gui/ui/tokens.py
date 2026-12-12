@@ -134,7 +134,7 @@ def font_families(p: Palette) -> tuple:
 OVERLAY_ALPHA = 0.90
 
 # Each app theme (src/gui/theme.py) to its palette. A theme with no palette
-# of its own (SCLE, ODW, Dark) draws the new screens in Dark. A new theme
+# of its own (Dark) draws the new screens in Dark. A new theme
 # with its own palette adds one line here.
 THEME_PALETTES = {"light": LIGHT, "dark": DARK, "asop": ASOP, "toad": TOAD,
                   "drake": DRAKE, "origin": ORIGIN, "rsi": RSI, "aegis": AEGIS,

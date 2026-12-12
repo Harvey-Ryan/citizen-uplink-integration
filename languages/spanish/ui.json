@@ -436,14 +436,6 @@
       "ht": "",
       "at": "Más acciones: restaurar una copia de seguridad, borrar la localización o la caché, importar o exportar, abrir la carpeta de localización"
     },
-    "osiris_github_tooltip": {
-      "ht": "",
-      "at": "Abrir la organización de GitHub de Osiris DevWorks"
-    },
-    "feedback_tooltip": {
-      "ht": "",
-      "at": "Abrir el canal de Discord de Smart Citizen para comentarios, informes de errores y votación de próximas funciones (requiere unirse al Discord de Osiris DevWorks)."
-    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Escribir el contenido combinado de la tabla en el global.ini del juego. Primero se crea una copia de seguridad con marca de tiempo del global.ini actual."
@@ -451,10 +443,6 @@
     "apply_disabled_tooltip": {
       "ht": "",
       "at": "Ya aplicado: el juego coincide con tu configuración actual."
-    },
-    "feedback_fallback_text": {
-      "ht": "",
-      "at": "Comentarios, errores y votación de funciones"
     },
     "sco_btn": {
       "ht": "",
@@ -754,10 +742,6 @@
       "ht": "Oscuro",
       "at": ""
     },
-    "theme_odw": {
-      "ht": "ODW",
-      "at": ""
-    },
     "theme_asop": {
       "ht": "",
       "at": "ASOP"
@@ -789,10 +773,6 @@
     "theme_misc": {
       "ht": "",
       "at": "MISC"
-    },
-    "theme_scle": {
-      "ht": "",
-      "at": "SCLE"
     },
     "font_size_label": {
       "ht": "",
