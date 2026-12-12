@@ -38,3 +38,12 @@ def test_radio_env_written_only_for_an_https_address(tmp_path):
 def test_ignored_by_git():
     lines = (ROOT / ".gitignore").read_text().splitlines()
     assert ".env" in lines
+
+
+def test_every_build_workflow_bundles_the_webview2_loader():
+    """The Toad Uplink page is blank without WebView2Loader.dll in assets/webview2."""
+    for name in ("installer-preview", "portable-preview", "release"):
+        text = (ROOT / ".github" / "workflows" / f"{name}.yml").read_text()
+        fetch = text.find("fetch_webview2.py --out assets/webview2")
+        build = text.find("scripts/build/build_exe.py")
+        assert 0 <= fetch < build, name
