@@ -1,67 +1,21 @@
-# Smart Citizen
+# ASOP Overlay
 
-*Star Citizen için Daha Akıllı Metinler*
+*ASOP · Toad Uplink*
 
 ## Bu Proje Hakkında
 
-**Smart Citizen**, Star Citizen oyuncularının oyunlarındaki yerelleştirme metinlerini özelleştirmesi için güçlü ve kullanımı kolay bir araçtır. Yerelleştirme değişikliklerini yükleyin, düzenleyin ve uygulayın — tam kalıcılık, otomatik yedekler ve oyun güncellemeleriyle sorunsuz uyum ile.
+**ASOP Overlay**, ASOP ve Toad Uplink'in masaüstü uygulamasıdır: organizasyonunun operasyonları, mürettebat panosu, gruplar ve yardım çağrıları, oyunun üzerinde bir overlay ve kendi oyun dosyalarından oluşturulan zenginleştirilmiş oyun metinleri.
 
-Oyun topluluğu için değerli araçlar üretmeye adanmış tek kişilik bir geliştirme stüdyosu olan **Osiris DevWorks** tarafından geliştirilmiştir.
+## Emeği Geçenler
 
-## Osiris DevWorks Sözü
+- **Destrokk**
+- **AntyChrist**
 
-Tüm Osiris DevWorks araçları ya **tamamen ücretsiz** olacak ya da **ücretsiz bir katman** sunacaktır. Ödeme duvarları veya zorunlu abonelikler olmadan oyunculara değer katmaya inanıyoruz.
+## Üçüncü Taraf
 
-## ODW Ekibi
+Uygulama şunları içerir:
 
-- **Osiris_x**
-- **Tichro**
-
-## Katkıda Bulunanlar
-
-Smart Citizen'a kod katkısında bulunanlara teşekkürler:
-
-- **Stealrull**
-- **Ishikudeska**
-- **jonigirl**
-- **Coerwyn**
-- **Den McConan** aka h0use
-- **scubamount**
-- **hkstrongside**
-- **odw-okano**
-- **RWolfyo**
-
-## Çevirmenler
-
-Smart Citizen'ın arayüzünü çevirenlere teşekkürler:
-
-- **Akwa** (Français)
-- **Nxzzin** (Português brasileiro)
-- **Thord82** (Español)
-
-## Teşekkürler
-
-Geri bildirimleriyle Smart Citizen'ı şekillendiren test edicilere teşekkürler:
-
-- **Boogie Man**
-- **Perseuscz**
-- **Flat Earth**
-- **Lord Valium**
-- **Zero**
-- **Apolleon Phoibos**
-- **Epiq**
-- **XaileiShiv**
-- **Mindbulletz**
-
-### Destekçiler
-
-Projeyi maddi olarak destekleyenlere teşekkürler — katkılarınız Smart Citizen'ın herkes için ücretsiz kalmasına yardımcı oluyor:
-
-- **Dimwit the Wise**
-
-Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketle birlikte sunar:
-
-- [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `Data.p4k` dosyasını açmak ve DataForge'u XML'e dönüştürmek için kullanılan `unp4k.exe` ve `unforge.exe`. Bu, özgün [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) projesinin paralel çıkarma ve diğer performans iyileştirmeleri içeren çatalımızdır.
+- [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k): `unp4k.exe` ve `unforge.exe` (daha hızlı bir derlemesi): `Data.p4k` dosyasını açmak ve DataForge'u XML'e dönüştürmek için kullanılır.
 
 İngilizce dışındaki oyun metinleri topluluk çevirileridir:
 
@@ -70,7 +24,7 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 - [**stdblue/StarCitizenJapaneseResources**](https://github.com/stdblue/StarCitizenJapaneseResources) — Japonca dil seçeneğine güç veren, topluluk tarafından sürdürülen `global.ini` çevirisi.
 - [**42Kit**](https://ini.42kit.com/) — Basitleştirilmiş Çince dil seçeneğine güç veren, topluluk tarafından sürdürülen `global.ini` çevirisi.
 - [**rjcncpt/StarCitizen-Deutsch-INI**](https://github.com/rjcncpt/StarCitizen-Deutsch-INI) — Almanca dil seçeneğine güç veren, topluluk tarafından sürdürülen `global.ini` çevirisi.
-- **[스타 시티즌 유저 한국어 프로젝트](https://sc.galaxyhub.kr)** (Shatagon, MGM Star Fleet ve Falco Rescue loncaları) — Korece yerelleştirmenin arkasındaki topluluk ekibi. Dosyaları Smart Citizen ile birlikte paketlenmez (lisansları yeniden dağıtıma izin vermez); Korece, kendi dosyanızı getirdiğiniz bir dildir ve *Dil Dosyası Eşle* aracılığıyla doğrudan onlardan aldığınız yerel bir kopyaya eşlenir.
+- **[스타 시티즌 유저 한국어 프로젝트](https://sc.galaxyhub.kr)** (Shatagon, MGM Star Fleet ve Falco Rescue loncaları) — Korece yerelleştirmenin arkasındaki topluluk ekibi. Dosyaları ASOP Overlay ile birlikte paketlenmez (lisansları yeniden dağıtıma izin vermez); Korece, kendi dosyanızı getirdiğiniz bir dildir ve *Dil Dosyası Eşle* aracılığıyla doğrudan onlardan aldığınız yerel bir kopyaya eşlenir.
 - [**Orbit-Startech/StarCitizen-TCTP**](https://github.com/Orbit-Startech/StarCitizen-TCTP) — Geleneksel Çince dil seçeneğine güç veren, topluluk tarafından sürdürülen `global.ini` çevirisi. En son Mayıs 2024'te güncellendi, bu nedenle mevcut oyun içi metinlerin kabaca üçte ikisini kapsar; geri kalanı için İngilizceye geri dönülür.
 - [**n1ghter/StarCitizenRu**](https://github.com/n1ghter/StarCitizenRu) — Rusça dil seçeneğine güç veren, topluluk tarafından sürdürülen `global.ini` çevirisi.
 
@@ -114,23 +68,24 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 - **Görev Başlıkları**: Nakliye başlıklarını rotalarıyla başlatın (ör. `Area18 > Lorville`) — yapılandırılabilir yerleşim, ok, ayırıcı ve konum ayrıntısı, ayrıca isteğe bağlı orijinal başlık kısaltma, canlı önizleme ile
 - **İstatistikler Üstte veya Altta**: İstatistik bloğunun açıklamanın üstünde mi altında mı yer alacağını seçin
 - **Plan Takipçisi**: Zaten sahip olduğunuz üretim planlarını işaretlemek için özel bir sekme. Öğeleri Mevcut ve Sahip Olunan listeleri arasında taşıyın, Görev / Tür / Sınıf / Boyut / Derece'ye göre filtreleyin; sahip olunan öğeler görev plan listelerinde mavi bir `[Owned]` etiketi alır. **Sahip Olunan Planlar için Günlükleri Tara**, Star Citizen günlük dosyalarınızdan sahiplik bilgisini otomatik olarak doldurur ve yalnızca son taramadan bu yana yeni olanları içe aktarır (veya **Başlangıçta günlükleri otomatik tara** açıksa başlangıçta otomatik olarak); **Sahip Olunan Planları Dışa Aktar / İçe Aktar** ise sahip olunan listesini bilgisayarlar arasında taşır (JSON veya CSV; içe aktarma yalnızca ekleme yapar ve scmdb.net dışa aktarımları da çalışır)
-- **Smart Citizen Katmanı**: Oyunun üzerinde isteğe bağlı pencereler (kenarlıksız pencere modu). Bir maden tarama çözücüsü bir imzanın ardındaki yatağı gösterir (`3 × Lindinium`) ve izlediğiniz mineraller veya hurda için parlayabilir, yanıp sönebilir ya da ses çalabilir; kendi kısayolu olan bir çekmece planlarınızı, minerallerin nerede bulunduğunu ve neyin üretiminde kullanıldıklarını arar; katman çalışırken kazandığınız planlar da `Game.log` üzerinden sahip olunan olarak işaretlenir. Yalnızca ekran pikselleri, `Game.log`, öndeki pencere, işaretçinin görünürlüğü ve isteğe bağlı bir kısayol: kod enjeksiyonu, bellek okuma veya girdi yok
+- **ASOP Overlay Katmanı**: Oyunun üzerinde isteğe bağlı pencereler (kenarlıksız pencere modu). Bir maden tarama çözücüsü bir imzanın ardındaki yatağı gösterir (`3 × Lindinium`) ve izlediğiniz mineraller veya hurda için parlayabilir, yanıp sönebilir ya da ses çalabilir; kendi kısayolu olan bir çekmece planlarınızı, minerallerin nerede bulunduğunu ve neyin üretiminde kullanıldıklarını arar; katman çalışırken kazandığınız planlar da `Game.log` üzerinden sahip olunan olarak işaretlenir. Yalnızca ekran pikselleri, `Game.log`, öndeki pencere, işaretçinin görünürlüğü ve isteğe bağlı bir kısayol: kod enjeksiyonu, bellek okuma veya girdi yok
 - **Görev Etiketleri**: Bölüm başlıklarını (MISSION DETAILS, POTENTIAL BLUEPRINTS vb.), XP etiketini ve başlıklar için kullanılan vurgu etiketini yeniden adlandırın
 - **Bildirimsel CIG Veri Hatası Yamaları**: Bir yama sistemi, bilinen DataForge hatalarına yönelik düzeltmeleri çıkarma sırasında uygular; böylece oyun içi metin CIG'i beklemeden doğru okunur
 - **Seçmeli Kategoriler**: Her geliştirme kategorisini Geliştirmeler sekmesinden bağımsız olarak etkinleştirin veya devre dışı bırakın
 
 ### 🎨 Temalar
-- **Varsayılan**: Star Citizen'ın mobiGlas arayüzünden ilham alan koyu lacivert siber tema
+- **Toad Uplink** (varsayılan): Toad Uplink'in lacivert ve yeşili, üst çubuğuyla
+- **Üreticiler**: Drake, Origin, RSI, Aegis, Anvil ve MISC, aynı görünümde
+- **ASOP**: ASOP Terminal'in antrasit ve altın rengi
 - **Açık / Koyu**: Klasik arayüz temaları
-- **ODW**: Osiris DevWorks'ün imza teması — antik altın detaylı lacivert-antrasit
 
 ### 🛡️ Veri Yönetimi
 - **Otomatik Yedekler**: Oyununuza değişiklik uygulanmadan önce zaman damgalı yedekler oluşturulur (kanal başına en fazla 5)
 - **Kayıt Defteri Kalıcılığı**: Tüm yollar ve tercihler Windows Kayıt Defteri'nde güvenle saklanır
-- **Yapılandırılabilir Veri Depolama**: Özel düzenlemeleriniz, oturumlar arasında güvenli kalıcılık için `<veri klasörü>\<kanal>\` altında saklanır (varsayılan `Belgeler\Smart Citizen`, her Star Citizen kanalı için yalıtılmış bir alt ağaç)
+- **Yapılandırılabilir Veri Depolama**: Özel düzenlemeleriniz, oturumlar arasında güvenli kalıcılık için `<veri klasörü>\<kanal>\` altında saklanır (varsayılan `Belgeler\ASOP Overlay`, her Star Citizen kanalı için yalıtılmış bir alt ağaç)
 - **Ayar Yedeği**: Tüm kurulumunuzu (tercihler, etiket yapılandırmaları ve her kanalın metin geçersiz kılmaları) tek bir küçük zip dosyasına dışa aktarın, ardından yeni bir bilgisayarda veya taşınabilir sürümü yeniden açtıktan sonra içe aktarın. İçe aktarma önce mevcut dosyalarınızın anlık görüntüsünü alır, bu nedenle geri alınabilir
 - **Uygulama İçi Günlük Görüntüleyici**: Seviye filtresi, otomatik kaydırma ve hata bildirimleri için bir Dışa Aktar düğmesi içeren gerçek zamanlı uygulama günlüğü
-- **Otomatik Güncelleyici**: Smart Citizen açılışta GitHub Releases'i denetler ve sürüm notlarını uygulama içinde gösterir; tek tıkla (artı bir Windows izin istemi) güncelleme indirilir, kurulur ve uygulama yeniden açılır
+- **Otomatik Güncelleyici**: ASOP Overlay açılışta ASOP'un imzalı güncelleme akışını denetler ve sürüm notlarını uygulama içinde gösterir; tek tık (artı bir Windows izin istemi) güncellemeyi indirir, kurar ve uygulamayı yeniden açar
 
 ## Hızlı Başlangıç
 
@@ -141,30 +96,12 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 5. **Geliştirmeler (İsteğe Bağlı)**: Gemiler, bileşenler, silahlar ve görev ödülleri için istatistik katmanlarını etkinleştirmek üzere Geliştirmeler sekmesini açın
 6. **Oyun Güncellemelerinden Sonra**: Data.p4k Dosyasından Çıkar'ı yeniden çalıştırın — düzenlemeleriniz otomatik olarak yeniden uygulanır
 
-## Topluluk ve Destek
-
-### Bize Katılın
-- 💬 [Discord Topluluğu](https://discord.gg/BNzRegKZ7k) - Destek alın, yapılandırmalarınızı paylaşın, özellik isteyin
-- 🐛 [Smart Citizen Geri Bildirim, Hatalar ve Özellik Oylaması](https://discord.com/channels/1438175448420057323/1472394204347895890) - Hata bildirimleri, geri bildirim ve gelecek özelliklere oy vermek için özel kanal (önce yukarıdaki davet bağlantısıyla sunucuya katılın)
-
-### Video Rehberleri
-- 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) — **Karolinger** - Smart Citizen'ın özelliklerine topluluktan bir genel bakış
-
-
-## Osiris DevWorks'ün Diğer Araçları
-
-- **[Battlestations](https://battlestations.osiris-devworks.com/)** - Star Citizen hangar battlestation kurulumlarını yönetin ve paylaşın
-- **[SC Profile Editor](https://github.com/Osiris-DevWorks/sc-profile-editor)** - Star Citizen kontrol profillerini içe aktarın, düzenleyin ve dışa aktarın
-- **[Extended AFK](https://github.com/Osiris-RK/extended-afk)** - Boşta kalma zaman aşımlarını önleyen AFK aracı
-
 ## Üzerine İnşa Edildiği Temeller
 
-**PyQt6** ile geliştirilmiş ve Star Citizen topluluğunun yerelleştirme çalışmalarından ilham almıştır.
-
-**GitHub**: https://github.com/Osiris-DevWorks/smart-citizen
+**PyQt6** ile, Apache Lisansı 2.0 altında kullanılan açık kaynak kod üzerine yapılmıştır (**Yasal** sekmesine bakın).
 
 ## Lisans ve Yasal
 
-Smart Citizen, **Apache Lisansı, Sürüm 2.0** kapsamında lisanslanmıştır.
+ASOP Overlay, **Apache Lisansı, Sürüm 2.0** kapsamında lisanslanmıştır.
 
 Tam lisans özeti, paketle gelen üçüncü taraf yazılım atıfları (unp4k / PyQt6 / lxml), Cloud Imperium "Made by the Community" bildirimleri, gizlilik ve veri işleme açıklaması ile yapay zekâ kullanım beyanı için **Yasal** sekmesine bakın.

@@ -1,69 +1,23 @@
-# Smart Citizen
+# ASOP Overlay
 
-*Smarter Strings for Star Citizen*
+*ASOP · Toad Uplink*
 
 > Esta página é uma tradução fornecida para sua conveniência. Em caso de divergência, a versão em inglês prevalece.
 
 ## Sobre Este Projeto
 
-O **Smart Citizen** é uma ferramenta poderosa e fácil de usar para jogadores de Star Citizen personalizarem as strings de localização do jogo. Carregue, edite e aplique mudanças de localização com persistência completa, backups automáticos e suporte transparente a atualizações do jogo.
+**ASOP Overlay** é o aplicativo de desktop do ASOP e do Toad Uplink: as operações da sua org, o quadro de tripulações, os grupos e os pedidos de ajuda, um overlay sobre o jogo e textos do jogo aprimorados, gerados a partir dos seus próprios arquivos do jogo.
 
-Desenvolvido pela **Osiris DevWorks**, um estúdio de uma pessoa só dedicado a criar ferramentas valiosas para a comunidade gamer.
+## Créditos
 
-## A Promessa da Osiris DevWorks
+- **Destrokk**
+- **AntyChrist**
 
-Todas as ferramentas da Osiris DevWorks serão **totalmente gratuitas** ou terão um **nível gratuito**. Acreditamos em criar valor para os jogadores sem paywalls nem assinaturas obrigatórias.
+## Créditos de terceiros
 
-## Equipe ODW
+O aplicativo inclui:
 
-- **Osiris_x**
-- **Tichro**
-
-## Contribuidores
-
-Obrigado a quem contribuiu com código para o Smart Citizen:
-
-- **Stealrull**
-- **Ishikudeska**
-- **jonigirl**
-- **Coerwyn**
-- **Den McConan** aka h0use
-- **scubamount**
-- **hkstrongside**
-- **odw-okano**
-- **RWolfyo**
-
-## Tradutores
-
-Obrigado a quem traduziu a interface do Smart Citizen:
-
-- **Akwa** (Francês)
-- **Nxzzin** (Português brasileiro)
-- **Thord82** (Espanhol)
-
-## Agradecimentos
-
-Obrigado aos testadores que ajudaram a moldar o Smart Citizen com seu feedback:
-
-- **Boogie Man**
-- **Perseuscz**
-- **Flat Earth**
-- **Lord Valium**
-- **Zero**
-- **Apolleon Phoibos**
-- **Epiq**
-- **XaileiShiv**
-- **Mindbulletz**
-
-### Apoiadores
-
-Obrigado a quem apoiou o projeto financeiramente: suas contribuições ajudam a manter o Smart Citizen gratuito para todos:
-
-- **Dimwit the Wise**
-
-O Smart Citizen também embarca ferramentas de terceiros:
-
-- [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k): `unp4k.exe` e `unforge.exe`, usados para descompactar o `Data.p4k` e converter o DataForge em XML. É o nosso fork do projeto original [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k), com extração paralela e outras melhorias de desempenho.
+- [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k): `unp4k.exe` e `unforge.exe` (uma versão mais rápida), usados para descompactar o `Data.p4k` e converter o DataForge em XML.
 
 As strings do jogo em idiomas diferentes do inglês são traduções da comunidade:
 
@@ -72,7 +26,7 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 - [**stdblue/StarCitizenJapaneseResources**](https://github.com/stdblue/StarCitizenJapaneseResources): a tradução comunitária do `global.ini` que alimenta a opção de idioma japonês.
 - [**42Kit**](https://ini.42kit.com/): a tradução comunitária do `global.ini` que alimenta a opção de idioma chinês (simplificado).
 - [**rjcncpt/StarCitizen-Deutsch-INI**](https://github.com/rjcncpt/StarCitizen-Deutsch-INI): a tradução comunitária do `global.ini` que alimenta a opção de idioma alemão.
-- **[Projeto de Localização Coreana de Star Citizen](https://sc.galaxyhub.kr)** (as guildas Shatagon, MGM Star Fleet e Falco Rescue): a equipe da comunidade por trás da localização coreana. O arquivo deles não é incluído no Smart Citizen (a licença deles não permite redistribuição); o coreano é um idioma "traga seu próprio arquivo", mapeado via *Mapear Arquivo de Idioma* para uma cópia local que você obtém diretamente com eles.
+- **[Projeto de Localização Coreana de Star Citizen](https://sc.galaxyhub.kr)** (as guildas Shatagon, MGM Star Fleet e Falco Rescue): a equipe da comunidade por trás da localização coreana. O arquivo deles não é incluído no ASOP Overlay (a licença deles não permite redistribuição); o coreano é um idioma "traga seu próprio arquivo", mapeado via *Mapear Arquivo de Idioma* para uma cópia local que você obtém diretamente com eles.
 - [**Orbit-Startech/StarCitizen-TCTP**](https://github.com/Orbit-Startech/StarCitizen-TCTP): a tradução comunitária do `global.ini` que alimenta a opção de idioma chinês tradicional. Atualizada pela última vez em maio de 2024, cobre cerca de dois terços das strings atuais do jogo; o restante recorre ao inglês.
 - [**n1ghter/StarCitizenRu**](https://github.com/n1ghter/StarCitizenRu): a tradução comunitária do `global.ini` que alimenta a opção de idioma russo.
 
@@ -116,23 +70,24 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 - **Títulos de Missão**: comece títulos de transporte pela rota (ex.: `Area18 > Lorville`) — posicionamento, seta, separador e nível de detalhe do local configuráveis, além do encurtamento opcional dos títulos originais, com pré-visualização ao vivo
 - **Estatísticas Acima ou Abaixo**: escolha se o bloco de estatísticas fica no topo ou no final da descrição
 - **Rastreador de Blueprints**: uma aba dedicada para marcar os blueprints de fabricação que você já possui. Mova itens entre Disponíveis e Adquiridos, filtre por Missão / Tipo / Classe / Tamanho / Grau, e itens adquiridos ganham uma tag azul `[Owned]` nas listas de blueprints das missões. **Escanear Logs por Blueprints Adquiridos** preenche a coleção automaticamente a partir dos seus arquivos de log do Star Citizen, importando só o que é novo desde o último escaneamento (ou automaticamente ao iniciar, quando **Escanear logs automaticamente ao iniciar** está ativado), e **Exportar / Importar Blueprints Adquiridos** move a lista de adquiridos entre PCs (JSON ou CSV; a importação só adiciona, e exportações do scmdb.net também funcionam)
-- **Sobreposição do Smart Citizen**: janelas opcionais sobre o jogo (modo janela sem bordas). Um decodificador de escaneamento de mineração mostra o depósito por trás de uma assinatura (`3 × Lindinium`) e pode brilhar, piscar ou tocar um som para os minerais ou o salvamento que você acompanha; uma gaveta, com atalho próprio, pesquisa seus blueprints, onde os minerais são encontrados e o que se fabrica com eles; e os blueprints que você ganha são marcados como adquiridos a partir do `Game.log` enquanto ela roda. Só pixels da tela, o `Game.log`, a janela em primeiro plano, a visibilidade do ponteiro e um atalho opcional: sem injeção, leitura de memória nem envio de entradas
+- **Sobreposição do ASOP Overlay**: janelas opcionais sobre o jogo (modo janela sem bordas). Um decodificador de escaneamento de mineração mostra o depósito por trás de uma assinatura (`3 × Lindinium`) e pode brilhar, piscar ou tocar um som para os minerais ou o salvamento que você acompanha; uma gaveta, com atalho próprio, pesquisa seus blueprints, onde os minerais são encontrados e o que se fabrica com eles; e os blueprints que você ganha são marcados como adquiridos a partir do `Game.log` enquanto ela roda. Só pixels da tela, o `Game.log`, a janela em primeiro plano, a visibilidade do ponteiro e um atalho opcional: sem injeção, leitura de memória nem envio de entradas
 - **Rótulos de Missão**: renomeie os cabeçalhos de seção (MISSION DETAILS, POTENTIAL BLUEPRINTS etc.), o rótulo de XP e a tag de ênfase dos cabeçalhos
 - **Patches Declarativos para Bugs de Dados da CIG**: um sistema de patches aplica correções a bugs conhecidos do DataForge no momento da extração, para o texto no jogo sair certo sem esperar a CIG
 - **Categorias Seletivas**: ative ou desative cada categoria de aprimoramento de forma independente na aba Aprimoramentos
 
 ### 🎨 Temas
-- **Padrão**: tema cyber azul-marinho inspirado na interface mobiGlas do Star Citizen
+- **Toad Uplink** (padrão): o azul-marinho e o verde do Toad Uplink, com a barra superior
+- **Fabricantes**: Drake, Origin, RSI, Aegis, Anvil e MISC, no mesmo estilo
+- **ASOP**: o grafite e o dourado do ASOP Terminal
 - **Claro / Escuro**: temas de interface clássicos
-- **ODW**: tema assinatura da Osiris DevWorks, grafite marinho com dourado antigo
 
 ### 🛡️ Gestão de Dados
 - **Backups Automáticos**: backups com data e hora criados antes de aplicar mudanças ao jogo (até 5 por canal)
 - **Persistência no Registro**: todos os caminhos e preferências salvos com segurança no Registro do Windows
-- **Armazenamento Configurável**: suas edições ficam em `<pasta de dados>\<canal>\` (padrão `Documents\Smart Citizen`, uma subárvore isolada por canal do Star Citizen) para persistência segura entre sessões
+- **Armazenamento Configurável**: suas edições ficam em `<pasta de dados>\<canal>\` (padrão `Documents\ASOP Overlay`, uma subárvore isolada por canal do Star Citizen) para persistência segura entre sessões
 - **Backup de Configurações**: exporte toda a sua configuração (preferências, configurações de tags e as alterações de strings de todos os canais) para um único zip pequeno, depois importe em um PC novo ou após descompactar uma nova versão portátil. As importações salvam seus arquivos atuais primeiro, então são reversíveis
 - **Visualizador de Log Integrado**: log da aplicação em tempo real com filtro de nível, rolagem automática e botão Exportar para relatórios de bug
-- **Atualizador Automático**: o Smart Citizen consulta os releases do GitHub ao iniciar e mostra as notas da versão no app; um clique (mais uma permissão do Windows) baixa a atualização, instala e reabre o app
+- **Atualizador Automático**: ao abrir, o ASOP Overlay consulta o feed de atualizações assinado do ASOP e mostra as notas da versão no aplicativo; um clique (mais um pedido de permissão do Windows) baixa a atualização, instala e reabre o aplicativo
 
 ## Início Rápido
 
@@ -143,30 +98,12 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 5. **Aprimoramentos (Opcional)**: abra a aba Aprimoramentos para ativar sobreposições de estatísticas de naves, componentes, armas e recompensas de missão
 6. **Após Atualizações do Jogo**: execute novamente Extrair do Data.p4k; suas edições se reaplicam automaticamente
 
-## Comunidade e Suporte
-
-### Junte-se a Nós
-- 💬 [Comunidade no Discord](https://discord.gg/BNzRegKZ7k): suporte, compartilhamento de configurações, pedidos de recursos
-- 🐛 [Feedback, Bugs e Votação de Recursos do Smart Citizen](https://discord.com/channels/1438175448420057323/1472394204347895890): canal dedicado a relatos de bug, feedback e votação dos próximos recursos (entre antes no servidor pelo convite acima)
-
-### Guias em Vídeo
-- 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) por **Karolinger**: uma visão geral do Smart Citizen feita pela comunidade
-
-
-## Outras Ferramentas da Osiris DevWorks
-
-- **[Battlestations](https://battlestations.osiris-devworks.com/)**: gerencie e compartilhe builds de battlestation de hangar do Star Citizen
-- **[SC Profile Editor](https://github.com/Osiris-DevWorks/sc-profile-editor)**: importe, edite e exporte perfis de controles do Star Citizen
-- **[Extended AFK](https://github.com/Osiris-RK/extended-afk)**: ferramenta AFK para evitar desconexões por inatividade
-
 ## Construído Com
 
-Construído com **PyQt6** e inspirado no trabalho de localização da comunidade Star Citizen.
-
-**GitHub**: https://github.com/Osiris-DevWorks/smart-citizen
+Feito com **PyQt6**, sobre código aberto usado sob a Licença Apache 2.0 (veja a aba **Legal**).
 
 ## Licença e Aspectos Legais
 
-O Smart Citizen é licenciado sob a **Licença Apache, Versão 2.0**.
+O ASOP Overlay é licenciado sob a **Licença Apache, Versão 2.0**.
 
 Veja a aba **Legal** para o resumo completo da licença, as atribuições de software de terceiros embarcado (unp4k / PyQt6 / lxml), os reconhecimentos "Made by the Community" da Cloud Imperium, a declaração de privacidade e tratamento de dados, e a declaração de uso de IA.

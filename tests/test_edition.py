@@ -193,7 +193,7 @@ class TestRebrand:
         assert "Smart Citizen" in notice and "Apache License 2.0" in notice
 
     def test_docs_show_only_the_edition_name(self):
-        folders = [ROOT / "docs"]
+        folders = [ROOT / "docs"] + [p for p in (ROOT / "languages").iterdir() if p.is_dir()]
         for folder in folders:
             for name in ("ABOUT.md", "FAQ.md", "LEGAL.md", "HELP.md"):
                 path = folder / name
