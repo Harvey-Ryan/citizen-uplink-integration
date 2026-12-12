@@ -6,6 +6,8 @@ owns capture and dump-writing — so only the user-facing dialog survives.
 """
 from pathlib import Path
 
+from src.utils import edition
+
 
 def show_crash_dialog(exc_type, exc_value, crash_path: "Path | None") -> None:
     """Show a modal "Smart Citizen crashed" dialog pointing at *crash_path*.
@@ -28,13 +30,13 @@ def show_crash_dialog(exc_type, exc_value, crash_path: "Path | None") -> None:
     path_str = str(crash_path) if crash_path else "(could not write crash log)"
 
     dlg = QDialog()
-    dlg.setWindowTitle("Smart Citizen — Unexpected Error")
+    dlg.setWindowTitle(f"{edition.PRODUCT_NAME} — Unexpected Error")
     dlg.setMinimumWidth(520)
 
     layout = QVBoxLayout(dlg)
 
     header = QLabel(
-        "<b>Smart Citizen encountered an unexpected error and needs to close.</b><br>"
+        f"<b>{edition.PRODUCT_NAME} encountered an unexpected error and needs to close.</b><br>"
         "A crash report has been saved — please include it when reporting a bug."
     )
     header.setWordWrap(True)

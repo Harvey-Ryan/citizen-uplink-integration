@@ -110,12 +110,14 @@ _REBRAND_PAIRS = (
     ("Smart Citizen Overlay", PRODUCT_NAME),
     ("SMART CITIZEN", PRODUCT_NAME.upper()),
     ("Smart Citizen", PRODUCT_NAME),
+    # The Chinese translations' name for upstream.
+    ("\u667a\u6167\u516c\u6c11", PRODUCT_NAME),
 )
 
 
 def rebrand_text(text: str) -> str:
     """Swap Smart Citizen's name for this edition's in user-facing text."""
-    if not isinstance(text, str) or UPSTREAM_PRODUCT_NAME.upper() not in text.upper():
+    if not isinstance(text, str):
         return text
     for old, new in _REBRAND_PAIRS:
         text = text.replace(old, new)

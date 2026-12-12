@@ -1,67 +1,21 @@
-# Smart Citizen
+# ASOP Overlay
 
-*Smarter Strings for Star Citizen*
+*ASOP · Toad Uplink*
 
 ## About This Project
 
-**Smart Citizen** is a powerful, user-friendly tool for Star Citizen players to customize their game's localization strings. Load, edit, and apply localization changes with full persistence, automatic backups, and seamless support for game updates.
+**ASOP Overlay** is the desktop app for ASOP and Toad Uplink: your org's ops, crew board, parties and help calls, an overlay over the game, and enhanced in-game text built from your own game files.
 
-Developed by **Osiris DevWorks**, a one-man development studio dedicated to creating valuable tools for the gaming community.
+## Credits
 
-## The Osiris DevWorks Promise
+- **Destrokk**
+- **AntyChrist**
 
-All Osiris DevWorks tools will be either **completely free** or have a **free tier**. We believe in creating value for gamers without paywalls or mandatory subscriptions.
+## Third-Party Credits
 
-## ODW Team
+The app bundles:
 
-- **Osiris_x**
-- **Tichro**
-
-## Contributors
-
-Thanks to those who've contributed code to Smart Citizen:
-
-- **Stealrull**
-- **Ishikudeska**
-- **jonigirl**
-- **Coerwyn**
-- **Den McConan** aka h0use
-- **scubamount**
-- **hkstrongside**
-- **odw-okano**
-- **RWolfyo**
-
-## Translators
-
-Thanks to those who've translated Smart Citizen's interface:
-
-- **Akwa** (Français)
-- **Nxzzin** (Português brasileiro)
-- **Thord82** (Español)
-
-## Acknowledgements
-
-Thanks to the testers who helped shape Smart Citizen with their feedback:
-
-- **Boogie Man**
-- **Perseuscz**
-- **Flat Earth**
-- **Lord Valium**
-- **Zero**
-- **Apolleon Phoibos**
-- **Epiq**
-- **XaileiShiv**
-- **Mindbulletz**
-
-### Supporters
-
-Thanks to those who've supported the project financially — your contributions help keep Smart Citizen free for everyone:
-
-- **Dimwit the Wise**
-
-Smart Citizen also bundles upstream tooling from:
-
-- [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `unp4k.exe` and `unforge.exe`, used to unpack `Data.p4k` and convert DataForge to XML. This is our fork of the original [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) with parallel extraction and other performance improvements.
+- [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k): `unp4k.exe` and `unforge.exe` (a faster build of it), used to unpack `Data.p4k` and convert DataForge to XML.
 
 The non-English game strings are community translations:
 
@@ -70,7 +24,7 @@ The non-English game strings are community translations:
 - [**stdblue/StarCitizenJapaneseResources**](https://github.com/stdblue/StarCitizenJapaneseResources) — the community-maintained `global.ini` translation that powers the Japanese language option.
 - [**42Kit**](https://ini.42kit.com/) — the community-maintained `global.ini` translation that powers the Chinese (Simplified) language option.
 - [**rjcncpt/StarCitizen-Deutsch-INI**](https://github.com/rjcncpt/StarCitizen-Deutsch-INI) — the community-maintained `global.ini` translation that powers the German language option.
-- **[스타 시티즌 유저 한국어 프로젝트](https://sc.galaxyhub.kr)** (the Shatagon, MGM Star Fleet, and Falco Rescue guilds) — the community team behind the Korean localization. Their file isn't bundled with Smart Citizen (their license doesn't allow redistribution); Korean is a bring-your-own-file language, mapped via *Map Language File* to a local copy you get directly from them.
+- **[스타 시티즌 유저 한국어 프로젝트](https://sc.galaxyhub.kr)** (the Shatagon, MGM Star Fleet, and Falco Rescue guilds) — the community team behind the Korean localization. Their file isn't bundled with the app (their license doesn't allow redistribution); Korean is a bring-your-own-file language, mapped via *Map Language File* to a local copy you get directly from them.
 - [**Orbit-Startech/StarCitizen-TCTP**](https://github.com/Orbit-Startech/StarCitizen-TCTP) — the community-maintained `global.ini` translation that powers the Traditional Chinese language option. Last updated May 2024, so it covers roughly two-thirds of current in-game strings; the rest fall back to English.
 - [**n1ghter/StarCitizenRu**](https://github.com/n1ghter/StarCitizenRu) — the community-maintained `global.ini` translation that powers the Russian language option.
 
@@ -114,23 +68,24 @@ The non-English game strings are community translations:
 - **Mission Titles**: Lead hauling titles with their route (e.g. `Area18 > Lorville`) — configurable placement, arrow, separator, and location detail, plus optional stock-title shortening, with a live preview
 - **Stats Above or Below**: Choose whether a stat block sits at the top or the bottom of the description
 - **Blueprint Tracker**: A dedicated tab for marking the crafting blueprints you already own. Shuttle items between Available and Owned, filter by Mission / Type / Class / Size / Grade, and owned items get a blue `[Owned]` tag in mission blueprint lists. **Scan Logs for Owned Blueprints** populates ownership automatically from your Star Citizen log files, importing only what's new since the last scan (or automatically on startup, when **Auto-scan logs on startup** is on), and **Export / Import Owned Blueprints** moves the owned list between PCs (JSON or CSV; imports only ever add, and scmdb.net exports work too)
-- **Smart Citizen Overlay**: Optional windows over the game (borderless windowed). A mining scan decoder shows the deposit behind a signature (`3 × Lindinium`) and can glow, flash or chime for minerals or salvage you watch; a drawer, with its own hotkey, searches your blueprints, where minerals are found, and what they craft; and blueprints you earn are marked owned from `Game.log` while it runs. Screen pixels, `Game.log`, which window is in front, whether the pointer shows and an optional hotkey only: no injection, memory reads, or input
+- **ASOP Overlay**: Optional windows over the game (borderless windowed). A mining scan decoder shows the deposit behind a signature (`3 × Lindinium`) and can glow, flash or chime for minerals or salvage you watch; a drawer, with its own hotkey, searches your blueprints, where minerals are found, and what they craft; and blueprints you earn are marked owned from `Game.log` while it runs. Screen pixels, `Game.log`, which window is in front, whether the pointer shows and an optional hotkey only: no injection, memory reads, or input
 - **Mission Labels**: Rename the section headers (MISSION DETAILS, POTENTIAL BLUEPRINTS, etc.), the XP label, and the emphasis tag used for headers
 - **Declarative CIG Data-Bug Patches**: A patch system applies fixes to known DataForge bugs at extraction time so in-game text reads correctly without waiting on CIG
 - **Selective Categories**: Enable or disable each enhancement category independently from the Enhancements tab
 
 ### 🎨 Themes
-- **Default**: Deep-navy cyber theme inspired by Star Citizen's mobiGlas UI
+- **Toad Uplink** (default): Toad Uplink's navy and green, with its top bar
+- **Ship makers**: Drake, Origin, RSI, Aegis, Anvil and MISC, in the same look
+- **ASOP**: ASOP Terminal's charcoal and gold
 - **Light / Dark**: Classic UI themes
-- **ODW**: Osiris DevWorks signature theme — navy charcoal with antique gold
 
 ### 🛡️ Data Management
 - **Automatic Backups**: Timestamped backups created before applying changes to your game (up to 5 per channel)
 - **Registry Persistence**: All paths and preferences saved securely in Windows Registry
-- **Configurable Data Storage**: Your custom edits are stored under `<data folder>\<channel>\` (default `Documents\Smart Citizen`, one isolated subtree per Star Citizen channel) for safe persistence across sessions
+- **Configurable Data Storage**: Your custom edits are stored under `<data folder>\<channel>\` (default `Documents\ASOP Overlay`, one isolated subtree per Star Citizen channel) for safe persistence across sessions
 - **Settings Backup**: Export your whole setup (preferences, tag configurations, and every channel's string overrides) to one small zip, then import it on a new PC or after a fresh portable unzip. Imports snapshot your current files first, so they're reversible
 - **In-App Log Viewer**: Real-time application log with level filter, auto-scroll, and an Export button for bug reports
-- **Auto-Updater**: Smart Citizen checks GitHub Releases at launch and shows the release notes in-app; one click (plus a Windows permission prompt) downloads the update, installs it, and reopens the app
+- **Auto-Updater**: ASOP Overlay checks ASOP's signed update feed at launch and shows the release notes in-app; one click (plus a Windows permission prompt) downloads the update, installs it, and reopens the app
 
 ## Quick Start
 
@@ -141,30 +96,12 @@ The non-English game strings are community translations:
 5. **Enhancements (Optional)**: Open the Enhancements tab to enable stat overlays for ships, components, weapons, and mission rewards
 6. **After Game Updates**: Re-run Extract from Data.p4k — your edits reapply automatically
 
-## Community & Support
-
-### Join Us
-- 💬 [Discord Community](https://discord.gg/BNzRegKZ7k) - Get support, share configs, request features
-- 🐛 [Smart Citizen Feedback, Bugs, & Feature Voting](https://discord.com/channels/1438175448420057323/1472394204347895890) - Dedicated channel for bug reports, feedback, and voting on upcoming features (join the server first via the invite above)
-
-### Video Guides
-- 🎥 [Star Citizen Hides Important Mission Info – This Tool Shows It In-Game & More!](https://www.youtube.com/watch?v=Xo1t404gsgs) by **Karolinger** - a community overview of Smart Citizen's features
-
-
-## Other Tools by Osiris DevWorks
-
-- **[Battlestations](https://battlestations.osiris-devworks.com/)** - Manage and share Star Citizen hangar battlestation builds
-- **[SC Profile Editor](https://github.com/Osiris-DevWorks/sc-profile-editor)** - Import, edit, and export Star Citizen control profiles
-- **[Extended AFK](https://github.com/Osiris-RK/extended-afk)** - AFK tool to prevent idle timeouts
-
 ## Built On
 
-Built with **PyQt6** and inspired by the Star Citizen community's localization work.
-
-**GitHub**: https://github.com/Osiris-DevWorks/smart-citizen
+Built with **PyQt6**, on open-source code used under the Apache License 2.0 (see the **Legal** tab).
 
 ## License & Legal
 
-Smart Citizen is licensed under the **Apache License, Version 2.0**.
+ASOP Overlay is licensed under the **Apache License, Version 2.0**.
 
 See the **Legal** tab for the full license summary, bundled third-party software attributions (unp4k / PyQt6 / lxml), Cloud Imperium "Made by the Community" acknowledgements, privacy & data-handling disclosure, and AI-use statement.

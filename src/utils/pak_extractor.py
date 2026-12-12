@@ -2388,7 +2388,7 @@ def extract_dataforge(
                     "\n\nNo output from unforge and no libs/ directory produced. "
                     "This usually means antivirus blocked or quarantined unforge.exe, "
                     f"or it could not write to its working folder ({dcb_path.parent}). "
-                    "Check your antivirus history, allow Smart Citizen's unforge.exe, "
+                    "Check your antivirus history, allow the app's unforge.exe, "
                     "and try again."
                 )
             raise FileNotFoundError(

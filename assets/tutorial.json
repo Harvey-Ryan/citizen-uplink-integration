@@ -3,7 +3,7 @@
   "steps": [
     {
       "id": "welcome",
-      "title": "Welcome to Smart Citizen",
+      "title": "Welcome to ASOP Overlay",
       "description": "This quick tour covers the core workflow of customizing strings and applying the result back to Star Citizen. Many of these steps run automatically, but can be done manually if needed. You can skip anytime.",
       "preferred_side": "auto"
     },
@@ -51,7 +51,7 @@
     },
     {
       "id": "overlay",
-      "title": "8. Smart Citizen Overlay",
+      "title": "8. ASOP Overlay",
       "description": "Start the overlay here or with the toolbar's Overlay button. Over the game it decodes mining scan signatures, opens a drawer to search your blueprints, minerals and crafting, and marks blueprints you earn as owned. Run the game in borderless windowed mode on your main screen.",
       "preferred_side": "below"
     },
@@ -99,8 +99,8 @@
     },
     {
       "id": "cfg_data_folder",
-      "title": "16. Config: Smart Citizen Data",
-      "description": "Where user.ini, caches, DataForge extraction, generated enhancement INIs, and backups live. Defaults to Documents\\Smart Citizen; move it off OneDrive if extraction or cache cleanup is slow.",
+      "title": "16. Config: ASOP Overlay Data",
+      "description": "Where user.ini, caches, DataForge extraction, generated enhancement INIs, and backups live. Defaults to Documents\\ASOP Overlay; move it off OneDrive if extraction or cache cleanup is slow.",
       "preferred_side": "right"
     },
     {
@@ -130,7 +130,7 @@
     {
       "id": "help",
       "title": "21. Help & feedback",
-      "description": "The Help button opens a side-panel with the full guide, a Known Issues list, and a feedback link to the Smart Citizen Discord channel. That's everything you need to get started — good luck, citizen.",
+      "description": "The Help button opens a side-panel with the full guide, a Known Issues list, and the FAQ. That's everything you need to get started — good luck, citizen.",
       "preferred_side": "below"
     }
   ]

@@ -179,6 +179,7 @@ class TestRebrand:
                 for node in _leaves(i18n._strings):
                     assert "smart citizen" not in node.lower(), (lang_dir.name, node)
                     assert "osiris" not in node.lower(), (lang_dir.name, node)
+                    assert "\u667a\u6167\u516c\u6c11" not in node, (lang_dir.name, node)
         finally:
             i18n._current_lang, i18n._strings = saved
 
@@ -192,9 +193,15 @@ class TestRebrand:
         assert "Smart Citizen" in notice and "Apache License 2.0" in notice
 
     def test_docs_show_only_the_edition_name(self):
-        for name in ("ABOUT.md", "FAQ.md", "LEGAL.md", "HELP.md"):
-            text = (ROOT / "docs" / name).read_text(encoding="utf-8")
-            assert "Smart Citizen" not in edition.rebrand_text(text), name
+        folders = [ROOT / "docs"]
+        for folder in folders:
+            for name in ("ABOUT.md", "FAQ.md", "LEGAL.md", "HELP.md"):
+                path = folder / name
+                if not path.exists():
+                    continue
+                text = edition.rebrand_text(path.read_text(encoding="utf-8"))
+                for word in ("Smart Citizen", "Osiris", "\u667a\u6167\u516c\u6c11"):
+                    assert word not in text, (str(path), word)
 
 
 def _leaves(node):

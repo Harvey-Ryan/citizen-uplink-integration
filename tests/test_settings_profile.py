@@ -230,7 +230,7 @@ class TestValidation:
 class TestDefaultFilename:
     def test_format(self):
         name = default_backup_filename(today=datetime(2026, 7, 24))
-        assert name == "SmartCitizen-Settings-Backup-20260724.zip"
+        assert name == "ASOPOverlay-Settings-Backup-20260724.zip"
 
     def test_no_version_in_name(self):
         """Backups import across app versions; the name must not imply otherwise."""

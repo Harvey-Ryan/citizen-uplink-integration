@@ -37,7 +37,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Play button reminder (#566)",
         "items": [
-            "Apply in English and start the game: the main menu's Play button has a second line, Run Smart Citizen after every patch, centred under the first.",
+            "Apply in English and start the game: the main menu's Play button has a second line, Run ASOP Overlay after every patch, centred under the first.",
             "Apply twice and start the game: the reminder shows once, not twice.",
             "Apply in Japanese, Korean or Russian and start the game: both lines on the Play button are centred.",
         ],
@@ -81,7 +81,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Drawer at top right, in game: aim with the pointer hidden and shoot across the drawer and the screen corner. The game keeps focus and every shot fires.",
             "Hold F (or open the mobiGlas) and click a drawer tab: it opens. Click back into the game, then aim and shoot over the drawer: the game keeps focus.",
-            "With the Smart Citizen window in front, click a drawer tab: it opens as in 3.0.0.",
+            "With the ASOP Overlay window in front, click a drawer tab: it opens as in 3.0.0.",
             "Windows scale at 125% or 150%, drawer at middle right: click the drawer's outermost edge pixels; a tab opens each time.",
             "Two screens at different scales, the second to the right: open and close the drawer at middle right; it stays on the main screen at its usual size.",
         ],
@@ -91,7 +91,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Set a drawer hotkey on the Overlay tab and start the overlay. In game, press it: the drawer opens. Hold F to use it, then press the hotkey again: it closes.",
             "In game, press the hotkey's key alone, or with one modifier more than it has (Ctrl+Alt+8 for Alt+8): the drawer stays as it is.",
-            "With the Smart Citizen window in front, press the hotkey: the drawer opens in front. Press it again: it closes.",
+            "With the ASOP Overlay window in front, press the hotkey: the drawer opens in front. Press it again: it closes.",
             "Set Pause as the drawer hotkey and start the overlay. In game, press Pause: the drawer opens. Press it again: it closes.",
             "Alt-Tab into the game and at once press the hotkey, holding it a moment: the drawer opens.",
         ],
@@ -171,7 +171,7 @@ def build_report(checked, tester_name: str, version: str, notes: str = "") -> st
     done, total, pct = progress(checked)
     tester = tester_name.strip() or "Anonymous"
     lines = [
-        f"**Smart Citizen v{version} - Test Plan Report**",
+        f"**ASOP Overlay v{version} - Test Plan Report**",
         f"Tester: {tester}",
         f"Progress: {done}/{total} ({pct}%)",
         "",

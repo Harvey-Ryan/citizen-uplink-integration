@@ -16,19 +16,21 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
+from src.utils import edition
+
 logger = logging.getLogger(__name__)
 
 
 def default_locpack_filename(channel: str, today: datetime | None = None) -> str:
     """Return a sensible default filename for the export dialog.
 
-    Format: ``SmartCitizen-LocPack-{channel}-{YYYYMMDD}.zip``. The channel
+    Format: ``ASOPOverlay-LocPack-{channel}-{YYYYMMDD}.zip``. The channel
     is included because loc-files are channel-specific (a PTU export should
     not be applied to LIVE — different stock keys); the date helps the user
     distinguish revisions when iterating.
     """
     when = today or datetime.now()
-    return f"SmartCitizen-LocPack-{channel}-{when.strftime('%Y%m%d')}.zip"
+    return f"{edition.EXE_BASENAME}-LocPack-{channel}-{when.strftime('%Y%m%d')}.zip"
 
 
 def write_locpack_zip(source_global_ini: Path, output_zip_path: Path) -> int:

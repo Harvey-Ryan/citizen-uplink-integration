@@ -34,6 +34,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Deque, Optional
 
+from src.utils import edition
+
 logger = logging.getLogger(__name__)
 
 # Tunable — 5,000 formatted lines is ~500 KB at typical log-line widths and
@@ -126,7 +128,7 @@ def _write_crash_dump(
         buffer_lines = _buffer_handler.snapshot() if _buffer_handler is not None else []
 
         with dump_path.open("w", encoding="utf-8") as f:
-            f.write(f"Smart Citizen crash dump — {stamp}\n")
+            f.write(f"{edition.PRODUCT_NAME} crash dump — {stamp}\n")
             f.write(f"Thread: {thread_name}\n")
             f.write(f"Python: {sys.version}\n")
             f.write(f"Platform: {sys.platform}\n")
