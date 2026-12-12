@@ -1,13 +1,7 @@
 # Contributor Guide
 
-How to set up Smart Citizen for local development.
-## TLDR
-
-1) Use Claude code to check out the repo.
-2) Tell it to view and describe the issues listed [here](https://github.com/Osiris-DevWorks/smart-citizen/issues?q=is%3Aissue%20state%3Aopen%20label%3A2.2.0%20no%3Aassignee) to you.
-3) Pick an issue that interests you and use the `/begin_work` Claude command to begin work. So for example "/begin_work [issue number or issue link] and then just go through the process. 
-4) When you think it's done, do the `/pull_request` command. 
-5) It will be reviewed by the repo owner. Resolve any requested changes, then it will be merged into the release branch.
+How to set up ASOP Overlay for local development.
+Read [docs/uplink/RULES.md](uplink/RULES.md) before changing anything: one section per pull request, no new hosts, timers or dependencies without approval.
 
 ## Prerequisites
 
@@ -18,8 +12,8 @@ How to set up Smart Citizen for local development.
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/Osiris-DevWorks/smart-citizen.git
-   cd smart-citizen
+   git clone https://github.com/Harvey-Ryan/citizen-uplink-integration.git
+   cd citizen-uplink-integration
    ```
 
 2. **Install dependencies**
@@ -68,7 +62,7 @@ The `/pull_request` slash command surfaces scope signals automatically but never
 
 ## AI Usage
 
-If you're using Claude Code (or another AI coding assistant) on Smart Citizen, follow Anthropic's [Claude Code best practices](https://code.claude.com/docs/en/best-practices). TL;DR:
+If you're using Claude Code (or another AI coding assistant) on ASOP Overlay, follow Anthropic's [Claude Code best practices](https://code.claude.com/docs/en/best-practices). TL;DR:
 
 - **Read the per-directory `CLAUDE.md` for the layer you're touching before editing.** The root `CLAUDE.md` indexes them. They are the project's contract for conventions.
 - **Explore → plan → code.** Use plan mode for non-trivial changes; skip it for typos and one-liners.
@@ -93,6 +87,6 @@ The project ships a set of Claude Code slash commands under `.claude/commands/` 
 - **`/start_release major|minor|patch`** — open the next `release/X.Y.Z` integration branch off `main`, bump `VERSION.TXT`, and commit the kickoff. Pauses for confirmation before the branch-create. Local only; you push when ready.
 - **`/begin_work <issue-url-or-#NN> <X.Y.Z|major|minor|patch>`** — start work on a GitHub issue. Reuses an existing unmerged `release/X.Y.Z` when one fits, otherwise opens a new one via the `/start_release` procedure, then creates a feature branch (`issue/<NN>-<slug>`) off the release branch. After setup, **plans the implementation in chunks** with a CHECKPOINT after each, **implements chunk-by-chunk** with diffs shown between, and ends with a step-by-step walkthrough before suggesting `/pull_request`.
 - **`/pre_release`** — pre-merge gate before shipping an integration branch. Runs the three quality checks (test coverage → docs sync → standards) and a fourth **contributor acknowledgement audit** that diffs the git log against `docs/ABOUT.md` and `README.md` to surface any code contributor not yet credited. CHECKPOINTs between every step; ends with an overall release-readiness verdict.
-- **`/review_pr <N | URL | current>`** — structured review of a single PR. Gathers context (PR metadata, full diff, comments, linked GitHub issue), summarizes, then walks every changed file in Smart Citizen's layer-dependency order (models → parser → merger → utils → gui → scripts → tests → docs → config) with a CHECKPOINT after each. Per-file findings are severity-tagged and linked back to the relevant `CLAUDE.md` section. Final verdict is *Approve / Request Changes / Comment*; never posts to GitHub without explicit confirmation.
+- **`/review_pr <N | URL | current>`** — structured review of a single PR. Gathers context (PR metadata, full diff, comments, linked GitHub issue), summarizes, then walks every changed file in ASOP Overlay's layer-dependency order (models → parser → merger → utils → gui → scripts → tests → docs → config) with a CHECKPOINT after each. Per-file findings are severity-tagged and linked back to the relevant `CLAUDE.md` section. Final verdict is *Approve / Request Changes / Comment*; never posts to GitHub without explicit confirmation.
 
 `/pull_request` rolls up the three quality checks into one driven walkthrough; the focused commands are useful mid-work without opening a PR. `/start_release` is the branching kickoff per the documented release model. `/begin_work` is the typical entry point when picking up a GitHub issue — it handles release-branch resolution, planning, and step-by-step implementation for you. `/pre_release` is the final gate before merging `release/X.Y.Z` to `main`.

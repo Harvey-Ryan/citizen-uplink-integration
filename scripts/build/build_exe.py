@@ -150,6 +150,9 @@ common_args = [
     '--icon', icon_path,
     '--add-data', f'{version_file}{os.pathsep}.',
     '--add-data', f'{edition_version_file}{os.pathsep}.',
+    # Apache License 2.0, section 4: the license and the attribution ship.
+    '--add-data', f'{os.path.join(root_dir, "LICENSE")}{os.pathsep}.',
+    '--add-data', f'{os.path.join(root_dir, "NOTICE")}{os.pathsep}.',
     '--add-data', f'{about_file}{os.pathsep}docs',
     '--add-data', f'{help_file}{os.pathsep}docs',
     '--add-data', f'{legal_file}{os.pathsep}docs',

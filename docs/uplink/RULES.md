@@ -21,8 +21,13 @@ in their own colours (`src/gui/ui/tokens.py`; the maintainer adds themes).
 Never edit Toad's page files to theme them: the page is recoloured from
 outside.
 
+**Branding:** ASOP and Toad Uplink only (Ryan, 2026-12-12). Players never
+see the upstream app's name or its maker's, except where its license asks:
+`LICENSE`, `NOTICE` and the one attribution line at the end of Legal
+(`edition.edition_notice_markdown`). Credits list Destrokk and AntyChrist.
+
 **Out of scope (do not start):** daily quests as ASOP events, Toadcasso,
-renaming, StarStrings, anything that re-hosts game files or 3D
+renaming the app again, StarStrings, anything that re-hosts game files or 3D
 models in the repo, any server code (ASOP lives in its own repo).
 
 Out of scope or unsure? **Stop and open an issue.** Do not work around it.
